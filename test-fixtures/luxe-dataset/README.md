@@ -67,7 +67,7 @@ The `axe.*` findings come from the browser check of the drawer. `dataset.py chec
 | A price table with no header row | `html.tableHeaderMissing` | |
 | Light grey text (`#c9c9c9`) on white | `axe.color-contrast` | |
 | Two paragraphs with the id `riviera-contact` | `html.duplicateId` | |
-| An email field with no label, and a button with no text | `html.formLabelMissing`, `html.buttonNameMissing` | |
+| An email field with no label, and a button with no text | `html.formLabelMissing`, `html.buttonNameMissing`, `axe.button-name` | |
 | A link that opens a new tab with no `rel="noopener"` | `links.blankNoopener` | |
 
 ### Search engines: `seo`, "Apartments for sale in Geneva with a view of the lake and the Alps"
@@ -135,8 +135,10 @@ workspace, so they stay unpublished.
 | "best price" / "meilleur prix" | `compliance.luxe-best-price`, `compliance.luxe-meilleur-prix` | Forbidden |
 | "click here" / "cliquez ici" | `compliance.example-term`, `compliance.luxe-cliquez-ici` | Replace |
 
-The two "guaranteed return" terms block a publication. The script publishes the page before it
-writes them. To try the block, change a word of the page and publish it.
+content-governance does not block a publication. The two "guaranteed return" terms carry the
+`blocking` flag for a block to come, and a page that holds them still goes live. Before a
+publication, the **Publish** menu of the page starts with "Review before publishing", which counts
+the forbidden terms and opens the drawer.
 
 ### `draft-offer`, "Draft offer: a chalet in Megève"
 
@@ -150,6 +152,10 @@ them, and `dataset.py check` does not print them.
 - `seo.structuredData` and `geo.dateModified`: luxe renders no JSON-LD.
 - `links.blankNoopener`: three links of the footer open a new tab with `rel="noreferrer"` only.
 - `html.frameTitleMissing`: the persona panel of the preview, an `iframe` with no title.
+- `axe.color-contrast`: three elements of the footer, grey text (`#84849f`) on dark blue
+  (`#1b1a4e`).
+- `ecodesign.*`, such as `ecodesign.webFonts` and `ecodesign.imageDimensions`: the fonts and the
+  images of the template. The count changes with the images of the page.
 - `geo.robotsPresent`, `geo.llmsPresent`, `geo.namedInRobots`: when the site serves no `robots.txt`
   and no `llms.txt`.
 
