@@ -158,7 +158,9 @@ also come in the four languages.
    stays.
 2. **Administration > Server > Modules and Extensions > Modules**, **Upload module from file**:
    `content-governance-<version>.jar`, then `content-governance-heading-levels-<version>.jar`. Then
-   open **Content Governance** in the list and, under **Usage in sites**, enable it on each site.
+   open **Content Governance** in the list and, under **Usage in sites**, enable it on each site. Enable
+   **Content Governance Heading Levels** on each site that checks its headings, in the same way: a site
+   gets the rules of a module only when it enables that module.
 3. Open **Administration > Sites > (site) > Content governance** to choose the sections and tabs.
 4. For compliance, enabling the module on a site creates **Content Folders > Compliance glossaries**
    with a folder for the site's default language and one example rule. Create a folder of rules for
