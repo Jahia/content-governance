@@ -1,5 +1,5 @@
 import {deleteUser} from '@jahia/cypress';
-import {TestUser, addPageText, createTestSite, createTestUser, deleteTestSite, subdomainSection} from '../support/cg';
+import {TestUser, addPageText, asRoot, createTestSite, createTestUser, deleteTestSite, gqlOk, subdomainSection} from '../support/cg';
 
 const BUTTON = 'Content governance';
 const DRAWER = 'dialog[aria-labelledby="content-governance-drawer-title"]';
@@ -9,6 +9,14 @@ const SECOND = 'http://example.org/cg-second';
 const EDITED = 'https://example.com/cg-edited';
 const NOTE = 'Test note: both addresses answer over HTTPS.';
 const PROPOSAL = 'section[aria-label="Proposal · Test fix"]';
+// The node of the rule in the tree of the system site, which serves every site
+const RULE_NODE = `/sites/systemsite/contents/content-governance/quality/links/${RULE}`;
+
+/** Sets "Fixed by" of the rule: the drawer offers fixers on a finding that an editor fixes only. */
+const setFixer = (fixer: string): void => {
+    gqlOk(asRoot(), `mutation { jcr { mutateNode(pathOrId: "${RULE_NODE}") {
+        mutateProperty(name: "fixer") { setValue(value: "${fixer}") } } } }`);
+};
 
 /** What the fixers of the test module record, and the switches that the suite sets on them. */
 type FixerControl = {
@@ -27,7 +35,8 @@ const fixers = (): Cypress.Chainable<FixerControl> =>
  * The fixers of a finding (content-governance#183). The test module (tests/jahia-module) registers two fixers of
  * the rule links.mixedContent, which no code of Content Governance names: `cgTestFix`, the first, with two
  * proposals, a note and an apply, and `cgTestFixOther`, which lands in the ⋮ of the card. Two http:// links on
- * the page give the rule two occurrences. `window.cgTestFixers` holds a run in the running state, makes it fail,
+ * the page give the rule two occurrences. A developer fixes the rule, so the suite makes an editor fix it while it
+ * runs: the drawer offers fixers on the findings of an editor only (content-governance#211). `window.cgTestFixers` holds a run in the running state, makes it fail,
  * and records what each run and each apply received.
  */
 describe('Content Governance - fixers', () => {
@@ -45,10 +54,10 @@ describe('Content Governance - fixers', () => {
         cy.login(admin.username, admin.password);
         cy.visit(`/jahia/jcontent/${siteKey}/en/pages/home`);
         cy.contains('button', BUTTON, {timeout: 30000}).click();
-        cy.get(DRAWER).contains('button', 'Re-run', {timeout: 120000}).should('not.be.disabled').click();
+        cy.get(DRAWER).contains('button', 'Run again', {timeout: 120000}).should('not.be.disabled').click();
         // A card that the end of the audit renders again would drop the runs of its fixers
-        cy.get(DRAWER).contains('button', 'Re-run').should('be.disabled');
-        cy.get(DRAWER).contains('button', 'Re-run', {timeout: 120000}).should('not.be.disabled');
+        cy.get(DRAWER).contains('button', 'Run again').should('be.disabled');
+        cy.get(DRAWER).contains('button', 'Run again', {timeout: 120000}).should('not.be.disabled');
         cy.get('#content-governance-section-quality', {timeout: 30000}).then($tab => {
             if ($tab.attr('aria-selected') !== 'true') {
                 cy.wrap($tab).click();
@@ -74,6 +83,7 @@ describe('Content Governance - fixers', () => {
     };
 
     before(() => {
+        setFixer('editor');
         createTestSite(siteKey);
         createTestUser(admin, `/sites/${siteKey}`, ['site-administrator']);
         addPageText(home, 'cg-fixers', {
@@ -93,6 +103,8 @@ describe('Content Governance - fixers', () => {
     after(() => {
         deleteUser(admin.username);
         deleteTestSite(siteKey);
+        // The tree serves every site: put back what the rule ships
+        setFixer('developer');
     });
 
     it('runs the first fixer of a row, and hands the edited proposal to its apply', () => {
