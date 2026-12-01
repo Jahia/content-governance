@@ -87,3 +87,18 @@ export function formatDay(value, uiLanguage, options) {
     const date = asDate(value);
     return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(toLocaleTag(uiLanguage), options);
 }
+
+/**
+ * Alternatives joined by "or" in the language of the interface, such as `offers, review or aggregateRating`.
+ *
+ * @param {Array<string>} items the alternatives
+ * @param {string} uiLanguage the language of the interface, such as `fr`
+ * @returns {string} the alternatives, joined with ` / ` when the browser cannot format the list
+ */
+export function formatAnyOf(items, uiLanguage) {
+    try {
+        return new Intl.ListFormat(toLocaleTag(uiLanguage), {type: 'disjunction'}).format(items);
+    } catch {
+        return items.join(' / ');
+    }
+}

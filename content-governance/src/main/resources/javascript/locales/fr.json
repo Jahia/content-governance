@@ -1229,7 +1229,9 @@
           "jsonLd": "Données structurées (JSON-LD)",
           "lang": "Attribut lang du HTML",
           "hreflang": "Alternatives hreflang",
-          "imageAlt": "Textes alt des images"
+          "imageAlt": "Textes alt des images",
+          "ogType": "og:type",
+          "ogUrl": "og:url"
         },
         "recs": {
           "noTitle": {
@@ -1628,6 +1630,22 @@
         "copied": "Copié",
         "cut": "Le bloc a plus de 10 000 caractères : le tiroir n'en montre que le début.",
         "more": "Le tiroir montre {{shown}} des {{count}} blocs JSON-LD de la page."
+      },
+      "findings": {
+        "missingTag": "La page n'a pas de balise {{tag}}",
+        "relativeUrl": "La balise {{tag}} n'est pas une URL absolue",
+        "previewUrl": "La balise {{tag}} pointe vers une URL de prévisualisation",
+        "notWholeNumber": "La balise {{tag}} n'est pas un nombre entier",
+        "noCanonical": "La page n'a pas de lien canonique",
+        "noJsonLd": "La page ne produit aucun bloc JSON-LD",
+        "emptyBlock": "Un bloc JSON-LD est vide",
+        "notParsed": "Un bloc JSON-LD ne se lit pas à la ligne {{line}}",
+        "missingProperties": "Il manque au {{type}} JSON-LD une propriété requise : {{properties}}",
+        "duplicateTag": "La page écrit la balise {{tag}} {{count}} fois",
+        "duplicateType": "{{count}} blocs JSON-LD ont le type {{type}}",
+        "typeMismatch": "La balise og:type vaut {{ogType}}, et le bloc JSON-LD est un {{type}}",
+        "titleMismatch": "La balise og:title et la propriété {{property}} du {{type}} JSON-LD diffèrent",
+        "urlMismatch": "{{first}} et {{second}} pointent vers des pages différentes"
       }
     },
     "compliance": {

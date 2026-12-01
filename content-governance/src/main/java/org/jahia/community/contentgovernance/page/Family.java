@@ -28,8 +28,33 @@ final class Family {
     private Family() {
     }
 
-    /** A text that breaks a rule, the text around it or null, and a CSS selector of its element or null. */
-    record Hit(String text, String context, String locator) {
+    /**
+     * A text that breaks a rule, the text around it or null, a CSS selector of its element or null, and the values of
+     * the finding, such as its {@link Finding#PROBLEM}.
+     */
+    record Hit(String text, String context, String locator, Map<String, Object> values) {
+
+        Hit(String text, String context, String locator) {
+            this(text, context, locator, Map.of());
+        }
+    }
+
+    /**
+     * A finding whose text is a sentence, with the problem that the drawer words in the language of the interface.
+     *
+     * @param problem    the problem, such as {@code missingTag}
+     * @param text       the sentence in English, such as "The page has no og:image tag"
+     * @param context    the text around it, such as the value of the tag, or null
+     * @param parameters the parameters of the wording, as name and value pairs, such as {@code "tag", "og:image"}
+     * @return the hit
+     */
+    static Hit worded(String problem, String text, String context, Object... parameters) {
+        Map<String, Object> values = new LinkedHashMap<>();
+        values.put(Finding.PROBLEM, problem);
+        for (int i = 0; i + 1 < parameters.length; i += 2) {
+            values.put(String.valueOf(parameters[i]), parameters[i + 1]);
+        }
+        return new Hit(text, context, null, values);
     }
 
     /** What one reading of an input found and measured, by check id. */
@@ -42,7 +67,11 @@ final class Family {
         }
 
         Found add(String checkId, String text, String context, String locator) {
-            byCheck.computeIfAbsent(checkId, ignored -> new ArrayList<>()).add(new Hit(text, context, locator));
+            return add(checkId, new Hit(text, context, locator));
+        }
+
+        Found add(String checkId, Hit hit) {
+            byCheck.computeIfAbsent(checkId, ignored -> new ArrayList<>()).add(hit);
             return this;
         }
 
@@ -114,7 +143,8 @@ final class Family {
         @Override
         public List<Finding> check(CheckInput input, Rule rule) {
             return input.shared(shared, Found.class, () -> read.apply(input)).of(id).stream()
-                    .map(hit -> Finding.at(rule, hit.text(), hit.context(), hit.locator()))
+                    .map(hit -> new Finding(rule.id(), rule.severity(), hit.text(), hit.context(), hit.locator(),
+                            hit.values()))
                     .toList();
         }
 

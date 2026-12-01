@@ -35,6 +35,8 @@ class PageChecksTest {
     private static final String GOOD_HEAD = "<head><title>Annual report of the Digitall company 2026</title>"
             + "<meta name='description' content='The results, the people and the plans of Digitall for the next year.'>"
             + "<link rel='canonical' href='/home'><meta property='og:title' content='Report'>"
+            + "<meta property='og:description' content='The results of the year.'><meta property='og:type' content='article'>"
+            + "<meta property='og:url' content='https://digitall.example/home'>"
             + "<meta property='og:image' content='/a.png'><script type='application/ld+json'>{\"@type\":\"Report\"}</script>"
             + "</head>";
 
@@ -97,7 +99,11 @@ class PageChecksTest {
             assertThat(found).filteredOn(finding -> finding.ruleId().equals("seo.title"))
                     .extracting(Finding::text).containsExactly("0");
             assertThat(found).filteredOn(finding -> finding.ruleId().equals("seo.openGraph"))
-                    .extracting(Finding::text).containsExactly("og:title og:image");
+                    .extracting(Finding::text).containsExactly("The page has no og:title tag",
+                            "The page has no og:description tag", "The page has no og:type tag",
+                            "The page has no og:image tag", "The page has no og:url tag");
+            assertThat(found).filteredOn(finding -> finding.ruleId().equals("seo.canonical")).singleElement()
+                    .satisfies(finding -> assertThat(finding.values()).containsEntry("problem", "noCanonical"));
         }
 
         @Test
@@ -314,7 +320,7 @@ class PageChecksTest {
                     .containsEntry("imagesWithoutAlt", 1)
                     .containsEntry("lang", Map.of("htmlLang", "en", "expected", "en"));
             assertThat(map(seo.get("robots"))).containsEntry("content", null).containsEntry("noindex", false);
-            assertThat(map(seo.get("og"))).containsEntry("title", "Report").containsEntry("description", null);
+            assertThat(map(seo.get("og"))).containsEntry("title", "Report").containsEntry("url", "https://digitall.example/home");
             assertThat(map(seo.get("jsonLd"))).containsEntry("count", 1).containsEntry("errors", 0);
             assertThat(list(map(seo.get("jsonLd")).get("blocks"))).singleElement()
                     .satisfies(block -> assertThat(map(block)).containsEntry("text", "{\"@type\":\"Report\"}")
@@ -426,7 +432,7 @@ class PageChecksTest {
                 assertThat(result.findings()).extracting(Finding::text).containsExactly("4");
             });
             assertThat(results.get("seo.canonical").values()).containsEntry("href", null);
-            assertThat(results.get("seo.openGraph").values()).containsOnlyKeys("title", "description", "image", "type");
+            assertThat(results.get("seo.openGraph").values()).containsOnlyKeys("title", "description", "image", "type", "url");
             assertThat(results.get("seo.structuredData").values()).as("the rules keep the counts, the tags the blocks")
                     .containsOnlyKeys("count", "errors");
             assertThat(results.get("links.broken")).satisfies(result -> {
