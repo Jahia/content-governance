@@ -1,9 +1,8 @@
 import React, {useMemo} from 'react';
 import PropTypes from 'prop-types';
-import {Button, Edit, Loader, Reload, Typography} from '@jahia/moonstone';
+import {Button, Loader, Reload, Typography} from '@jahia/moonstone';
 import {useGovernanceTranslation} from '../common/i18n';
-import {FindingMenu} from '../drawer/FindingActions';
-import {ResultCard} from '../common/results/ResultCard';
+import {FindingCard} from '../drawer/FindingCard';
 import {ResultBanner} from '../common/results/ResultBanner';
 import {levelOf} from '../common/results/levels';
 import results from '../common/results/Results.module.css';
@@ -52,30 +51,35 @@ const IssueOccurrence = ({issue}) => {
 
 IssueOccurrence.propTypes = {issue: PropTypes.object.isRequired};
 
-/** The uses of a term rule as a result card: the term, why and what to use instead, each use with its Edit. */
+/** A use of a term as an occurrence: the content item and the property that hold it, which Edit opens. */
+const occurrenceOf = issue => ({
+    text: issue.matchedText,
+    contentId: issue.nodeUuid,
+    property: issue.propertyName,
+    name: issue.nodeName || issue.nodePath,
+    issue
+});
+
+const issueContent = item => <IssueOccurrence issue={item.issue}/>;
+
+/** The uses of a term rule as the card of a finding: the term, why and what to use instead, each use with its Edit. */
 const RuleGroup = ({group, glossaryTitles, onEdit}) => {
     const {t} = useGovernanceTranslation('compliance');
     const detail = [group.reason, group.alternative && `${t('issue.alternative')}: ${group.alternative}`].filter(Boolean).join(' · ');
+    const finding = useMemo(() => ({
+        rule: group.ruleId,
+        severity: group.severity || 'serious',
+        title: group.term,
+        detail,
+        items: group.items.map(occurrenceOf)
+    }), [group, detail]);
     return (
-        <ResultCard level={levelOf(group.severity || 'serious')}
-                    chips={group.folder ? <span className={results.chip}>{glossaryTitles.get(group.folder) || group.folder}</span> : null}
-                    title={group.term}
-                    detail={detail}
-                    rule={group.ruleId}
-                    occurrences={group.items.map((issue, index) => ({
-                        key: `${issue.nodeUuid}-${issue.propertyName}-${index}`,
-                        content: <IssueOccurrence issue={issue}/>,
-                        action: (
-                            <Button variant="outlined"
-                                    size="small"
-                                    icon={<Edit/>}
-                                    label={t('issue.edit')}
-                                    aria-label={t('issue.editLabel', {name: issue.nodeName || issue.nodePath})}
-                                    isDisabled={!globalThis.CE_API?.edit}
-                                    onClick={() => onEdit(issue.nodeUuid)}/>
-                        )
-                    }))}
-                    menu={<FindingMenu findingKey={group.ruleId}/>}/>
+        <FindingCard finding={finding}
+                     findingKey={group.ruleId}
+                     level={levelOf(group.severity || 'serious')}
+                     chips={group.folder ? <span className={results.chip}>{glossaryTitles.get(group.folder) || group.folder}</span> : null}
+                     contentOf={issueContent}
+                     onEdit={onEdit}/>
     );
 };
 
@@ -98,13 +102,13 @@ RuleGroups.propTypes = {
     onEdit: PropTypes.func.isRequired
 };
 
-/** "Scan again". */
+/** "Run again". */
 export function ComplianceToolbar({scan}) {
-    const {t} = useGovernanceTranslation('compliance');
+    const {t: tCommon} = useGovernanceTranslation('common');
     return (
         <Button variant="outlined"
                 icon={<Reload/>}
-                label={t('dialog.rescan')}
+                label={tCommon('runAgain')}
                 isDisabled={Boolean(scan.result.loading)}
                 onClick={scan.run}/>
     );

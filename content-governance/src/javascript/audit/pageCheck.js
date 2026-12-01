@@ -26,6 +26,8 @@ export const PAGE_CHECK = gql`
                         context
                         locator
                         values
+                        contentId
+                        property
                     }
                 }
             }

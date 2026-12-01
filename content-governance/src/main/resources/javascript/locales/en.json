@@ -10,7 +10,6 @@
         "subtitle": "Can AI crawlers actually read this page?",
         "close": "Close",
         "run": "Run check",
-        "rerun": "Run again",
         "running": "Checking, one request per crawler…",
         "lastRun": "Last check: {{date}}",
         "runFirst": "Run the check to see this part on the published page.",
@@ -1039,7 +1038,6 @@
     "audit": {
       "drawer": {
         "close": "Close panel",
-        "rerun": "Re-run",
         "frameTimeout": "The preview of the page did not load within {{seconds}} seconds, so it could not be audited. Check that the page opens in Preview, then re-run the audit.",
         "export": "Export JSON",
         "hidePreview": "Hide preview",
@@ -1054,8 +1052,7 @@
         "error": "Analysis failed",
         "staleTitle": "Page modified since this audit",
         "legacyTitle": "Audit stored by an older version",
-        "legacy": "This audit was stored before each finding took its text from its rule: it shows its old texts. Run it again to read the texts of the rules.",
-        "runAgain": "Run again"
+        "legacy": "This audit was stored before each finding took its text from its rule: it shows its old texts. Run it again to read the texts of the rules."
       },
       "tabs": {
         "accessibility": "Accessibility",
@@ -1812,8 +1809,23 @@
             "nextAudit": "The findings clear at the next audit.",
             "close": "Close"
           }
+        },
+        "actions": {
+          "edit": "Edit",
+          "editLabel": "Edit {{name}}",
+          "copy": "Copy for a developer",
+          "copied": "Copied",
+          "open": "Open {{screen}}",
+          "note": {
+            "rule": "Rule",
+            "page": "Page",
+            "locator": "Locator",
+            "text": "Text",
+            "context": "Context"
+          }
         }
-      }
+      },
+      "runAgain": "Run again"
     },
     "publishCheck": {
       "review": "Review before publishing - audit issues: {{issues}}, serious accessibility: {{serious}}, forbidden terms: {{terms}}",

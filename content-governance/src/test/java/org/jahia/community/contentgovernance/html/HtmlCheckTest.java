@@ -34,6 +34,26 @@ import static org.mockito.Mockito.when;
 class HtmlCheckTest {
 
     @Test
+    @DisplayName("a finding of the title or the meta description of a page names the page and the property that holds the text")
+    void results_nameThePropertyOfAPageThreshold() {
+        CheckRegistry registry = mock(CheckRegistry.class);
+        CheckResult title = new CheckResult("seo.title", false, Map.of(), List.of(new Finding("seo.title", "moderate", "92", null)));
+        CheckResult description = new CheckResult("seo.metaDescription", false, Map.of(),
+                List.of(new Finding("seo.metaDescription", "moderate", "0", null)));
+        CheckResult image = new CheckResult("html.imageAltMissing", false, Map.of(),
+                List.of(new Finding("html.imageAltMissing", "critical", "<img src=\"a.png\">", null)));
+        when(registry.results(any(ContentRules.class), any(CheckInput.class))).thenReturn(List.of(title, description, image));
+        HtmlCheck.Rendered page = new HtmlCheck.Rendered("/sites/digitall/home", "jnt:page", Scope.PAGE,
+                Jsoup.parse("<title>Home</title>"), Set.of("localhost"), Map.of(), "a1b2");
+
+        assertThat(new HtmlCheck(registry).results(page, Locale.ENGLISH))
+                .flatExtracting(CheckResult::findings)
+                .extracting(Finding::ruleId, Finding::contentId, Finding::property)
+                .containsExactly(tuple("seo.title", "a1b2", "jcr:title"), tuple("seo.metaDescription", "a1b2", "jcr:description"),
+                        tuple("html.imageAltMissing", null, null));
+    }
+
+    @Test
     @DisplayName("the HTML check runs the checks of the scope PAGE on the rendered HTML, with the rules of its site")
     void findings_runTheChecksOfAPage() {
         CheckRegistry registry = mock(CheckRegistry.class);

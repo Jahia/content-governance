@@ -18,7 +18,7 @@ import {useGeoCheck} from '../geo/useGeoCheck';
 import {useComplianceScan} from '../compliance/useComplianceScan';
 import {FixFirst} from './FixFirst';
 import {entryFindings, isSerious, rankFindings} from './findings';
-import {drawerTabs, findingActions} from './entries';
+import {availableFixers, drawerFixers, drawerTabs, findingActions} from './entries';
 import {openPanel} from './drawerApi';
 import {DrawerEntryContext} from './DrawerEntryContext';
 import {EntryBoundary} from './EntryBoundary';
@@ -30,6 +30,7 @@ import styles from './GovernanceDrawer.module.css';
 import {CountBadge} from '../common/CountBadge';
 
 const NO_DOMAINS = Object.freeze([]);
+const NO_PANELS = Object.freeze([]);
 const NO_PLACES = rulePlaces([]);
 
 /**
@@ -65,9 +66,10 @@ const SUBDOMAIN_OF_TAB = {jahia: 'health'};
  * greyed out, with the reason as a tooltip. The compliance scan needs them too: its sections say why instead.
  *
  * A tab, and the actions on a finding, read the page, the language and the findings from its props and from
- * `DrawerEntryContext`.
+ * `DrawerEntryContext`, with the panels that the drawer can open and the fixers that the user may run.
  */
-export const GovernanceSections = ({path, language, domains = NO_DOMAINS, places = NO_PLACES, tabs, request, settings, isOn, isPage = true, canWrite = true, onClose}) => {
+export const GovernanceSections = ({path, language, domains = NO_DOMAINS, places = NO_PLACES, tabs, request, settings, isOn, isPage = true, canWrite = true,
+    panels = NO_PANELS, onClose}) => {
     const {t} = useGovernanceTranslation('drawer');
     const {t: tAudit} = useGovernanceTranslation('audit');
     const {t: tGeo} = useGovernanceTranslation('geo');
@@ -79,6 +81,17 @@ export const GovernanceSections = ({path, language, domains = NO_DOMAINS, places
     const site = useSelector(state => state.site);
     // Read once per opening: modules add their entries when jContent starts
     const actions = useMemo(() => findingActions(), []);
+    // The fixers that the user may run on the page, read once per page and set of panels
+    const [fixers, setFixers] = useState([]);
+    const panelKeys = panels.join(',');
+    useEffect(() => {
+        let live = true;
+        availableFixers(drawerFixers(), {path, language, panels: panelKeys ? panelKeys.split(',') : []})
+            .then(list => live && setFixers(list));
+        return () => {
+            live = false;
+        };
+    }, [path, language, panelKeys]);
     // "Fix first" shows where the cfg of the server shows it
     const display = useDrawerDisplay();
     // The client of jContent, with which a tab stores and reads its history
@@ -197,26 +210,6 @@ export const GovernanceSections = ({path, language, domains = NO_DOMAINS, places
         .filter(finding => isSerious(finding.severity))),
     [usableIds, all]);
 
-    // The same object while the findings and the usable tabs stay the same, so an entry that keys
-    // an effect on it runs that effect again only when they change
-    const {frameRef} = page;
-    const entryContext = useMemo(() => ({
-        path,
-        language,
-        findings: entryFindings(all, usableIds.split(',')),
-        actions,
-        ruleOf: id => rules?.find(id),
-        previewDocument: () => frameRef.current?.contentDocument || null
-    }), [path, language, all, usableIds, actions, rules, frameRef]);
-    const hasSerious = id => (all[id] || []).some(finding => isSerious(finding.severity));
-    const goTo = useCallback(finding => {
-        select(finding.section);
-        if (finding.tab) {
-            setRequested({section: finding.section, tab: finding.tab, at: Date.now()});
-        }
-    }, [select]);
-    const requestedFor = id => (requested && requested.section === id ? requested : null);
-
     // Content Editor opens over jContent: close the drawer, and open it again on the subdomain once the editor
     // closes, so the compliance scan runs again
     const edit = useCallback((uuid, subdomainId) => {
@@ -232,6 +225,29 @@ export const GovernanceSections = ({path, language, domains = NO_DOMAINS, places
             onClosedCallback: () => openPanel(GOVERNANCE_PANEL, {section: subdomainId || active}, path)
         });
     }, [onClose, site, language, path, active]);
+
+    // The same object while the findings and the usable tabs stay the same, so an entry that keys
+    // an effect on it runs that effect again only when they change
+    const {frameRef} = page;
+    const entryContext = useMemo(() => ({
+        path,
+        language,
+        findings: entryFindings(all, usableIds.split(',')),
+        actions,
+        panels,
+        fixers,
+        ruleOf: id => rules?.find(id),
+        previewDocument: () => frameRef.current?.contentDocument || null,
+        onEdit: uuid => edit(uuid)
+    }), [path, language, all, usableIds, actions, panels, fixers, rules, frameRef, edit]);
+    const hasSerious = id => (all[id] || []).some(finding => isSerious(finding.severity));
+    const goTo = useCallback(finding => {
+        select(finding.section);
+        if (finding.tab) {
+            setRequested({section: finding.section, tab: finding.tab, at: Date.now()});
+        }
+    }, [select]);
+    const requestedFor = id => (requested && requested.section === id ? requested : null);
 
     const renderEntry = ({id, entry}) => {
         const Entry = entry.component;
@@ -357,6 +373,8 @@ GovernanceSections.propTypes = {
     // Whether the node in view is a page, and whether the editor may write it: the compliance scan needs both
     isPage: PropTypes.bool,
     canWrite: PropTypes.bool,
+    // The keys of the panels that the drawer can open on the page, such as `chat`
+    panels: PropTypes.arrayOf(PropTypes.string),
     onClose: PropTypes.func.isRequired
 };
 
@@ -365,7 +383,7 @@ GovernanceSections.propTypes = {
  * that the site keeps on, each greyed out when the page cannot use it. Its context may name the tab or the
  * subdomain to show: `{section: 'terms'}`.
  */
-export const GovernancePanel = ({path, language, context, settings, isOn, onClose}) => {
+export const GovernancePanel = ({path, language, context, settings, isOn, panels, onClose}) => {
     const {i18n} = useGovernanceTranslation();
     const siteKey = path.split('/')[2] || null;
     // The labels of the domains follow the editor's interface language
@@ -391,6 +409,7 @@ export const GovernancePanel = ({path, language, context, settings, isOn, onClos
                             isOn={isOn}
                             isPage={Boolean(isPage)}
                             canWrite={Boolean(canWrite)}
+                            panels={panels}
                             onClose={onClose}/>
     );
 };
@@ -402,5 +421,7 @@ GovernancePanel.propTypes = {
     context: PropTypes.object,
     settings: PropTypes.object.isRequired,
     isOn: PropTypes.func.isRequired,
+    // The keys of the panels that the drawer can open on the page
+    panels: PropTypes.arrayOf(PropTypes.string),
     onClose: PropTypes.func.isRequired
 };

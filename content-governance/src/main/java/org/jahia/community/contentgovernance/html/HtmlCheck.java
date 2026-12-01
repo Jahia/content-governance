@@ -79,9 +79,16 @@ public class HtmlCheck {
      * @param localHosts the lower-case host names of this Jahia and of the site: a link to one of
      *                   them is an internal link
      * @param facts      what the render read in the repository for the checks, by the key of the fact
+     * @param identifier the identifier of the node, or null
      */
     public record Rendered(String path, String primaryType, Scope scope, Document html, Set<String> localHosts,
-                           Map<String, Object> facts) implements Outcome {
+                           Map<String, Object> facts, String identifier) implements Outcome {
+
+        /** The HTML of a node whose identifier is not known. */
+        public Rendered(String path, String primaryType, Scope scope, Document html, Set<String> localHosts,
+                        Map<String, Object> facts) {
+            this(path, primaryType, scope, html, localHosts, facts, null);
+        }
     }
 
     /** No node at the path, or none that the user of the session can read. */
@@ -115,7 +122,7 @@ public class HtmlCheck {
         Document document = Jsoup.parse(html);
         Set<String> hosts = localHosts(node.getResolveSite());
         return new Rendered(node.getPath(), node.getPrimaryNodeTypeName(), scope, document, hosts,
-                repositoryFacts(node, document, hosts, session));
+                repositoryFacts(node, document, hosts, session), node.getIdentifier());
     }
 
     /** The state of the content and of its internal links. A part that cannot be read is left out, and logged. */
@@ -158,7 +165,22 @@ public class HtmlCheck {
      */
     public List<CheckResult> results(Rendered rendered, Locale language) {
         ContentRules rules = ContentRules.forPath(rendered.path());
-        return checks.results(rules, renderedInput(rendered, language, rules));
+        return onPageProperties(rendered, checks.results(rules, renderedInput(rendered, language, rules)));
+    }
+
+    /**
+     * The results, where each finding of a threshold of a whole page names the page and the property that holds
+     * its text, such as {@code jcr:title} for {@code seo.title}: the drawer offers Edit on it.
+     */
+    private static List<CheckResult> onPageProperties(Rendered rendered, List<CheckResult> results) {
+        if (rendered.scope() != Scope.PAGE || rendered.identifier() == null) {
+            return results;
+        }
+        return results.stream().map(result -> {
+            String property = SeoChecks.PROPERTIES.get(result.ruleId());
+            return property == null ? result : new CheckResult(result.ruleId(), result.passed(), result.values(),
+                    result.findings().stream().map(finding -> finding.on(rendered.identifier(), property)).toList());
+        }).toList();
     }
 
     /**

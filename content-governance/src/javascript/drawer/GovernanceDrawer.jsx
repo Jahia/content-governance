@@ -1,4 +1,4 @@
-import React, {Suspense, useEffect, useRef} from 'react';
+import React, {Suspense, useEffect, useMemo, useRef} from 'react';
 import PropTypes from 'prop-types';
 import {Button, Close, Loader, Typography} from '@jahia/moonstone';
 import {useGovernanceTranslation} from '../common/i18n';
@@ -26,6 +26,9 @@ export const GovernanceDrawer = ({path, language, panels, active, contexts, sett
     visited.current.add(active);
     const dock = useDock(drawerRef);
     const current = panels.find(panel => panel.key === active);
+    // The keys of the panels the page can show, which a panel hands to the actions on a finding
+    const keyList = panels.map(panel => panel.key).join(',');
+    const keys = useMemo(() => (keyList ? keyList.split(',') : []), [keyList]);
 
     // A portal into document.body has no place in the page's focus order: take focus on open and
     // give it back on close.
@@ -67,6 +70,7 @@ export const GovernanceDrawer = ({path, language, panels, active, contexts, sett
                            context={contexts[panel.key] || null}
                            settings={settings}
                            isOn={isOn}
+                           panels={keys}
                            onClose={onClose}/>
                 </Suspense>
             </EntryBoundary>

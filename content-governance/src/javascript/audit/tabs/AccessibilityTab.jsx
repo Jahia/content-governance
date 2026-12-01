@@ -1,12 +1,10 @@
-import React from 'react';
+import React, {useMemo} from 'react';
 import PropTypes from 'prop-types';
-import {Button} from '@jahia/moonstone';
 import {useGovernanceTranslation} from '../../common/i18n';
 import {MANUAL_CHECKLIST} from './a11yChecklist';
 import {Recommendations} from './Recommendations';
 import {auditFindingKey} from '../../drawer/findings';
-import {FindingMenu} from '../../drawer/FindingActions';
-import {ResultCard} from '../../common/results/ResultCard';
+import {FindingCard} from '../../drawer/FindingCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
 import {ScoreBlock} from '../../common/results/ScoreBlock';
 import {levelOf} from '../../common/results/levels';
@@ -36,46 +34,66 @@ function levelScore(level, summary, violations) {
     };
 }
 
-/** The occurrences of an axe-core rule: each element it names, its HTML, why it fails, and Highlight. */
-const nodesOf = (rule, onHighlight, label) => rule.nodes.map((node, i) => ({
-    key: `${i}`,
-    content: (
-        <>
-            <code className={results.code}>{node.html}</code>
-            {node.failureSummary && <p className={styles.failure}>{node.failureSummary}</p>}
-        </>
-    ),
-    action: <Button size="small" variant="outlined" label={label} onClick={() => onHighlight(node.target)}/>
-}));
+/** The CSS selector of an element that axe-core names, as the check of the browser gives it (checks/axe.js), or null. */
+const targetOf = node => {
+    if (Array.isArray(node.target)) {
+        return node.target.length > 0 ? node.target.join(' ') : null;
+    }
+    return node.target ? String(node.target) : null;
+};
+
+/** An element that an axe-core rule names, as an occurrence: its HTML, why it fails, and where it sits. */
+const occurrenceOf = node => ({
+    text: node.html,
+    ...(node.failureSummary ? {context: node.failureSummary} : {}),
+    ...(targetOf(node) ? {locator: targetOf(node)} : {})
+});
+
+/** What an element shows: its HTML, then why it fails. */
+const nodeContent = item => (
+    <>
+        <code className={results.code}>{item.text}</code>
+        {item.context && <p className={styles.failure}>{item.context}</p>}
+    </>
+);
 
 /**
- * An axe-core rule as a result card: the severity that the site gives the rule (axe-core's impact for a
- * rule the catalog does not hold), its WCAG level, and one occurrence per element.
+ * An axe-core rule as the card of a finding (drawer/FindingCard.jsx): the severity that the site gives the rule
+ * (axe-core's impact for a rule the catalog does not hold), its WCAG level, and one occurrence per element, whose
+ * Highlight shows only when axe-core gave its selector. A rule that axe-core could not decide offers Highlight only.
  */
-function RuleCard({rule, level, onHighlight, findingKey}) {
+function RuleCard({rule, level, findingKey, isReview}) {
     const {t} = useGovernanceTranslation('audit');
     const more = rule.totalNodes - rule.nodes.length;
+    const finding = useMemo(() => ({
+        rule: rule.rule || null,
+        severity: rule.severity || rule.impact || 'minor',
+        title: rule.title || rule.help,
+        detail: rule.description,
+        items: rule.nodes.map(occurrenceOf)
+    }), [rule]);
     return (
-        <ResultCard level={level}
-                    chips={<span className={results.chip}>{rule.level}</span>}
-                    title={rule.title || rule.help}
-                    detail={<>{rule.description} (<a href={rule.helpUrl} target="_blank" rel="noreferrer">{rule.id}</a>)</>}
-                    rule={rule.rule}
-                    occurrences={nodesOf(rule, onHighlight, t('a11y.highlight'))}
-                    occurrencesLabel={t('recs.items', {count: rule.totalNodes})}
-                    menu={findingKey ? <FindingMenu findingKey={findingKey}/> : null}
+        <FindingCard finding={finding}
+                     findingKey={findingKey}
+                     level={level}
+                     chips={<span className={results.chip}>{rule.level}</span>}
+                     detail={<>{rule.description} (<a href={rule.helpUrl} target="_blank" rel="noreferrer">{rule.id}</a>)</>}
+                     occurrencesLabel={t('recs.items', {count: rule.totalNodes})}
+                     contentOf={nodeContent}
+                     isReview={isReview}
         >
             {more > 0 && <p className={styles.moreNodes}>{t('a11y.moreElements', {count: more})}</p>}
-        </ResultCard>
+        </FindingCard>
     );
 }
 
 RuleCard.propTypes = {
     rule: PropTypes.object.isRequired,
     level: PropTypes.string.isRequired,
-    onHighlight: PropTypes.func.isRequired,
     // The key of the finding of a violation, for the actions other modules add to it
-    findingKey: PropTypes.string
+    findingKey: PropTypes.string,
+    // A rule that axe-core could not decide
+    isReview: PropTypes.bool
 };
 
 /** The tile of a WCAG level: the share of its automated rules that passed, never a fake 100%. */
@@ -96,7 +114,7 @@ function levelTile(level, result, t) {
     };
 }
 
-export function AccessibilityTab({result, onHighlight}) {
+export function AccessibilityTab({result}) {
     const {t} = useGovernanceTranslation('audit');
 
     return (
@@ -118,7 +136,6 @@ export function AccessibilityTab({result, onHighlight}) {
                 <RuleCard key={v.id}
                           rule={v}
                           level={levelOf(v.severity || v.impact)}
-                          onHighlight={onHighlight}
                           findingKey={auditFindingKey('a11y', v.id)}/>
             ))}
 
@@ -131,7 +148,7 @@ export function AccessibilityTab({result, onHighlight}) {
                     <h4 className={styles.sectionTitle}>{t('a11y.incompleteTitle')}</h4>
                     <ResultBanner variant="info">{t('a11y.incompleteNote')}</ResultBanner>
                     {result.incomplete.map(rule => (
-                        <RuleCard key={rule.id} rule={rule} level="review" onHighlight={onHighlight}/>
+                        <RuleCard key={rule.id} isReview rule={rule} level="review"/>
                     ))}
                 </>
             )}
@@ -160,6 +177,5 @@ export function AccessibilityTab({result, onHighlight}) {
 }
 
 AccessibilityTab.propTypes = {
-    result: PropTypes.object.isRequired,
-    onHighlight: PropTypes.func.isRequired
+    result: PropTypes.object.isRequired
 };
