@@ -118,8 +118,10 @@ describe('the fixers of other modules', () => {
         expect(applicableFixers(fixers, RULES.get('acme.reading'), {})).toEqual([]);
     });
 
+    // The drawer hands the cards the fixers that the user may run (availableFixers)
     const render = rec => renderToStaticMarkup(h(DrawerEntryContext.Provider, {value: {path: '/sites/a/home', language: 'en', findings: [],
-        actions: [], ruleOf: id => RULES.find(id), previewDocument: () => null}}, h(Recommendations, {items: [rec], ns: 'recs', tab: 'other'})));
+        actions: [], fixers: drawerFixers(), ruleOf: id => RULES.find(id), previewDocument: () => null}},
+    h(Recommendations, {items: [rec], ns: 'recs', tab: 'other'})));
 
     it('shows the first fixer on each occurrence, with Generate all and the fix that the check proposes', () => {
         registry.add(FIXER_TYPE, 'rewrite', rewrite);

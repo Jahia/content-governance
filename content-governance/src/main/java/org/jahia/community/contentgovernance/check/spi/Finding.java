@@ -22,9 +22,12 @@ import java.util.Map;
  *                 {@value #REPLACEMENT}: {@code {start: 4, end: 14, term: "click here", replacement: "select"}}.
  *                 The Compliance section and {@code frame.check} read them. The values of the whole rule
  *                 are on {@link CheckResult}.
+ * @param contentId the identifier of the content item that holds the text, such as the page of {@code seo.title},
+ *                  or null when the check does not know it. With {@code property}, the drawer offers Edit.
+ * @param property  the property of that content item that holds the text, such as {@code jcr:title}, or null
  */
 public record Finding(String ruleId, String severity, String text, String context, String locator,
-                      Map<String, Object> values) {
+                      Map<String, Object> values, String contentId, String property) {
 
     /**
      * The value that holds where the finding starts in the text of the value as a reader reads it: tags
@@ -52,6 +55,12 @@ public record Finding(String ruleId, String severity, String text, String contex
     public Finding {
         text = text == null ? "" : text;
         values = values == null ? Map.of() : Collections.unmodifiableMap(new LinkedHashMap<>(values));
+    }
+
+    /** A finding that names no content item. */
+    public Finding(String ruleId, String severity, String text, String context, String locator,
+                   Map<String, Object> values) {
+        this(ruleId, severity, text, context, locator, values, null, null);
     }
 
     /** A finding with no value. */
@@ -92,5 +101,14 @@ public record Finding(String ruleId, String severity, String text, String contex
      */
     public static Finding at(Rule rule, String text, String context, String locator) {
         return new Finding(rule.id(), rule.severity(), text, context, locator);
+    }
+
+    /**
+     * @param id   the identifier of the content item that holds the text
+     * @param name the property of the content item that holds the text, such as {@code jcr:title}
+     * @return this finding on that property of that content item
+     */
+    public Finding on(String id, String name) {
+        return new Finding(ruleId, severity, text, context, locator, values, id, name);
     }
 }

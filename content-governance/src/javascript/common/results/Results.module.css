@@ -255,6 +255,10 @@
     box-shadow: 0 4px 12px rgba(19, 28, 33, 0.15);
 }
 
+.moreList[hidden] {
+    display: none;
+}
+
 .moreList > * {
     display: flex;
     flex-direction: column;

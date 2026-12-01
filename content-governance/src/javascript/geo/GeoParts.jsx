@@ -19,17 +19,19 @@ import styles from './GeoParts.module.css';
  * subdomain, such as `geo.content`. The state comes from `useGeoCheck`.
  */
 
-// The label of the run button: running, run before, never run
+// The key of the label of the run button: running, run before (the one name of every button that runs a check
+// again), never run
 const runLabelKey = (phase, report) => {
     if (phase === 'running') {
-        return 'drawer.running';
+        return 'geo.drawer.running';
     }
-    return report ? 'drawer.rerun' : 'drawer.run';
+    return report ? 'common.runAgain' : 'geo.drawer.run';
 };
 
 /** "Run check" or "Run again", and the date of the last check. */
 export function GeoToolbar({geo}) {
     const {t} = useGovernanceTranslation('geo');
+    const {t: translate} = useGovernanceTranslation();
     const {formatDateTime} = useDateFormat();
     return (
         <>
@@ -37,7 +39,7 @@ export function GeoToolbar({geo}) {
                 variant="outlined"
                 icon={geo.report ? <Reload/> : undefined}
                 isDisabled={geo.phase === 'running'}
-                label={t(runLabelKey(geo.phase, geo.report))}
+                label={translate(runLabelKey(geo.phase, geo.report))}
                 onClick={geo.run}
             />
             {geo.ranAt && (

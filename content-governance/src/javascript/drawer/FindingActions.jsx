@@ -44,11 +44,13 @@ ActionButton.propTypes = {
 
 /**
  * The actions that other modules add to one finding of the drawer. Each action receives the page,
- * the language, this finding and every finding of the drawer. Nothing when no module adds one. An
- * action that fails leaves the others in place.
+ * the language, this finding, every finding of the drawer, and the keys of the panels that the drawer
+ * can open (`panels`), so that an action that opens a panel shows only when the site keeps it on.
+ * Nothing when no module adds one. An action that fails leaves the others in place. The card shows
+ * them only on a finding that an editor fixes (drawer/actions.js).
  */
 export const FindingActions = ({findingKey}) => {
-    const {path, language, findings, actions} = useContext(DrawerEntryContext);
+    const {path, language, findings, actions, panels} = useContext(DrawerEntryContext);
     const finding = findings.find(item => item.key === findingKey);
     if (!finding || actions.length === 0) {
         return null;
@@ -63,6 +65,7 @@ export const FindingActions = ({findingKey}) => {
                                    language={language}
                                    finding={finding}
                                    findings={findings}
+                                   panels={panels}
                                    render={ActionButton}/>
                 </EntryBoundary>
             ))}
@@ -76,17 +79,19 @@ FindingActions.propTypes = {
 };
 
 /**
- * The ⋯ of a result card: the actions that other modules add to its finding, such as the
- * assistant's Fix, after the other fixers of the finding (`fixers`). Nothing when there is neither.
+ * The ⋮ of a result card: Copy for a developer (`copy`), the fixers of the finding after the first one
+ * (`fixers`), then the actions that other modules add to it, such as the assistant's Fix. Nothing when
+ * there is none, and the ⋮ shows only once one of them shows (common/results/MoreActions.jsx).
  */
-export const FindingMenu = ({findingKey, fixers}) => {
+export const FindingMenu = ({findingKey, fixers, copy}) => {
     const {findings, actions} = useContext(DrawerEntryContext);
-    const hasActions = actions.length > 0 && findings.some(item => item.key === findingKey);
-    if (!hasActions && !fixers) {
+    const hasActions = Boolean(findingKey) && actions.length > 0 && findings.some(item => item.key === findingKey);
+    if (!hasActions && !fixers && !copy) {
         return null;
     }
     return (
         <MoreActions>
+            {copy}
             {fixers && <span className={styles.findingActions}>{fixers}</span>}
             {hasActions && <FindingActions findingKey={findingKey}/>}
         </MoreActions>
@@ -94,8 +99,10 @@ export const FindingMenu = ({findingKey, fixers}) => {
 };
 
 FindingMenu.propTypes = {
-    // The key of the finding, as drawer/findings.js builds it
-    findingKey: PropTypes.string.isRequired,
+    // The key of the finding, as drawer/findings.js builds it; none for a finding that offers no action of another module
+    findingKey: PropTypes.string,
     // The fixers after the first one, as buttons
-    fixers: PropTypes.node
+    fixers: PropTypes.node,
+    // Copy for a developer, as a button
+    copy: PropTypes.node
 };

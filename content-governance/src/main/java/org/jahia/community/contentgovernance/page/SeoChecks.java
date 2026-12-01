@@ -30,6 +30,8 @@ public class SeoChecks {
 
     public static final String TITLE = "seo.title";
     public static final String DESCRIPTION = "seo.metaDescription";
+    /** The property of a page that holds the text of each threshold, which an editor changes to fix it. */
+    public static final Map<String, String> PROPERTIES = Map.of(TITLE, "jcr:title", DESCRIPTION, "jcr:description");
     static final String INDEXABLE = "seo.indexable";
     static final String FOLLOW_LINKS = "seo.followLinks";
     static final String CANONICAL = "seo.canonical";

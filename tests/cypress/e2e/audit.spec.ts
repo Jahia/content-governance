@@ -31,10 +31,10 @@ const EXPECTED_RULES = ['image-alt', 'link-name', 'label-content-name-mismatch']
 
 /**
  * Audits are shared: a page audited by an earlier test opens on that stored audit. A test that needs
- * its own measurement presses Re-run once the drawer is ready (enabled once nothing is measuring).
+ * its own measurement presses Run again once the drawer is ready (enabled once nothing is measuring).
  */
 const freshAudit = () => {
-    cy.get(DRAWER).contains('button', 'Re-run', {timeout: 120000}).should('not.be.disabled').click();
+    cy.get(DRAWER).contains('button', 'Run again', {timeout: 120000}).should('not.be.disabled').click();
 };
 
 /** The domain of the layout that content-governance ships that holds each subdomain that a test opens. */
