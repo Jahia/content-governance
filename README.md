@@ -7,6 +7,15 @@ This module replaces three: **GEO Readiness**, **Page Quality Audit** and **Cont
 Scan**. It reads the data they left (GEO scans, BotRank connections, compliance glossaries), so a site
 keeps its history when it moves.
 
+The repository holds the module and the modules that extend it. They build together, and they share one
+version and one release.
+
+| Folder | Module | What it adds |
+|---|---|---|
+| `content-governance/` | `content-governance` | The drawer, the dashboards, the checks, and the registries that other modules extend. |
+| `extensions/heading-levels/` | `content-governance-heading-levels` | The rules of the headings, on the server and in axe-core ([README](extensions/heading-levels/README.md)). |
+| `tests/` | none | The Cypress suite, which runs against a Jahia with every module of the repository. |
+
 ## What authors get
 
 A **Content governance** button in the header of jContent and Page Builder opens a drawer on the
@@ -135,6 +144,8 @@ also come in the four languages.
   ([`docs/geo-readiness/architecture.md`](docs/geo-readiness/architecture.md#the-geo-report-writer)).
   Without it the drawer has no AI tab, and the GEO dashboard has no **Report** tab.
 - Optional: a BotRank organisation API key, for AI citations.
+- Optional: the module content-governance-heading-levels of this repository, at the same version, for
+  the rules of the headings. Without it, no rule checks a heading level, an empty heading or the `h1`.
 
 ## Install
 
@@ -146,8 +157,8 @@ also come in the four languages.
    content types this version no longer declares first: it takes them over, and their content
    stays.
 2. **Administration > Server > Modules and Extensions > Modules**, **Upload module from file**:
-   `content-governance-<version>.jar`. Then open **Content Governance** in the list and, under
-   **Usage in sites**, enable it on each site.
+   `content-governance-<version>.jar`, then `content-governance-heading-levels-<version>.jar`. Then
+   open **Content Governance** in the list and, under **Usage in sites**, enable it on each site.
 3. Open **Administration > Sites > (site) > Content governance** to choose the sections and tabs.
 4. For compliance, enabling the module on a site creates **Content Folders > Compliance glossaries**
    with a folder for the site's default language and one example rule. Create a folder of rules for
@@ -352,21 +363,25 @@ Java 17 and Maven 3.8 (`mise.toml`; under Maven 3.9 the Jahia plugin writes a wr
 mvn clean install
 ```
 
-The jar must hold `javascript/apps/remoteEntry.js`. Deploy `target/content-governance-<version>.jar`
-with the module manager or the provisioning API:
+The build runs at the root of the repository, and builds every module. The jar of Content Governance
+must hold `javascript/apps/remoteEntry.js`. Deploy `content-governance/target/content-governance-<version>.jar`
+and `extensions/heading-levels/target/content-governance-heading-levels-<version>.jar` with the module
+manager or the provisioning API:
 
 ```bash
 curl -u root:<password> http://localhost:8080/modules/api/provisioning \
-  -F 'script=[{"installOrUpgradeBundle":"content-governance-<version>.jar","autoStart":true,"uninstallPreviousVersion":true}];type=application/json' \
-  -F file=@target/content-governance-<version>.jar
+  -F 'script=[{"installOrUpgradeBundle":"content-governance-<version>.jar","autoStart":true,"uninstallPreviousVersion":true},{"installOrUpgradeBundle":"content-governance-heading-levels-<version>.jar","autoStart":true,"uninstallPreviousVersion":true}];type=application/json' \
+  -F file=@content-governance/target/content-governance-<version>.jar \
+  -F file=@extensions/heading-levels/target/content-governance-heading-levels-<version>.jar
 ```
 
 `mvn clean install` runs the unit tests: the Java ones and the front-end ones (`yarn test`, Vitest, in
-`src/test/javascript/`); `-DskipTests` skips both. `test-fixtures/` holds a local site and a BotRank stub
-for the GEO checks.
+`content-governance/src/test/javascript/`); `-DskipTests` skips both. `content-governance/test-fixtures/`
+holds a local site and a BotRank stub for the GEO checks.
 
-`yarn lint` (ESLint, `eslint.config.mjs`) checks the front-end code against the rules the SonarQube
-gate of the pull requests fails on; run it before a push. The pull request CI runs it too.
+`yarn lint` (ESLint, `content-governance/eslint.config.mjs`), run in `content-governance/`, checks the
+front-end code against the rules the SonarQube gate of the pull requests fails on; run it before a push.
+The pull request CI runs it too.
 
 The Cypress suite in `tests/` runs against a Jahia with the module deployed: the site settings (who reads
 and who changes them, unknown ids dropped, a site without the module), the compliance scan (the example
@@ -421,7 +436,8 @@ To release:
    section it adds.
 2. Create a prerelease on `main` tagged in Jahia's form, `X_Y_Z` (`1_0_0`), titled
    `content-governance vX.Y.Z`, with the `CHANGELOG.md` section as notes.
-3. `on-release.yml` runs the release. It pushes as the org CI account, which needs write access to
+3. `on-release.yml` runs the release of every module of the repository, at one version. It promotes
+   the staging repository of the root project, `content-governance-root`. It pushes as the org CI account, which needs write access to
    this repository (a repository admin grants it). Without it the release fails at its first push and
    is done by hand (AIStartupKit `jahia-release-and-ci.md`, "Manual release when the release workflow
    cannot run").

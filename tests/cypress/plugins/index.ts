@@ -2,11 +2,11 @@ import env from '@jahia/cypress/dist/plugins/env';
 import {existsSync, readFileSync} from 'node:fs';
 
 /**
- * The axe-core range the module declares: from the module's package.json next to tests/ locally, from
+ * The axe-core range the module declares: from the package.json of content-governance/ locally, from
  * the copy ci.build.sh puts in tests/ for the CI image, which holds tests/ only.
  */
 function declaredAxeCore(): string | undefined {
-    const file = ['../package.json', './module-package.json'].find(path => existsSync(path));
+    const file = ['../content-governance/package.json', './module-package.json'].find(path => existsSync(path));
     return file ? JSON.parse(readFileSync(file, 'utf8')).dependencies?.['axe-core'] : undefined;
 }
 

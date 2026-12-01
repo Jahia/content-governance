@@ -37,6 +37,9 @@ jobs:
         with:
           primary_release_branch: main
           auditci_level: critical
+          # The front-end of the repository is the one of content-governance/. The action reads the
+          # package.json of this folder, with the slash: it joins the two names as they are.
+          module_path: content-governance/
           # The module's `yarn lint` (eslint.config.mjs) holds the rules the SonarQube gate fails
           # on, so they fail here first. tests/ declares no `lint` script, while the action runs
           # `yarn run lint` whenever a package.json is present: its Cypress suite is type-checked
