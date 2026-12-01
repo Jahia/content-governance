@@ -5,7 +5,6 @@ import {useDateFormat, useGovernanceTranslation} from '../common/i18n';
 import {ScoreTab, FailedChecks} from './tabs/ScoreTab';
 import {CrawlerTab} from './tabs/CrawlerTab';
 import {SiteFilesTab} from './tabs/SiteFilesTab';
-import {SchemaTab} from './tabs/SchemaTab';
 import {CitationsTab} from './tabs/CitationsTab';
 import {fetchErrorHint} from './util/fetchError';
 import {pageFindingsOf, publishedReport} from './geoState';
@@ -143,8 +142,9 @@ GeoPageFindings.propTypes = {
 };
 
 /**
- * The view of a GEO subdomain: the score, the crawler access, the site files, the structured data or the
- * citations. A view of the report says to run the check while the page has no report of a published page.
+ * The view of a GEO subdomain: the score, the crawler access, the site files or the citations. A view of the
+ * report says to run the check while the page has no report of a published page. The structured data of
+ * `geo.schema` is a view of the page check (audit/tabs/JsonLdTab.jsx).
  */
 export function GeoSubdomainView({geo, id, path}) {
     const {t} = useGovernanceTranslation('geo');
@@ -174,8 +174,6 @@ export function GeoSubdomainView({geo, id, path}) {
                     <SiteFilesTab report={report}/>
                 </>
             );
-        case 'geo.schema':
-            return <SchemaTab report={report}/>;
         default:
             return null;
     }

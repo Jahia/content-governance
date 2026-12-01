@@ -25,6 +25,19 @@ export const RESULT_OF = {
 /** The key in the results of the recommendations of the rules of the other subdomains. */
 export const OTHER = 'other';
 
+/**
+ * The subdomains whose view reads the results of another subdomain: the view of `geo.schema` shows the JSON-LD
+ * blocks that `seo.tags` reads with the other tags of the page.
+ */
+const READS = {'geo.schema': RESULT_OF.seo};
+
+/**
+ * @param {string} subdomainId the subdomain
+ * @returns {?string} the key in the results that the view of the subdomain reads, or null for a subdomain with no
+ *     view of the page check
+ */
+export const viewResultOf = subdomainId => RESULT_OF[subdomainId] || READS[subdomainId] || null;
+
 /** The keys of the results that hold recommendations, in the order of the views. */
 export const RECOMMENDATION_KEYS = [...Object.values(RESULT_OF), OTHER];
 
@@ -88,7 +101,7 @@ export const notCheckedIn = (results, subdomainId, subdomainOf) => RECOMMENDATIO
  * @param {string} subdomainId the subdomain
  * @returns {?object} the outcome of the step that did not finish for the subdomain, or null
  */
-export const incompleteIn = (results, subdomainId) => results?.incomplete?.[RESULT_OF[subdomainId] || OTHER] || null;
+export const incompleteIn = (results, subdomainId) => results?.incomplete?.[viewResultOf(subdomainId) || OTHER] || null;
 
 /**
  * Whether the page check measured a subdomain: a subdomain with a view of its own needs its results, and any
@@ -98,7 +111,7 @@ export const incompleteIn = (results, subdomainId) => results?.incomplete?.[RESU
  * @param {string} subdomainId the subdomain
  * @returns {boolean} true when the results hold the subdomain
  */
-export const measures = (results, subdomainId) => Boolean(RESULT_OF[subdomainId] ? results?.[RESULT_OF[subdomainId]] : results);
+export const measures = (results, subdomainId) => Boolean(viewResultOf(subdomainId) ? results?.[viewResultOf(subdomainId)] : results);
 
 /**
  * What the section of a subdomain has to review from the page check: how many findings, whether one of them

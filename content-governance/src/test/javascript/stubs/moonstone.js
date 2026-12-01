@@ -27,3 +27,4 @@ export const Information = icon;
 export const Warning = icon;
 export const Report = icon;
 export const HelpOutline = icon;
+export const Copy = icon;

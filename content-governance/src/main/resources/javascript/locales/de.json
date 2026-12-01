@@ -652,22 +652,6 @@
         }
       },
       "schema": {
-        "tab": "Strukturierte Daten",
-        "none": "Für diese Seite wurden keine strukturierten Daten erzeugt.",
-        "headline": "schema.org {{type}}",
-        "complete": "alles Erforderliche hat eine Quelle im Content-Modell",
-        "incomplete": "{{count}} erforderliche Properties haben keine Quelle",
-        "unmappedTitle": "Dieser Content-Typ ist noch nicht zugeordnet",
-        "unmapped": "Nichts gibt an, was ein {{nodeType}} in schema.org-Begriffen ist, daher lassen sich daraus keine strukturierten Daten ableiten.",
-        "unmappedHelp": "Ordnen Sie ihn in der Registerkarte „Strukturierte Daten“ des Dashboards „GEO-Bereitschaft“ zu. Hier wird nichts geraten: Ein Typ ist das, was die Person, die ihn definiert hat, festlegt.",
-        "conflictTitle": "Dies würde der Seite widersprechen",
-        "conflict": "Die erzeugte Property {{property}} lautet „{{generated}}“, während die Seite „{{page}}“ anzeigt. Strukturierte Daten, die dem sichtbaren Inhalt widersprechen, sind schlechter als keine. Korrigieren Sie daher eines von beiden, bevor Sie dies verwenden.",
-        "missingTitle": "Erforderliche Properties haben keine Quelle",
-        "missing": "Das Content-Modell hat nichts, um Folgendes zu füllen: {{properties}}. Diese werden weggelassen statt erfunden, denn ein Wert, der nicht im Inhalt steht, wird von der Seite nicht gestützt.",
-        "copy": "SNIPPET KOPIEREN",
-        "copied": "KOPIERT",
-        "sources": "Woher jeder Wert stammt",
-        "limits": "Aus dem Content-Typ erzeugt, nicht in die Seite geschrieben. Fügen Sie es in das Template für diesen Typ ein, damit jedes Element es erhält, statt in eine einzelne Seite. Die Werte werden aus dem veröffentlichten Inhalt in dieser Sprache gelesen.",
         "panel": {
           "title": "Strukturierte Daten aus dem Content-Modell",
           "intro": "Alle anderen Tools leiten die schema.org-Ausgabe aus den Wörtern auf einer Seite ab. Der Content-Typ gibt bereits an, was der Inhalt ist, daher lässt sie sich direkt ableiten - das ist günstiger und genauer. Ordnen Sie jeden Typ einmal zu, und jedes seiner Elemente kann korrektes JSON-LD ausgeben.",
@@ -1629,6 +1613,21 @@
         "lastRun": "{{date}}",
         "lastRunBy": "{{date}}, von {{user}}",
         "failed": "Die Ausführung ist fehlgeschlagen"
+      },
+      "jsonLd": {
+        "off": "Die Regel Tags der Seite (seo.tags) ist auf dieser Website ausgeschaltet, daher liest die Seitenleiste die JSON-LD-Blöcke der Seite nicht.",
+        "rerun": "Dieses Audit wurde gespeichert, bevor die Seitenleiste die JSON-LD-Blöcke las. Führen Sie die Prüfung erneut aus, um sie zu sehen.",
+        "noneTitle": "Kein JSON-LD-Block",
+        "none": "Die Seite gibt keinen Block <script type=\"application/ld+json\"> aus.",
+        "invalidTitle": "Nicht lesbarer Block",
+        "noType": "Block ohne @type",
+        "parseError": "Der Block ist in Zeile {{line}}, Spalte {{column}} nicht lesbar: {{message}}. Suchmaschinen ignorieren ihn.",
+        "empty": "Der Block ist leer. Suchmaschinen ignorieren ihn.",
+        "missing": "Dem Block fehlen Eigenschaften, die Suchmaschinen für ein Rich Result seines Typs verlangen. Fügen Sie aus jeder Zeile eine Eigenschaft hinzu:",
+        "copy": "Kopieren",
+        "copied": "Kopiert",
+        "cut": "Der Block hat mehr als 10.000 Zeichen: Die Seitenleiste zeigt nur seinen Anfang.",
+        "more": "Die Seitenleiste zeigt {{shown}} der {{count}} JSON-LD-Blöcke der Seite."
       }
     },
     "compliance": {

@@ -432,3 +432,44 @@
     margin: 0;
     padding: 0 12px 8px;
 }
+
+/* A JSON-LD block of the page, readable and selectable, inside its card */
+.jsonLd {
+    max-height: 320px;
+    overflow: auto;
+    margin: 0 12px 10px;
+    padding: 8px 10px;
+    border-radius: 4px;
+    background: #f4f6f8;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    line-height: 1.5;
+    white-space: pre;
+    user-select: text;
+}
+
+.jsonLdLine {
+    display: block;
+}
+
+/* The line where a block stops parsing */
+.jsonLdErrorLine {
+    background: #fdf4f5;
+    box-shadow: inset 3px 0 0 #b3122a;
+}
+
+.jsonLdNumber {
+    display: inline-block;
+    min-width: 2.5em;
+    margin-right: 8px;
+    color: #6b7a86;
+    text-align: right;
+    user-select: none;
+}
+
+/* The required properties that a block lacks */
+.jsonLdMissing {
+    margin: 0 12px 8px;
+    padding-left: 18px;
+    font-size: 12px;
+}
