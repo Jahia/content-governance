@@ -214,8 +214,7 @@ public class HtmlCheck {
     public List<Finding> findings(ContentRules rules, String path, String language, Document html, Set<String> ruleIds) {
         // The thresholds of a whole page measure the SEO facts only: no readability is measured for these rules
         CheckInput input = withSeo(CheckInput.page(path, language, html.outerHtml())
-                .withFact(HtmlRuleChecks.DOCUMENT, html)
-                .withFact(HtmlRuleChecks.HTML_SCOPE, Scope.PAGE), html);
+                .withFact(HtmlRuleChecks.DOCUMENT, html), html);
         return checks.runRules(rules, input, ruleIds).stream().map(CheckRegistry.Checked::finding).toList();
     }
 
@@ -230,9 +229,9 @@ public class HtmlCheck {
      * @param scope    what the HTML holds
      */
     public static CheckInput input(String path, String language, Document html, Scope scope) {
-        CheckInput input = ReadabilityChecks.withReadability(CheckInput.page(path, language, html.outerHtml())
-                .withFact(HtmlRuleChecks.DOCUMENT, html)
-                .withFact(HtmlRuleChecks.HTML_SCOPE, scope), html, language);
+        CheckInput page = CheckInput.page(path, language, html.outerHtml()).withFact(HtmlRuleChecks.DOCUMENT, html);
+        CheckInput input = ReadabilityChecks.withReadability(
+                scope == Scope.ITEM ? page.withFact(CheckInput.RENDERED_ITEM, true) : page, html, language);
         return scope == Scope.PAGE ? withSeo(input, html) : input;
     }
 

@@ -35,7 +35,7 @@ class HtmlRuleChecksTest {
         ContentRule language = ContentRules.base().get("html.pageLanguageMissing");
         CheckInput item = CheckInput.page("/sites/digitall/home/main/intro", "en", "<p>intro</p>")
                 .withFact(HtmlRuleChecks.DOCUMENT, Jsoup.parse("<p>intro</p>"))
-                .withFact(HtmlRuleChecks.HTML_SCOPE, Scope.ITEM);
+                .withFact(CheckInput.RENDERED_ITEM, true);
 
         assertThat(new HtmlRuleChecks.Check(HtmlRule.PAGE_LANGUAGE_MISSING).check(item, language)).isEmpty();
         assertThat(new HtmlRuleChecks.Check(HtmlRule.PAGE_LANGUAGE_MISSING)

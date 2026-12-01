@@ -65,7 +65,7 @@ describe('tabOf', () => {
 
     it('puts every rule of the HTML check in the Accessibility tab', () => {
         expect(tabOf(BASE_RULES.get('html.imageAltMissing'))).toBe('accessibility');
-        expect(tabOf(BASE_RULES.get('html.headingLevelSkipped'))).toBe('accessibility');
+        expect(tabOf(BASE_RULES.get('html.frameTitleMissing'))).toBe('accessibility');
         expect(tabOf(BASE_RULES.get('html.linkTextVague'))).toBe('accessibility');
     });
 

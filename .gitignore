@@ -1,6 +1,7 @@
 node_modules/
 target/
-src/main/resources/javascript/apps/
+# The build of the front-end of the core. tests/jahia-module keeps its JavaScript sources in the same folder.
+content-governance/src/main/resources/javascript/apps/
 .DS_Store
 *.iml
 .idea/

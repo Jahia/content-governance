@@ -48,10 +48,6 @@ report 50 findings or fewer on one page.
 | `html.pageLanguageMissing` | page | 3.1.1 | The `html` element has no `lang` attribute. |
 | `html.pageLanguageMismatch` | page | 3.1.1 | The `lang` attribute names another language than the content. |
 | `html.imageAltMissing` | item | 1.1.1 | An image has no `alt` attribute. |
-| `html.headingLevelSkipped` | item | 1.3.1 | A heading is more than one level below the heading before it. |
-| `html.headingEmpty` | item | 2.4.6 | A heading has no text and no image with a text alternative. |
-| `html.headingH1Missing` | page | 1.3.1 | The page has headings, and none of them is an `h1`. |
-| `html.headingH1Multiple` | page | 1.3.1 | The page has more than one `h1`. |
 | `html.linkNameMissing` | item | 2.4.4 | A link has no text, no label and no image with a text alternative. |
 | `html.linkTextVague` | item | 2.4.4 | The text of a link says nothing about its target, such as "click here". |
 | `html.buttonNameMissing` | item | 4.1.2 | A button has no text, no label and no title. |
@@ -60,9 +56,12 @@ report 50 findings or fewer on one page.
 | `html.tableHeaderMissing` | item | 1.3.1 | A data table has more than one row and no header cell. |
 | `html.duplicateId` | page | none | Two elements of the page have the same `id`. |
 
-The rule `html.linkTextVague` knows the vague texts in English, French and German. The rule
-`html.headingLevelSkipped` compares the headings inside the HTML only. On a content item, the first
-heading of the item is not compared with the headings of the page.
+The rule `html.linkTextVague` knows the vague texts in English, French and German.
+
+The module content-governance-heading-levels adds four rules of the headings to the same check:
+`html.headingLevelSkipped`, `html.headingEmpty`, `html.headingH1Missing` and `html.headingH1Multiple`.
+Its [README](../../extensions/heading-levels/README.md) lists them. Without that module, the check
+reads no heading.
 
 The browser keeps the checks that need a rendering engine: colour contrast, keyboard focus, web
 vitals and eco-design.

@@ -35,14 +35,14 @@
     </pluginRepositories>
 
     <dependencies>
-        <!-- The jar that the build of the root left in ../../target. A version from a repository would be the
+        <!-- The jar that the build of the root left in ../../content-governance/target. A version from a repository would be the
              snapshot of main: the CI builds this module with -U, which prefers the snapshot that Nexus holds. -->
         <dependency>
             <groupId>org.jahia.community</groupId>
             <artifactId>content-governance</artifactId>
             <version>1.12.0-SNAPSHOT</version>
             <scope>system</scope>
-            <systemPath>${project.basedir}/../../target/content-governance-1.12.0-SNAPSHOT.jar</systemPath>
+            <systemPath>${project.basedir}/../../content-governance/target/content-governance-1.12.0-SNAPSHOT.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>org.osgi</groupId>

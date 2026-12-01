@@ -53,7 +53,14 @@ every tab shows, which findings are yours to fix and which belong to a developer
 Agents read [`../.agents/README.md`](../.agents/README.md) first: invariants, the legacy storage
 kept on purpose, traps already hit once, known leftovers.
 
+The paths of source files in these pages, such as `src/javascript/drawer/`, are in the folder
+`content-governance/` of the repository, unless a page names another folder.
+
 ## If you build a module that adds to Content Governance
+
+- **[`../extensions/heading-levels/README.md`](../extensions/heading-levels/README.md)**: the rules of
+  the headings, a module of this repository that ships rules and registers checks as another module
+  does.
 
 - **[`drawer-entries.md`](drawer-entries.md)**: how another module adds a panel to the drawer, a
   tab to the governance panel or an action on a finding, how it opens a panel with `openPanel`, and

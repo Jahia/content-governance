@@ -8,17 +8,14 @@ package org.jahia.community.contentgovernance.html.rules;
  * criterion it checks ({@code none} when no criterion applies) and its scope.
  *
  * <p>Each id is the id of a rule of the catalog, which a module ships in {@code content-rules}, and the id
- * of the check that applies it. {@code docs/page-quality/html-rules.md} lists them for a reader.</p>
+ * of the check that applies it. {@code docs/page-quality/html-rules.md} lists them for a reader. The rules of
+ * the headings belong to the module content-governance-heading-levels.</p>
  */
 public enum HtmlRule {
 
     PAGE_LANGUAGE_MISSING("html.pageLanguageMissing", "3.1.1", Scope.PAGE),
     PAGE_LANGUAGE_MISMATCH("html.pageLanguageMismatch", "3.1.1", Scope.PAGE),
     IMAGE_ALT_MISSING("html.imageAltMissing", "1.1.1", Scope.ITEM),
-    HEADING_LEVEL_SKIPPED("html.headingLevelSkipped", Wcag.INFO_AND_RELATIONSHIPS, Scope.ITEM),
-    HEADING_EMPTY("html.headingEmpty", "2.4.6", Scope.ITEM),
-    HEADING_H1_MISSING("html.headingH1Missing", Wcag.INFO_AND_RELATIONSHIPS, Scope.PAGE),
-    HEADING_H1_MULTIPLE("html.headingH1Multiple", Wcag.INFO_AND_RELATIONSHIPS, Scope.PAGE),
     LINK_NAME_MISSING("html.linkNameMissing", "2.4.4", Scope.ITEM),
     LINK_TEXT_VAGUE("html.linkTextVague", "2.4.4", Scope.ITEM),
     BUTTON_NAME_MISSING("html.buttonNameMissing", "4.1.2", Scope.ITEM),

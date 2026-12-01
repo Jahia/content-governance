@@ -16,13 +16,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ShippedRulesTest {
 
     @Test
-    @DisplayName("the module ships 62 rules, four of them measures, and one rule per check of axe-core, and each names its evaluator, the check type CODE and one declared subdomain")
+    @DisplayName("the module ships 58 rules, four of them measures, and one rule per check of axe-core but the four checks of the headings, and each names its evaluator, the check type CODE and one declared subdomain")
     void ownRules_load() {
         ShippedRules.Shipment own = ShippedRules.own();
 
         assertThat(own.complete()).isTrue();
-        assertThat(own.rules().keySet().stream().filter(id -> !id.startsWith("axe."))).hasSize(62);
-        assertThat(own.rules().keySet().stream().filter(id -> id.startsWith("axe."))).hasSize(96);
+        assertThat(own.rules().keySet().stream().filter(id -> !id.startsWith("axe."))).hasSize(58);
+        assertThat(own.rules().keySet().stream().filter(id -> id.startsWith("axe."))).hasSize(92);
         assertThat(own.rules().values()).allSatisfy(rule -> {
             assertThat(rule.values()).containsKey(RuleValues.EVALUATOR).containsEntry(RuleValues.CHECK_TYPE, "CODE");
             assertThat(rule.values().get(RuleValues.SUBDOMAIN)).as(rule.id()).isInstanceOf(String.class);
@@ -35,9 +35,12 @@ class ShippedRulesTest {
                 .allSatisfy(rule -> assertThat(rule.values()).containsKeys(RuleValues.TITLE, RuleValues.LABEL, RuleValues.TRANSLATIONS));
         // axe-core, the web vitals and eco-design run in the browser, each eco-design measure under its own evaluator
         assertThat(own.rules().values().stream().filter(rule -> rule.id().startsWith("axe.") || rule.id().startsWith("ecodesign.")))
-                .hasSize(108).allSatisfy(rule -> assertThat(RuleValues.toRule(rule.values()).inBrowser()).as(rule.id()).isTrue());
+                .hasSize(104).allSatisfy(rule -> assertThat(RuleValues.toRule(rule.values()).inBrowser()).as(rule.id()).isTrue());
         assertThat(own.rules().get("ecodesign.pageWeight").values()).containsEntry(RuleValues.EVALUATOR, "ecodesign.pageWeight");
-        assertThat(own.rules().values().stream().filter(rule -> RuleValues.toRule(rule.values()).inBrowser())).hasSize(108);
+        assertThat(own.rules().values().stream().filter(rule -> RuleValues.toRule(rule.values()).inBrowser())).hasSize(104);
+        // The rules of the headings, on the server and in axe-core, are the rules of content-governance-heading-levels
+        assertThat(own.rules().keySet()).noneMatch(id -> id.startsWith("html.heading"))
+                .doesNotContain("axe.heading-order", "axe.empty-heading", "axe.page-has-heading-one", "axe.p-as-heading");
         ContentRule title = RuleValues.toRule(own.rules().get("seo.title").values());
         assertThat(title.evaluator()).isEqualTo(ContentRule.THRESHOLD);
         assertThat(title.subdomain()).isEqualTo("seo");
@@ -48,7 +51,7 @@ class ShippedRulesTest {
     }
 
     @Test
-    @DisplayName("the subdomain geo.score lists the page rules and the geo rules that GeoScore counts, and each is a shipped rule")
+    @DisplayName("the subdomain geo.score lists the page rules and the geo rules that GeoScore counts, and each is a rule of this module but the two rules of the H1")
     void geoScoreCounts_areShippedRules() {
         ShippedRules.Shipment own = ShippedRules.own();
 
@@ -58,7 +61,9 @@ class ShippedRulesTest {
                 .contains("geo.fetched", "geo.reachable", "geo.robotsPresent", "geo.namedInRobots", "geo.policyMatchesReality",
                         "geo.guestReadable", "geo.sameContentForCrawlers", "geo.noClientRedirect", "geo.contentInInitialHtml",
                         "geo.headingOutline", "geo.dateModified", "geo.llmsPresent");
-        assertThat(own.rules()).containsKeys(counts.toArray(String[]::new));
+        assertThat(counts.stream().filter(id -> !own.rules().containsKey(id)))
+                .as("the rules of the H1, which content-governance-heading-levels ships")
+                .containsExactlyInAnyOrder("html.headingH1Missing", "html.headingH1Multiple");
     }
 
     @Test
@@ -204,7 +209,7 @@ class ShippedRulesTest {
     void experimentalAxeRules_shipOff() {
         ContentRules base = ContentRules.base();
         for (String id : List.of("axe.css-orientation-lock", "axe.focus-order-semantics", "axe.hidden-content",
-                "axe.p-as-heading", "axe.table-fake-caption", "axe.td-has-header")) {
+                "axe.table-fake-caption", "axe.td-has-header")) {
             assertThat(base.get(id).enabled()).as(id).isFalse();
             assertThat(base.changed(id, true, null, null, null).get(id).enabled()).as(id).isTrue();
         }

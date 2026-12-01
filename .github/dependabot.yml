@@ -4,7 +4,7 @@ updates:
   # dependencies current. New axe rules are picked up automatically: the audit runs by WCAG tag,
   # not by a list of rules.
   - package-ecosystem: "npm"
-    directory: "/"
+    directory: "/content-governance"
     schedule:
       interval: "weekly"
     # Dependabot uses this as the PR title, which the shared "Lint PR Title" check requires to

@@ -26,8 +26,6 @@ public class HtmlRuleChecks {
 
     /** The fact of the parsed HTML, a jsoup {@link Document}. Without it, a check parses the text of the input. */
     public static final String DOCUMENT = "content-governance:document";
-    /** The fact of what the HTML holds, a {@link Scope}. Without it, the HTML is a whole page. */
-    public static final String HTML_SCOPE = "content-governance:htmlScope";
     private static final String SHARED = "content-governance:htmlFindings";
 
     private final CheckServices services = new CheckServices();
@@ -76,7 +74,7 @@ public class HtmlRuleChecks {
     static Found found(CheckInput input) {
         String text = input.text() == null ? "" : input.text();
         Document html = input.fact(DOCUMENT) instanceof Document document ? document : Jsoup.parse(text);
-        Scope scope = input.fact(HTML_SCOPE) instanceof Scope rendered ? rendered : Scope.PAGE;
+        Scope scope = input.renderedItem() ? Scope.ITEM : Scope.PAGE;
         return new Found(HtmlRules.check(html, scope, input.language()));
     }
 }

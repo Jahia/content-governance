@@ -11,6 +11,12 @@ Merged on 2026-10-29 from three modules, whose history stays in their own reposi
 
 ## Layout
 
+The repository is a Maven reactor: the root `pom.xml` (`content-governance-root`) builds the module in
+`content-governance/` and each module in `extensions/`, at one version, with one release. The paths
+below are in `content-governance/`. `extensions/heading-levels/` is the module
+content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github/`, `.chachalog/` and
+`mise.toml` stay at the root.
+
 | Path | What |
 |---|---|
 | `src/javascript/drawer/` | The header action, one button per panel, and the one drawer: `GovernanceDrawer` hosts the panels under their header, each panel mounted on first visit, and the header buttons switch between the panels; `GovernancePanel` holds the section bar, the main tab bar of the drawer, with the domains of the layout of the site (`layout.js`) and the tabs of other modules, and runs the three checks once for the drawer; `DomainTab` shows the sections of a domain, `subdomains.js` names the check of each view, and `sections.js` counts the sections and places each finding in the subdomain of its rule; `useDock.js` docks the drawer beside the page under jContent's header; `drawerApi.js` gives other modules `openPanel`; `entries.js` and `FindingActions.jsx` read the panels, tabs, finding actions and checks of the browser other modules add (`docs/drawer-entries.md`) |
@@ -33,6 +39,18 @@ Merged on 2026-10-29 from three modules, whose history stays in their own reposi
 
 ## Invariants
 
+- **The rules of the headings belong to content-governance-heading-levels** (2026-12-01): the four
+  `html.heading*` rules of the server and the four axe-core rules of the headings (`axe.heading-order`,
+  `axe.empty-heading`, `axe.page-has-heading-one`, `axe.p-as-heading`) ship in
+  `extensions/heading-levels/src/main/resources/content-rules`. When axe-core adds a rule of the headings,
+  its file goes there, never in `content-governance/`; `ShippedRulesTest` fails when the core ships one.
+  Code of the core that reads a rule that another module ships checks `ContentRules.has` first, because
+  `get` throws on an absent rule (`GeoScore`). The seeder gives a node to the module that ships it now
+  (`TreeSeeder.takeOver`), so the core never retires a rule that the extension ships.
+- **An extension reads the core through `check.spi` only** (1.3.0): never a class of another package of
+  the core, and never the facts whose value is a class of the core, such as the parsed jsoup document. A
+  fact or a value that an extension needs goes into the SPI with a minor version, such as
+  `CheckInput.RENDERED_ITEM` and `Finding.WCAG`.
 - **Every language handed to the browser's formatters goes through `common/locale.js`** (`toLocaleTag`,
   `languageDisplayName`): jContent gives the Jahia form (`zh_CN`), `Intl` and `toLocaleString` take
   `zh-CN` and throw `RangeError` on the other; the drawer stopped on a `zh_CN` page before 1.9.1.
@@ -178,10 +196,11 @@ overwrites it. A server administrator creates the BotRank files, and the module 
 
 ## Verify
 
-- `mvn clean install` runs 492+ Java unit tests (GEO, compliance, settings, editorial frame) and the
+- `mvn clean install` at the root runs the Java unit tests of each module, 843+ in content-governance
+  (GEO, compliance, settings, editorial frame) and 10+ in extensions/heading-levels, and the
   front-end unit tests (`yarn test`: Vitest, `src/test/javascript/`: readability, findings, locales,
   the CSRF fetch; `@apollo/client`, a host library, is a stub in `stubs/`).
-- **`yarn lint` before every push** (ESLint, `eslint.config.mjs`, about 3 s): the rules the SonarQube
+- **`yarn lint` in `content-governance/` before every push** (ESLint, `eslint.config.mjs`, about 3 s): the rules the SonarQube
   gate of the pull requests fails on (nested ternaries and template literals, `replaceAll`, `globalThis`,
   array index keys, `propTypes`, roles and handlers on non-interactive elements, cognitive complexity
   15, slow or redundant regular expressions), each with its Sonar key. The gate accepts no new issue, and it failed four pull requests

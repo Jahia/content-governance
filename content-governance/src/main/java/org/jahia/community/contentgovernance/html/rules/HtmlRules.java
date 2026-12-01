@@ -5,7 +5,6 @@ package org.jahia.community.contentgovernance.html.rules;
 
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
-import org.jsoup.select.Elements;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -57,7 +56,6 @@ public final class HtmlRules {
         for (Element image : html.select("img:not([alt])")) {
             findings.add(HtmlRule.IMAGE_ALT_MISSING, image);
         }
-        checkHeadings(html, findings);
         checkLinks(html, findings);
         checkButtons(html, findings);
         checkFields(html, findings);
@@ -117,30 +115,6 @@ public final class HtmlRules {
         } else if (expectedLanguage != null && expectedLanguage.length() >= 2 && !lang.toLowerCase(Locale.ROOT)
                 .startsWith(expectedLanguage.toLowerCase(Locale.ROOT).substring(0, 2))) {
             findings.add(HtmlRule.PAGE_LANGUAGE_MISMATCH, root);
-        }
-    }
-
-    private static void checkHeadings(Document html, Findings findings) {
-        Elements headings = html.select("h1, h2, h3, h4, h5, h6");
-        int h1 = 0;
-        int previous = 0;
-        for (Element heading : headings) {
-            int level = heading.tagName().charAt(1) - '0';
-            if (level == 1) {
-                h1++;
-            }
-            if (previous > 0 && level > previous + 1) {
-                findings.add(HtmlRule.HEADING_LEVEL_SKIPPED, heading);
-            }
-            if (heading.text().isBlank() && heading.select("img[alt]").isEmpty()) {
-                findings.add(HtmlRule.HEADING_EMPTY, heading);
-            }
-            previous = level;
-        }
-        if (h1 == 0 && !headings.isEmpty()) {
-            findings.add(HtmlRule.HEADING_H1_MISSING, headings.first());
-        } else if (h1 > 1) {
-            findings.add(HtmlRule.HEADING_H1_MULTIPLE, html.select("h1").get(1));
         }
     }
 

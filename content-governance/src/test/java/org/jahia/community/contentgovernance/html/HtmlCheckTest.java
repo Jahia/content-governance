@@ -54,7 +54,7 @@ class HtmlCheckTest {
         assertThat(input.getValue().siteKey()).isEqualTo("digitall");
         assertThat(input.getValue().language()).isEqualTo("fr");
         assertThat(input.getValue().fact(HtmlRuleChecks.DOCUMENT)).isSameAs(html);
-        assertThat(input.getValue().fact(HtmlRuleChecks.HTML_SCOPE)).isEqualTo(Scope.ITEM);
+        assertThat(input.getValue().renderedItem()).isTrue();
         assertThat(input.getValue().fact(ReadabilityChecks.LONG_SENTENCE_WORDS))
                 .as("the maximum of readability.longSentences, which the statistics count against").isEqualTo(25);
     }

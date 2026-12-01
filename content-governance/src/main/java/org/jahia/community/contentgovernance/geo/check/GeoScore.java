@@ -95,8 +95,14 @@ public final class GeoScore {
             return rules.get(ruleId);
         }
 
-        /** `value` is the observed fact the UI shows next to the verdict. Never a sentence: the UI translates. */
+        /**
+         * `value` is the observed fact the UI shows next to the verdict. Never a sentence: the UI translates. A rule
+         * that another module ships, such as a rule of the headings, is absent when that module never started.
+         */
         void add(String id, String group, String ruleId, boolean passed, Object value) {
+            if (!rules.has(ruleId)) {
+                return;
+            }
             ContentRule rule = rules.get(ruleId);
             if (!rule.enabled()) {
                 return;

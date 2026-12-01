@@ -1,6 +1,8 @@
 package org.jahia.community.contentgovernance.geo.check;
 
+import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.ContentRules;
+import org.jahia.community.contentgovernance.rules.RuleValues;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.DisplayName;
@@ -8,6 +10,8 @@ import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -29,7 +33,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class GeoScoreTest {
 
-    private static final ContentRules RULES = ContentRules.base();
+    /** The rules of this module, and the two rules of the H1 that the module content-governance-heading-levels ships. */
+    private static final ContentRules RULES = ContentRules.base()
+            .with(headingRule("html.headingH1Missing")).with(headingRule("html.headingH1Multiple"));
 
     /** The eighteen check ids, in the order compute emits them. */
     private static final String[] ALL_CHECKS = {
@@ -40,6 +46,11 @@ class GeoScoreTest {
     };
 
     // ---------------------------------------------------------------- helpers
+
+    private static ContentRule headingRule(String id) {
+        return RuleValues.toRule(Map.of(RuleValues.RULE_ID, id, RuleValues.EVALUATOR, id,
+                RuleValues.SUBDOMAIN, "accessibility", RuleValues.SEVERITY, "moderate"));
+    }
 
     /** A report with nothing in it: every optional read falls back. */
     private static JSONObject emptyReport() {
@@ -379,6 +390,15 @@ class GeoScoreTest {
 
             assertThat(passed(score, "singleH1")).isEqualTo(expected);
             assertThat(check(score, "singleH1").getString("rule")).isEqualTo(rule);
+        }
+
+        @Test
+        @DisplayName("without the module of the headings, the score leaves singleH1 out and gives the other checks")
+        void withoutTheRulesOfTheHeadings_leavesSingleH1Out() {
+            JSONObject score = GeoScore.compute(checked(new JSONObject().put("h1Count", 2), ""), ContentRules.base());
+
+            assertThat(score.getJSONArray("checks").toList()).isNotEmpty()
+                    .noneMatch(c -> "singleH1".equals(((Map<?, ?>) c).get("id")));
         }
 
         @ParameterizedTest(name = "page findings {0} -> metaDescription {1}, canonical {2}")

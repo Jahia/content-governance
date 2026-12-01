@@ -38,7 +38,7 @@ class HtmlRulesTest {
                 + "<iframe src='m'></iframe><table><tr><td>a</td><td>b</td></tr><tr><td>c</td><td>d</td></tr></table>"
                 + "<p id='dup'>x</p><p id='dup'>y</p></body></html>";
         List<String> found = rules(html, Scope.PAGE, "en");
-        for (String rule : List.of("html.pageLanguageMissing", "html.headingH1Multiple", "html.headingLevelSkipped", "html.imageAltMissing", "html.linkNameMissing",
+        for (String rule : List.of("html.pageLanguageMissing", "html.imageAltMissing", "html.linkNameMissing",
                 "html.linkTextVague", "html.formLabelMissing", "html.buttonNameMissing", "html.frameTitleMissing",
                 "html.tableHeaderMissing", "html.duplicateId")) {
             assertTrue(found.contains(rule), rule + " in " + found);
@@ -86,17 +86,17 @@ class HtmlRulesTest {
 
     @Test
     void checksAnItemWithTheRulesOfOneItemOnly() {
-        // An item has no language, title, description or main heading of its own, and a skipped
-        // level inside it is still a defect.
+        // An item has no language, title or description of its own, and an image without a text
+        // alternative inside it is still a defect. The headings belong to content-governance-heading-levels.
         String item = "<div><h2>News</h2><h4>Detail</h4><img src='a.png'><p id='a'>x</p><p id='a'>y</p></div>";
-        assertEquals(List.of("html.imageAltMissing", "html.headingLevelSkipped"), rules(item, Scope.ITEM, "en"));
+        assertEquals(List.of("html.imageAltMissing"), rules(item, Scope.ITEM, "en"));
     }
 
     @Test
     void namesTheScopeOfEachRule() {
         assertTrue(HtmlRule.IMAGE_ALT_MISSING.runsOn(Scope.ITEM));
-        assertTrue(HtmlRule.HEADING_H1_MISSING.runsOn(Scope.PAGE));
-        assertFalse(HtmlRule.HEADING_H1_MISSING.runsOn(Scope.ITEM));
+        assertTrue(HtmlRule.DUPLICATE_ID.runsOn(Scope.PAGE));
+        assertFalse(HtmlRule.DUPLICATE_ID.runsOn(Scope.ITEM));
         assertEquals("1.1.1", HtmlRule.IMAGE_ALT_MISSING.wcag());
     }
 

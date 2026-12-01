@@ -114,7 +114,7 @@ A page that no agent got fails these checks, except `imageAlt`: it has no image 
 
 **Important.** Zero or several leave the subject of the page ambiguous to anything parsing it.
 
-*Fails when:* The page has headings and no H1, or more than one H1. Rule `html.headingH1Missing` for none, and `html.headingH1Multiple` for more than one. A page with no heading at all passes this check, and fails `headingOutline`.
+*Fails when:* The page has headings and no H1, or more than one H1. Rule `html.headingH1Missing` for none, and `html.headingH1Multiple` for more than one. A page with no heading at all passes this check, and fails `headingOutline`. The module content-governance-heading-levels ships both rules: without it, the score has no `singleH1` check.
 
 *Shown in the interface as:* “Zero or several H1 headings leave the main subject of the page ambiguous.”
 

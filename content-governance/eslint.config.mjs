@@ -15,9 +15,7 @@ export default [
             'src/main/resources/javascript/apps/**',
             'target/**',
             'node/**',
-            'node_modules/**',
-            // The Cypress suite has its own package and is type-checked with tsc
-            'tests/**'
+            'node_modules/**'
         ]
     },
     {

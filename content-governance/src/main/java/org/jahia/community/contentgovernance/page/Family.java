@@ -83,7 +83,7 @@ final class Family {
 
     /** True when the HTML is a whole page, and not one content item. Without the fact, a whole page. */
     static boolean wholePage(CheckInput input) {
-        return input.fact(HtmlRuleChecks.HTML_SCOPE) != org.jahia.community.contentgovernance.html.rules.Scope.ITEM;
+        return !input.renderedItem();
     }
 
     /** The opening tag of an element, without its content, cut at 160 characters. */

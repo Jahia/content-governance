@@ -361,6 +361,15 @@ public final class ContentRules {
     }
 
     /**
+     * @param id the id of a rule
+     * @return true when the site or a module has the rule. Example: false for {@code html.headingH1Missing} when
+     * the module that ships it, content-governance-heading-levels, never started on this server
+     */
+    public boolean has(String id) {
+        return rules.containsKey(id);
+    }
+
+    /**
      * The switch of a rule itself, whatever its subdomain: what the screen of the layout shows. On a site, the layout
      * switches it, else its default does: the rule is on and its sites include the site. In the system site, it is
      * the default switch of the rule. Example: {@code digitall} switches off the subdomain {@code seo}; the rule

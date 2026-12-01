@@ -68,10 +68,12 @@ jobs:
           mvn_settings_filepath: '.github/maven.settings.xml'
           force_signature: true
 
+      # The action promotes the staging repository whose description names <module_id>:<version>. The
+      # release deploys the whole reactor, whose root is content-governance-root, in one staging repository.
       - uses: jahia/jahia-modules-action/release-publication@v2
         name: Publish Module
         with:
-          module_id: content-governance
+          module_id: content-governance-root
           release_version: ${{ github.event.release.tag_name }}
           nexus_username: ${{ secrets.NEXUS_USERNAME }}
           nexus_password: ${{ secrets.NEXUS_PASSWORD }}

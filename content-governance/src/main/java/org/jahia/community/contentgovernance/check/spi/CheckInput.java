@@ -25,6 +25,13 @@ import java.util.function.Supplier;
  */
 public final class CheckInput {
 
+    /**
+     * The fact of an input of the scope {@link Scope#PAGE} whose HTML is one content item rendered with its own
+     * view, and not a whole page: {@code true}. A rule of the whole page, such as one main heading, does not run
+     * on it. Without the fact, the HTML is a whole page.
+     */
+    public static final String RENDERED_ITEM = "content-governance:renderedItem";
+
     private static final String SITES = "/sites/";
 
     private final Scope scope;
@@ -125,6 +132,13 @@ public final class CheckInput {
      */
     public String text() {
         return text;
+    }
+
+    /**
+     * @return true when the HTML is one content item and not a whole page: the fact {@value #RENDERED_ITEM}
+     */
+    public boolean renderedItem() {
+        return Boolean.TRUE.equals(facts.get(RENDERED_ITEM));
     }
 
     /**

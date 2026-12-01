@@ -513,7 +513,8 @@ public CheckResult result(CheckInput input, Rule rule) {
 The module ships the rule of the check with the header `Jahia-Content-Rules`, as the section
 [How a module ships rules](#how-a-module-ships-rules) shows, with `evaluator: acme.erpPrice` and
 `checkType: CODE`. The test
-module of this repository, `tests/jahia-module`, does both, with no change to content-governance.
+module of this repository, `tests/jahia-module`, does both, with no change to content-governance. So does
+the module `extensions/heading-levels`, which ships the rules of the headings.
 
 A check states the scopes in which it runs:
 
@@ -541,6 +542,18 @@ A finding on a value can also carry values, which the Compliance section and `fr
 
 Example: `{start: 4, end: 14, term: "click here", replacement: "select"}` in "Now click here to buy".
 With no `start`, the Compliance section marks the first place of the text of the finding.
+
+A finding on a page can carry two values that the tool `audit.accessibility` reports beside it, since
+`check.spi` 1.3:
+
+| Value | What it holds |
+|---|---|
+| `wcag` | The WCAG 2.2 success criterion that the finding breaks, such as `1.3.1`. |
+| `scope` | What the rule reads: `item` for an element and its content, `page` for the whole page. |
+
+The HTML of an input of the scope `PAGE` is a whole page, or one content item rendered with its own view.
+`CheckInput.renderedItem()` is true for a content item, which the fact `content-governance:renderedItem`
+holds. A rule of the whole page, such as one `h1`, gives no finding on a content item.
 
 A check whose rules act on each other implements `RuleSetCheck` instead of `ContentCheck`. A run
 then calls it once per input, with all its rules, and gives each finding to the rule that it names.

@@ -38,6 +38,16 @@ public record Finding(String ruleId, String severity, String text, String contex
     public static final String TERM = "term";
     /** The value that holds what to write instead, such as "select". */
     public static final String REPLACEMENT = "replacement";
+    /**
+     * The value that holds the WCAG 2.2 success criterion that the finding breaks, such as {@code 1.3.1}. The tool
+     * {@code audit.accessibility} reports it beside the finding.
+     */
+    public static final String WCAG = "wcag";
+    /**
+     * The value that holds what the rule of the finding reads: {@code item} for an element and its content,
+     * {@code page} for the whole page. The tool {@code audit.accessibility} reports it beside the finding.
+     */
+    public static final String SCOPE = "scope";
 
     public Finding {
         text = text == null ? "" : text;

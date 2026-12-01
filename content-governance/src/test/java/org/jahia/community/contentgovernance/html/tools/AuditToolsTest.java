@@ -73,7 +73,8 @@ class AuditToolsTest {
         JsonNode report = AccessibilityAuditTool.report(rendered, request, "default", List.of(
                 new Finding("html.imageAltMissing", "critical", "<img src=\"a.png\">", null),
                 new Finding("html.imageAltMissing", "critical", "<img src=\"b.png\">", null),
-                new Finding("html.headingH1Missing", "moderate", "<h2>", null),
+                new Finding("html.headingH1Missing", "moderate", "<h2>", null, null,
+                        Map.of(Finding.WCAG, "1.3.1", Finding.SCOPE, "page")),
                 new Finding("acme.erpPrice", "serious", "12.50 EUR", null)));
 
         assertEquals("page", report.path("scope").asText());
@@ -83,6 +84,10 @@ class AuditToolsTest {
                         "element", "<img src=\"a.png\">"),
                 MAPPER.convertValue(first, Map.class));
         assertEquals(2, report.path("countByRule").path("html.imageAltMissing").asInt());
+        assertEquals(Map.of("rule", "html.headingH1Missing", "severity", "moderate", "wcag", "1.3.1", "scope", "page",
+                        "element", "<h2>"),
+                MAPPER.convertValue(report.path("findings").get(2), Map.class),
+                "a check of another module gives the criterion and the scope in the values of its finding");
         assertEquals(Map.of("rule", "acme.erpPrice", "severity", "serious", "element", "12.50 EUR"),
                 MAPPER.convertValue(report.path("findings").get(3), Map.class), "a rule of another module has no criterion");
     }

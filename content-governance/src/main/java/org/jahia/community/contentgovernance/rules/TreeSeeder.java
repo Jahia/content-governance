@@ -180,13 +180,31 @@ final class TreeSeeder {
             byId.put(item.id(), added);
             return 1;
         }
+        boolean takenOver = takeOver(node, item.module());
         Outcome outcome = update.apply(node);
         if (outcome == Outcome.OVERWRITTEN && !node.getParent().getPath().equals(parent.getPath())) {
             String target = parent.getPath() + "/" + node.getName();
             node.getSession().move(node.getPath(), target);
             byId.put(item.id(), node.getSession().getNode(target));
         }
-        return outcome == Outcome.UNCHANGED ? 0 : 1;
+        return outcome == Outcome.UNCHANGED && !takenOver ? 0 : 1;
+    }
+
+    /**
+     * Gives the node to the module that ships it now, when another module seeded it. That module no longer removes
+     * or retires the node. Example: content-governance-heading-levels ships {@code html.headingH1Missing}, which
+     * content-governance seeded up to 1.11.
+     *
+     * @return true when it wrote
+     */
+    private static boolean takeOver(JCRNodeWrapper node, String module) throws RepositoryException {
+        if (!node.hasProperty(SEED_MODULE) || module.equals(node.getProperty(SEED_MODULE).getString())) {
+            return false;
+        }
+        logger.info("The module {} takes over {} from the module {}", module, node.getPath(),
+                node.getProperty(SEED_MODULE).getString());
+        node.setProperty(SEED_MODULE, module);
+        return true;
     }
 
     /** Puts a new node before the first sibling that its module ships with a higher order. */

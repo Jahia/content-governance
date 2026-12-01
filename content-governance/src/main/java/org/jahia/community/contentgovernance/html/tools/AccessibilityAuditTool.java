@@ -123,6 +123,11 @@ public class AccessibilityAuditTool implements JahiaMcpTool {
             HtmlRule htmlRule = HtmlRule.byId(finding.ruleId());
             if (htmlRule != null) {
                 item.put("wcag", htmlRule.wcag()).put("scope", htmlRule.scope().id());
+            } else if (finding.values().get(Finding.WCAG) instanceof String wcag) {
+                item.put("wcag", wcag);
+                if (finding.values().get(Finding.SCOPE) instanceof String scope) {
+                    item.put("scope", scope);
+                }
             }
             item.put("element", finding.text());
         }

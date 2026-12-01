@@ -2,31 +2,14 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <artifactId>jahia-modules</artifactId>
-        <groupId>org.jahia.modules</groupId>
-        <version>8.2.2.0</version>
+        <artifactId>content-governance-root</artifactId>
+        <groupId>org.jahia.community</groupId>
+        <version>1.12.0-SNAPSHOT</version>
     </parent>
-    <groupId>org.jahia.community</groupId>
     <artifactId>content-governance</artifactId>
     <name>Content Governance</name>
-    <version>1.12.0-SNAPSHOT</version>
     <packaging>bundle</packaging>
     <description>One jContent drawer for content authors with three sections - Page quality (accessibility, SEO, vitals, readability, eco-design, links), GEO readiness (AI crawlers, site files, schema, BotRank citations) and Compliance (glossaries of non-authorised terms) - switched on per site and tab, with the GEO and compliance site dashboards. It calls no model: another module adds the AI features through its registries.</description>
-
-    <licenses>
-        <license>
-            <name>MIT License</name>
-            <url>https://opensource.org/licenses/MIT</url>
-            <distribution>repo</distribution>
-        </license>
-    </licenses>
-
-    <scm>
-        <connection>scm:git:git@github.com:Jahia/content-governance.git</connection>
-        <developerConnection>scm:git:git@github.com:Jahia/content-governance.git</developerConnection>
-        <url>https://github.com/Jahia/content-governance</url>
-        <tag>HEAD</tag>
-    </scm>
 
     <properties>
         <!-- jcontent hosts the drawer and the dashboards; graphql-dxm-provider serves the settings and
@@ -39,12 +22,13 @@
         <jahia-depends>default,jcontent=[3.7,4),graphql-dxm-provider,robots=optional,llms=optional,mcp-server=optional</jahia-depends>
         <jahia-module-type>module</jahia-module-type>
         <yarn.arguments>build:production</yarn.arguments>
-        <!-- The 8.2 parent sets <source>11</source> on the compiler plugin: release takes precedence. -->
-        <maven.compiler.release>17</maven.compiler.release>
         <!-- Read by surefire and by the front-end unit tests (yarn test): -DskipTests skips both. -->
         <skipTests>false</skipTests>
         <graphql-dxm-provider.version>3.5.1</graphql-dxm-provider.version>
         <graphql-java-annotations.version>21.1</graphql-java-annotations.version>
+        <!-- The roots that the shared Sonar action scanned when the repository held one module. -->
+        <sonar.sources>src,package.json,pom.xml</sonar.sources>
+        <sonar.tests>src/test</sonar.tests>
     </properties>
 
     <dependencies>
@@ -255,53 +239,6 @@
         </dependency>
     </dependencies>
 
-    <repositories>
-        <repository>
-            <id>jahia-public</id>
-            <name>Jahia Public Repository</name>
-            <url>https://devtools.jahia.com/nexus/content/groups/public</url>
-            <releases><enabled>true</enabled><updatePolicy>never</updatePolicy></releases>
-            <snapshots><enabled>true</enabled></snapshots>
-        </repository>
-        <repository>
-            <id>jahia-releases-archives</id>
-            <name>Jahia Releases Archive</name>
-            <url>https://archives-devtools.jahia.com/jahia-releases</url>
-            <releases><enabled>true</enabled><updatePolicy>never</updatePolicy></releases>
-            <snapshots><enabled>false</enabled></snapshots>
-        </repository>
-        <repository>
-            <id>jahia-thirdparty-archives</id>
-            <name>Jahia Third-Party Releases Archive</name>
-            <url>https://archives-devtools.jahia.com/thirdparty-releases</url>
-            <releases><enabled>true</enabled><updatePolicy>never</updatePolicy></releases>
-            <snapshots><enabled>false</enabled></snapshots>
-        </repository>
-    </repositories>
-    <pluginRepositories>
-        <pluginRepository>
-            <id>jahia-public</id>
-            <name>Jahia Public Repository</name>
-            <url>https://devtools.jahia.com/nexus/content/groups/public</url>
-            <releases><enabled>true</enabled><updatePolicy>never</updatePolicy></releases>
-            <snapshots><enabled>true</enabled></snapshots>
-        </pluginRepository>
-        <pluginRepository>
-            <id>jahia-releases-archives</id>
-            <name>Jahia Releases Archive</name>
-            <url>https://archives-devtools.jahia.com/jahia-releases</url>
-            <releases><enabled>true</enabled><updatePolicy>never</updatePolicy></releases>
-            <snapshots><enabled>false</enabled></snapshots>
-        </pluginRepository>
-        <pluginRepository>
-            <id>jahia-thirdparty-archives</id>
-            <name>Jahia Third-Party Releases Archive</name>
-            <url>https://archives-devtools.jahia.com/thirdparty-releases</url>
-            <releases><enabled>true</enabled><updatePolicy>never</updatePolicy></releases>
-            <snapshots><enabled>false</enabled></snapshots>
-        </pluginRepository>
-    </pluginRepositories>
-
     <build>
         <plugins>
             <plugin>
@@ -317,11 +254,13 @@
                              [0.1,1), no longer wires to it. check.spi and geo.spi are what another
                              module implements: a content check, and the writer of the GEO report. check.spi 1.1.0
                              adds the result of a rule (CheckResult), which a check of 1.0.0 gives through a default
-                             method, the values of a finding, and RuleSetCheck, a check that applies its rules together. -->
+                             method, the values of a finding, and RuleSetCheck, a check that applies its rules together.
+                             check.spi 1.3.0 adds the fact of a rendered item and the WCAG values of a finding, which
+                             content-governance-heading-levels reads and gives. -->
                         <Export-Package>
                             org.jahia.community.contentgovernance.compliance.model,
                             org.jahia.community.contentgovernance.compliance.service.spi,
-                            org.jahia.community.contentgovernance.check.spi;version="1.2.0",
+                            org.jahia.community.contentgovernance.check.spi;version="1.3.0",
                             org.jahia.community.contentgovernance.geo.spi;version="1.0.0",
                             org.jahia.pm.modules.editorialframe.api;version="1.0.0"
                         </Export-Package>

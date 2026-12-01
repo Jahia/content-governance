@@ -197,6 +197,26 @@ class TreeSeederTest {
     }
 
     @Test
+    @DisplayName("a module that ships a rule that another module seeded takes the node over, and the other module no longer retires it")
+    void seed_takesOverARuleThatAnotherModuleSeeded() throws RepositoryException {
+        Repository repository = new Repository();
+        Fake writing = repository.subdomain(repository.domain("compliance"), "writing");
+        RuleFile file = rule("acme.moved", "writing", "maximum: 60\n");
+        Fake moved = repository.seeded(writing, file);
+        moved.properties.put(TreeSeeder.SEED_MODULE, "other");
+
+        seed(repository, shipment(List.of(file), List.of(), true));
+
+        assertThat(moved.properties).containsEntry(TreeSeeder.SEED_MODULE, ACME).containsEntry(RuleValues.MAXIMUM, 60.0)
+                .containsEntry(RuleNodes.SEED_DIGEST, RuleValues.digest(file.values()));
+
+        seed(repository, new ShippedRules.Shipment("other", Map.of(), Map.of(), Map.of(), true));
+
+        assertThat(writing.childNames()).containsExactly("acme.moved");
+        assertThat(moved.properties).doesNotContainKey(RuleNodes.RETIRED);
+    }
+
+    @Test
     @DisplayName("a new version overwrites a subdomain that nobody changed, and keeps its fingerprint up to date")
     void update_overwritesASubdomainThatNobodyChanged() throws RepositoryException {
         Repository repository = new Repository();
@@ -352,7 +372,7 @@ class TreeSeederTest {
                     .thenAnswer(invocation -> invocation.<JCRCallback<?>>getArgument(3).doInJCR(repository.session));
             return TreeSeeder.seed(shipment);
         } finally {
-            ShippedRules.remove(ACME);
+            ShippedRules.remove(shipment.module());
         }
     }
 
