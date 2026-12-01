@@ -6,10 +6,19 @@ package org.jahia.pm.modules.contentgovernance.headings;
  */
 public enum HeadingRule {
 
-    LEVEL_SKIPPED("html.headingLevelSkipped", "1.3.1", false),
-    EMPTY("html.headingEmpty", "2.4.6", false),
-    H1_MISSING("html.headingH1Missing", "1.3.1", true),
-    H1_MULTIPLE("html.headingH1Multiple", "1.3.1", true);
+    LEVEL_SKIPPED("html.headingLevelSkipped", Wcag.INFO_AND_RELATIONSHIPS, false),
+    EMPTY("html.headingEmpty", Wcag.HEADINGS_AND_LABELS, false),
+    H1_MISSING("html.headingH1Missing", Wcag.INFO_AND_RELATIONSHIPS, true),
+    H1_MULTIPLE("html.headingH1Multiple", Wcag.INFO_AND_RELATIONSHIPS, true);
+
+    /** The WCAG 2.2 success criteria that these rules check. */
+    private static final class Wcag {
+        static final String INFO_AND_RELATIONSHIPS = "1.3.1";
+        static final String HEADINGS_AND_LABELS = "2.4.6";
+
+        private Wcag() {
+        }
+    }
 
     private final String id;
     private final String wcag;
