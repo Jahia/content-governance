@@ -173,17 +173,12 @@ export function applicableFixers(fixers, rule, finding) {
  * @returns {Promise<Array<object>>} the fixers that the user may run, in the same order
  */
 export async function availableFixers(fixers, context) {
-    const answers = await Promise.all(fixers.map(fixer => {
-        if (typeof fixer.isAvailable !== 'function') {
-            return true;
-        }
-        return Promise.resolve()
-            .then(() => fixer.isAvailable(context))
-            .then(answer => answer === true)
-            .catch(error => {
-                console.warn(`[content-governance] the fixer "${fixer.key}" failed to say whether it is available`, error);
-                return false;
-            });
-    }));
+    const answers = await Promise.all(fixers.map(fixer => Promise.resolve()
+        .then(() => (typeof fixer.isAvailable === 'function' ? fixer.isAvailable(context) : true))
+        .then(answer => answer === true)
+        .catch(error => {
+            console.warn(`[content-governance] the fixer "${fixer.key}" failed to say whether it is available`, error);
+            return false;
+        })));
     return fixers.filter((fixer, index) => answers[index]);
 }

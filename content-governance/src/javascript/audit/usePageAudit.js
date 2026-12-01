@@ -466,7 +466,7 @@ export function usePageAudit({path, language, active, isOn}) {
     const highlightText = useCallback(sample => {
         const editDoc = findEditFrameDocument(path, language);
         const target = (editDoc && findByText(editDoc, sample))
-            || findByText(frameRef.current && frameRef.current.contentDocument, sample);
+            || findByText(frameRef.current?.contentDocument, sample);
         mark(target || null);
         return Boolean(target);
     }, [mark, path, language]);
