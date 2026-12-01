@@ -1,11 +1,12 @@
-import React, {useEffect, useState} from 'react';
+import React, {useEffect, useMemo, useState} from 'react';
 import PropTypes from 'prop-types';
 import {useApolloClient} from '@apollo/client';
 import {useGovernanceTranslation} from '../../common/i18n';
 import {fetchRules} from '../../audit/rules';
 import {passedOf} from '../../audit/ruleText';
 import {FactBlock} from '../../common/results/FactBlock';
-import {PassedFold, ResultCard} from '../../common/results/ResultCard';
+import {PassedFold} from '../../common/results/ResultCard';
+import {FindingCard} from '../../drawer/FindingCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
 import {ScoreBlock} from '../../common/results/ScoreBlock';
 import {LEVEL_RANK, levelOf} from '../../common/results/levels';
@@ -58,26 +59,28 @@ function useRuleBook(path) {
 }
 
 /**
- * A failed check of the GEO score as a result card: its level from its severity, its text, its rule, its
- * group and the value it read, and why the failure comes from the template of the page.
+ * A failed check of the GEO score as the card of a finding (drawer/FindingCard.jsx): its level from its severity,
+ * its text, its rule, its group and the value it read, and why the failure comes from the template of the page. Its
+ * actions follow "Fixed by": a check that an administrator fixes, such as `geo.llmsPresent`, opens the screen of
+ * the file.
  */
 function CheckCard({check, fromTemplate}) {
     const {t} = useGovernanceTranslation('geo');
     const hasValue = check.value !== null && check.value !== undefined && check.value !== '';
+    const finding = useMemo(() => ({rule: check.rule || null, severity: check.severity, title: check.label, detail: check.fix || '', items: []}),
+        [check.rule, check.severity, check.label, check.fix]);
     return (
-        <ResultCard level={levelOf(check.severity)}
-                    chips={(
-                        <>
-                            {check.group && <span className={results.chip}>{t(`score.group.${check.group}`)}</span>}
-                            {hasValue && <span className={results.chip}>{String(check.value)}</span>}
-                        </>
-                    )}
-                    title={check.label}
-                    detail={check.fix}
-                    rule={check.rule}
+        <FindingCard finding={finding}
+                     level={levelOf(check.severity)}
+                     chips={(
+                         <>
+                             {check.group && <span className={results.chip}>{t(`score.group.${check.group}`)}</span>}
+                             {hasValue && <span className={results.chip}>{String(check.value)}</span>}
+                         </>
+                     )}
         >
             {fromTemplate && <p className={styles.cardNote}>{fromTemplate}</p>}
-        </ResultCard>
+        </FindingCard>
     );
 }
 

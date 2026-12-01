@@ -10,7 +10,6 @@
         "subtitle": "Les robots des IA peuvent-ils vraiment lire cette page ?",
         "close": "Fermer",
         "run": "Lancer le test",
-        "rerun": "Relancer",
         "running": "Test en cours, une requête par robot…",
         "lastRun": "Dernier test : {{date}}",
         "runFirst": "Lancez le test pour voir cette partie sur la page publiée.",
@@ -1039,7 +1038,6 @@
     "audit": {
       "drawer": {
         "close": "Fermer le panneau",
-        "rerun": "Relancer",
         "frameTimeout": "L'aperçu de la page ne s'est pas chargé en {{seconds}} secondes : la page n'a pas pu être analysée. Vérifiez qu'elle s'ouvre en Aperçu, puis relancez l'analyse.",
         "export": "Exporter JSON",
         "hidePreview": "Masquer l'aperçu",
@@ -1054,8 +1052,7 @@
         "error": "L'analyse a échoué",
         "staleTitle": "Page modifiée depuis cet audit",
         "legacyTitle": "Audit enregistré par une version antérieure",
-        "legacy": "Cet audit date d'avant que chaque constat prenne son texte de sa règle : il montre ses anciens textes. Relancez-le pour lire les textes des règles.",
-        "runAgain": "Relancer"
+        "legacy": "Cet audit date d'avant que chaque constat prenne son texte de sa règle : il montre ses anciens textes. Relancez-le pour lire les textes des règles."
       },
       "tabs": {
         "accessibility": "Accessibilité",
@@ -1812,8 +1809,23 @@
             "nextAudit": "Les constats disparaissent au prochain audit.",
             "close": "Fermer"
           }
+        },
+        "actions": {
+          "edit": "Modifier",
+          "editLabel": "Modifier {{name}}",
+          "copy": "Copier pour un développeur",
+          "copied": "Copié",
+          "open": "Ouvrir {{screen}}",
+          "note": {
+            "rule": "Règle",
+            "page": "Page",
+            "locator": "Sélecteur",
+            "text": "Texte",
+            "context": "Contexte"
+          }
         }
-      }
+      },
+      "runAgain": "Relancer"
     },
     "publishCheck": {
       "review": "À revoir avant de publier - problèmes d’audit : {{issues}}, accessibilité grave : {{serious}}, termes interdits : {{terms}}",

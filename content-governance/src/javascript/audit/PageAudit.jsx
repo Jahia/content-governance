@@ -72,9 +72,10 @@ const auditShape = PropTypes.shape({
     exportJson: PropTypes.func.isRequired
 });
 
-/** "Re-run", "Export JSON", "Show preview" where the server shows it, and the date of the audit in view. */
+/** "Run again", "Export JSON", "Show preview" where the server shows it, and the date of the audit in view. */
 export function PageAuditToolbar({audit}) {
     const {t} = useGovernanceTranslation('audit');
+    const {t: tCommon} = useGovernanceTranslation('common');
     const {formatDateTime} = useDateFormat();
     // The "Show preview" button shows where the cfg of the server shows it
     const {previewButton} = useDrawerDisplay();
@@ -82,7 +83,7 @@ export function PageAuditToolbar({audit}) {
         <>
             <Button variant="outlined"
                     icon={<Reload/>}
-                    label={t('drawer.rerun')}
+                    label={tCommon('runAgain')}
                     isDisabled={audit.busy}
                     onClick={audit.rerun}/>
             <Button variant="outlined"
@@ -116,13 +117,14 @@ PageAuditToolbar.propTypes = {
 /** An audit stored before #140, an audit older than the page, the audit under way, or why it failed. */
 export function PageAuditStatus({audit}) {
     const {t} = useGovernanceTranslation('audit');
+    const {t: tCommon} = useGovernanceTranslation('common');
     return (
         <>
             {audit.ready && audit.results.legacy && (
                 <Banner variant="info" title={t('drawer.legacyTitle')}>
                     <div className={styles.staleRow}>
                         <Typography>{t('drawer.legacy')}</Typography>
-                        <Button size="small" variant="outlined" label={t('drawer.runAgain')} onClick={audit.rerun}/>
+                        <Button size="small" variant="outlined" label={tCommon('runAgain')} onClick={audit.rerun}/>
                     </div>
                 </Banner>
             )}
@@ -130,7 +132,7 @@ export function PageAuditStatus({audit}) {
                 <Banner variant="warning" title={t('drawer.staleTitle')}>
                     <div className={styles.staleRow}>
                         <Typography>{t('drawer.stale')}</Typography>
-                        <Button size="small" variant="outlined" label={t('drawer.rerun')} onClick={audit.rerun}/>
+                        <Button size="small" variant="outlined" label={tCommon('runAgain')} onClick={audit.rerun}/>
                     </div>
                 </Banner>
             )}
@@ -197,7 +199,7 @@ PagePreview.propTypes = {
 };
 
 /** The dedicated view of a subdomain of the page check, with the recommendations that show in the subdomain. */
-function DedicatedView({id, results, recommendations, onHighlight, onHighlightText}) {
+function DedicatedView({id, results, recommendations, onHighlight}) {
     const result = results[RESULT_OF[id]];
     if (!result) {
         return null;
@@ -205,13 +207,13 @@ function DedicatedView({id, results, recommendations, onHighlight, onHighlightTe
     const placed = {...result, recommendations};
     switch (id) {
         case 'accessibility':
-            return <AccessibilityTab result={placed} onHighlight={onHighlight}/>;
+            return <AccessibilityTab result={placed}/>;
         case 'seo':
             return <SeoTab result={placed}/>;
         case 'links':
-            return <LinksTab result={placed} onHighlight={onHighlight}/>;
+            return <LinksTab result={placed}/>;
         case 'health':
-            return <JahiaTab result={placed} onHighlightText={onHighlightText}/>;
+            return <JahiaTab result={placed}/>;
         case 'vitals':
             return result.metrics ? <VitalsTab result={placed}/> : null;
         case 'readability':
@@ -227,8 +229,8 @@ DedicatedView.propTypes = {
     id: PropTypes.string.isRequired,
     results: PropTypes.object.isRequired,
     recommendations: PropTypes.array.isRequired,
-    onHighlight: PropTypes.func.isRequired,
-    onHighlightText: PropTypes.func.isRequired
+    // Shows an element of the page from its selector, for the outline of the headings
+    onHighlight: PropTypes.func.isRequired
 };
 
 /**
@@ -252,8 +254,7 @@ export function PageSubdomainView({audit, id, subdomainOf}) {
                 <DedicatedView id={id}
                                results={results}
                                recommendations={recommendations}
-                               onHighlight={audit.highlight}
-                               onHighlightText={audit.highlightText}/> :
+                               onHighlight={audit.highlight}/> :
                 <Recommendations items={recommendations} ns="recs" tab="other"/>}
             {notChecked.length > 0 && <NotChecked rules={notChecked}/>}
         </>

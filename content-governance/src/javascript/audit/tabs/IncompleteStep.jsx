@@ -10,12 +10,13 @@ import {ResultBanner} from '../../common/results/ResultBanner';
  */
 export function IncompleteStep({outcome, onRerun}) {
     const {t} = useGovernanceTranslation('audit');
+    const {t: tCommon} = useGovernanceTranslation('common');
     const timedOut = outcome.incomplete === 'timedOut';
 
     return (
         <ResultBanner variant="warning"
                       title={t(timedOut ? 'incomplete.timedOutTitle' : 'incomplete.failedTitle')}
-                      action={<Button size="small" variant="outlined" icon={<Reload/>} label={t('drawer.rerun')} onClick={onRerun}/>}
+                      action={<Button size="small" variant="outlined" icon={<Reload/>} label={tCommon('runAgain')} onClick={onRerun}/>}
         >
             {timedOut ? t('incomplete.timedOut', {seconds: outcome.seconds}) : t('incomplete.failed', {message: outcome.message})}
         </ResultBanner>

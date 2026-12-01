@@ -128,7 +128,8 @@ export const FIXER_TYPE = 'contentGovernanceFixer';
  * The fixers that modules register, in the order that the modules added them. A fixer with no label, no
  * `appliesTo` function or no `run` function is left out, and the console says why once.
  *
- * @returns {Array<{key: string, label: string, appliesTo: Function, run: Function, apply: ?Function}>} the registry entries
+ * @returns {Array<{key: string, label: string, appliesTo: Function, run: Function, apply: ?Function,
+ *     isAvailable: ?Function}>} the registry entries
  */
 export function drawerFixers() {
     return registry.find({type: FIXER_TYPE}).filter(entry => {
@@ -159,4 +160,30 @@ export function applicableFixers(fixers, rule, finding) {
             return false;
         }
     });
+}
+
+/**
+ * The fixers that the user may run on a page: those whose `isAvailable({path, language, panels})` answers true, or
+ * resolves to true, and those with no `isAvailable`. A fixer whose answer fails, or is anything but true, is left
+ * out. Example: the fixers of ai-assistant answer false for a user who may not use the assistant on the site.
+ *
+ * @param {Array<object>} fixers the fixers of `drawerFixers`
+ * @param {{path: string, language: string, panels: Array<string>}} context the page, its language, and the keys of
+ *     the panels that the drawer can open there
+ * @returns {Promise<Array<object>>} the fixers that the user may run, in the same order
+ */
+export async function availableFixers(fixers, context) {
+    const answers = await Promise.all(fixers.map(fixer => {
+        if (typeof fixer.isAvailable !== 'function') {
+            return true;
+        }
+        return Promise.resolve()
+            .then(() => fixer.isAvailable(context))
+            .then(answer => answer === true)
+            .catch(error => {
+                console.warn(`[content-governance] the fixer "${fixer.key}" failed to say whether it is available`, error);
+                return false;
+            });
+    }));
+    return fixers.filter((fixer, index) => answers[index]);
 }

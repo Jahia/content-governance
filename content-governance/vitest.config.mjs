@@ -11,7 +11,9 @@ export default defineConfig({
             '@apollo/client': stub('apollo-client'),
             'react-redux': stub('react-redux'),
             // Reads `document` when it loads: the tests run in Node
-            '@jahia/moonstone': stub('moonstone')
+            '@jahia/moonstone': stub('moonstone'),
+            // Its own React breaks the hooks of the tests
+            '@jahia/data-helper': stub('data-helper')
         }
     },
     test: {

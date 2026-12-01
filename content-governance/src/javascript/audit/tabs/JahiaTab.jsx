@@ -1,6 +1,5 @@
 import React from 'react';
 import PropTypes from 'prop-types';
-import {Button} from '@jahia/moonstone';
 import {useGovernanceTranslation} from '../../common/i18n';
 import {useDrawerDisplay} from '../../common/useDrawerDisplay';
 import {FactBlock} from '../../common/results/FactBlock';
@@ -11,17 +10,16 @@ import {Recommendations} from './Recommendations';
  * then one result card per rule (unpublished changes, missing translations, raw keys, placeholders), each
  * content or text an occurrence.
  */
-export function JahiaTab({result, onHighlightText}) {
+export function JahiaTab({result}) {
     const {t} = useGovernanceTranslation('audit');
     const {pageSummary} = useDrawerDisplay();
-    const highlight = text => <Button size="small" variant="outlined" label={t('a11y.highlight')} onClick={() => onHighlightText(text)}/>;
     // The server gives no locator for a text of the page: a raw key is found by itself, a placeholder by its text
-    const itemAction = (rec, item) => {
+    const quoteOf = (rec, item) => {
         if (rec.rule === 'health.rawI18nKeys') {
-            return highlight(item.text);
+            return item.text;
         }
         if (rec.rule === 'health.placeholderText') {
-            return highlight((item.context || item.text).slice(0, 40));
+            return (item.context || item.text).slice(0, 40);
         }
         return null;
     };
@@ -36,12 +34,11 @@ export function JahiaTab({result, onHighlightText}) {
                                result.activeLanguages.length > 0 && {key: 'languages', label: t('jahia.languages'), value: result.activeLanguages.join(', ')}
                            ].filter(Boolean)}/>
             )}
-            <Recommendations items={result.recommendations} ns="jahia" tab="jahia" itemAction={itemAction}/>
+            <Recommendations items={result.recommendations} ns="jahia" tab="jahia" quoteOf={quoteOf}/>
         </div>
     );
 }
 
 JahiaTab.propTypes = {
-    result: PropTypes.object.isRequired,
-    onHighlightText: PropTypes.func.isRequired
+    result: PropTypes.object.isRequired
 };

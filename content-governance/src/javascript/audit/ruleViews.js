@@ -80,16 +80,19 @@ export function paramsOf(result, rule) {
 
 /**
  * One occurrence of a recommendation, from a finding: its `text`, and its `context`, `locator` and `values` when it
- * has them, such as the `replacement` of a term or the `fix` that a model proposes.
+ * has them, such as the `replacement` of a term or the `fix` that a model proposes, and the content item and the
+ * property that hold the text, which Edit opens.
  *
- * @param {{text: string, context: ?string, locator: ?string, values: ?object}} finding the finding
+ * @param {{text: string, context: ?string, locator: ?string, values: ?object, contentId: ?string, property: ?string}} finding the
+ *     finding
  * @returns {object} the occurrence
  */
-export const itemOf = ({text, context, locator, values}) => ({
+export const itemOf = ({text, context, locator, values, contentId, property}) => ({
     text,
     ...(context ? {context} : {}),
     ...(locator ? {locator} : {}),
-    ...(values && Object.keys(values).length > 0 ? {values} : {})
+    ...(values && Object.keys(values).length > 0 ? {values} : {}),
+    ...(contentId && property ? {contentId, property} : {})
 });
 
 /**

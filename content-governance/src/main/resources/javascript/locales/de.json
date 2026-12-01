@@ -10,7 +10,6 @@
         "subtitle": "Können KI-Crawler diese Seite tatsächlich lesen?",
         "close": "Schließen",
         "run": "Prüfung starten",
-        "rerun": "Erneut ausführen",
         "running": "Wird geprüft, eine Anfrage pro Crawler…",
         "lastRun": "Letzte Prüfung: {{date}}",
         "runFirst": "Starten Sie die Prüfung, um diesen Teil auf der veröffentlichten Seite zu sehen.",
@@ -1039,7 +1038,6 @@
     "audit": {
       "drawer": {
         "close": "Panel schließen",
-        "rerun": "Erneut ausführen",
         "frameTimeout": "Die Vorschau der Seite wurde nicht innerhalb von {{seconds}} Sekunden geladen und konnte daher nicht geprüft werden. Prüfen Sie, ob sich die Seite in der Vorschau öffnen lässt, und führen Sie das Audit erneut aus.",
         "export": "JSON exportieren",
         "hidePreview": "Vorschau ausblenden",
@@ -1054,8 +1052,7 @@
         "error": "Analyse fehlgeschlagen",
         "staleTitle": "Seite seit diesem Audit geändert",
         "legacyTitle": "Von einer älteren Version gespeichertes Audit",
-        "legacy": "Dieses Audit stammt aus der Zeit, bevor jeder Befund seinen Text aus seiner Regel nahm: Es zeigt seine alten Texte. Führen Sie es erneut aus, um die Texte der Regeln zu lesen.",
-        "runAgain": "Erneut ausführen"
+        "legacy": "Dieses Audit stammt aus der Zeit, bevor jeder Befund seinen Text aus seiner Regel nahm: Es zeigt seine alten Texte. Führen Sie es erneut aus, um die Texte der Regeln zu lesen."
       },
       "tabs": {
         "accessibility": "Barrierefreiheit",
@@ -1812,8 +1809,23 @@
             "nextAudit": "Die Befunde verschwinden beim nächsten Audit.",
             "close": "Schließen"
           }
+        },
+        "actions": {
+          "edit": "Bearbeiten",
+          "editLabel": "{{name}} bearbeiten",
+          "copy": "Für Entwickler kopieren",
+          "copied": "Kopiert",
+          "open": "{{screen}} öffnen",
+          "note": {
+            "rule": "Regel",
+            "page": "Seite",
+            "locator": "Selektor",
+            "text": "Text",
+            "context": "Kontext"
+          }
         }
-      }
+      },
+      "runAgain": "Erneut ausführen"
     },
     "publishCheck": {
       "review": "Vor dem Veröffentlichen prüfen - Audit-Probleme: {{issues}}, schwerwiegende Barrierefreiheitsprobleme: {{serious}}, unzulässige Begriffe: {{terms}}",

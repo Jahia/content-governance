@@ -19,6 +19,7 @@ export const CONTENT_RULES = gql`
                 advice
                 severity
                 enabled
+                fixer
                 unit
                 minimum
                 maximum
@@ -39,8 +40,9 @@ export const MANUAL = 'manual';
 /**
  * The rules of a site by id, from the list that the GraphQL API or the catalog file gives.
  *
- * @param {Array<{id: string, severity: string, enabled: boolean, runtime: ?string, minimum: ?number, maximum: ?number}>} list the
- *     rules; a rule with no `runtime` runs on the server, with no `trigger` in every audit, and with no `view` as a card
+ * @param {Array<{id: string, severity: string, enabled: boolean, runtime: ?string, fixer: ?string, minimum: ?number, maximum: ?number}>} list
+ *     the rules; a rule with no `runtime` runs on the server, with no `trigger` in every audit, with no `view` as a card,
+ *     and with no `fixer` ("Fixed by") is fixed by an editor
  * @param {string} [language] the language of their texts: the editor's interface language
  * @returns {{get: function(string): object, find: function(string): ?object, all: function(): Array<object>,
  *     language: string, word: function(string, object): object}} `get` throws on an id the catalog does not
@@ -48,7 +50,8 @@ export const MANUAL = 'manual';
  */
 export function ruleBook(list, language = 'en') {
     const byId = new Map(list.map(rule => [rule.id, {
-        enabled: true, runtime: 'server', trigger: 'auto', view: 'card', minimum: null, maximum: null, title: [], valueLabels: [], ...rule
+        enabled: true, runtime: 'server', trigger: 'auto', view: 'card', fixer: 'editor', minimum: null, maximum: null, title: [], valueLabels: [],
+        ...rule
     }]));
     return {
         language,

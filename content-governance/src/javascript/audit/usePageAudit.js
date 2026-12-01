@@ -462,10 +462,13 @@ export function usePageAudit({path, language, active, isOn}) {
         return true;
     }, [mark, path, language]);
 
+    // Marks the first element that holds some words, and answers whether the page has them
     const highlightText = useCallback(sample => {
         const editDoc = findEditFrameDocument(path, language);
-        mark((editDoc && findByText(editDoc, sample))
-            || findByText(frameRef.current && frameRef.current.contentDocument, sample));
+        const target = (editDoc && findByText(editDoc, sample))
+            || findByText(frameRef.current && frameRef.current.contentDocument, sample);
+        mark(target || null);
+        return Boolean(target);
     }, [mark, path, language]);
 
     // A mark left in the page under edit goes with the drawer

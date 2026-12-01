@@ -1,7 +1,9 @@
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import PropTypes from 'prop-types';
 import {Button, Chip, Typography} from '@jahia/moonstone';
 import {useGovernanceTranslation} from '../common/i18n';
+import {actionsOf} from './actions';
+import {DrawerEntryContext} from './DrawerEntryContext';
 import {FindingActions} from './FindingActions';
 import styles from './GovernanceDrawer.module.css';
 
@@ -10,10 +12,11 @@ const SEVERITY_COLORS = {critical: 'danger', serious: 'danger', moderate: 'warni
 /**
  * "Fix first": the most serious findings of the sections measured so far, whatever their section,
  * folded to one line under the section bar so the preview keeps its height. Each opens the section
- * and the tab that shows it.
+ * and the tab that shows it, and offers the actions of other modules when an editor fixes it.
  */
 export const FixFirst = ({findings, onGo}) => {
     const {t} = useGovernanceTranslation('drawer');
+    const {ruleOf} = useContext(DrawerEntryContext);
     const [open, setOpen] = useState(false);
     if (findings.length === 0) {
         return null;
@@ -42,7 +45,7 @@ export const FixFirst = ({findings, onGo}) => {
                         <li key={finding.key} className={styles.fixFirstItem}>
                             <Chip color={SEVERITY_COLORS[finding.severity] || 'default'} label={t(`fixFirst.severity.${finding.severity}`)}/>
                             <Typography className={styles.fixFirstText}>{finding.title}</Typography>
-                            <FindingActions findingKey={finding.key}/>
+                            {actionsOf(finding.rule ? ruleOf(finding.rule) : null).others && <FindingActions findingKey={finding.key}/>}
                             <Button variant="ghost"
                                     size="small"
                                     label={t('fixFirst.go')}

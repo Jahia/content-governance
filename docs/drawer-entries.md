@@ -342,11 +342,35 @@ query {
 `summary.counts` holds one count, under the key of the tab. The newest run also has `results`, which is
 `{"findings": [...]}`. Without `tab`, `pageAudits` reads the runs of Page quality.
 
+## The actions of a finding
+
+The field "Fixed by" of a rule (`fixer` in the GraphQL field `contentRules`) names who fixes its
+findings, and so picks the actions of each finding. The data of the finding then decides each action.
+
+| Fixed by | Actions |
+|---|---|
+| Editor | Highlight, Edit, the actions of other modules, such as Fix with the assistant, and the fixers. |
+| Developer | Highlight, and Copy for a developer, which copies the rule, the page, and the locator, the text and the context of each occurrence. |
+| Administrator | Open the screen that fixes the finding, such as Additional › SEO › Robots.txt for `geo.robotsPresent`. |
+
+A rule with no "Fixed by" counts as fixed by an editor.
+
+- Highlight shows on an occurrence with a locator, or with words of the page: the `wording` value of
+  an AI review, or the `sentence` value of a long sentence. It says "Item not found" when the page
+  has neither.
+- Edit shows on an occurrence that names a content item and a property, when the user may write the
+  item. A check names them with `Finding.on(contentId, property)`, and the GraphQL finding gives
+  `contentId` and `property`. Example: a finding of `seo.title` names the page and `jcr:title`.
+- Open shows when a module registers the screen, the site uses that module, and the user has its
+  permission.
+- The ⋮ of a card shows only while one of its actions shows.
+
 ## Add an action on a finding
 
 An action on a finding is a jContent action with the target `contentGovernanceFindingActions`. The
-action receives `path`, `language`, `findings` and `finding`, which is the finding that the action
-is on.
+action receives `path`, `language`, `findings`, `finding`, which is the finding that the action
+is on, and `panels`, the keys of the panels that the drawer can open on the page. The drawer shows
+the actions of other modules on a finding that an editor fixes only.
 
 ```js
 registry.add('action', 'myModuleFix', {
@@ -375,15 +399,16 @@ const SeoFix = ({render: Render, ...props}) => (
 ```
 
 An action can open a panel with the finding, as the example in [Open a panel](#open-a-panel) does.
+Such an action shows only when `panels` holds the panel, because a site may switch the panel off.
 
 The actions of a finding show in three places:
 
 - after each finding of "Fix first",
 - after each recommendation of the page check, in the section of its subdomain,
-- in each accessibility violation of the Accessibility section.
+- in each accessibility violation of the Accessibility section, and in each term of the compliance scan.
 
-Other findings show their actions in "Fix first" only. They are the findings of the GEO check, the
-terms of the compliance scan, and the findings of the tabs of other modules. "Fix first" lists the 5 most serious findings that are
+Other findings show their actions in "Fix first" only. They are the findings of the GEO check and the
+findings of the tabs of other modules. "Fix first" lists the 5 most serious findings that are
 critical or serious.
 
 If an action throws an error, that action disappears from the finding and the console shows the
@@ -394,7 +419,8 @@ error. The other actions of the finding stay.
 A fixer proposes what to write instead of a finding, and the editor copies the proposal or applies
 it. A fixer is an entry of the type `contentGovernanceFixer`. The first fixer that applies to a
 finding is a button on each occurrence of the finding. A finding with no occurrence shows the button
-on its title line, beside its ⋯. The other fixers that apply sit in the ⋯.
+on its title line, beside its ⋯. The other fixers that apply sit in the ⋯. The drawer offers fixers on
+a finding that an editor fixes only.
 
 Example: a module rewrites a sentence that breaks the tone of the site.
 
@@ -422,9 +448,11 @@ In this example, `rewrite` and `save` are functions of the module.
 | `appliesTo` | A function that receives `{rule, finding}` and returns `true` when the fixer applies. It is the only way that a fixer matches a finding. |
 | `run` | A function that returns a promise of `{proposals: [{text}], note}`. `note` is optional. |
 | `apply` | An optional function that writes one proposal into the content and returns a promise. The module writes, and content governance writes nothing. Without `apply`, the editor copies the proposal. |
+| `isAvailable` | An optional function that receives `{path, language, panels}` and returns `true`, or a promise of `true`, when the user may run the fixer on the page. The drawer asks once per page. Without it, the fixer is available. |
 
 The drawer leaves out a fixer with no label, no `appliesTo` function or no `run` function, and the
-console shows why. A fixer whose `appliesTo` throws an error does not apply.
+console shows why. A fixer whose `appliesTo` throws an error does not apply. A fixer whose
+`isAvailable` answers anything but `true`, or throws an error, does not show.
 
 ### What a fixer receives
 
@@ -432,7 +460,7 @@ console shows why. A fixer whose `appliesTo` throws an error does not apply.
 |---|---|
 | `rule` | The rule of the finding, with the fields of the GraphQL field `contentRules`, such as `id`, `evaluator`, `severity`, `trigger` and `view`. |
 | `finding` | `{rule, severity, title, detail, items}`. `items` holds the occurrences. |
-| `occurrence` | The occurrence that the fixer runs on: `{text, context, locator, values}`, with the `locator` of the check as is. It is null for a finding with no occurrence. |
+| `occurrence` | The occurrence that the fixer runs on: `{text, context, locator, values}`, with the `locator` of the check as is, and `contentId` and `property` when the check names them. An element of an axe-core rule is `{text, context, locator}`: its HTML, why it fails, and its selector. It is null for a finding with no occurrence. |
 | `path`, `language` | The page and the language of its content. |
 | `signal` | An `AbortSignal`. The drawer aborts it when the editor clicks Cancel or Cancel all, runs the fixer again on the same occurrence, or closes the card. |
 | `document` | The document of the preview of the page, or null when the preview is not loaded. A fixer reads the page there, and does not render it again. |

@@ -57,6 +57,18 @@ public class GqlCheckFinding {
     }
 
     @GraphQLField
+    @GraphQLDescription("The identifier of the content item that holds the text, or null when the check does not know it")
+    public String getContentId() {
+        return finding.contentId();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("The property of that content item that holds the text, such as jcr:title, or null")
+    public String getProperty() {
+        return finding.property();
+    }
+
+    @GraphQLField
     @GraphQLNonNull
     @GraphQLDescription("A JSON object of the values that the check measured at this place; {} when it measured nothing")
     public String getValues() {
