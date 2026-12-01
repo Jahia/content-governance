@@ -309,7 +309,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>3.2.5</version>
+                <version>3.6.1</version>
             </plugin>
             <!-- snakeyaml is embedded, and its own manifest imports 16 of its 21 packages. The Jahia
                  plugin copies these imports into jahia.plugin.projectPackageImport as optional ones.
