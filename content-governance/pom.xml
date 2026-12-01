@@ -29,6 +29,8 @@
         <!-- The roots that the shared Sonar action scanned when the repository held one module. -->
         <sonar.sources>src,package.json,pom.xml</sonar.sources>
         <sonar.tests>src/test</sonar.tests>
+        <!-- The key of the Sonar project at the root is also groupId:artifactId of this module, and a module that shares the root key loops the scanner. -->
+        <sonar.moduleKey>org.jahia.community:content-governance-core</sonar.moduleKey>
     </properties>
 
     <dependencies>
