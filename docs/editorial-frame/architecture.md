@@ -15,7 +15,7 @@ mcp-server (optional) ──► frame.check ────────────
 ```
 
 A check of a text runs every check of the scope `VALUE` through the `CheckRegistry` of Content
-Governance, the check `pattern` included. The Compliance scan runs the same checks on each text, so
+Governance, and the pattern engine on the pattern rules. The Compliance scan runs the same checks on each text, so
 `frame.check` and the scan give the same findings for the same text. For a whole document, the check
 adds the mandatory mentions of the frame that the text lacks.
 
@@ -28,7 +28,7 @@ module editorial-frame.
 |---|---|
 | `api` (exported at version 1.0.0) | `EditorialFrameService` and the records that it gives: `Frame`, `WritingRule`, `RuleViolation` and `GlossaryTerm`. |
 | `internal` | `EditorialFrameServiceImpl`, the component that publishes the service. It checks a text through the `CheckRegistry`. |
-| `internal.frame` | `FrameReader` reads the rules and the glossary of a site. `RuleChecker` finds the rules in a text, for the check `pattern` and for the mandatory mentions. `GlossaryChecker` checks a translation. |
+| `internal.frame` | `FrameReader` reads the rules and the glossary of a site. `RuleChecker` finds the rules in a text, for the pattern engine and for the mandatory mentions. `GlossaryChecker` checks a translation. |
 | `internal.tools` | The tool `frame.check` for AI agents. This package alone names a type of mcp-server. |
 
 ## What the bundle declares for the frame

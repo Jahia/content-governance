@@ -21,7 +21,7 @@ function SubdomainContent({id, engines, places, path, complianceUnavailable, onE
     const view = viewOf(id);
     const rules = places.rulesIn(id);
     const ruleIds = useMemo(() => new Set(rules.map(rule => rule.id)), [rules]);
-    const hasTerms = rules.some(rule => rule.evaluator === PATTERN);
+    const hasTerms = rules.some(rule => rule.checkType === PATTERN);
     const edit = uuid => onEdit(uuid, id);
     const hasManual = Boolean(engines.manual) && rules.some(rule => rule.trigger === 'manual');
     return (

@@ -20,7 +20,7 @@ class LegacyTermsTest {
         Map<String, Object> values = LegacyTerms.complianceRule("compliance.free", "free", "word", null, "en");
 
         assertThat(values).containsEntry(RuleValues.RULE_ID, "compliance.free")
-                .containsEntry(RuleValues.EVALUATOR, ContentRule.PATTERN)
+                .containsEntry(RuleValues.CHECK_TYPE, "PATTERN").doesNotContainKey(RuleValues.EVALUATOR)
                 .containsEntry(RuleValues.SUBDOMAIN, "terms")
                 .containsEntry(RuleValues.SEVERITY, "serious")
                 .containsEntry(RuleValues.KIND, "forbidden")

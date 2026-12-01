@@ -31,8 +31,8 @@ Shared with the other sections:
 | Package or folder | Holds |
 |---|---|
 | `org.jahia.community.contentgovernance.graphql` | `ContentGovernanceQueryExtension`, which adds `complianceScan` and `contentGovernance` to the root `Query`, and the bundle's `DXGraphQLExtensionsProvider` |
-| `org.jahia.community.contentgovernance.text` | `PlainText` (rich text to text), which the check `pattern` reads too, `FoldedText` and `TermPattern` |
-| `org.jahia.community.contentgovernance.check` | `CheckRegistry`, which runs the checks of every module, and `PatternCheck`, the check of the evaluator `pattern` |
+| `org.jahia.community.contentgovernance.text` | `PlainText` (rich text to text), which the pattern engine reads too, `FoldedText` and `TermPattern` |
+| `org.jahia.community.contentgovernance.check` | `CheckRegistry`, which runs the rules of each check type: the pattern rules on `PatternEngine`, the AI rules on the AI engine of a module, and the code rules on the checks of every module |
 | `org.jahia.community.contentgovernance.settings` | `Features` (section and tab ids: the Compliance section is `compliance`, with no tabs) and `SiteFeatures` (the server-side gate) |
 | `src/javascript/drawer/` | `GovernanceAction` draws a header button per panel. `GovernanceDrawer` holds the panels. `GovernancePanel` shows the domains of the layout and the tabs of other modules, and `DomainTab` the sections of a domain. |
 | `src/javascript/compliance/` | `useComplianceScan.js`, `ComplianceParts.jsx` and `complianceState.js` (the scan in the drawer), `scan.gql.js`, `renderedPaths.js` (frame paths), `dashboard/` (dashboard, `scanSite.gql.js`, CSV and JSON exports) |
@@ -40,7 +40,7 @@ Shared with the other sections:
 
 ## Content types
 
-A term is a `ccs:contentRule` of the evaluator `pattern`, which
+A term is a `ccs:contentRule` of the check type `PATTERN`, which
 [`../content-rules/catalog.md`](../content-rules/catalog.md) describes. A list of terms is a content
 folder of rules, with the permissions of that folder.
 
@@ -51,15 +51,15 @@ a subdomain that an administrator adds under Compliance. The subdomain `readabil
 its rules measure a whole page, and the Readability tab of the page shows them. Two kinds of rules
 qualify:
 
-- A rule of the evaluator `pattern` that the site keeps on, that applies on the day, and that is not a
+- A pattern rule that the site keeps on, that applies on the day, and that is not a
   mandatory mention. A rule of another language stays, because a glossary rule reports a form of its
   term in any language.
 - A rule whose check another module registers for the scope `VALUE`, such as `acme.erpPrice` of the
   test module. Its findings show like the findings of a term.
 
 A pattern rule of another domain, such as one of the subdomain `seo`, shows in its own tab, not in
-Compliance. A rule of
-the evaluator `model` runs on a whole page only, so the scan never calls a model.
+Compliance. An AI rule
+runs on a whole page only, so the scan never calls a model.
 
 `ccs:glossary` and `ccs:glossaryTerm` stay declared in `src/main/resources/META-INF/definitions.cnd`,
 hidden from the create menu, until no site holds one. `LegacyTerms` converts each of their nodes when
@@ -101,7 +101,7 @@ constraint (choice lists and tokens are technical values) and not hidden. `jcr:t
 `rep` namespaces is not. Rich text goes through `PlainText.fromHtml`: scripts, styles and comments
 dropped, block tags turned into spaces, inline tags removed (so `<b>gra</b>tuit` stays one word),
 entities decoded. The scan gives each value to the checks as HTML. A rich text goes as it is, and
-another text goes escaped (`PlainText.toHtml`), so the check `pattern` reads the same text as the
+another text goes escaped (`PlainText.toHtml`), so the pattern engine reads the same text as the
 scan. System children (`j:translation_*`, `j:acl`, vanity URLs) and the rule nodes
 themselves are skipped.
 
@@ -138,7 +138,7 @@ check that gives no place, such as `acme.erpPrice`, gets the first place of its 
 Its term is the label of its rule, such as "Prices from the ERP". One rule gives 50 findings or fewer
 on one value, and the report sets `truncated` when a rule reaches that number.
 
-The check `pattern` (`PatternCheck`) is a `RuleSetCheck`: it applies all its rules of one value
+The pattern engine (`PatternEngine`) applies all the pattern rules of one value
 together, with `RuleChecker.Finder`. It compiles the finder once for a set of rules, so the texts of
 one scan share it. A
 rule of the match mode `term` goes through `TermPattern` (package `text`), and a regular expression

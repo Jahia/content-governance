@@ -2,6 +2,7 @@ package org.jahia.community.contentgovernance.check;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.jahia.community.contentgovernance.check.spi.AiRuleEngine;
 import org.jahia.community.contentgovernance.check.spi.CheckInput;
 import org.jahia.community.contentgovernance.check.spi.CheckResult;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck;
@@ -14,6 +15,7 @@ import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
 import org.osgi.service.component.annotations.ReferenceCardinality;
 import org.osgi.service.component.annotations.ReferencePolicy;
+import org.osgi.service.component.annotations.ReferencePolicyOption;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,11 +28,16 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * Every {@link ContentCheck} that a started module registers, by the id that the evaluator of a rule
- * names, and the run of these checks on the rules of a site.
+ * What checks each rule of a site, and the run of these rules. The check type of a rule decides what checks it:
+ * <ul>
+ *   <li>PATTERN: the {@link PatternEngine} of Content Governance.</li>
+ *   <li>AI: the {@link AiRuleEngine} that a started module registers, such as ai-assistant.</li>
+ *   <li>CODE: the {@link ContentCheck} that a started module registers under the id that the evaluator of the rule
+ *       names.</li>
+ * </ul>
  *
- * <p>Thread safety: the list of checks is copy-on-write, so a run reads it while a bundle starts or
- * stops.</p>
+ * <p>Thread safety: the list of checks is copy-on-write and the AI engine is volatile, so a run reads them while a
+ * bundle starts or stops.</p>
  */
 @Component(service = CheckRegistry.class, immediate = true)
 public class CheckRegistry {
@@ -39,11 +46,11 @@ public class CheckRegistry {
     public static final int MAX_FINDINGS = 50;
 
     private static final ObjectMapper JSON = new ObjectMapper();
-    /** The module that registers a check which Content Governance does not register itself. */
-    private static final Map<String, String> PROVIDERS = Map.of(ContentRule.MODEL, "ai-assistant");
     private static final Logger logger = LoggerFactory.getLogger(CheckRegistry.class);
 
     private final List<Registered> checks = new CopyOnWriteArrayList<>();
+    private final PatternEngine patterns = new PatternEngine();
+    private volatile AiRuleEngine aiEngine;
 
     private record Registered(String id, ContentCheck check) {
     }
@@ -51,10 +58,13 @@ public class CheckRegistry {
     /**
      * Whether a rule can run.
      *
-     * @param active       true when a started module registers the check that the rule names, or when the rule
-     *                     runs in the browser, where the drawer finds its check
-     * @param missingCheck the id of the check that no module registers, or null for an active rule
-     * @param needs        the module that registers the missing check, or null when it is not known
+     * @param active       true when what checks the rule runs: the pattern engine, the AI engine of a started module,
+     *                     or the check of a started module that a code rule names; true too when the rule runs in the
+     *                     browser, where the drawer finds its check
+     * @param missingCheck the id of the check that no module registers, or null for an active rule or a rule that
+     *                     names no check
+     * @param needs        the module that registers what is missing, such as ai-assistant for the AI engine, or null
+     *                     when it is not known
      * @param unknownSubdomain the subdomain of a rule that no module and no node declares (empty when the rule
      *                         names none), or null for a rule placed in a subdomain of the site
      */
@@ -98,6 +108,19 @@ public class CheckRegistry {
         checks.removeIf(registered -> registered.check() == check && registered.id().equals(checkId));
     }
 
+    @Reference(service = AiRuleEngine.class, cardinality = ReferenceCardinality.OPTIONAL,
+            policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY)
+    protected void bindAiEngine(AiRuleEngine engine) {
+        aiEngine = engine;
+    }
+
+    protected void unbindAiEngine(AiRuleEngine engine) {
+        // A greedy reference binds the new engine before it unbinds the old one.
+        if (aiEngine == engine) {
+            aiEngine = null;
+        }
+    }
+
     /**
      * @param checkId the evaluator of a rule
      * @return true when a started module registers a check with this id
@@ -108,18 +131,24 @@ public class CheckRegistry {
 
     /**
      * @param rule a rule of a site
-     * @return whether the check that the rule names is registered, and which one is missing. A rule of the
-     * browser is active: the server cannot see the checks that the drawer registers.
+     * @return whether what checks the rule runs, and what is missing. A rule of the browser is active: the server
+     * cannot see the checks that the drawer registers. An AI rule with no AI engine is inactive, and needs
+     * {@value AiRuleEngine#PROVIDER}.
      */
     public Status status(ContentRule rule) {
         if (!rule.placed()) {
             // A finding of a rule whose subdomain is unknown has no place in the drawer: the rule does not run
             return new Status(false, null, null, rule.subdomain() == null ? "" : rule.subdomain());
         }
-        if (rule.inBrowser() || has(rule.evaluator())) {
-            return new Status(true, null, null, null);
+        Status active = new Status(true, null, null, null);
+        if (rule.inBrowser()) {
+            return active;
         }
-        return new Status(false, rule.evaluator(), PROVIDERS.get(rule.evaluator()), null);
+        return switch (rule.checkType()) {
+            case PATTERN -> active;
+            case AI -> aiEngine != null ? active : new Status(false, null, AiRuleEngine.PROVIDER, null);
+            case CODE -> has(rule.evaluator()) ? active : new Status(false, rule.evaluator(), null, null);
+        };
     }
 
     /**
@@ -132,12 +161,13 @@ public class CheckRegistry {
     }
 
     /**
-     * Runs on the input each check of a rule that the site of the input keeps on. A rule of the browser, a rule
-     * that runs on demand ({@code trigger: manual}), or a check not in the scope of the input, does not run. A {@link RuleSetCheck} runs once, on all its
-     * rules. A check that fails is logged and skipped.
+     * Runs on the input each rule that the site of the input keeps on. A rule of the browser, a rule that runs on
+     * demand ({@code trigger: manual}), or a rule whose engine or check is not in the scope of the input, does not
+     * run. The pattern engine, the AI engine and each {@link RuleSetCheck} run once, on all their rules. A check or an
+     * engine that fails is logged and skipped.
      *
      * @param input   what to check, whose path names the site
-     * @param skipped the evaluators that the caller applies itself
+     * @param skipped the checks of the code rules that the caller applies itself
      * @return the findings, in the order of the rules
      */
     public List<Checked> run(CheckInput input, Set<String> skipped) {
@@ -145,8 +175,8 @@ public class CheckRegistry {
     }
 
     /**
-     * Runs on the input each check of a rule of the site that it keeps on, as {@link #run(CheckInput, Set)}
-     * does, and gives one result per rule that ran, passed or failed.
+     * Runs on the input each rule of the site that it keeps on, as {@link #run(CheckInput, Set)} does, and gives one
+     * result per rule that ran, passed or failed. An AI rule that the AI engine did not evaluate gets no result.
      *
      * @param rules the rules of the site of the input
      * @param input what to check
@@ -188,23 +218,32 @@ public class CheckRegistry {
 
     /**
      * @param rule  a rule of a site
-     * @param scope where the check would run
+     * @param scope where the rule would run
      * @return true when a run on an input of the scope applies the rule: the site keeps it on, it is placed in
-     * a subdomain of the site, it does not run in the browser or on demand, and a started module registers its check
-     * in that scope
+     * a subdomain of the site, it does not run in the browser or on demand, and what checks it runs in that scope
      */
     public boolean runs(ContentRule rule, Scope scope) {
-        return runner(rule, scope, false) != null;
+        return applies(rule, scope, false, aiEngine);
     }
 
     /**
-     * The check that applies the rule in the scope, or null when the rule does not run there. A run on demand applies
-     * the rules that run on demand only, and any other run the other rules only.
+     * True when a run in the scope applies the rule. A run on demand applies the rules that run on demand only, and
+     * any other run the other rules only.
+     *
+     * @param engine the AI engine that the run reads, or null
      */
-    private Registered runner(ContentRule rule, Scope scope, boolean manual) {
-        Registered registered = rule.enabled() && rule.placed() && !rule.inBrowser() && rule.manualTrigger() == manual
-                ? find(rule.evaluator()) : null;
-        return registered != null && registered.check().scopes().contains(scope) ? registered : null;
+    private boolean applies(ContentRule rule, Scope scope, boolean manual, AiRuleEngine engine) {
+        if (!rule.enabled() || !rule.placed() || rule.inBrowser() || rule.manualTrigger() != manual) {
+            return false;
+        }
+        return switch (rule.checkType()) {
+            case PATTERN -> patterns.scopes().contains(scope);
+            case AI -> engine != null && engine.scopes().contains(scope);
+            case CODE -> {
+                Registered registered = find(rule.evaluator());
+                yield registered != null && registered.check().scopes().contains(scope);
+            }
+        };
     }
 
     /** The findings of {@link #apply}, each with its rule. */
@@ -222,20 +261,36 @@ public class CheckRegistry {
      */
     private List<Ran> apply(ContentRules rules, CheckInput input, Set<String> skipped, Set<String> ruleIds,
                             boolean manual) {
+        AiRuleEngine engine = aiEngine;
+        List<ContentRule> applied = new ArrayList<>();
+        List<ContentRule> patternRules = new ArrayList<>();
+        List<ContentRule> aiRules = new ArrayList<>();
         List<Running> running = new ArrayList<>();
         for (ContentRule rule : rules.all()) {
-            boolean wanted = !skipped.contains(rule.evaluator()) && (ruleIds == null || ruleIds.contains(rule.id()));
-            Registered registered = wanted ? runner(rule, input.scope(), manual) : null;
-            if (registered != null) {
-                running.add(new Running(rule, registered));
+            boolean wanted = (rule.evaluator() == null || !skipped.contains(rule.evaluator()))
+                    && (ruleIds == null || ruleIds.contains(rule.id()));
+            if (!wanted || !applies(rule, input.scope(), manual, engine)) {
+                continue;
+            }
+            applied.add(rule);
+            switch (rule.checkType()) {
+                case PATTERN -> patternRules.add(rule);
+                case AI -> aiRules.add(rule);
+                case CODE -> running.add(new Running(rule, find(rule.evaluator())));
             }
         }
-        Map<String, CheckResult> together = together(input, running);
+        Map<String, CheckResult> byRule = new HashMap<>(together(input, running));
+        byRule.putAll(patternResults(input, patternRules));
+        byRule.putAll(aiResults(engine, input, aiRules));
+        Map<String, Running> codeRules = new HashMap<>();
+        running.forEach(one -> codeRules.put(one.rule().id(), one));
         List<Ran> out = new ArrayList<>();
-        for (Running one : running) {
-            CheckResult result = one.registered().check() instanceof RuleSetCheck
-                    ? together.get(one.rule().id()) : alone(input, one);
-            Ran ran = result == null ? null : kept(one, result, input);
+        for (ContentRule rule : applied) {
+            Running one = codeRules.get(rule.id());
+            CheckResult result = one != null && !(one.registered().check() instanceof RuleSetCheck)
+                    ? alone(input, one) : byRule.get(rule.id());
+            Ran ran = result == null ? null : kept(rule, one != null ? one.registered().id() : rule.checkType().name(),
+                    result, input);
             if (ran != null) {
                 out.add(ran);
             }
@@ -243,8 +298,62 @@ public class CheckRegistry {
         return out;
     }
 
-    /** A rule that a run applies, with its check. */
+    /** A code rule that a run applies, with its check. */
     private record Running(ContentRule rule, Registered registered) {
+    }
+
+    /**
+     * Applies the pattern engine once to the pattern rules of the run.
+     *
+     * @return the result of each rule, which passes when the rule has no finding; none when the engine failed
+     */
+    private Map<String, CheckResult> patternResults(CheckInput input, List<ContentRule> rules) {
+        if (rules.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, List<Finding>> found = new LinkedHashMap<>();
+        rules.forEach(rule -> found.put(rule.id(), new ArrayList<>()));
+        try {
+            for (Finding finding : patterns.check(input, rules)) {
+                List<Finding> ofRule = found.get(finding.ruleId());
+                if (ofRule != null) {
+                    ofRule.add(finding);
+                }
+            }
+        } catch (RuntimeException e) {
+            logger.warn("The pattern engine failed on its {} rules at {}", rules.size(), input.path(), e);
+            return Map.of();
+        }
+        Map<String, CheckResult> out = new HashMap<>();
+        rules.forEach(rule -> out.put(rule.id(), CheckResult.of(rule, Map.of(), found.get(rule.id()))));
+        return out;
+    }
+
+    /**
+     * Applies the AI engine once to the AI rules of the run.
+     *
+     * @return the results that the engine gave, by the id of their rule; a result whose rule is not an AI rule of the
+     * run is dropped, and a rule with no result is not evaluated: it gets none, and never passes
+     */
+    private static Map<String, CheckResult> aiResults(AiRuleEngine engine, CheckInput input, List<ContentRule> rules) {
+        if (engine == null || rules.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, CheckResult> out = new HashMap<>();
+        try {
+            for (CheckResult result : engine.evaluate(input, rules)) {
+                if (result != null && rules.stream().anyMatch(rule -> rule.id().equals(result.ruleId()))) {
+                    out.putIfAbsent(result.ruleId(), result);
+                }
+            }
+        } catch (RuntimeException e) {
+            logger.warn("The AI engine failed on its {} rules at {}", rules.size(), input.path(), e);
+            return Map.of();
+        }
+        if (out.size() < rules.size()) {
+            logger.debug("The AI engine evaluated {} of its {} rules at {}", out.size(), rules.size(), input.path());
+        }
+        return out;
     }
 
     /** The result of a check that applies one rule, or null when the check failed or gave none. */
@@ -298,16 +407,18 @@ public class CheckRegistry {
      * The result of the rule as the registry keeps it, or null when JSON cannot write its values. The result
      * belongs to the rule that ran, whatever id the check wrote, keeps its first {@value #MAX_FINDINGS}
      * findings, and fails when it has a finding.
+     *
+     * @param by what checked the rule, for the log: the id of its check, or its check type
      */
-    private static Ran kept(Running one, CheckResult result, CheckInput input) {
+    private static Ran kept(ContentRule rule, String by, CheckResult result, CheckInput input) {
         List<Finding> found = result.findings().stream().limit(MAX_FINDINGS).toList();
-        CheckResult kept = new CheckResult(one.rule().id(), result.passed() && found.isEmpty(), result.values(), found);
+        CheckResult kept = new CheckResult(rule.id(), result.passed() && found.isEmpty(), result.values(), found);
         if (!writable(kept)) {
-            logger.warn("The check {} gave values that JSON cannot write on the rule {} at {}", one.registered().id(),
-                    one.rule().id(), input.path());
+            logger.warn("The check {} gave values that JSON cannot write on the rule {} at {}", by, rule.id(),
+                    input.path());
             return null;
         }
-        return new Ran(one.rule(), kept);
+        return new Ran(rule, kept);
     }
 
     /** True when JSON writes the values of the result and of each finding, as the GraphQL API sends them. */

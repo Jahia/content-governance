@@ -137,14 +137,20 @@ public class GqlContentRule {
 
     @GraphQLField
     @GraphQLNonNull
-    @GraphQLDescription("What checks the rule: pattern, threshold, presence, model, or the id of a check that a module registers")
+    @GraphQLDescription("What checks the rule: PATTERN for the pattern engine, AI for the AI engine of a module such as ai-assistant, CODE for the check that the evaluator names")
+    public String getCheckType() {
+        return rule.checkType().name();
+    }
+
+    @GraphQLField
+    @GraphQLDescription("The check of a rule of the check type CODE: threshold, presence, or the id of a check that a module registers. Null for a rule of another check type, which names no check")
     public String getEvaluator() {
         return rule.evaluator();
     }
 
     @GraphQLField
     @GraphQLNonNull
-    @GraphQLDescription("False when no started module registers the check that the evaluator names: the rule then never runs. A rule of the browser is active: the drawer finds its check")
+    @GraphQLDescription("False when what checks the rule does not run: no started module registers the AI engine, or the check that a code rule names. The rule then never runs. A rule of the browser is active: the drawer finds its check")
     public boolean isActive() {
         return status.active();
     }
@@ -157,13 +163,13 @@ public class GqlContentRule {
     }
 
     @GraphQLField
-    @GraphQLDescription("The id of the check that no started module registers, or null for an active rule")
+    @GraphQLDescription("The id of the check that no started module registers, or null for an active rule or a rule that names no check")
     public String getMissingCheck() {
         return status.missingCheck();
     }
 
     @GraphQLField
-    @GraphQLDescription("The module that registers the missing check, such as ai-assistant for the evaluator model, or null when it is not known")
+    @GraphQLDescription("The module that registers what is missing, such as ai-assistant for the AI engine, or null when it is not known")
     public String getNeeds() {
         return status.needs();
     }

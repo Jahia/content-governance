@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.check;
 
+import org.jahia.community.contentgovernance.check.spi.AiRuleEngine;
 import org.jahia.community.contentgovernance.check.spi.CheckInput;
 import org.jahia.community.contentgovernance.check.spi.CheckResult;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck;
@@ -12,6 +13,7 @@ import org.jahia.community.contentgovernance.page.HealthChecks;
 import org.jahia.community.contentgovernance.page.LinkChecks;
 import org.jahia.community.contentgovernance.page.ReadabilityChecks;
 import org.jahia.community.contentgovernance.page.SeoChecks;
+import org.jahia.community.contentgovernance.rules.CheckType;
 import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.ContentRules;
 import org.jahia.community.contentgovernance.rules.RuleValues;
@@ -63,15 +65,15 @@ class CheckRegistryTest {
     }
 
     @Test
-    @DisplayName("a rule whose check no module registers is inactive, and names the check and its module")
+    @DisplayName("a code rule whose check no module registers is inactive and names the check, an AI rule names ai-assistant")
     void status_namesTheMissingCheck() {
         CheckRegistry registry = new CheckRegistry();
-        ContentRule model = placed(Map.of(RuleValues.RULE_ID, "acme.tone", RuleValues.EVALUATOR, "model",
+        ContentRule tone = placed(Map.of(RuleValues.RULE_ID, "acme.tone", RuleValues.CHECK_TYPE, "AI",
                 RuleValues.SUBDOMAIN, "writing"));
         ContentRule price = placed(Map.of(RuleValues.RULE_ID, "acme.erpPrice", RuleValues.EVALUATOR, "acme.erpPrice",
                 RuleValues.SUBDOMAIN, "writing"));
 
-        assertThat(registry.status(model)).isEqualTo(new CheckRegistry.Status(false, "model", "ai-assistant"));
+        assertThat(registry.status(tone)).isEqualTo(new CheckRegistry.Status(false, null, "ai-assistant"));
         assertThat(registry.status(price)).isEqualTo(new CheckRegistry.Status(false, "acme.erpPrice", null));
 
         registry.bindCheck(PRICE, id("acme.erpPrice"));
@@ -450,7 +452,7 @@ class CheckRegistryTest {
     @Test
     @DisplayName("Content Governance registers a check for the evaluator of each rule of the server that it ships")
     void everyShippedRule_hasACheckOfThisModule() {
-        Set<String> registered = new HashSet<>(List.of(ContentRule.PATTERN, ContentRule.THRESHOLD, ContentRule.PRESENCE));
+        Set<String> registered = new HashSet<>(List.of(ContentRule.THRESHOLD, ContentRule.PRESENCE));
         registered.addAll(GeoChecks.IDS);
         registered.addAll(SeoChecks.IDS);
         registered.addAll(ReadabilityChecks.IDS);
@@ -461,7 +463,7 @@ class CheckRegistryTest {
         List<String> missing = new ArrayList<>();
         // The drawer registers the checks of the rules of the browser: drawerChecks.test.js tests them
         for (ContentRule rule : ContentRules.base().all()) {
-            if (!rule.inBrowser() && !registered.contains(rule.evaluator())) {
+            if (!rule.inBrowser() && (rule.checkType() != CheckType.CODE || !registered.contains(rule.evaluator()))) {
                 missing.add(rule.id() + " -> " + rule.evaluator());
             }
         }
@@ -526,5 +528,129 @@ class CheckRegistryTest {
         assertThat(tone.placed()).isFalse();
         assertThat(placed(Map.of(RuleValues.RULE_ID, "brand.seamless", RuleValues.EVALUATOR, "pattern",
                 RuleValues.SUBDOMAIN, "brand")).placed()).isFalse();
+    }
+
+    /** An AI engine of the scope PAGE that scores each rule whose advice the text holds, and evaluates no other rule. */
+    private static class Engine implements AiRuleEngine {
+        private final List<List<String>> calls = new ArrayList<>();
+
+        @Override
+        public Set<ContentCheck.Scope> scopes() {
+            return Set.of(ContentCheck.Scope.PAGE);
+        }
+
+        @Override
+        public List<CheckResult> evaluate(CheckInput input, List<? extends Rule> rules) {
+            calls.add(rules.stream().map(Rule::id).toList());
+            return rules.stream().filter(rule -> !"skip".equals(rule.advice()))
+                    .map(rule -> input.text().contains(rule.advice())
+                            ? new CheckResult(rule.id(), true, Map.of("score", 90), List.of())
+                            : new CheckResult(rule.id(), false, Map.of("score", 20), List.of(Finding.of(rule, "missing"))))
+                    .toList();
+        }
+    }
+
+    private static ContentRule aiRule(String id, String advice) {
+        return RuleValues.toRule(Map.of(RuleValues.RULE_ID, id, RuleValues.CHECK_TYPE, "AI", RuleValues.ADVICE, advice,
+                RuleValues.SUBDOMAIN, "writing"));
+    }
+
+    @Test
+    @DisplayName("the AI engine checks every AI rule of an input in one call, and a rule it does not evaluate gets no result")
+    void aiRules_goToTheEngineTogether() {
+        CheckRegistry registry = new CheckRegistry();
+        Engine engine = new Engine();
+        registry.bindAiEngine(engine);
+        registry.bindCheck(PRICE, id("acme.erpPrice"));
+        ContentRules rules = withRule("acme.erpPrice", "acme.erpPrice").with(aiRule("acme.returns", "30-day returns"))
+                .with(aiRule("acme.tone", "warm")).with(aiRule("acme.skipped", "skip"));
+        ContentRule returns = rules.get("acme.returns");
+
+        List<CheckResult> results = registry.results(rules, CheckInput.page(PAGE, "en", "Free 30-day returns"));
+
+        assertThat(engine.calls).containsExactly(List.of("acme.returns", "acme.tone", "acme.skipped"));
+        assertThat(results).extracting(CheckResult::ruleId, CheckResult::passed)
+                .containsExactly(tuple("acme.returns", true), tuple("acme.tone", false));
+        assertThat(results.get(0).values()).containsEntry("score", 90);
+        assertThat(returns.evaluator()).isNull();
+        assertThat(registry.status(returns)).isEqualTo(new CheckRegistry.Status(true, null, null));
+        assertThat(registry.runs(returns, ContentCheck.Scope.VALUE)).isFalse();
+        assertThat(registry.runs(returns, ContentCheck.Scope.PAGE)).isTrue();
+    }
+
+    @Test
+    @DisplayName("with no AI engine, or one that fails, an AI rule gets no result and the other rules still run")
+    void aiRules_withNoEngine_getNoResult() {
+        CheckRegistry registry = new CheckRegistry();
+        registry.bindCheck(PRICE, id("acme.erpPrice"));
+        ContentRules rules = withRule("acme.erpPrice", "acme.erpPrice").with(aiRule("acme.returns", "30-day returns"));
+        CheckInput input = CheckInput.page(PAGE, "en", "Free 30-day returns");
+        Set<ContentCheck.Scope> page = Set.of(ContentCheck.Scope.PAGE, ContentCheck.Scope.VALUE);
+        ContentCheck pagePrice = new ContentCheck() {
+            @Override
+            public Set<Scope> scopes() {
+                return page;
+            }
+
+            @Override
+            public List<Finding> check(CheckInput in, Rule rule) {
+                return List.of();
+            }
+        };
+        registry.bindCheck(pagePrice, id("acme.erpPrice"));
+        registry.unbindCheck(PRICE, id("acme.erpPrice"));
+
+        assertThat(registry.results(rules, input)).extracting(CheckResult::ruleId).containsExactly("acme.erpPrice");
+        assertThat(registry.status(rules.get("acme.returns"))).isEqualTo(new CheckRegistry.Status(false, null, "ai-assistant"));
+
+        AiRuleEngine failing = new Engine() {
+            @Override
+            public List<CheckResult> evaluate(CheckInput in, List<? extends Rule> all) {
+                throw new IllegalStateException("No model");
+            }
+        };
+        registry.bindAiEngine(failing);
+        assertThat(registry.results(rules, input)).extracting(CheckResult::ruleId).containsExactly("acme.erpPrice");
+
+        Engine next = new Engine();
+        registry.bindAiEngine(next);
+        registry.unbindAiEngine(failing);
+        assertThat(registry.status(rules.get("acme.returns")).active()).isTrue();
+        registry.unbindAiEngine(next);
+        assertThat(registry.status(rules.get("acme.returns")).active()).isFalse();
+    }
+
+    @Test
+    @DisplayName("the pattern engine checks every pattern rule with no check registered, and a rule names no check")
+    void patternRules_needNoCheck() {
+        CheckRegistry registry = new CheckRegistry();
+        ContentRules rules = ContentRules.base().with(RuleValues.toRule(Map.of(RuleValues.RULE_ID, "brand.synergy",
+                RuleValues.CHECK_TYPE, "PATTERN", RuleValues.KIND, "forbidden", RuleValues.PATTERN, "synergy",
+                RuleValues.SUBDOMAIN, "writing"))).with(RuleValues.toRule(Map.of(RuleValues.RULE_ID, "brand.old",
+                RuleValues.EVALUATOR, "pattern", RuleValues.KIND, "forbidden", RuleValues.PATTERN, "leverage",
+                RuleValues.SUBDOMAIN, "writing")));
+
+        List<CheckRegistry.Checked> found = registry.run(rules, CheckInput.value(PAGE, "en", "Synergy and leverage"),
+                Set.of());
+
+        assertThat(found).extracting(checked -> checked.rule().id(), checked -> checked.finding().text())
+                .containsExactly(tuple("brand.synergy", "Synergy"), tuple("brand.old", "leverage"));
+        assertThat(rules.get("brand.old").evaluator()).as("a version before 2.0.0 wrote it").isNull();
+        assertThat(rules.get("brand.old").checkType()).isEqualTo(CheckType.PATTERN);
+        assertThat(registry.status(rules.get("brand.synergy"))).isEqualTo(new CheckRegistry.Status(true, null, null));
+        assertThat(registry.run(rules, CheckInput.page(PAGE, "en", "Synergy"), Set.of())).isEmpty();
+    }
+
+    @Test
+    @DisplayName("an AI rule of a version before 2.0.0 keeps its check type, and names no check")
+    void aLegacyAiRule_namesNoCheck() {
+        ContentRule review = RuleValues.toRule(Map.of(RuleValues.RULE_ID, "ai.voice", RuleValues.EVALUATOR, "aiReview",
+                RuleValues.CHECK_TYPE, "AI"));
+        ContentRule model = RuleValues.toRule(Map.of(RuleValues.RULE_ID, "acme.tone", RuleValues.EVALUATOR, "model"));
+
+        assertThat(review.evaluator()).isNull();
+        assertThat(review.checkType()).isEqualTo(CheckType.AI);
+        assertThat(model.evaluator()).isNull();
+        assertThat(model.checkType()).isEqualTo(CheckType.AI);
     }
 }

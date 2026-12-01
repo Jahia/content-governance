@@ -17,7 +17,7 @@
  + * (ccs:glossaryTerm)
  + * (ccs:contentRule)
 
-// Replaced by ccs:contentRule, with the evaluator pattern. The module converts each node of this type in
+// Replaced by ccs:contentRule, with the check type PATTERN. The module converts each node of this type in
 // place when it starts. The type stays until no site holds one.
 [ccs:glossaryTerm] > jnt:content, jmix:hiddenType
  - term (string) mandatory primary
@@ -30,15 +30,13 @@
 // An administrator changes a rule there, for every site. A site adds a rule of its own anywhere under its
 // contents, such as contents/content-governance/ai-assistant/rules, and names its subdomain. Each list of a
 // site, such as the terms of the legal team, is a folder of rules with its own permissions.
-// The evaluator, which jContent labels Check, names what checks the rule: pattern, threshold, presence, model,
-// or the id of a check. The check type picks the mixin that holds the fields of its kind of check.
+// The check type decides what checks the rule: the pattern engine, the AI engine of a module, or the check that a
+// code rule names. It picks the mixin that holds the fields of its kind of check.
 [ccs:contentRule] > jnt:content, ccsmix:complianceContent
  - ruleId (string) mandatory primary nofulltext
  // PATTERN, AI or CODE. The choicelist adds the mixin of the value, so jContent shows only its fields.
  // Not autocreated: a rule that a module writes without it stays a rule of no type. Empty: no field of a type.
  - checkType (string, choicelist[contentRuleCheckTypes,resourceBundle]) = 'PATTERN' nofulltext < 'PATTERN', 'AI', 'CODE'
- // Not mandatory: Jahia refuses a new mandatory property on a type that has nodes. Empty: pattern.
- - evaluator (string) = 'pattern' autocreated nofulltext
  - enabled (boolean) = 'true' autocreated
  - severity (string, choicelist[resourceBundle]) = 'moderate' autocreated mandatory < 'critical', 'serious', 'moderate', 'minor'
  // A finding of a blocking rule stops the publication of the content.
@@ -72,7 +70,7 @@
  // The module whose file the seeder wrote the rule from.
  - seedModule (string) hidden nofulltext
  // The id of the subdomain of a rule outside the tree, such as writing: its findings show in it. Empty: the
- // subdomain of the prefix of the id when one is declared, else terms for the evaluator pattern. A rule of the
+ // subdomain of the prefix of the id when one is declared, else terms for a pattern rule. A rule of the
  // tree takes the subdomain of its parent node. A rule whose subdomain nobody declares does not run. Version
  // 2.0.0 replaced the properties domain and subdomains with it.
  - subdomain (string) nofulltext
@@ -80,7 +78,7 @@
  // places the rule wins.
  - sites (string, choicelist[contentGovernanceSites]) = '*' autocreated multiple nofulltext
 
-// The fields of a rule of the check type PATTERN: a writing rule, which the evaluator pattern checks with no
+// The fields of a rule of the check type PATTERN: a writing rule, which the pattern engine checks with no
 // model. A term that ends with * is a stem, and a term that starts with * may end another word. Each check type
 // is a jmix:dynamicFieldset that extends the rule, so jContent shows its fields when the editor picks the type.
 [ccsmix:patternCheck] > jmix:dynamicFieldset mixin
@@ -107,16 +105,21 @@
  - validFrom (date, datepicker)
  - validUntil (date, datepicker)
 
-// The fields of a rule of the check type AI: a model scores the text against the advice of the rule.
+// The fields of a rule of the check type AI: the AI engine of a module, such as ai-assistant, checks the text
+// against the advice of the rule, its prompt.
 [ccsmix:aiCheck] > jmix:dynamicFieldset mixin
  extends = ccs:contentRule
  // The lowest score that passes, from 0 to 100. Empty: the passing score of the check, such as 70.
  // ccsmix:codeCheck declares the same name, and a rule holds one of the two mixins only.
  - minimum (double)
 
-// The fields of a rule of the check type CODE: the limits of a measure, such as the length of a title.
+// The fields of a rule of the check type CODE: its check and the limits of a measure, such as the length of a title.
 [ccsmix:codeCheck] > jmix:dynamicFieldset mixin
  extends = ccs:contentRule
+ // The id of the check that a module registers, which jContent labels Check: threshold, presence, or the id of a
+ // check of its own, such as seo.canonical. Version 2.0.0 moved it here from ccs:contentRule: only a code rule
+ // names a check.
+ - evaluator (string) nofulltext
  // The limits of a rule of the evaluator threshold, in this unit, such as characters.
  - unit (string)
  - minimum (double)

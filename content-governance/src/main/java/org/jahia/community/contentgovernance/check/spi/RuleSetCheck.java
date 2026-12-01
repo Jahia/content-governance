@@ -6,9 +6,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * A check whose rules act on each other on one input, so it applies them together. Example: the check
- * {@code pattern}, where the term "Sackville-Baggins" of one rule hides the term "Baggins" of another rule,
- * and where a glossary rule of another language reports a form of its term.
+ * A check whose rules share one costly step on one input, or act on each other, so it applies them together.
+ * Example: a check that asks an ERP once for the prices of a page, for its rule of the currency and its rule of the
+ * VAT.
  *
  * <p>Content Governance calls {@link #results(CheckInput, List)} once per input, with every rule of the check
  * that runs on the input: the registry does not call {@link #result} on this check. By default each of these

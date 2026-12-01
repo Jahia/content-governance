@@ -12,7 +12,8 @@ public interface Rule {
     String id();
 
     /**
-     * @return the id of the check that applies the rule
+     * @return the id of the check that applies a rule of the check type CODE, or null for a rule of another check
+     * type, which names no check
      */
     String evaluator();
 

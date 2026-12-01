@@ -49,7 +49,7 @@ public class RuleSeeder implements BundleTrackerCustomizer<String> {
     BooleanSupplier processingServerCheck = () -> SettingsBean.getInstance().isProcessingServer();
 
     /**
-     * Converts the rules, the glossary terms, the check types, the subdomains, the layout and the switches of an older version,
+     * Converts the rules, the glossary terms, the check types, the evaluators, the subdomains, the layout and the switches of an older version,
      * then tracks the modules that ship rules. The tracker seeds the tree with the rules of each module, this
      * module included, as it finds them. The nodes of a cluster share one repository and start the module at the
      * same time, so only the processing server converts and seeds: a browsing node never reads a node that the
@@ -63,6 +63,8 @@ public class RuleSeeder implements BundleTrackerCustomizer<String> {
             LegacyTerms.migrate();
             // Before the subdomains: their conversion reads the keys that the mixin of the check type declares.
             LegacyCheckTypes.migrate();
+            // After the check types: only a code rule keeps its evaluator.
+            LegacyEvaluators.migrate();
             LegacyDomains.migrate();
             // After the subdomains, before the seeder: it removes the copies that the seeder no longer writes.
             LegacyLayout.migrate();

@@ -4,13 +4,13 @@ import {
     FrameViolation, gql, gqlOk, nodeExists
 } from '../support/cg';
 
-type RuleStatus = {id: string; evaluator: string; active: boolean; missingCheck: string | null; needs: string | null};
+type RuleStatus = {id: string; checkType: string; evaluator: string | null; active: boolean; missingCheck: string | null; needs: string | null};
 type CheckFinding = {ruleId: string; severity: string; text: string};
 type CheckResult = {ruleId: string; passed: boolean; values: string; findings: CheckFinding[]};
 type RuleRuntime = {id: string; evaluator: string; runtime: string; active: boolean; blocking: boolean};
 type ScanIssue = {ruleId: string; term: string; matchedText: string; folder: string; severity: string};
 
-const RULES = 'query R($siteKey: String!) { contentGovernance { contentRules(siteKey: $siteKey) { id evaluator active missingCheck needs } } }';
+const RULES = 'query R($siteKey: String!) { contentGovernance { contentRules(siteKey: $siteKey) { id checkType evaluator active missingCheck needs } } }';
 const PAGE_CHECK = `query P($path: String!) {
     contentGovernance { checkPage(path: $path, language: "en") { path results { ruleId passed values findings { ruleId severity text } } } }
 }`;
@@ -81,13 +81,12 @@ describe('Content Governance - check registry', () => {
         deleteTestSite(siteKey);
     });
 
-    it('shows a rule whose check no module registers as inactive, with the missing check', () => {
+    it('shows a code rule whose check no module registers as inactive with the missing check, and an AI rule with no AI engine as needing ai-assistant', () => {
         addNodeTree(`${sitePath}/contents`, {
             name: 'brand-rules', type: 'jnt:contentFolder', children: [{
                 name: 'acme-tone', primaryNodeType: 'ccs:contentRule', mixins: ['ccsmix:aiCheck'], properties: [
                     {name: 'ruleId', value: 'acme.tone'},
                     {name: 'checkType', value: 'AI'},
-                    {name: 'evaluator', value: 'model'},
                     {name: 'subdomain', value: 'writing'},
                     {name: 'advice', value: 'Write in a friendly tone.', language: 'en'}
                 ]
@@ -95,7 +94,7 @@ describe('Content Governance - check registry', () => {
         });
         rules().then(list => {
             const byId = Object.fromEntries(list.map(rule => [rule.id, rule]));
-            expect(byId['acme.tone']).to.include({active: false, missingCheck: 'model', needs: 'ai-assistant'});
+            expect(byId['acme.tone']).to.include({checkType: 'AI', evaluator: null, active: false, missingCheck: null, needs: 'ai-assistant'});
             expect(byId['acme.erpPrice']).to.include({evaluator: 'acme.erpPrice', active: true, missingCheck: null});
             expect(byId['html.imageAltMissing']).to.include({active: true});
             const inactive = list.filter(rule => !rule.active).map(rule => rule.id);

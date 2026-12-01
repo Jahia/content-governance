@@ -22,7 +22,8 @@ import java.util.Map;
  * on {@value ContentRules#TYPE}, which no longer declares them, so only the node of the repository shows them.
  *
  * <ul>
- *   <li>The check type comes from the evaluator, as {@link CheckType#ofEvaluator} states.</li>
+ *   <li>The check type comes from the evaluator, as {@link CheckType#ofEvaluator} states. The node of the repository
+ *       holds it: since version 2.0.0, only the mixin of the check type CODE declares it.</li>
  *   <li>The node takes the mixin of its check type, which declares its keys again.</li>
  *   <li>A node that nobody changed keeps a fingerprint of nobody changed it, so that the seeder gives it the new
  *       shipped values.</li>
@@ -74,10 +75,16 @@ final class LegacyCheckTypes {
     }
 
     static void convert(JCRNodeWrapper node) throws RepositoryException {
-        CheckType type = CheckType.ofEvaluator(RuleNodes.text(node, RuleValues.EVALUATOR));
+        Node real = node.getRealNode();
+        String evaluator = real != null && real.hasProperty(RuleValues.EVALUATOR)
+                ? real.getProperty(RuleValues.EVALUATOR).getString() : null;
+        CheckType type = CheckType.ofEvaluator(evaluator);
         RuleNodes.mixIn(node, type);
-        // The mixin declares the keys of the kind again, so the node reads as its version before.
+        // The mixin declares the keys of the kind again, so the node reads as its version before, evaluator included.
         Map<String, Object> values = RuleNodes.read(node);
+        if (evaluator != null) {
+            values.put(RuleValues.EVALUATOR, evaluator);
+        }
         String seeded = RuleNodes.text(node, RuleNodes.SEED_DIGEST);
         boolean unchanged = seeded != null && seeded.equals(RuleValues.digest(values));
         node.setProperty(RuleValues.CHECK_TYPE, type.name());

@@ -13,13 +13,13 @@ import {
     nodeExists
 } from '../support/cg';
 
-type Rule = {id: string; evaluator: string; severity: string; blocking: boolean; enabled: boolean; minimum: number | null;
+type Rule = {id: string; checkType: string; evaluator: string | null; severity: string; blocking: boolean; enabled: boolean; minimum: number | null;
     maximum: number | null; subdomain: string | null; order: number; isNew: boolean; sites: string[]; unknownSubdomain: string | null};
 type Subdomain = {id: string; domain: string; label: string; order: number; on: boolean; isNew: boolean; counts: string[]};
 type Domain = {id: string; label: string; panel: string; order: number; on: boolean; subdomains: Subdomain[]};
 
 const RULES = `query R($siteKey: String!) { contentGovernance { contentRules(siteKey: $siteKey) {
-    id evaluator severity blocking enabled minimum maximum subdomain order isNew sites unknownSubdomain } } }`;
+    id checkType evaluator severity blocking enabled minimum maximum subdomain order isNew sites unknownSubdomain } } }`;
 const DOMAINS = `query D($siteKey: String!, $language: String, $includeOff: Boolean) { contentGovernance {
     contentDomains(siteKey: $siteKey, language: $language, includeOff: $includeOff) {
         id label panel order on subdomains { id domain label order on isNew counts } } } }`;
@@ -109,7 +109,8 @@ describe('Content Governance - content rules', () => {
         rules().then(list => {
             expect(list.find(item => item.id === 'seo.title')).to.deep.include({evaluator: 'threshold', minimum: 30, maximum: 60,
                 subdomain: 'seo', sites: ['*'], unknownSubdomain: null, enabled: true, isNew: false});
-            expect(list.every(item => Boolean(item.evaluator)), 'every rule names its evaluator').to.eq(true);
+            expect(list.every(item => (item.checkType === 'CODE') === Boolean(item.evaluator)), 'only a code rule names its check')
+                .to.eq(true);
             expect(list.filter(item => item.unknownSubdomain !== null).map(item => item.id), 'every rule has a place').to.deep.eq([]);
         });
     });
@@ -246,7 +247,6 @@ describe('Content Governance - content rules', () => {
                 name: 'acme-tone', primaryNodeType: 'ccs:contentRule', mixins: ['ccsmix:aiCheck'], properties: [
                     {name: 'ruleId', value: 'acme.tone'},
                     {name: 'checkType', value: 'AI'},
-                    {name: 'evaluator', value: 'model'},
                     {name: 'subdomain', value: 'writing'},
                     {name: 'severity', value: 'minor'},
                     {name: 'blocking', value: 'true'},
@@ -255,7 +255,7 @@ describe('Content Governance - content rules', () => {
             }]
         });
         rule('acme.tone').then(found => {
-            expect(found).to.include({evaluator: 'model', severity: 'minor', blocking: true, subdomain: 'writing'});
+            expect(found).to.include({checkType: 'AI', evaluator: null, severity: 'minor', blocking: true, subdomain: 'writing'});
         });
 
         gql(asRoot(), `mutation { jcr { addNode(parentPathOrId: "${customFolder}", name: "again",

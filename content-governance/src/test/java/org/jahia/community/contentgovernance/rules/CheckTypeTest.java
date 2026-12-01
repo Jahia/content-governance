@@ -64,7 +64,7 @@ class CheckTypeTest {
             assertThat(cnd).contains("[" + type.mixin() + "] > jmix:dynamicFieldset mixin\n extends = " + ContentRules.TYPE);
         }
         Set<String> rule = propertiesOf(cnd, ContentRules.TYPE);
-        assertThat(rule).contains(RuleValues.CHECK_TYPE, RuleValues.EVALUATOR, RuleValues.ADVICE);
+        assertThat(rule).contains(RuleValues.CHECK_TYPE, RuleValues.ADVICE);
         for (CheckType type : CheckType.values()) {
             assertThat(rule).doesNotContainAnyElementsOf(type.keys());
         }

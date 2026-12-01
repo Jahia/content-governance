@@ -24,6 +24,7 @@ export const DRAWER_LAYOUT = gql`
             contentRules(siteKey: $siteKey) {
                 id
                 subdomain
+                checkType
                 evaluator
                 enabled
                 runtime
@@ -61,10 +62,11 @@ export const governanceDomains = domains => (domains || [])
     .filter(domain => domain.panel === GOVERNANCE_PANEL && (domain.subdomains || []).length > 0);
 
 /**
- * Where each rule of the site sits: its subdomain on the site, and its evaluator. A rule that the site
+ * Where each rule of the site sits: its subdomain on the site, its check type and its evaluator. A rule that the site
  * switches off is left out: it gives no finding.
  *
- * @param {Array<{id: string, subdomain: ?string, evaluator: ?string, enabled: boolean}>} [rules] what `contentRules` gives
+ * @param {Array<{id: string, subdomain: ?string, checkType: string, evaluator: ?string, enabled: boolean}>} [rules] what
+ *     `contentRules` gives
  * @returns {{subdomainOf: function(string): (string|undefined), rulesIn: function(string): Array<object>,
  *     manualSubdomains: function(): Array<string>}} `subdomainOf(ruleId)` is undefined for a rule the site does not
  *     know; `rulesIn(subdomainId)` lists the rules on in a subdomain; `manualSubdomains()` the subdomains that hold a

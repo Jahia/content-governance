@@ -312,7 +312,10 @@ public final class RuleValues {
         String severity = string(all, SEVERITY);
         String fixer = string(all, FIXER);
         String evaluator = string(all, EVALUATOR);
-        return new ContentRule(id, string(all, SUBDOMAIN), evaluator == null ? ContentRule.PATTERN : evaluator,
+        CheckType type = CheckType.of(all.get(CHECK_TYPE));
+        // Only a code rule names a check: a value that a version before 2.0.0 wrote on another rule is no check.
+        boolean code = (type == null || type == CheckType.CODE) && CheckType.ofEvaluator(evaluator) == CheckType.CODE;
+        return new ContentRule(id, string(all, SUBDOMAIN), code ? evaluator : null,
                 severity != null && ContentRule.SEVERITIES.contains(severity) ? severity : "moderate",
                 Boolean.TRUE.equals(all.get(BLOCKING)), Boolean.TRUE.equals(all.get(ENABLED)),
                 ContentRule.FIXERS.contains(fixer) ? fixer : DEFAULT_FIXER, string(all, ADVICE), string(all, UNIT),

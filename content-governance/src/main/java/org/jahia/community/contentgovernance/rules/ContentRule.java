@@ -13,13 +13,15 @@ import java.util.Map;
  * @param id        the id that every finding of the rule carries, such as {@code seo.title}
  * @param subdomain the id of the subdomain of the rule, such as {@code seo}: the findings of the rule show in it;
  *                  null when the rule names none and no default applies
- * @param evaluator what checks the rule: one of {@link #EVALUATORS}, or the id of a check that a module registers
+ * @param evaluator the check of a rule of the check type CODE: one of {@link #EVALUATORS}, or the id of a check that a
+ *                  module registers; null for a rule of another check type, which names no check
  * @param severity  one of {@link #SEVERITIES}
  * @param blocking  true when a finding of the rule stops the publication of the content
  * @param enabled   false when the rule is off on the site: the site, or its default, switched off the rule, its
  *                  subdomain or its domain
  * @param fixer     the role of the person who fixes a finding: editor, developer or administrator
- * @param advice    what to do about a finding, in English; for a {@code model} rule, the criterion that the model checks
+ * @param advice    what to do about a finding, in English; for a rule of the check type AI, the prompt that the model
+ *                  reads
  * @param unit      the unit of the limits, or null when the rule has none
  * @param minimum   the lowest value that passes, or null when the rule has no such limit
  * @param maximum   the highest value that passes, or null when the rule has no such limit
@@ -39,16 +41,12 @@ public record ContentRule(String id, String subdomain, String evaluator, String 
     public static final List<String> SEVERITIES = List.of("critical", "serious", "moderate", "minor");
     /** The roles of the person who fixes a finding. */
     public static final List<String> FIXERS = List.of("editor", "developer", "administrator");
-    /** A text matches the pattern of the rule. */
-    public static final String PATTERN = "pattern";
     /** A measured value is inside the minimum and the maximum of the rule. */
     public static final String THRESHOLD = "threshold";
     /** Something that the rule names is present. */
     public static final String PRESENCE = "presence";
-    /** A model judges the text against the advice of the rule. Only a module that calls a model registers it. */
-    public static final String MODEL = "model";
-    /** The evaluators that a rule names by a word. Any other evaluator is the id of a check of its own. */
-    public static final List<String> EVALUATORS = List.of(PATTERN, THRESHOLD, PRESENCE, MODEL);
+    /** The checks that a code rule names by a word. Any other evaluator is the id of a check of its own. */
+    public static final List<String> EVALUATORS = List.of(THRESHOLD, PRESENCE);
     /** The check of the rule runs on the server: the default. */
     public static final String SERVER = "server";
     /** The check of the rule runs in the browser, on the preview of the page, where the drawer registers it. */
@@ -77,6 +75,17 @@ public record ContentRule(String id, String subdomain, String evaluator, String 
     @Override
     public Object value(String property) {
         return values.get(property);
+    }
+
+    /**
+     * What checks the rule: the pattern engine, the AI engine, or the check that {@link #evaluator} names. A rule that
+     * names no check type takes the one of the evaluator that a version before 2.0.0 wrote, as
+     * {@link CheckType#ofEvaluator} states.
+     */
+    public CheckType checkType() {
+        CheckType type = CheckType.of(values.get(RuleValues.CHECK_TYPE));
+        Object written = values.get(RuleValues.EVALUATOR);
+        return type != null ? type : CheckType.ofEvaluator(written == null ? null : written.toString());
     }
 
     /**

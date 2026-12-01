@@ -1,7 +1,6 @@
 package org.jahia.community.contentgovernance.compliance.service.internal;
 
 import org.jahia.community.contentgovernance.check.CheckRegistry;
-import org.jahia.community.contentgovernance.check.PatternCheck;
 import org.jahia.community.contentgovernance.check.Registries;
 import org.jahia.community.contentgovernance.check.spi.CheckInput;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck;
@@ -98,7 +97,6 @@ class ValueFindingsTest {
     @BeforeEach
     void bindChecksAndRules() throws RepositoryException {
         checks = new CheckRegistry();
-        Registries.bind(checks, new PatternCheck(), ContentRule.PATTERN);
         Registries.bind(checks, PRICE, "acme.erpPrice");
         // frame.check reads the rules of the site with a system session
         JCRTemplate template = mock(JCRTemplate.class);

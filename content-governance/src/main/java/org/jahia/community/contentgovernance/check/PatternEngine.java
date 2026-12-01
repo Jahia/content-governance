@@ -4,13 +4,11 @@ import org.jahia.community.contentgovernance.check.spi.CheckInput;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck;
 import org.jahia.community.contentgovernance.check.spi.Finding;
 import org.jahia.community.contentgovernance.check.spi.Rule;
-import org.jahia.community.contentgovernance.check.spi.RuleSetCheck;
 import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.RuleValues;
 import org.jahia.community.contentgovernance.text.PlainText;
 import org.jahia.pm.modules.editorialframe.api.WritingRule;
 import org.jahia.pm.modules.editorialframe.internal.frame.RuleChecker;
-import org.osgi.service.component.annotations.Component;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -23,11 +21,11 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * The evaluator {@code pattern}: the writing rule of each rule node, which {@link RuleChecker} finds in a
- * value with no model. The rules of one input apply together, as {@link RuleSetCheck} states: a term inside
- * a longer term of another rule gives no finding there, and a glossary rule of another language reports a
- * form of its term. A rule of the kind {@code mandatory} needs a whole document, so it gives no finding on
- * one value.
+ * The pattern engine, which checks every rule of the check type PATTERN: the writing rule of each rule node, which
+ * {@link RuleChecker} finds in a value with no model. It is no {@link ContentCheck}, and a rule names no check to use
+ * it. The rules of one input apply together: a term inside a longer term of another rule gives no finding there, and
+ * a glossary rule of another language reports a form of its term. A rule of the kind {@code mandatory} needs a whole
+ * document, so it gives no finding on one value.
  *
  * <p>The check reads the value as {@link PlainText#fromHtml} reads it, as the Compliance scan does. A
  * finding holds the matched text, the text around it, and the values {@link Finding#START} and
@@ -42,8 +40,7 @@ import java.util.Set;
  *
  * <p>Thread safety: the finders are immutable, and the map of the recent ones is synchronized.</p>
  */
-@Component(service = ContentCheck.class, property = ContentCheck.ID + "=" + ContentRule.PATTERN)
-public class PatternCheck implements RuleSetCheck {
+public class PatternEngine {
 
     /** The most sets of rules whose finder is kept. */
     private static final int KEPT_FINDERS = 16;
@@ -51,12 +48,18 @@ public class PatternCheck implements RuleSetCheck {
     /** The finders of the last sets of rules: a scan of a site reads thousands of texts with one set. */
     private final RecentFinders finders = new RecentFinders();
 
-    @Override
-    public Set<Scope> scopes() {
-        return Set.of(Scope.VALUE);
+    /** The scopes in which the engine runs: the values that an editor writes. */
+    public Set<ContentCheck.Scope> scopes() {
+        return Set.of(ContentCheck.Scope.VALUE);
     }
 
-    @Override
+    /**
+     * Applies the pattern rules to one input.
+     *
+     * @param input what to check
+     * @param rules the pattern rules that the site keeps on, in the order of the rules of the site
+     * @return the findings, each with the id of its rule, in the order of the text
+     */
     public List<Finding> check(CheckInput input, List<? extends Rule> rules) {
         if (input.text() == null || rules.isEmpty()) {
             return List.of();

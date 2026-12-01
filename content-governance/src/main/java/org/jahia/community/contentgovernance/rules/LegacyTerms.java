@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Converts the glossary terms of an older version into content rules of the evaluator {@code pattern},
+ * Converts the glossary terms of an older version into pattern rules,
  * once, when the module starts on the processing server, as {@link RuleSeeder#activate} states. Each
  * term keeps its node: the same identifier, the same place and the same permissions, in the edit and the
  * live workspace.
@@ -352,7 +352,6 @@ final class LegacyTerms {
     private static Map<String, Object> base(String id, String subdomain, String severity) {
         Map<String, Object> values = new LinkedHashMap<>();
         values.put(RuleValues.RULE_ID, id);
-        values.put(RuleValues.EVALUATOR, ContentRule.PATTERN);
         values.put(RuleValues.CHECK_TYPE, CheckType.PATTERN.name());
         values.put(RuleValues.SUBDOMAIN, subdomain);
         values.put(RuleValues.SEVERITY, severity);
