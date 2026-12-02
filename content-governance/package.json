@@ -11,7 +11,8 @@
     "build:production": "yarn build --mode=production",
     "clean": "rimraf src/main/resources/javascript/apps",
     "lint": "eslint .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
   },
   "jahia": {
     "remotes": {
@@ -38,6 +39,7 @@
     "@babel/preset-env": "^7.29.14",
     "@babel/preset-react": "^7.12.13",
     "@jahia/webpack-config": "^1.1.0",
+    "@vitest/coverage-v8": "5.1.0",
     "babel-loader": "^10.1.1",
     "clean-webpack-plugin": "^4.0.0",
     "copy-webpack-plugin": "^14.0.0",

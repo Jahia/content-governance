@@ -1,7 +1,7 @@
 import {readFileSync, readdirSync} from 'node:fs';
 import {describe, expect, it} from 'vitest';
 
-// Every language file holds every key of en.json with the same placeholders: init.js loads one file
+// Every language file holds every key of en.json with the same placeholders: init.jsx loads one file
 // only, so a key missing there shows as a raw key, and a dropped {{placeholder}} loses a value.
 const DIR = new URL('../../main/resources/javascript/locales/', import.meta.url);
 const read = file => JSON.parse(readFileSync(new URL(file, DIR), 'utf8'))['content-governance'];

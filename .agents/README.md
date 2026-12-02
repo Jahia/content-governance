@@ -80,7 +80,7 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
 - Translations: one namespace, keys prefixed per part (`common`, `drawer`, `settings`, `audit`,
   `geo`, `compliance`), read through `useGovernanceTranslation(prefix)`, never `useTranslation`
   directly. `en.json`, `fr.json`, `de.json` and `es.json` keep the same keys and placeholders
-  (`src/test/javascript/locales.test.js` fails otherwise), and `init.js` lists each file in `LOCALES`;
+  (`src/test/javascript/locales.test.js` fails otherwise), and `init.jsx` lists each file in `LOCALES`;
   a new key goes in all four in the same change. German and Spanish were machine-drafted (2026-10-31)
   and await a native review; jContent's own German labels (`Zusätzlich`, `Inhalts-Ordner`, `Live`)
   are reused where a text names a jContent menu, and the drawer is `Panel` in German.
@@ -150,9 +150,9 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
   one gets no score, never another language's; a language written without spaces gets no word count.
   A scale that reads the other way round (LIX) sets `scale` and is judged by `band`, never by
   comparing the raw score with Flesch thresholds.
-- **jContent's start loads the button and one language only** (2026-10-31): `init.js` imports the
+- **jContent's start loads the button and one language only** (2026-10-31): `init.jsx` imports the
   registration code, `GovernanceAction` and `SectionGate`; a new screen, dashboard or drawer section
-  is loaded with `React.lazy` (`named()` in `init.js`, `loadDrawer` in `GovernanceAction`), and a new
+  is loaded with `React.lazy` (`named()` in `init.jsx`, `loadDrawer` in `GovernanceAction`), and a new
   language file goes in `LOCALES`. The drawer spec fails when jContent loads 200 kB or more of the
   module where the button does not show.
 - **No audit step can hold the drawer** (2026-10-31): a Page quality step that waits on the network

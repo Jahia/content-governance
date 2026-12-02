@@ -60,6 +60,30 @@
         </dependency>
     </dependencies>
 
+    <build>
+        <plugins>
+            <!-- The line and branch coverage of the Java unit tests of each module, in
+                 target/site/jacoco/ (jacoco.xml, read by Sonar at its default path, and index.html). The
+                 agent goes into surefire's argLine, which no POM of the reactor or of the parent sets. -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.15</version>
+                <executions>
+                    <execution>
+                        <id>prepare-agent</id>
+                        <goals><goal>prepare-agent</goal></goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals><goal>report</goal></goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
     <repositories>
         <repository>
             <id>jahia-public</id>
