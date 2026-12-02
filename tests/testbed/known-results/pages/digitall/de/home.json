@@ -1,0 +1,1086 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/digitall/home",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 39,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 18,
+              "external": 1,
+              "internal": 40,
+              "skipped": 2,
+              "total": 41
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 9,
+              "headingSkips": 2,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h1",
+                  "text": "Digitall - Ein globales Netzwerk"
+                },
+                {
+                  "level": 2,
+                  "selector": "#eventTabs-content-node:/sites/digitall/home/area-main/area-2/area-2-side/event-tab-query > div.headline > h2",
+                  "text": "Veranstaltungen"
+                },
+                {
+                  "level": 2,
+                  "selector": "#pressSearch-content-node:/sites/digitall/home/area-main/area-2/area-2-extra/latest-press-releases > div.headline > h2",
+                  "text": "Aktuelle Pressemitteilungen"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.headline > h2",
+                  "text": "Globale Präsenz"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.caption > h3",
+                  "text": "Der Mensch im Mittelpunkt"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.caption > h3",
+                  "text": "Mit gutem Beispiel voran"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.caption > h3",
+                  "text": "Unsere Marken"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > h4",
+                  "skippedFrom": 2,
+                  "text": "Wie Sie diese Demo"
+                },
+                {
+                  "level": 5,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h5.lead",
+                  "skippedFrom": 1,
+                  "text": "Digitall ist ein globales Netzwerk von führenden Unternehmen mit einem einheitlichen Fokus auf der Verbesserung der Alltagsleben durch \"saubere\" Technologie. Di"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 44
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 9.3,
+              "avgSyllablesPerWord": 2.12,
+              "avgWordsPerParagraph": 44,
+              "band": "difficult",
+              "characters": null,
+              "empty": false,
+              "formula": "Amstad",
+              "gradeLevel": null,
+              "lang": "de",
+              "longSentenceWords": 25,
+              "longSentences": 2,
+              "paragraphs": 6,
+              "readingMinutes": 2,
+              "scale": "flesch",
+              "score": 46,
+              "scored": true,
+              "sentences": 48,
+              "spaced": true,
+              "words": 448
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 448
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/de/sites/digitall/home.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/de/sites/digitall/home.html",
+              "description": {
+                "length": 0,
+                "text": ""
+              },
+              "hreflang": 4,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "de",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": null,
+                "type": null,
+                "url": null
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 5,
+                "text": "Start"
+              },
+              "totalImages": 16,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": ""
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "5",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 5,
+              "text": "Start"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "Bill Taylor, CFO (Chief Farming Officer) der Bio-Nahrungsmittel Netzwerk gab seine Stelle als Börsenmakler auf, um Landwirt zu werden um dann das Grüne On-Demand Lebensmittelgeschäft zu revolutionieren.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "27",
+              "values": {
+                "<json>": {
+                  "sentence": "Bill Taylor, CFO (Chief Farming Officer) der Bio-Nahrungsmittel Netzwerk gab seine Stelle als Börsenmakler auf, um Landwirt zu werden um dann das Grüne On-Demand Lebensmittelgeschäft zu revolutionieren.",
+                  "words": 27
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Wir besitzen auch eine Vielzahl von Unternehmen in zahlreichen Branchen, die digitale Technologie verwenden, um ihre Branchen zu erneuern, einschließlich umweltfreundlicher Fertigung, Kraftstoffe der nächsten Generation, Innovationen im Gesundheitswesen und umweltfreundliche Patente zur chemischen Reinigung.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "35",
+              "values": {
+                "<json>": {
+                  "sentence": "Wir besitzen auch eine Vielzahl von Unternehmen in zahlreichen Branchen, die digitale Technologie verwenden, um ihre Branchen zu erneuern, einschließlich umweltfreundlicher Fertigung, Kraftstoffe der nächsten Generation, Innovationen im Gesundheitswesen und umweltfreundliche Patente zur chemischen Reinigung.",
+                  "words": 35
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 35
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "de, fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "de",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area/area/area-1/area-1-main/global-network-rich-text-p2",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "de",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/our-companies",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area-2/area-2-extra/latest-press-releases",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area-2/area-2-side/event-tab-query",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/landing/slider/see-great-movies",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "de",
+                "en",
+                "fr"
+              ],
+              "scanned": 39,
+              "untranslated": [
+                {
+                  "missing": [
+                    "de",
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video",
+                  "type": "jnt:video"
+                },
+                {
+                  "missing": [
+                    "de"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area/area/area-1/area-1-main/global-network-rich-text-p2",
+                  "type": "jnt:bigText"
+                },
+                {
+                  "missing": [
+                    "de"
+                  ],
+                  "path": "/sites/digitall/home/area-main/our-companies",
+                  "type": "jdnt:compCarousel"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area-2/area-2-extra/latest-press-releases",
+                  "type": "jdnt:pressSearch"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area-2/area-2-side/event-tab-query",
+                  "type": "jdnt:eventTabs"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/landing/slider/see-great-movies",
+                  "type": "jdnt:sliderPanel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#searchTerm",
+              "property": null,
+              "ruleId": "html.formLabelMissing",
+              "severity": "critical",
+              "text": "<input onblur=\"if(this.value=='')this.value='Suche starten...';\" onfocus=\"if(this.value=='Suche starten...')this.value='';\" name=\"src_terms[0].term\" id=\"searchT…",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h5.lead",
+              "property": null,
+              "ruleId": "html.headingLevelSkipped",
+              "severity": "moderate",
+              "text": "<h5 class=\"lead\"></h5>",
+              "values": {
+                "<json>": {
+                  "scope": "item",
+                  "wcag": "1.3.1"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > h4",
+              "property": null,
+              "ruleId": "html.headingLevelSkipped",
+              "severity": "moderate",
+              "text": "<h4></h4>",
+              "values": {
+                "<json>": {
+                  "scope": "item",
+                  "wcag": "1.3.1"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-med.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-movies.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-news.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-realty.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-sports.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/demo-roles-and-users.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/de/sites/digitall/home/corporate-responsibility.html\" alt=\"Der Mensch im Mittelpunkt\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/de/sites/digitall/home/our-companies.html\" alt=\"Unsere Marken\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/de/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\" alt=\"Mit gutem Beisp…",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > a",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a href=\"/cms/render/default/de/sites/digitall/home/demo-roles-and-users.html\" alt=\"Wie Sie diese Demo\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.mixedContent",
+              "severity": "serious",
+              "text": "http://www.jahia.com",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+              "property": null,
+              "ruleId": "html.duplicateId",
+              "severity": "minor",
+              "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html",
+              "property": null,
+              "ruleId": "html.pageLanguageMismatch",
+              "severity": "serious",
+              "text": "<html lang=\"en\"></html>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.flesch",
+              "severity": "moderate",
+              "text": "46",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "difficult",
+              "formula": "Amstad",
+              "score": 46
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:title tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:title"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:type tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:type"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:url tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:url"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": null,
+              "type": null,
+              "url": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

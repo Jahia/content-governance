@@ -1,0 +1,1230 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/digitall/home",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 39,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 18,
+              "external": 1,
+              "internal": 40,
+              "skipped": 2,
+              "total": 41
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "easy",
+              "formula": "Kandel-Moles",
+              "score": 71
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 11,
+              "headingSkips": 2,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h1",
+                  "text": "Nous sommes un réseau mondial"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.headline:nth-child(n) > h2",
+                  "text": "Nos Sociétés"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.headline:nth-child(n) > h2",
+                  "text": "Une Présence Globale"
+                },
+                {
+                  "level": 3,
+                  "selector": "#demo > h3.lead:nth-child(n)",
+                  "text": "L'avenir est entre nos mains à partir de maintenant. Que nous soyons d'accord ou non, la technologie EST l'économie. Nos vies dépendent quotidiennement de diver"
+                },
+                {
+                  "level": 3,
+                  "selector": "#demo > h3.lead:nth-child(n)",
+                  "text": "Les gens sont au cœur de tout ce que nous faisons. Par conséquent, nous nous impliquons dans des initiatives qui font du monde un meilleur endroit. Digitall est"
+                },
+                {
+                  "level": 3,
+                  "selector": "#demo > h3.lead:nth-child(n)",
+                  "text": "Trop souvent, le prix de la technologie est une plus grande empreinte carbone, épuisant les ressources naturelles et en laissant les éléments les plus fondament"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h3.lead",
+                  "skippedFrom": 1,
+                  "text": "Digitall est un réseau mondial de société leader avec pour focus l'amélioration de la vie quotidienne par l'usage des technologies \"propre\". Le réseau de sociét"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.caption > h3",
+                  "text": "Etre Exemplaire"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.caption > h3",
+                  "text": "Les Personnes Avant Tout"
+                },
+                {
+                  "level": 3,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.caption > h3",
+                  "text": "Nos Sociétés"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > h4",
+                  "skippedFrom": 2,
+                  "text": "Comment utiliser cette démonstration"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 45
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 12,
+              "avgSyllablesPerWord": 1.69,
+              "avgWordsPerParagraph": 45,
+              "band": "easy",
+              "characters": null,
+              "empty": false,
+              "formula": "Kandel-Moles",
+              "gradeLevel": null,
+              "lang": "fr",
+              "longSentenceWords": 25,
+              "longSentences": 11,
+              "paragraphs": 7,
+              "readingMinutes": 4,
+              "scale": "flesch",
+              "score": 71,
+              "scored": true,
+              "sentences": 63,
+              "spaced": true,
+              "words": 758
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 758
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/fr/sites/digitall/home.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/fr/sites/digitall/home.html",
+              "description": {
+                "length": 0,
+                "text": ""
+              },
+              "hreflang": 4,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "fr",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": null,
+                "type": null,
+                "url": null
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 7,
+                "text": "Accueil"
+              },
+              "totalImages": 16,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": ""
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "7",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 7,
+              "text": "Accueil"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "Afin de répondre à plus de clients sur nos marchés, il est vital de reposer sur la technologie pour accroitre la puissance des personne et réduire l'attente des clients.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "29",
+              "values": {
+                "<json>": {
+                  "sentence": "Afin de répondre à plus de clients sur nos marchés, il est vital de reposer sur la technologie pour accroitre la puissance des personne et réduire l'attente des clients.",
+                  "words": 29
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Bill Taylor, CFO (Chief Farming Officer) de notre réseau Bio-alimentaire, a abandonné son métier de trader pour devenir fermier et révolutionner l'épicerie Bio \"à la demande\".",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "26",
+              "values": {
+                "<json>": {
+                  "sentence": "Bill Taylor, CFO (Chief Farming Officer) de notre réseau Bio-alimentaire, a abandonné son métier de trader pour devenir fermier et révolutionner l'épicerie Bio \"à la demande\".",
+                  "words": 26
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Cette démonstration est configurée avec différents utilisateurs et rôles afin de présenter les bonnes pratiques d’utilisation de Jahia 7 Plus d’informations à propos de ces utilisateurs et rôles sont disponibles en cliquant sur le bouton ci-dessous",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "36",
+              "values": {
+                "<json>": {
+                  "sentence": "Cette démonstration est configurée avec différents utilisateurs et rôles afin de présenter les bonnes pratiques d’utilisation de Jahia 7 Plus d’informations à propos de ces utilisateurs et rôles sont disponibles en cliquant sur le bouton ci-dessous",
+                  "words": 36
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Digitall est un membre de “Healthy Planet Advocate\" et développe des logement écologiques pour des communautés locales, de plus Digitall participe a Food For Change, Clean Air Now ainsi que initiatives Healthy Families.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "33",
+              "values": {
+                "<json>": {
+                  "sentence": "Digitall est un membre de “Healthy Planet Advocate\" et développe des logement écologiques pour des communautés locales, de plus Digitall participe a Food For Change, Clean Air Now ainsi que initiatives Healthy Families.",
+                  "words": 33
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Digitall et l'ensemble de ses filiales investissent sur les personnes, respectent et préservent l'environnement dans lequel elles opérèrent et redonnent en retour aux communautés locales avec lesquelles elles vivent.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "29",
+              "values": {
+                "<json>": {
+                  "sentence": "Digitall et l'ensemble de ses filiales investissent sur les personnes, respectent et préservent l'environnement dans lequel elles opérèrent et redonnent en retour aux communautés locales avec lesquelles elles vivent.",
+                  "words": 29
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Digitall possède également différentes sociétés opérant sur plusieurs domaines qui utilisent l'innovation digitale pour améliorer leur industrie respective comme, par exemple, les usines de fabrication, les combustibles de nouvelle génération, la santé, les prototype et le nettoyage.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "37",
+              "values": {
+                "<json>": {
+                  "sentence": "Digitall possède également différentes sociétés opérant sur plusieurs domaines qui utilisent l'innovation digitale pour améliorer leur industrie respective comme, par exemple, les usines de fabrication, les combustibles de nouvelle génération, la santé, les prototype et le nettoyage.",
+                  "words": 37
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Le réseau de sociétés opérant sous Digitall opèrent sur le marché des énergies alternatives, des habitations conforment aux exigences écologiques, des moyens de transports et des médias.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "27",
+              "values": {
+                "<json>": {
+                  "sentence": "Le réseau de sociétés opérant sous Digitall opèrent sur le marché des énergies alternatives, des habitations conforment aux exigences écologiques, des moyens de transports et des médias.",
+                  "words": 27
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Les générations qui nous ont précédés, avec quelques exceptions notables comme Galileo ou Nikola Tesla, n’auraient pas pu prévoir le rôle de la technologie dans la vie quotidienne.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "28",
+              "values": {
+                "<json>": {
+                  "sentence": "Les générations qui nous ont précédés, avec quelques exceptions notables comme Galileo ou Nikola Tesla, n’auraient pas pu prévoir le rôle de la technologie dans la vie quotidienne.",
+                  "words": 28
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Nous avons conscience que nos clients sont des individus qui souhaitent que nous résolvions leurs problèmes ou répondions à un besoin - et nous sommes là pour les aider à ce moment précis.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "33",
+              "values": {
+                "<json>": {
+                  "sentence": "Nous avons conscience que nos clients sont des individus qui souhaitent que nous résolvions leurs problèmes ou répondions à un besoin - et nous sommes là pour les aider à ce moment précis.",
+                  "words": 33
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Quand les gens à la fin de la vie sont interrogés sur ce qui compte, la réponse est inévitablement l'amour, la famille, les relations et la bonne santé.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "28",
+              "values": {
+                "<json>": {
+                  "sentence": "Quand les gens à la fin de la vie sont interrogés sur ce qui compte, la réponse est inévitablement l'amour, la famille, les relations et la bonne santé.",
+                  "words": 28
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Trop souvent, le prix de la technologie est une plus grande empreinte carbone, épuisant les ressources naturelles et en laissant les éléments les plus fondamentaux de l'humanité derrière.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "28",
+              "values": {
+                "<json>": {
+                  "sentence": "Trop souvent, le prix de la technologie est une plus grande empreinte carbone, épuisant les ressources naturelles et en laissant les éléments les plus fondamentaux de l'humanité derrière.",
+                  "words": 28
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 37
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "de, fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "de",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area/area/area-1/area-1-main/global-network-rich-text-p2",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "de",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/our-companies",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area-2/area-2-extra/latest-press-releases",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/area-main/area-2/area-2-side/event-tab-query",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/landing/slider/see-great-movies",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "de",
+                "en",
+                "fr"
+              ],
+              "scanned": 39,
+              "untranslated": [
+                {
+                  "missing": [
+                    "de",
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video",
+                  "type": "jnt:video"
+                },
+                {
+                  "missing": [
+                    "de"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area/area/area-1/area-1-main/global-network-rich-text-p2",
+                  "type": "jnt:bigText"
+                },
+                {
+                  "missing": [
+                    "de"
+                  ],
+                  "path": "/sites/digitall/home/area-main/our-companies",
+                  "type": "jdnt:compCarousel"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area-2/area-2-extra/latest-press-releases",
+                  "type": "jdnt:pressSearch"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/area-main/area-2/area-2-side/event-tab-query",
+                  "type": "jdnt:eventTabs"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/landing/slider/see-great-movies",
+                  "type": "jdnt:sliderPanel"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#masterslidernode:/sites/digitall/home/landing/slider > div.ms-slide:nth-child(n) > a.ms-layer.btn-u.top390",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"ms-layer btn-u top390\" style=\"left:15px\" href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-movies.html\" data-effe…",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/fr/sites/digitall/home/corporate-responsibility.html\" alt=\"Les Personnes Avant Tout\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/fr/sites/digitall/home/our-companies.html\" alt=\"Nos Sociétés\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\" alt=\"Etre Exemplaire…",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > a",
+              "property": null,
+              "ruleId": "html.linkTextVague",
+              "severity": "minor",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/demo-roles-and-users.html\" alt=\"Comment utiliser cette démonstration\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#searchTerm",
+              "property": null,
+              "ruleId": "html.formLabelMissing",
+              "severity": "critical",
+              "text": "<input onblur=\"if(this.value=='')this.value='Effectuez une recherche...';\" onfocus=\"if(this.value=='Effectuez une recherche...')this.value='';\" name=\"src_terms[…",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h3.lead",
+              "property": null,
+              "ruleId": "html.headingLevelSkipped",
+              "severity": "moderate",
+              "text": "<h3 class=\"lead\"></h3>",
+              "values": {
+                "<json>": {
+                  "scope": "item",
+                  "wcag": "1.3.1"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > h4",
+              "property": null,
+              "ruleId": "html.headingLevelSkipped",
+              "severity": "moderate",
+              "text": "<h4></h4>",
+              "values": {
+                "<json>": {
+                  "scope": "item",
+                  "wcag": "1.3.1"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-med.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-movies.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-news.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-realty.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/our-companies/area-main/companies/all-sports.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > a",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a href=\"/cms/render/default/fr/sites/digitall/home/demo-roles-and-users.html\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.mixedContent",
+              "severity": "serious",
+              "text": "http://www.jahia.com",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+              "property": null,
+              "ruleId": "html.duplicateId",
+              "severity": "minor",
+              "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html",
+              "property": null,
+              "ruleId": "html.pageLanguageMismatch",
+              "severity": "serious",
+              "text": "<html lang=\"en\"></html>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:title tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:title"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:type tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:type"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:url tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:url"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": null,
+              "type": null,
+              "url": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

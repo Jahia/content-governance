@@ -418,6 +418,10 @@ tests/local.run.sh --spec cypress/e2e/audit.spec.ts          # one spec
 SKIP_DEPLOY=1 tests/local.run.sh --spec cypress/e2e/audit.spec.ts  # the spec only, nothing deployed
 ```
 
+`tests/testbed/` holds the known results of the module on the demo sites Digitall and Luxe, on every page
+in every language: `node tests/testbed/testbed.mjs setup` once, then `verify` after a change, which must leave
+them the same unless the change means to change what editors see (its README).
+
 Fixture sites are built from `classic-templates` with the script (`dx-base-demo-templates` with a bare
 `yarn e2e:ci`); `CYPRESS_CG_TEMPLATE_SET` names another installed template set. The suite creates and
 deletes its own sites (`cg-*`) and users, and signs out after each back-office login.

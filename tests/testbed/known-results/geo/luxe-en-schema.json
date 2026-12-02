@@ -1,0 +1,78 @@
+{
+  "body": {
+    "completeItems": 13,
+    "language": "en",
+    "mappedItems": 13,
+    "schemaMap": null,
+    "total": 190,
+    "types": [
+      {
+        "complete": true,
+        "count": 13,
+        "mapped": true,
+        "missing": [],
+        "muted": false,
+        "nodeType": "jnt:page",
+        "recommendedMissing": [],
+        "schemaType": "WebPage"
+      },
+      {
+        "count": 161,
+        "mapped": false,
+        "muted": false,
+        "nodeType": "luxe:estate",
+        "suggested": "Place"
+      },
+      {
+        "count": 4,
+        "mapped": false,
+        "muted": false,
+        "nodeType": "luxe:agency",
+        "suggested": "Place"
+      },
+      {
+        "count": 4,
+        "mapped": false,
+        "muted": false,
+        "nodeType": "luxe:blogPost"
+      },
+      {
+        "count": 8,
+        "mapped": false,
+        "muted": false,
+        "nodeType": "luxe:realtor"
+      }
+    ],
+    "vocabulary": {
+      "builtIn": {
+        "jnt:blogPost": "BlogPosting",
+        "jnt:event": "Event",
+        "jnt:file": "MediaObject",
+        "jnt:news": "NewsArticle",
+        "jnt:page": "WebPage",
+        "jnt:person": "Person"
+      },
+      "types": [
+        "WebPage",
+        "Article",
+        "BlogPosting",
+        "NewsArticle",
+        "Product",
+        "Event",
+        "Organization",
+        "LocalBusiness",
+        "Person",
+        "Place",
+        "Service",
+        "Offer",
+        "FAQPage",
+        "Recipe",
+        "Course",
+        "JobPosting",
+        "VideoObject",
+        "ImageObject"
+      ]
+    }
+  },
+  "status": 200
+}

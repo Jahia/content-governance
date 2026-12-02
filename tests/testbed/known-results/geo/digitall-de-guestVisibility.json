@@ -1,0 +1,21 @@
+{
+  "body": {
+    "deliberate": [],
+    "findings": [
+      {
+        "expiredOn": null,
+        "hasConditions": false,
+        "kind": "isolatedRestriction",
+        "noindex": false,
+        "path": "/sites/digitall/home/investors/contacts",
+        "title": "Kontakt"
+      }
+    ],
+    "guestReadable": 14,
+    "language": "de",
+    "scanned": 15,
+    "sitePath": "/sites/digitall",
+    "truncated": false
+  },
+  "status": 200
+}

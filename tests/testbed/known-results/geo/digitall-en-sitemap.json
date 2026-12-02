@@ -1,0 +1,36 @@
+{
+  "body": {
+    "baseUrl": "",
+    "cron": "",
+    "enabled": false,
+    "freshness": null,
+    "language": "en",
+    "links": null,
+    "llms": null,
+    "run": {
+      "aggregate": null,
+      "failures": null,
+      "finishedAt": null,
+      "message": "",
+      "pagesDone": 0,
+      "pagesTotal": 0,
+      "previous": null,
+      "startedAt": null,
+      "status": "idle"
+    },
+    "schemaMap": null,
+    "scope": "",
+    "sitemap": {
+      "language": "en",
+      "present": false,
+      "reason": "none",
+      "sitePath": "/sites/digitall",
+      "status": 400,
+      "url": "http://localhost:8080/sitemap.xml"
+    },
+    "sitemapCheckedAt": "<volatile>",
+    "staleDays": 0,
+    "vanity": null
+  },
+  "status": 200
+}

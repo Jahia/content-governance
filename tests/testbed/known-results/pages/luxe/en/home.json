@@ -1,0 +1,697 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/luxe/home",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "en",
+                "fr"
+              ],
+              "scanned": 24,
+              "untranslated": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 24,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 14,
+              "external": 3,
+              "internal": 17,
+              "skipped": 0,
+              "total": 20
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "veryEasy",
+              "formula": "Flesch",
+              "score": 90
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 11,
+              "headingSkips": 0,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "#main > section._cover_bbjhv_1 > h1._title_bbjhv_12",
+                  "text": "Discover a home that suits your lifestyle."
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._root_1ltuh_7 > header._row_1g71k_37._main_54hx1_1 > h2._title_54hx1_5._capitalize_pv168_15._hasDiamond_pv168_40",
+                  "text": "Our selection of exceptional properties"
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._main_1giyr_5 > div._col_1g71k_81._text_1giyr_16 > h2._title_1giyr_27._hasDiamond_1ovvg_340",
+                  "text": "Life Style"
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._main_1giyr_5 > div._col_1g71k_81._text_1giyr_16._right_1giyr_22 > h2._title_1giyr_27._hasDiamond_1ovvg_340",
+                  "text": "Personalized consultation"
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > header._row_1g71k_37._main_54hx1_1 > h2._title_54hx1_5._capitalize_pv168_15._hasDiamond_pv168_40",
+                  "text": "Our latest blog posts"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._root_1ltuh_7 > div._row_1g71k_37._main_1ltuh_1._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Apartment in the center of Paris"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._root_1ltuh_7 > div._row_1g71k_37._main_1ltuh_1._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Deep south style villa"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._root_1ltuh_7 > div._row_1g71k_37._main_1ltuh_1._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Large villa in Java"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > div._main_y91a8_1 > h3",
+                  "text": "1,075"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > div._main_y91a8_1 > h3",
+                  "text": "106"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > div._main_y91a8_1 > h3",
+                  "text": "63"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 7
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 21
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 6.9,
+              "avgSyllablesPerWord": 1.3,
+              "avgWordsPerParagraph": 7,
+              "band": "veryEasy",
+              "characters": null,
+              "empty": false,
+              "formula": "Flesch",
+              "gradeLevel": 2.4,
+              "lang": "en",
+              "longSentenceWords": 25,
+              "longSentences": 0,
+              "paragraphs": 9,
+              "readingMinutes": 1,
+              "scale": "flesch",
+              "score": 90,
+              "scored": true,
+              "sentences": 16,
+              "spaced": true,
+              "words": 110
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/en/sites/luxe/home.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/en/sites/luxe/home.html",
+              "description": {
+                "length": 33,
+                "text": "The luxe demo - Create with Jahia"
+              },
+              "hreflang": 3,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "en",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": "The luxe demo - Create with Jahia",
+                "image": "http://localhost/files/default/sites/luxe/files/site/home/cover_home.jpg",
+                "title": "Home | Demo Site Luxe",
+                "type": "website",
+                "url": "http://localhost/cms/render/default/en/sites/luxe/home.html"
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 21,
+                "text": "Home | Demo Site Luxe"
+              },
+              "totalImages": 12,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "33",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 33,
+              "text": "The luxe demo - Create with Jahia"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "21",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 21,
+              "text": "Home | Demo Site Luxe"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "1728px",
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The og:image:width tag is not a whole number",
+              "values": {
+                "<json>": {
+                  "problem": "notWholeNumber",
+                  "tag": "og:image:width",
+                  "value": "1728px"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "695px",
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The og:image:height tag is not a whole number",
+              "values": {
+                "<json>": {
+                  "problem": "notWholeNumber",
+                  "tag": "og:image:height",
+                  "value": "695px"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": "The luxe demo - Create with Jahia",
+              "image": "http://localhost/files/default/sites/luxe/files/site/home/cover_home.jpg",
+              "title": "Home | Demo Site Luxe",
+              "type": "website",
+              "url": "http://localhost/cms/render/default/en/sites/luxe/home.html"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://academy.jahia.com/get-started\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://github.com/Jahia/luxe-jahia-demo/\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._fullTextCapitalize_r8unl_33",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_fullTextCapitalize_r8unl_33\" href=\"https://academy.jahia.com/home\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.thinContent",
+              "severity": "minor",
+              "text": "110",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 110
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

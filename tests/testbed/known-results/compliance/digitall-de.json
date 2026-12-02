@@ -1,0 +1,16 @@
+{
+  "complianceScan": {
+    "scanSite": {
+      "glossaries": [],
+      "language": "de",
+      "locations": [],
+      "scannedContents": 0,
+      "scannedPages": 0,
+      "siteKey": "digitall",
+      "skippedLocations": 0,
+      "status": "NO_GLOSSARY",
+      "terms": [],
+      "truncated": false
+    }
+  }
+}

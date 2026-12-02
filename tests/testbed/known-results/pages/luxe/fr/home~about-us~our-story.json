@@ -1,0 +1,783 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/luxe/home/about-us/our-story",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 4,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 10,
+              "external": 3,
+              "internal": 11,
+              "skipped": 0,
+              "total": 14
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "standard",
+              "formula": "Kandel-Moles",
+              "score": 62
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 11,
+              "headingSkips": 1,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "#main > header._header_b7x4m_5._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37 > hgroup._row_1g71k_37._main_t0w3b_1 > h1._title_t0w3b_9._hasDiamond_pv168_40",
+                  "text": "Notre histoire"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "skippedFrom": 1,
+                  "text": "📍 1963 — Naissance à Paris"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🌉 1985 — Ouverture du bureau à New York"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🌍 2022 — Label “Sustainable Luxury”"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🌴 1997 — Expansion à Los Angeles"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🏆 2008 — Vente record sur la Côte d’Azur"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🏙️ 2020 — Projet \"Signature Towers\" à Manhattan"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🏢 2013 — Rachat de Prestige West Realty"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "📱 2017 — Lancement de la plateforme digitale"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🔁 2002 — Passage de relais à une nouvelle génération"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🔮 2025 — Ouverture de LUXE PRIVATE OFFICE"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 28
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 15.1,
+              "avgSyllablesPerWord": 1.76,
+              "avgWordsPerParagraph": 28,
+              "band": "standard",
+              "characters": null,
+              "empty": false,
+              "formula": "Kandel-Moles",
+              "gradeLevel": null,
+              "lang": "fr",
+              "longSentenceWords": 25,
+              "longSentences": 5,
+              "paragraphs": 12,
+              "readingMinutes": 2,
+              "scale": "flesch",
+              "score": 62,
+              "scored": true,
+              "sentences": 26,
+              "spaced": true,
+              "words": 393
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 393
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/fr/sites/luxe/home/about-us/our-story.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/fr/sites/luxe/home/about-us/our-story.html",
+              "description": {
+                "length": 0,
+                "text": null
+              },
+              "hreflang": 3,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "fr",
+                "htmlLang": "fr"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": "Notre histoire | Demo Site Luxe",
+                "type": "website",
+                "url": "http://localhost/cms/render/default/fr/sites/luxe/home/about-us/our-story.html"
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 31,
+                "text": "Notre histoire | Demo Site Luxe"
+              },
+              "totalImages": 4,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 31,
+              "text": "Notre histoire | Demo Site Luxe"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home/about-us/our-story",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "Après près de 40 ans à la tête de l’agence, Charles Beaumont transmet la direction à sa fille Claire Beaumont, qui modernise l’image de LUXE PROPERTIES tout en respectant ses valeurs fondatrices.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "32",
+              "values": {
+                "<json>": {
+                  "sentence": "Après près de 40 ans à la tête de l’agence, Charles Beaumont transmet la direction à sa fille Claire Beaumont, qui modernise l’image de LUXE PROPERTIES tout en respectant ses valeurs fondatrices.",
+                  "words": 32
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Cap à l’Ouest : L’ouverture d’un bureau à Beverly Hills permet à l’agence de proposer des villas spectaculaires dans les collines de Hollywood et les quartiers prisés de la Côte Ouest.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "31",
+              "values": {
+                "<json>": {
+                  "sentence": "Cap à l’Ouest : L’ouverture d’un bureau à Beverly Hills permet à l’agence de proposer des villas spectaculaires dans les collines de Hollywood et les quartiers prisés de la Côte Ouest.",
+                  "words": 31
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Consciente des enjeux environnementaux, LUXE PROPERTIES lance une nouvelle sélection de propriétés éco-conçues et obtient le label “Sustainable Luxury”, valorisant les biens de prestige alliant design et responsabilité.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "28",
+              "values": {
+                "<json>": {
+                  "sentence": "Consciente des enjeux environnementaux, LUXE PROPERTIES lance une nouvelle sélection de propriétés éco-conçues et obtient le label “Sustainable Luxury”, valorisant les biens de prestige alliant design et responsabilité.",
+                  "words": 28
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "L’agence participe à la commercialisation exclusive d’un ensemble de penthouses dans l’un des plus hauts gratte-ciel résidentiels de New York, un projet de plus de 300 millions de dollars.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "29",
+              "values": {
+                "<json>": {
+                  "sentence": "L’agence participe à la commercialisation exclusive d’un ensemble de penthouses dans l’un des plus hauts gratte-ciel résidentiels de New York, un projet de plus de 300 millions de dollars.",
+                  "words": 29
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Lancement d’un département dédié aux clients ultra high-net-worth, proposant un accompagnement global : investissements immobiliers, gestion de patrimoine, relocation, et acquisitions off-market dans les plus grandes capitales du monde.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "29",
+              "values": {
+                "<json>": {
+                  "sentence": "Lancement d’un département dédié aux clients ultra high-net-worth, proposant un accompagnement global : investissements immobiliers, gestion de patrimoine, relocation, et acquisitions off-market dans les plus grandes capitales du monde.",
+                  "words": 29
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 32
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "en",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/luxe/home/about-us/our-story/main/content-section-notre-histoire",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "en",
+                "fr"
+              ],
+              "scanned": 4,
+              "untranslated": [
+                {
+                  "missing": [
+                    "en"
+                  ],
+                  "path": "/sites/luxe/home/about-us/our-story/main/content-section-notre-histoire",
+                  "type": "luxe:section"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+              "property": null,
+              "ruleId": "html.headingLevelSkipped",
+              "severity": "moderate",
+              "text": "<h3></h3>",
+              "values": {
+                "<json>": {
+                  "scope": "item",
+                  "wcag": "1.3.1"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://academy.jahia.com/get-started\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://github.com/Jahia/luxe-jahia-demo/\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._fullTextCapitalize_r8unl_33",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_fullTextCapitalize_r8unl_33\" href=\"https://academy.jahia.com/home\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": "Notre histoire | Demo Site Luxe",
+              "type": "website",
+              "url": "http://localhost/cms/render/default/fr/sites/luxe/home/about-us/our-story.html"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

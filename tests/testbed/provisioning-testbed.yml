@@ -1,0 +1,57 @@
+# The two demo sites of Jahia, Digitall and Luxe, with their modules, for the testbed (README.md here):
+# real content on which the results of Content Governance are recorded and compared. Every version is
+# pinned, so that the content, and so the results, stay the same from one run to the next. setup.sh applies
+# it on a Jahia set up for the Cypress suite (../local.run.sh), which deploys Content Governance.
+
+# Digitall 3.0.0 and the modules it uses: the versions of the cortex lab of the Jahia team.
+- installBundle:
+    - 'mvn:org.jahia.modules/bookmarks/3.1.0'
+    - 'mvn:org.jahia.modules/bootstrap3-core/4.3.0'
+    - 'mvn:org.jahia.modules/bootstrap3-components/4.3.0'
+    - 'mvn:org.jahia.modules/calendar/3.2.0'
+    - 'mvn:org.jahia.modules/digitall/3.0.0'
+    - 'mvn:org.jahia.modules/dx-base-demo-components/3.0.0'
+    - 'mvn:org.jahia.modules/dx-base-demo-core/2.6.0'
+    - 'mvn:org.jahia.modules/dx-base-demo-templates/4.0.0'
+    - 'mvn:org.jahia.modules/event/4.0.1'
+    - 'mvn:org.jahia.modules/font-awesome/6.1.5'
+    - 'mvn:org.jahia.modules/location/3.2.0'
+    - 'mvn:org.jahia.modules/news/3.4.0'
+    - 'mvn:org.jahia.modules/person/3.2.0'
+    - 'mvn:org.jahia.modules/press/3.1.0'
+    - 'mvn:org.jahia.modules/rating/3.3.0'
+    - 'mvn:org.jahia.modules/topstories/3.0.0'
+    - 'mvn:org.jahia.modules/legacy-default-components/1.0.0'
+    - 'mvn:org.jahia.modules/skins/8.2.0'
+    - 'mvn:org.jahia.modules/default-skins/8.2.0'
+    - 'mvn:org.jahia.modules/grid/8.1.0'
+    - 'mvn:org.jahia.modules/tabularList/8.2.0'
+  autoStart: true
+  uninstallPreviousVersion: true
+
+- import: "jar:mvn:org.jahia.modules/digitall/3.0.0/zip/import!/users.zip"
+- importSite: "jar:mvn:org.jahia.modules/digitall/3.0.0/zip/import!/Digitall.zip"
+
+# Luxe 1.1.0, a JavaScript module: engine [1.1,2), so the engine 1.2.0 of the Cypress suite serves it.
+- installBundle:
+    - 'mvn:org.jahia.modules/javascript-modules-engine/1.2.0'
+  autoStart: true
+  uninstallPreviousVersion: true
+# A JavaScript module installs from its address with `js:`, as classic-templates in the manifest of the suite.
+- installBundle:
+    - 'js:https://devtools.jahia.com/nexus/content/groups/public/org/jahia/modules/javascript/luxe-jahia-demo/1.1.0/luxe-jahia-demo-1.1.0.tgz'
+  autoStart: true
+  uninstallPreviousVersion: true
+# The export of the site, attached by setup.sh: luxe-prepackaged-website 1.1.0 holds it one zip deeper
+# (META-INF/prepackagedSites/luxe.zip!/luxe.zip), which an address cannot reach.
+- importSite: "luxe.zip"
+
+# Content Governance and the rules of the headings on both sites, as a site that uses them installs them
+- enable: "content-governance"
+  site: "digitall"
+- enable: "content-governance-heading-levels"
+  site: "digitall"
+- enable: "content-governance"
+  site: "luxe"
+- enable: "content-governance-heading-levels"
+  site: "luxe"

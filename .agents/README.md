@@ -216,6 +216,11 @@ overwrites it. A server administrator creates the BotRank files, and the module 
   CSRF guard, drawer, Page quality audit (axe-core, readability per language). `tests/local.run.sh`
   deploys what the nightly deploys and runs it (`--spec` for one file). Not run by the pull request
   CI, which type-checks it only; it runs nightly on `main` (`nightly.yml`).
+- **The testbed** (`tests/testbed/`, 2026-12-02): what the module answers on Digitall and Luxe (the page
+  check of every page and language, the compliance scan, the site rules, the GEO reads, the rules of each
+  site) is recorded in `known-results/`. `node testbed.mjs verify` after `setup` on the local Jahia: a
+  refactor leaves every file the same; a change that means to change the results records them again
+  (`record`) and commits the files with it.
 - **A change of what the drawer shows runs the specs that open it** (`audit`, `pageQuality`, `fixers`,
   `drawer*`) before it merges, and updates them in the same pull request (2026-12-02): `main` stayed
   red for eight nights after #174, #175 and #213 changed the cards, the sections and the ⋮ menu.
