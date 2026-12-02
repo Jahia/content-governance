@@ -44,6 +44,22 @@
         <sonar.tests>tests/cypress</sonar.tests>
     </properties>
 
+    <dependencies>
+        <!-- Replaces the jahia-impl of the parent, as each module does: the root needs none of its libraries. -->
+        <dependency>
+            <groupId>org.jahia.server</groupId>
+            <artifactId>jahia-impl</artifactId>
+            <version>8.2.2.0</version>
+            <scope>provided</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+    </dependencies>
+
     <repositories>
         <repository>
             <id>jahia-public</id>
