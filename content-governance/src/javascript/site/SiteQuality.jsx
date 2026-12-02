@@ -3,7 +3,7 @@ import PropTypes from 'prop-types';
 import {useSelector} from 'react-redux';
 import {useApolloClient} from '@apollo/client';
 import {useNodeChecks} from '@jahia/data-helper';
-import {Banner, Button, EmptyData, Header, LayoutContent, Loader, Reload, Typography} from '@jahia/moonstone';
+import {Banner, Button, Download, EmptyData, Header, LayoutContent, Loader, Reload, Typography} from '@jahia/moonstone';
 import {useDateFormat, useGovernanceTranslation} from '../common/i18n';
 import {ruleBook} from '../audit/rules';
 import {DrawerEntryContext} from '../drawer/DrawerEntryContext';
@@ -11,6 +11,8 @@ import {FindingCard} from '../drawer/FindingCard';
 import {PassedFold, ResultCard} from '../common/results/ResultCard';
 import {levelOf} from '../common/results/levels';
 import {RUN_SITE_RULES, SITE_QUALITY, failedCount, siteSections} from './siteRules';
+import {exportSiteRulesCsv, exportSiteRulesJson} from './exportSiteRules';
+import {SiteScan} from './SiteScan';
 import styles from './SiteQuality.module.css';
 
 /** The permission on the site that a run of the site rules needs: the server checks it again. */
@@ -113,9 +115,10 @@ function useSiteQuality(siteKey, uiLanguage) {
 
 /**
  * The Site quality screen, in jContent's Additional accordion beside Page quality: what the site rules found on the
- * site, by domain and subdomain as the drawer shows the findings of a page. A site rule judges the whole site, such as
- * `geo.llmsPresent`. The site scan of GEO readiness runs them, and a site administrator runs them here. A finding offers
- * what "Fixed by" picks: an administrator finding opens the screen that fixes it, such as Additional › SEO › Llms.txt.
+ * site, by domain and subdomain as the drawer shows the findings of a page, and the site scan. A site rule judges the
+ * whole site, such as `geo.llmsPresent`, or reads what the site scan found on every page, such as `geo.pagesLinked`.
+ * The site scan runs them, and a site administrator runs them here. A finding offers what "Fixed by" picks: an
+ * administrator finding opens the screen that fixes it, such as Additional › SEO › Llms.txt.
  */
 export const SiteQuality = ({siteKey, language, uiLanguage}) => {
     const {t} = useGovernanceTranslation('site');
@@ -140,6 +143,10 @@ export const SiteQuality = ({siteKey, language, uiLanguage}) => {
         <Header
             title={t('title')}
             mainActions={[
+                <Button key="csv" variant="outlined" size="big" icon={<Download/>} label={t('exportCsv')}
+                        isDisabled={!data?.siteRuleRun} onClick={() => exportSiteRulesCsv(siteKey, data.siteRuleRun, sections)}/>,
+                <Button key="json" variant="outlined" size="big" icon={<Download/>} label={t('exportJson')}
+                        isDisabled={!data?.siteRuleRun} onClick={() => exportSiteRulesJson(siteKey, data.siteRuleRun)}/>,
                 <Button key="refresh" variant="outlined" size="big" icon={<Reload/>} label={t('refresh')}
                         isDisabled={Boolean(state.loading)} onClick={load}/>,
                 ...(canRun ? [
@@ -182,6 +189,7 @@ export const SiteQuality = ({siteKey, language, uiLanguage}) => {
                     </DrawerEntryContext.Provider>
                 </section>
             )}
+            <SiteScan siteKey={siteKey} language={language} onScanned={load}/>
         </div>
     );
 

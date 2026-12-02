@@ -68,7 +68,7 @@ layout loses the subdomain **Ecodesign**.
 ## BotRank
 
 Connects the site to a BotRank project, so that the drawer's **AI citations** tab and the
-dashboard's citations panels show how AI answers cite the site's pages.
+**AI citations** screen show how AI answers cite the site's pages.
 
 1. A server administrator first adds one file per BotRank organisation in
    `digital-factory-data/karaf/etc/`, named `org.jahia.community.contentgovernance.geo.botrank-<id>.cfg`
@@ -80,15 +80,15 @@ dashboard's citations panels show how AI answers cite the site's pages.
    the daily sync.
 
 Editors never call BotRank. The daily sync, on the processing server, stores the citations of the
-site's pages; the drawer and the dashboard read what it stored. The details (what the sync reads,
-how cited addresses are matched to pages, its limits) are in
-[`geo-readiness/dashboard-guide.md`](geo-readiness/dashboard-guide.md) and
+site's pages; the drawer and the AI citations screen read what it stored. The details (what the sync
+reads, how cited addresses are matched to pages, its limits) are in
+[`geo-readiness/ai-citations-guide.md`](geo-readiness/ai-citations-guide.md) and
 [`geo-readiness/architecture.md`](geo-readiness/architecture.md).
 
 After an upgrade from GEO Readiness, the daily sync is off and the screen says so: the module switches
 off, the first time it starts on a site's existing data, the syncs and scan schedules it finds. Check
-the settings and save them to turn the sync back on; the GEO scan schedule is saved again from the
-dashboard the same way.
+the settings and save them to turn the sync back on; the scan schedule is saved again from
+**Additional > Site quality** the same way.
 
 Binding a site spends the organisation's key, which is why only a site administrator can do it, and
 why a server administrator should list the sites of each connection (`sites`) on a shared instance.

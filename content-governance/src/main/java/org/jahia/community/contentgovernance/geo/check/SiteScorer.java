@@ -192,7 +192,6 @@ public final class SiteScorer {
 
             siteFiles = SiteFilesChecker.check(siteBase, "/", opts.fetchTimeoutMs, opts.maxBodyBytes);
             rules = rulesOf(siteFiles);
-            runSiteRules();
 
             walk(paths);
             JSONObject aggregate = aggregate(paths.size());
@@ -200,20 +199,22 @@ public final class SiteScorer {
 
             ScanStore.progress(sitePath, language, paths.size());
             ScanStore.finishRun(sitePath, language, aggregate, failures);
+            runSiteRules();
             return aggregate;
         }
 
         /**
-         * The site rules, once per scan, on the files of the site that the scan just fetched, such as
-         * {@code geo.llmsPresent}. Their findings show on the Site quality screen, and never on a page. A failed
-         * run is logged and costs the scan nothing.
+         * The site rules, once per scan, on the files of the site that the scan fetched and on the reports that it
+         * stored, such as {@code geo.llmsPresent} and {@code geo.pagesLinked}. Their findings show on the Site quality
+         * screen, and never on a page. A failed run is logged and costs the scan nothing.
          */
         private void runSiteRules() {
             if (opts.siteRules() == null) {
                 return;
             }
             try {
-                opts.siteRules().run(sitePath.substring(sitePath.lastIndexOf('/') + 1), Map.of(GeoSiteChecks.FILES, siteFiles));
+                opts.siteRules().run(sitePath.substring(sitePath.lastIndexOf('/') + 1),
+                        Map.of(GeoSiteChecks.FILES, siteFiles, ScanSiteChecks.SCAN, ScanStore.read(sitePath, language)));
             } catch (Exception e) {
                 logger.warn("The site rules of {} could not run in the site scan: {}", sitePath, e.toString());
             }
@@ -356,12 +357,12 @@ public final class SiteScorer {
         }
 
         /**
-         * The five reports stored beside the score rather than in it.
+         * The six reports stored beside the score rather than in it, which the site rules read.
          *
          * None of them move the percentage: they are facts about the site, not
          * checks a page passed or failed. Each is stored on its own and each
          * swallows its own failure, so one unavailable report does not cost the
-         * other four or the scan itself.
+         * others or the scan itself.
          *
          * Order matters once: the sitemap is fetched before the link report,
          * which reads it.
@@ -372,6 +373,19 @@ public final class SiteScorer {
             storeVanity();
             storeFreshness();
             storeLlms();
+            storeVisibility();
+        }
+
+        /**
+         * GEO-19. The published pages that a visitor with no account cannot read, read again as guest. A repository
+         * question, which the site rule {@code geo.pagesReadable} reads.
+         */
+        private void storeVisibility() {
+            try {
+                ScanStore.saveVisibility(sitePath, language, GuestVisibility.scanSite(sitePath, language, opts.maxPages));
+            } catch (Exception e) {
+                logger.debug("guest visibility failed for {}", sitePath, e);
+            }
         }
 
         /**

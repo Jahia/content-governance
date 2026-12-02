@@ -207,13 +207,13 @@ describe('Content Governance - drawer', () => {
             tokenLoads.push({type: req.resourceType, dest: req.headers['sec-fetch-dest'] as string, referer: req.headers.referer as string});
         });
         const geoCalls: Array<{status?: number; redirected: boolean}> = [];
-        cy.intercept('POST', '**/modules/content-governance/geo/**', req => {
+        cy.intercept('**/modules/content-governance/geo/**', req => {
             req.continue(res => {
                 geoCalls.push({status: res.statusCode, redirected: res.statusCode >= 300 && res.statusCode < 400});
             });
         }).as('geo');
         cy.login(admin.username, admin.password);
-        cy.visit(`/jahia/jcontent/${siteKey}/en/apps/siteSettingsSeo/geoReadiness`);
+        cy.visit(`/jahia/jcontent/${siteKey}/en/apps/siteSettingsSeo/aiCitations`);
         cy.wait('@geo', {timeout: 30000}).its('response.statusCode').should('eq', 200);
         // Let every part of the dashboard send its first request before counting.
         cy.wait(3000);

@@ -77,10 +77,10 @@ describe('Content Governance - no model call', () => {
         cy.contains('AI model').should('not.exist');
     });
 
-    it('offers no Report tab on the GEO dashboard while no module writes the report', () => {
+    it('offers no Report tab on the AI citations screen while no module writes the report', () => {
         cy.login(admin.username, admin.password);
-        cy.visit(`/jahia/jcontent/${siteKey}/en/apps/siteSettingsSeo/geoReadiness`);
-        cy.get('#geo-dash-group-overview', {timeout: 30000}).should('exist');
+        cy.visit(`/jahia/jcontent/${siteKey}/en/apps/siteSettingsSeo/aiCitations`);
+        cy.get('#geo-dash-tab-citations-overview', {timeout: 30000}).should('exist');
         cy.get('#geo-dash-tab-report').should('not.exist');
     });
 });

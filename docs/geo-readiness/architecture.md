@@ -23,7 +23,7 @@ question, different mechanism, and the two must not be merged, even though they 
 
 |  | Drawer section | Site scan |
 |---|---|---|
-| Where | **Content governance** header button, **GEO readiness** tab | jContent, **Additional > SEO > GEO readiness**, **Site score** tab |
+| Where | **Content governance** header button, **GEO readiness** tab | jContent, **Additional > Site quality**, card **Site scan**; its scores on **Additional > Page quality** |
 | Scope | One page | Every published page |
 | Fetches | 16, one per crawler plus a control | 1 per page |
 | Runs | On demand | Cron, or a button |
@@ -45,10 +45,14 @@ JavaScript-only page is still caught, by the word-count check.
   a site moves to another domain keeps the result. Each domain with a GEO subdomain shows the
   **Run check** button and the facts of the page (`geo/GeoParts.jsx`). The count of a domain sums the
   counts of its sections.
-- **The dashboard.** `init.js` registers the `siteSettingsSeo/geoReadiness` admin route on
+- **The AI citations screen.** `init.js` registers the `siteSettingsSeo/aiCitations` admin route on
   `jcontent-siteSettingsSeo` with `requiredPermission: 'publish'` and
   `requireModuleInstalledOnSite`. It renders through `common/SectionGate.jsx`, which shows
-  *Switched off for this site* when the site switched the GEO section off.
+  *Switched off for this site* when the site switched the GEO section off. It was the GEO readiness
+  dashboard (`siteSettingsSeo/geoReadiness`) until version 2.0.0.
+- **The site scan.** `site/SiteScan.jsx` on Site quality shows its state, **Scan now** and its
+  schedule, and `audit/dashboard/ScanScore.jsx` on Page quality shows its scores. The site rules that
+  read the scan are in [`../site-quality.md`](../site-quality.md).
 - **Site Settings > Content governance.** `settings/SettingsPanel.jsx`, route
   `contentGovernanceSettings` on `administration-sites`, `site-admin` only. It holds the BotRank
   connection (`geo/settings/CitationsSettings.jsx`, the former "AI citations (BotRank)" entry).
@@ -57,8 +61,8 @@ JavaScript-only page is still caught, by the word-count check.
   that a site switches off in the `off` list of its layout (`layout/RulesScreen.jsx`), so everything is
   on by default.
   `settings/SiteFeatures.isEnabled` is the server-side gate. In the browser, `isOn(tab)` filters the
-  drawer's tabs and the dashboard's AI citations group; the dashboard's other panels follow the
-  section switch only.
+  drawer's tabs and the AI citations tabs of the screen; its **Report** tab follows the section switch
+  only.
 
 ## Classes
 
@@ -73,16 +77,14 @@ in GEO Readiness). Front end under `src/javascript/geo/`.
 | `PageFetch` | One fetch, and everything readable from the HTML that comes back. Shared by both surfaces so a "fetch" means the same thing in each. |
 | `GeoScore` | The 15 checks (plus `fetched` when a fetch got no answer), over a report. The site rules (`robotsPresent`, `llmsPresent`, `namedInRobots`) are not among them. The site scan builds a report shaped like the drawer's and runs this, so one page can never score differently in two places. |
 | `RobotsRules` | A robots.txt parser: longest match wins, `Allow` beats `Disallow` on a tie, `*` and `$` honoured, consecutive `User-agent` lines share a group. |
-| `RobotsEditor` | Merges allow/block decisions into an existing file without disturbing anything it was not asked about. |
 | `SiteFilesChecker` | Fetches and describes `robots.txt`, `llms.txt` and `llms-full.txt`. |
 | `GeoSiteChecks` | The checks of the site rules `geo.robotsPresent`, `geo.llmsPresent` and `geo.namedInRobots`, in the scope `SITE`: once per site, on what `SiteFilesChecker` found. [`../site-quality.md`](../site-quality.md) states the site rules. |
+| `ScanSiteChecks` | The checks of the seven site rules that read the reports of the site scan, such as `geo.pagesLinked`, and of `geo.languagesCovered`, which reads the translations. [`../site-quality.md`](../site-quality.md) states them. |
 | `GuestVisibility` | Which published pages a visitor with no account cannot read, and why. |
-| `SiteScorer` | The site walk: list, fetch once, score, aggregate. It runs the site rules once per scan, on the files of the site that it fetched. |
+| `SiteScorer` | The site walk: list, fetch once, score, aggregate, then store the six reports of the site (sitemap, links, addresses, freshness, llms.txt, pages that no visitor can read). It runs the site rules once per scan, after the reports. |
 | `TemplateRollup` | Groups findings by template and decides which are the template's fault. |
 | `PublishedMap` | Everything a guest can reach, keyed by public path, across every site language. Shared, because getting it wrong is not visible in the results. |
 | `LinkGraph` | Inbound links per page, read from rendered HTML and topped up with repository references. Navigation counted apart from content. |
-| `SchemaMap` | Node type to schema.org type, the properties each type needs, and where each can be sourced from. |
-| `StructuredData` | Generates JSON-LD per node and coverage per site; reports gaps and contradictions rather than filling them. |
 | `Languages` | Translation coverage per language, joined to the per-language scores; unmeasured kept distinct from zero. |
 | `Freshness` | Ages everything published, bucketed and grouped by type and section, against a configurable threshold. |
 | `LlmsFreshness` | Which links of the served llms.txt no longer lead to a published page of the site. |
@@ -102,12 +104,11 @@ check, crawler list, public base URL. It has no AI key, because the module calls
 | Path | Role |
 |---|---|
 | `useGeoCheck.js`, `GeoParts.jsx`, `geoState.js` | The GEO check of the drawer. `GeoParts.jsx` draws the **Run check** button, the banners above the sections, and the views of the subdomains `geo.score`, `geo.crawlers`, `geo.files` and `geo.citations`. The view of `geo.schema` is a view of the page check (`audit/tabs/JsonLdTab.jsx`): the JSON-LD blocks that the render outputs. A subdomain with no GEO view, such as `geo.content`, lists the checks of the score that failed on its rules. The last result is cached in the browser's local storage per page and language. **AI citations** loads on its own and says so while the site has no BotRank binding. |
-| `tabs/` | One component per drawer tab (`ScoreTab`, `CrawlerTab`, `CitationsTab`) and per dashboard panel (`SiteScorePanel`, `ReportPanel`, `VisibilityPanel`, `LinksPanel`, `VanityPanel`, `SchemaPanel`, `LanguagesPanel`, `FreshnessPanel`, `SitemapPanel`, `RobotsControlPanel`, `LlmsPanel`, `SiteCitationsPanel`), plus `CronBuilder` and `DiffView`. |
-| `dashboard/GeoDashboard.jsx` | The Additional > SEO screen: five groups of tabs (overview, reach, usable, files, AI citations), one panel per tab. The **Report** tab shows while the report status is `enabled`, and when the status call failed for another reason than a 403, so that the tab can offer a retry ([The GEO report writer](#the-geo-report-writer)). The AI citations group shows only while `geo.citations` is on. |
-| `dashboard/exportScan.js` | **Export CSV** / **Export JSON** of the header: reads the stored scan (`scanStatus`) at click time and builds both files in the browser, one CSV row per finding. The cell quoting and download helpers are shared with the Compliance dashboard (`common/exportFile.js`). |
-| `dashboard/Layout.jsx` | The one layout every dashboard panel uses: `Panel`, `PanelHeader` (title and intro, `Meta` pills for dates), `Card` per section, `Figures`/`Figure` for key numbers with a tone, `Ring` and `Hero` for the figure a panel leads with, `Actions`, `Note`, `Source`. A panel places no Separator and no heading Typography of its own. |
+| `tabs/` | One component per drawer tab (`ScoreTab`, `CrawlerTab`, `CitationsTab`) and per tab of the AI citations screen (`SiteCitationsPanel`, `ReportPanel`). |
+| `dashboard/AiCitations.jsx` | The Additional > SEO > AI citations screen: the four views of the AI citations while `geo.citations` is on, then **Report**, which shows while the report status is `enabled`, and when the status call failed for another reason than a 403, so that the tab can offer a retry ([The GEO report writer](#the-geo-report-writer)). |
+| `dashboard/Layout.jsx` | The one layout every panel uses, the cards of the site scan on Site quality and Page quality included: `Panel`, `PanelHeader` (title and intro, `Meta` pills for dates), `Card` per section, `Figures`/`Figure` for key numbers with a tone, `Ring` and `Hero` for the figure a panel leads with, `Actions`, `Note`, `Source`. A panel places no Separator and no heading Typography of its own. |
 | `dashboard/Layout.module.css` | The type scale (page title 20/28, intro 14/1.6, hero 18/26, card title 16/22, card intro 13/1.55, body 14/1.55, notes 12.5/1.55, figures 32), card and figure styles, tones good/warn/bad/accent on the module's AAA colours. Moonstone body and caption paragraphs inside a panel follow the same scale. |
-| `charts/Charts.jsx` | `Meter`, `BarList`, `StackedBar`, `Histogram`, `PairedBars`, `FailureMatrix`: the six forms the panels use, in HTML/CSS with a shared hover/focus tooltip. No library. `Histogram` is the only vertical form: counts over a time axis, on a track with a definite height, because a percentage resolves against nothing else. |
+| `charts/Charts.jsx` | `BarList`, `Histogram`, `FailureMatrix`: the three forms the panels use, in HTML/CSS with a shared hover/focus tooltip. No library. `Histogram` is the only vertical form: counts over a time axis, on a track with a definite height, because a percentage resolves against nothing else. |
 | `charts/Charts.module.css` | Tokens mapped from Moonstone, tone classes scoped under `.chart` so they beat every mark's default, mark specs (thin bar, rounded data-end, 2px surface gaps, surface ring on markers). |
 | `settings/CitationsSettings.jsx` | The BotRank connection, on Site Settings > Content governance. |
 | `api/` | One client per servlet, each URL built by `common/url.js` under the context path and `/modules/content-governance`. |
@@ -119,21 +120,20 @@ check, crawler list, public base URL. It has no AI key, because the module calls
 | URL under `/modules` | Scope | Writes? |
 |---|---|---|
 | `/content-governance/geo/crawler-check` | One page | No |
-| `/content-governance/geo/site-scan` | One site | Only the scan record |
-| `/content-governance/geo/site-files` | One site | **Yes**, robots.txt (llms.txt is read only) |
+| `/content-governance/geo/site-scan` | One site | Only the scan record and its schedule: actions `scanStatus`, `runScan`, `saveSchedule` |
 | `/content-governance/geo/report` | One site | Only the stored report |
 | `/content-governance/geo/citations` | One page (GET), one site (GET `scope=site`, POST) | Settings, mappings and the sync record |
 
 They were under `/modules/geo-readiness/` in GEO Readiness.
 
-All five, through `GeoServlet`: authenticated callers only, an exact `application/json` media type
+All four, through `GeoServlet`: authenticated callers only, an exact `application/json` media type
 required (a substring test would let `text/plain; application/json` through, which a browser sends
 cross-site without a preflight) and any request the browser marks as cross-site or same-site
 refused (`Sec-Fetch-Site`, or an `Origin` other than `Host` or `X-Forwarded-Host`), per-user rate
 limiting on the expensive actions, and generic errors that leak no upstream detail.
 
-`site-scan`, `site-files` and `report` require the permission the dashboard route declares in the
-front end, **publish** on the site (`SiteScope.DASHBOARD`), so the screen and the server state the
+`site-scan` and `report` require the permission that the AI citations route declares in the front
+end, **publish** on the site (`SiteScope.DASHBOARD`), so the screen and the server state the
 same rule. `SiteScope.require` also checks the switches: a site that does not enable the module,
 or switched the GEO section off, gets the same answer as a missing node, a 403. `crawler-check`
 requires a read of the node in the editing workspace, which is the floor the drawer actually opens
@@ -178,10 +178,10 @@ organisation key; the browser never calls BotRank, and editors never cause a cal
 | `CitedUrls` | BotRank's page identity: `www.`, trailing slash, anchor, its published tracking parameters and host case fold away; scheme, subdomain, path case and other parameters do not. |
 | `PageResolver` | A cited URL to `jcrPath@language`: manual mappings, then published URLs (`PublishedMap`), every vanity URL in live, then `/sites/...` paths. A cited URL with a surviving query resolves through a mapping only. |
 | `CitationSync` | One run: freshness, the 30-day and all-time lists (one per host, since BotRank lists one domain per call, merged and ranked across the site), resolution, the details of recently cited pages, and the variation guard (a variation is dropped when the previous window had no run day). Sequential calls. |
-| `SiteCitations` | The dashboard's AI citations group, read at the end of each sync: per registrable domain (each host read once, the answer names its domain) totals, share history and ranking with three neighbours; per host, citations, cited pages and an approximate share computed from the 30-day list; the top 20 cited addresses with their page; the brand visibility score; the project's engines and refresh intervals. A domain never cited is a state; any other failed read is counted and never fails the run. |
+| `SiteCitations` | The AI citations tabs of the screen, read at the end of each sync: per registrable domain (each host read once, the answer names its domain) totals, share history and ranking with three neighbours; per host, citations, cited pages and an approximate share computed from the 30-day list; the top 20 cited addresses with their page; the brand visibility score; the project's engines and refresh intervals. A domain never cited is a state; any other failed read is counted and never fails the run. |
 | `CitationStore` | Settings, run record, the site summary and one node per cited page, under `geo-readiness/botrank`. |
 | `CitationScheduler`, `CitationSyncJob`, `CitationLifecycle` | A daily cron trigger per site in `Europe/Paris`, in the Quartz group `content-governance-citations` (it was `geo-readiness-citations`), one-shot triggers for sync now and retries, restored from the store when the bundle starts and removed when it stops, on the processing server only. Each run re-checks that the site still enables the module with the GEO section and its AI citations tab on, and that the user who saved the settings still holds `site-admin`; otherwise it turns the daily sync off and records why. |
-| `CitationsAccess` | Who may do what: a read of the page for the drawer, `publish` for the site figures (as the dashboard), `site-admin` for the settings, and for all three the module enabled on the site with `geo.citations` on (`SiteFeatures`). The site figures name a top page's path and title only when the caller can read it. |
+| `CitationsAccess` | Who may do what: a read of the page for the drawer, `publish` for the site figures (as the AI citations screen), `site-admin` for the settings, and for all three the module enabled on the site with `geo.citations` on (`SiteFeatures`). The site figures name a top page's path and title only when the caller can read it. |
 
 ### `util/`
 
@@ -209,33 +209,27 @@ needs a typed model. The module's `definitions.cnd` holds only the Compliance gl
 
 **Aggregate plus failures, never a row per page.** A per-page record measures 86 bytes, so every
 page of a 50,000 page site across three languages would be about 12 MB against 2.5 MB for the
-failures alone. The dashboard's four questions (overall score, score by section, worst pages,
+failures alone. The four questions of the scores (overall score, score by section, worst pages,
 movement since the last run) are all answerable from the smaller shape. The previous aggregate is
 kept, which is the whole of "movement".
 
 **BotRank citations** live under `geo-readiness/botrank`: the settings (`brConnection`,
 `brProject`, `brHosts`, `brEnabled`, `brTime`, `brOwner`, `brMappings`), the record of the last sync,
-the site summary of the dashboard's AI citations group (`brSite`, JSON) and a `pages` child replaced
+the site summary of the AI citations screen (`brSite`, JSON) and a `pages` child replaced
 as a whole by every sync, with one node per cited page named by the SHA-256 of `jcrPath@language`.
 A page absent from it has never been cited. Text that comes from BotRank is bounded in length and
 rendered as text.
 
-## The write path
+## The site files
 
-Only `site-files` writes, and never silently. Generate produces the text, the interface shows a
-line diff against what is stored, the apply button needs a second confirming click, and what gets
-written is exactly the text on screen. An editor can hand-edit a generated file and keep their
-edits.
-
-The two files are owned by the `robots` and `llms` modules, which add `jmix:robots` and `jmix:llms`
-to the site node. Content Governance declares both as optional dependencies
-(`robots=optional,llms=optional`): the module starts without them, Page quality and Compliance never
-need them, and every GEO check still fetches `/robots.txt` and `/llms.txt` over HTTP. Only writing
-robots.txt from the dashboard fails, with an error, while the `robots` module is missing. `llms.txt`
-is never written here: the dashboard reads `j:llms` from the live site node and links to the `llms`
-module's own screen.
-
-Reporting is safe to run against anything. Writing is not. Keep the two visibly apart.
+The GEO section writes no file of the site. `robots.txt` and `llms.txt` are owned by the `robots` and
+`llms` modules, which add `jmix:robots` and `jmix:llms` to the site node, and edit them on their own
+screens. Content Governance declares both as optional dependencies (`robots=optional,llms=optional`):
+the module starts without them, and every GEO check still fetches `/robots.txt` and `/llms.txt` over
+HTTP. The site scan reads `j:llms` from the live site node to check the links of `llms.txt`. A finding
+of a site rule on these files opens the screen of the module that writes them
+(`drawer/screens.js`). Until version 2.0.0, the GEO dashboard edited `robots.txt` through the servlet
+`geo/site-files`, which is gone.
 
 ## The GEO report writer
 
@@ -294,21 +288,21 @@ roadmap. Content Governance reads only these fields, and it changes the answer i
 ### Who checks what
 
 - On each request to `geo/report`, Content Governance checks that the caller is signed in and has
-  `publish` on the site, the permission of the GEO dashboard. It also checks that the site enables
+  `publish` on the site, the permission of the AI citations screen. It also checks that the site enables
   the module and keeps the GEO section on.
 - The writer checks its own permission for the current user on the site, in `status` and in
   `write`.
 - The writer applies its own rate limit for the current user, because each call costs money.
 - The writer keeps the prompt, the model and the key. Content Governance has none of them.
 
-### The endpoint and the dashboard
+### The endpoint and the screen
 
 `GET /modules/content-governance/geo/report` answers `{enabled, reason, provider, model}`. The
 `reason` is `absent` while no module registers a writer. Otherwise it is the reason that the status
 of the writer gives, and it is empty when the writer is ready. The `provider` and the `model` are
 empty unless the writer is ready.
 
-The dashboard lists the **Report** tab, and greys it out while `enabled` is false. A POST with the
+The AI citations screen lists the **Report** tab while `enabled` is true. A POST with the
 action `generate` asks the writer for a report. When no report is written, nothing is stored and the
 POST answers as follows:
 
@@ -385,18 +379,18 @@ baseUrl =
 - A site restricted out of a connection does not see it and cannot use it, with no fallback.
 - A site administrator then binds the site on the BotRank screen: connection, project, the site's
   hosts (at most 10), the daily sync and its time. What each field does is in
-  [`dashboard-guide.md`](dashboard-guide.md#for-site-administrators-switches-and-botrank).
+  [`ai-citations-guide.md`](ai-citations-guide.md#for-site-administrators-switches-and-botrank).
 - The daily sync runs at the time saved for the site (06:30 Paris time by default), on the
   processing server only, and waits while BotRank is still collecting answers, until 10:30 at the
   latest. It reads the cited pages of the site's hosts, one list per host since BotRank lists one
   domain per call (a site on `example.fr` and `example.com` gets both), ranks them across the site,
   matches each cited address to a page (manual mappings, published URLs, every vanity URL,
   `/sites/...` paths) and stores one entry per cited page under the site's hidden `geo-readiness`
-  node. It then reads the site's own figures for the dashboard: totals, share and rank per
+  node. It then reads the site's own figures for the AI citations screen: totals, share and rank per
   registrable domain, the brand visibility score and the project's engines. Editors never cause a
   call to BotRank.
 - BotRank's site figures cover the whole registrable domain: a site on `blog.example.com` shares them
-  with every other site of `example.com`. The dashboard names the domain and splits citations per
+  with every other site of `example.com`. The screen names the domain and splits citations per
   host from the cited pages list.
 
 ## Who can use it
@@ -406,17 +400,17 @@ baseUrl =
 | Drawer section | can read the page in the editing workspace (anyone who can select it in jContent) | the site enables the module and keeps the GEO section on |
 | Drawer facts from the last scan, context lines | **publish** on the site | as above |
 | Drawer **AI citations** tab | can read the page | `geo.citations` on; greyed out until the site is bound to BotRank |
-| Dashboard, robots.txt editor, llms.txt view | **publish** on the site | the GEO section is on (otherwise *Switched off for this site*) |
-| Dashboard **AI citations** group | **publish** on the site | `geo.citations` on |
-| Dashboard **Report** tab | **publish** on the site, and the permission that the writer checks | the GEO section is on; greyed out until a writer answers the user on the site ([The GEO report writer](#the-geo-report-writer)) |
+| AI citations screen, the card **Site scan** of Site quality, the scores of the scan on Page quality | **publish** on the site | the GEO section is on (otherwise *Switched off for this site*) |
+| The AI citations tabs of the screen | **publish** on the site | `geo.citations` on |
+| The **Report** tab of the screen | **publish** on the site, and the permission that the writer checks | the GEO section is on; greyed out until a writer answers the user on the site ([The GEO report writer](#the-geo-report-writer)) |
 | Site Settings > Content governance, BotRank tab included | **site-admin** on the site, on the route and on every call: binding a site to a connection spends the customer's organisation key | always listed; the BotRank tab cannot read the site's settings while the GEO section or `geo.citations` is off |
 
 A scan's optional scope has to name a node inside the site it was started from, and it is resolved
 before it is compared, so a relative path cannot leave the site it came from.
 
-The site scan reads every published page of the site, and the dashboard and the drawer's facts from
+The site scan reads every published page of the site, and its scores and the drawer's facts from
 the last scan show their paths and titles to anyone holding **publish** on the site, pages restricted
-to some members included: knowing what the site publishes is what the dashboard is for. The AI
+to some members included: knowing what the site publishes is what the scan is for. The AI
 citations panels list only the pages the reader may read (decision 2026-10-29, as in GEO Readiness).
 
 ## Known gaps
@@ -438,23 +432,20 @@ citations panels list only the pages the reader may read (decision 2026-10-29, a
   language's pages were fetched. A multilingual site needs a scan per language to see all of it.
 - **The sitemap comparison resolves rather than fetches**, so it cannot see a redirect inside the
   sitemap's own entries.
-- **Structured data is generated, never injected.** The report still computes a snippet from the
-  mapping of the dashboard, and the drawer no longer shows it: its section Structured data shows the
-  JSON-LD blocks that the page outputs.
 - **The robots.txt merge is line-based**, not a full RFC 9309 rewrite. It does not reorder,
   deduplicate or tidy, so a hand-written file comes back recognisable.
 - **The check fetches a page even when robots.txt disallows it**, deliberately. Knowing that a
   disallowed page is nonetheless reachable is a finding.
-- **A scan with a scope replaces the stored result for the whole site**, so every panel then
+- **A scan with a scope replaces the stored result for the whole site**, so the scores and the site rules then
   reports on that subtree until a full scan runs again.
 - **Most findings lists are capped, and only one says so.** The per-page failures list stops at 500
   rows, the link-graph and sitemap lists at 200 each, the llms.txt lists at 100, and the freshness
   list at 5000, which is the only one that emits a truncation flag the interface shows. The counts
   and the groups above the freshness list still measure everything.
 - **The report is written by a model and can be wrong.** It prioritises and explains; it measures
-  nothing itself. Check a recommendation against the panel it refers to before acting on it. It
+  nothing itself. Check a recommendation against the screen it refers to before acting on it. It
   also costs money per answer, which is why it is never generated on its own.
-- **The report reads one language at a time**, the one the dashboard is showing, and its digest is
+- **The report reads one language at a time**, the one the screen is showing, and its digest is
   cut at fourteen thousand characters. On a very large site the counts and groups still reach the
   model; the per-page examples are what gets trimmed.
 - **A scheduled scan runs as the account that saved it** and re-checks that account's permission on
@@ -474,7 +465,7 @@ citations panels list only the pages the reader may read (decision 2026-10-29, a
   token through `common/guardedFetch.js`, which reads it from `/modules/CsrfServlet`, keeps the
   per-address token the guard answers with, and after a refusal reloads the tokens once and retries.
   The master token works once per address: while the first request to an address is out, the others
-  to that address wait for its answer and its page token (the GEO dashboard sends several to one
+  to that address wait for its answer and its page token (the AI citations screen sends several at once to
   servlet at once; sent together, all but the first would be refused and cost a token reload).
   The servlets answer browser sessions only: they take no API token, and a call signed in another
   way without the token is refused. The JSON content type and same-site checks stay as a second check.

@@ -1,7 +1,7 @@
 # The checks
 
-Eighteen checks, in three groups, behind the **Score** tab of the GEO readiness section of the
-drawer and the **Site score** tab of the GEO readiness dashboard. This is the reference; the module
+The checks of the **Score** section of the GEO readiness part of the drawer, and of the site scan,
+whose scores show on Page quality. This is the reference; the module
 itself shows the same text in the interface, in English, French, German and Spanish.
 
 Each check applies one rule of the [catalog of content rules](../content-rules/catalog.md), and
@@ -189,13 +189,26 @@ them out ([`../site-quality.md`](../site-quality.md)).
 **Advisory.** It is the one file that tells an assistant which pages matter and why.
 
 
+## The reports of the site scan
+
+The sections below are not checks of a page, and none of them moves the percentage. The site scan
+stores each one as a report of the site, and a site rule reads it: **Additional > Site quality** shows
+their findings ([`../site-quality.md`](../site-quality.md)).
+
+| Report | Site rule |
+|---|---|
+| The sitemap comparison | `geo.sitemapMatches` |
+| Pages nothing links to | `geo.pagesLinked` |
+| The addresses of the pages | `geo.oneAddress` |
+| Is llms.txt still about this site | `geo.llmsLinksPublished` |
+| How old the content is | `geo.contentFresh`, with the maximum of the rule in days |
+| The pages that a visitor with no account cannot read | `geo.pagesReadable` |
+| Readiness per language | `geo.languagesCovered`, with the minimum of the rule in percent, read from the repository |
+
 ## The sitemap comparison
 
-Not one of the fifteen, and on its own tab rather than inside the score. It answers a different
-kind of question - not "is this page readable" but "does the map we hand crawlers match the site we
-actually publish" - nothing in it is a check a page passes, and none of it moves the percentage.
-It refreshes on its own too: resolution costs no requests, so it never needs to wait for a walk of
-every page. The scheduled scan also refreshes it.
+It answers a different kind of question - not "is this page readable" but "does the map we hand
+crawlers match the site we actually publish". The site scan refreshes it.
 
 Three things have to be true before any of it means anything, and they are reported apart because
 they call for different responses: nothing answers `/sitemap.xml`, something answers but it is not
@@ -245,7 +258,7 @@ piece of work, not a bug fix.
 
 ## Pages nothing links to
 
-Also not one of the fifteen, and also its own tab. A crawler can report what it found; it cannot
+A crawler can report what it found; it cannot
 report what it missed, because it never knew the page existed. The repository knows what is
 published, so the gap between that and what the site links to is knowable.
 
@@ -352,44 +365,6 @@ The drawer names the languages a page has no translation in, and any translation
 not published. Both are things the author in front of the page can act on.
 
 
-## Structured data from the content model
-
-Every other tool infers schema.org output from rendered text, which means guessing what a page is
-about from the words on it. The definition already says what the content *is*: a type carrying
-`price`, `images` and `address` is a product listing whatever the prose reads like.
-
-**Defaults only where the answer is not a matter of opinion.** Jahia's own types have one - a page
-is a `WebPage`. A custom type is somebody's model, and deciding `ns:estate` is a `Product` from
-the word "estate" is reading intent out of a string. Custom types start unmapped, say so, and are
-mapped by the person who defined them.
-
-**Property sources are conventions, and those do hold.** `title`, `description`, `image`, `date`,
-`price`, `address`, `phone`, `email` mean the same thing across almost every content model, so a
-candidate list per schema property finds them with nothing configured.
-
-**Some values take several properties.** A model that follows schema.org field by field holds an
-address as `streetAddress`, `postalCode`, `addressLocality`, `addressRegion` and `addressCountry`,
-and a position as `latitude` and `longitude`, with no property called `address`. Those parts are
-read together into a `PostalAddress` (a street or a town is enough) and `GeoCoordinates` (both
-numbers). Opening hours stored as JSON (`dayOfWeek`, `opens`, `closes`, the store locator's shape)
-become an `openingHoursSpecification`; plain text such as `Mo-Fr 09:00-18:00` stays `openingHours`.
-
-**A suggestion, never a mapping.** From the properties a type declares, the panel suggests
-`LocalBusiness` (an address with a telephone, opening hours or a price range) or `Place` (an address
-or coordinates alone), with a button that puts it in the draft. Nothing changes until it is saved.
-
-**Gaps are output, not failure.** A required property with no source is named. Filling it from
-somewhere plausible - the page title, a sibling property, a default - is exactly how structured data
-ends up disagreeing with the page it describes.
-
-**Contradiction is checked.** The generated name is compared with the title the page actually
-rendered, allowing for the suffix a template adds, so "Fees" and "Fees | Example Site" agree while
-"Fees" and "Our pricing" do not.
-
-Nothing is injected. The drawer does not show this snippet: its section **Structured data** shows
-the JSON-LD blocks that the page outputs.
-
-
 ## The written report
 
 Every section above is a measurement and says so. The report is the one place a model is asked
@@ -400,7 +375,7 @@ examples, language coverage and schema coverage. One fact per line, ids rather t
 hard size cap so a large site cannot run the prompt past the model's window.
 
 The answer is asked for as JSON in a fixed shape: a summary, a verdict, one compliance status per
-area (the dashboard's own eight areas), a ranked list of priorities each with a severity, an owner
+area (eight areas), a ranked list of priorities each with a severity, an owner
 (editor, developer or administrator), an effort, why it matters and how to do it in this CMS, quick
 wins, and a now/next/later roadmap. The server parses it against that shape and nothing else
 reaches the browser: strings are clipped, enums are normalised to known values, lists are capped,
@@ -420,8 +395,8 @@ on the site. Nothing leaves the server then. The contract of a writer is in
 
 ## What the drawer says about where a page stands
 
-Three facts that live on the dashboard but are about one page, because a score with no reference
-point is not information:
+Three facts that the last site scan stored, but that are about one page, because a score with no
+reference point is not information:
 
 - the site average and the page's own **section** average, so "13 of 15" can be read
 - how many pages link here, from navigation and from content separately
@@ -431,7 +406,7 @@ Freshness is deliberately absent: an author editing a page already knows how old
 
 These lines, like every other drawer fact read from the last scan (sitemap, links, addresses,
 languages, the template line), are shown only to someone who holds **publish** on the site, the
-permission the dashboard itself requires. Without it the check still runs and says less.
+permission that the site scan itself requires. Without it the check still runs and says less.
 
 
 ## Where each one is computed

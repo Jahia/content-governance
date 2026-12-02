@@ -140,7 +140,8 @@ function sectionOf(subdomain, rules, results, book) {
             return;
         }
         const findings = result.findings || [];
-        const text = book.word(rule.id, {...parsed(result.values), count: findings.length, ...(findings[0] ? {value: findings[0].text} : {})});
+        // A site rule of the scan counts its findings in its values, beyond the first ones that the run keeps
+        const text = book.word(rule.id, {count: findings.length, ...(findings[0] ? {value: findings[0].text} : {}), ...parsed(result.values)});
         if (result.passed) {
             section.passed.push({key: rule.id, rule: rule.id, title: text.label});
         } else {

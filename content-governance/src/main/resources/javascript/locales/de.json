@@ -68,131 +68,6 @@
         "notPublished": "Veröffentlichen Sie diese Seite zuerst und starten Sie dann die Prüfung."
       },
       "files": {
-        "tab": "Website-Dateien",
-        "robots": {
-          "title": "robots.txt",
-          "absent": "Diese Website hat keine robots.txt. Standardmäßig darf jeder Crawler überall zugreifen. Das funktioniert, aber niemand hat es bewusst entschieden.",
-          "noneNamed": "In robots.txt wird kein KI-Crawler namentlich genannt. Alle fallen unter die Platzhalterregel und sind damit standardmäßig erlaubt, nicht bewusst.",
-          "someNamed": "{{count}} KI-Crawler wird in robots.txt ausdrücklich genannt.",
-          "someNamed_plural": "{{count}} KI-Crawler werden in robots.txt ausdrücklich genannt.",
-          "someDisallowed": "{{count}} davon können diese Seite nicht abrufen.",
-          "declared": "Deklariert",
-          "effective": "Für diese Seite",
-          "rule": "Zutreffende Regel",
-          "byName": "Namentlich",
-          "byWildcard": "Platzhalter",
-          "allowed": "Erlaubt",
-          "disallowed": "Untersagt",
-          "noRule": "Keine Regel trifft zu, daher erlaubt",
-          "sitemaps": "{{count}} Sitemap deklariert:",
-          "sitemaps_plural": "{{count}} Sitemaps deklariert:",
-          "control": {
-            "title": "KI-Crawler steuern",
-            "intro": "Legt in robots.txt fest, wie jeder Crawler auf der gesamten Website behandelt wird. Gruppen, die Sie nicht geändert haben, bleiben unverändert, einschließlich Kommentaren und Sitemap-Zeilen.",
-            "stance": "Einstellung",
-            "allow": "Erlauben",
-            "block": "Blockieren",
-            "loading": "robots.txt wird gelesen…",
-            "changes": "Was sich ändern würde",
-            "apply": "Anwenden und veröffentlichen",
-            "confirm": "Überschreiben bestätigen",
-            "applied": "Geschrieben und veröffentlicht. Führen Sie die Prüfung erneut aus, um das Ergebnis zu sehen.",
-            "cannotWrite": "Sie haben keine Berechtigung, die Einstellungen dieser Website zu ändern.",
-            "noMixin": "Diese Website hat noch keine robots.txt. Beim Anwenden wird eine erstellt.",
-            "placeholder": "Gespeichert ist der Platzhalter des Moduls, keine echte Datei.",
-            "error": "robots.txt konnte nicht gelesen oder geschrieben werden.",
-            "rule": "Beim Blockieren werden die Regeln dieses Crawlers durch eine websiteweite Sperre ersetzt. Beim Erlauben wird nur eine websiteweite Sperre aufgehoben: Ein Crawler mit Pfadregeln wie Disallow: /docs/ bleibt unverändert, da ein Zusammenfassen diese Arbeit verwerfen würde. Ein Crawler, der sich eine Gruppe mit anderen teilt, wird in eine eigene Gruppe verschoben, damit die anderen ihre Regeln behalten.",
-            "allowed": "Erlaubt",
-            "errorTitle": "robots.txt",
-            "noMixinTitle": "Noch keine robots.txt",
-            "placeholderTitle": "Nur Platzhalter",
-            "appliedTitle": "Gespeichert",
-            "checkAccess": "Verhalten des Servers prüfen",
-            "recheckAccess": "Erneut prüfen",
-            "checkingAccess": "Abruf als jeder Crawler…",
-            "accessExplain": "robots.txt legt eine Richtlinie fest. Nur ein Abruf zeigt, ob der Server sie einhält.",
-            "accessTested": "Getestet mit {{url}}",
-            "served": "ausgeliefert in {{ms}} ms",
-            "refused": "abgewiesen, HTTP {{status}}",
-            "verdictServed": "Alle {{count}} KI-Crawler werden von dieser Website bedient",
-            "verdictRefused": "{{count}} KI-Crawler wird vom Server abgewiesen",
-            "verdictRefused_plural": "{{count}} KI-Crawler werden vom Server abgewiesen",
-            "verdictAgree": "robots.txt und Server stimmen bei jedem Crawler überein.",
-            "verdictMismatch": "{{count}} Crawler wird anders behandelt, als robots.txt angibt. Eines von beiden ist falsch.",
-            "verdictMismatch_plural": "{{count}} Crawler werden anders behandelt, als robots.txt angibt. Eines von beiden ist falsch.",
-            "bot": {
-              "GPTBot": "Sammelt Seiten, um die Modelle von OpenAI zu trainieren. Eine Sperre hat keinen Einfluss darauf, ob ChatGPT Sie zitieren kann.",
-              "OAI-SearchBot": "Erstellt den Index für die Suchergebnisse von ChatGPT. Eine Sperre nimmt Sie aus diesen Antworten heraus.",
-              "ChatGPT-User": "Ruft eine Seite ab, wenn jemand ChatGPT danach fragt. Eine Sperre bedeutet, dass ChatGPT Ihre Seiten auf Anfrage nicht öffnen kann.",
-              "ClaudeBot": "Sammelt Seiten, um die Modelle von Anthropic zu trainieren. Eine Sperre hat keinen Einfluss darauf, ob Claude Sie zitieren kann.",
-              "Claude-SearchBot": "Erstellt den Index für die Suche von Claude. Eine Sperre nimmt Sie aus diesen Antworten heraus.",
-              "PerplexityBot": "Erstellt den Suchindex von Perplexity. Eine Sperre nimmt Sie aus dessen Antworten heraus.",
-              "Perplexity-User": "Ruft eine Seite ab, wenn jemand Perplexity danach fragt.",
-              "Google-Extended": "Steuert, ob Ihre Inhalte Gemini trainieren und als Grundlage für dessen Antworten dienen. Kein Einfluss auf das Ranking in der Google-Suche.",
-              "GoogleOther": "Ein allgemeiner Google-Crawler, den mehrere Produktteams nutzen. Sein genauer Zweck ist nicht veröffentlicht.",
-              "Bingbot": "Erstellt den Bing-Index, der auch Microsoft Copilot als Grundlage dient. Eine Sperre nimmt Sie aus beiden heraus.",
-              "CCBot": "Sammelt Seiten für Common Crawl, einen öffentlichen Datensatz, mit dem viele Modelle trainiert werden.",
-              "Bytespider": "Sammelt Seiten, um die Modelle von ByteDance zu trainieren.",
-              "Amazonbot": "Crawlt für Alexa-Antworten und die Amazon-Suche.",
-              "Applebot-Extended": "Steuert, ob Ihre Inhalte Apple Intelligence trainieren. Kein Einfluss auf Ergebnisse von Siri oder Spotlight.",
-              "meta-externalagent": "Sammelt Seiten, um die Modelle von Meta zu trainieren."
-            },
-            "purpose": {
-              "search": "Beantwortet Fragen",
-              "training": "Trainiert Modelle",
-              "other": "Gemischt oder nicht dokumentiert"
-            },
-            "searchBlockedTitle": "{{count}} Crawler, der Fragen beantwortet, ist blockiert",
-            "searchBlockedTitle_plural": "{{count}} Crawler, die Fragen beantworten, sind blockiert",
-            "searchBlocked": "Wenn Sie einen Crawler blockieren, der Antworten erstellt, verschwinden Sie aus den Antworten dieses Assistenten. Bei einem Crawler, der nur Modelle trainiert, ist das nicht der Fall. Prüfen Sie, ob Sie das so beabsichtigt haben: {{names}}.",
-            "noAnswer": "keine Antwort",
-            "verdictUnreachable": "Der Server konnte die Seite für {{count}} Crawler nicht erreichen, daher ist unbekannt, wie die Website ihn behandelt",
-            "verdictUnreachable_plural": "Der Server konnte die Seite für {{count}} Crawler nicht erreichen, daher ist unbekannt, wie die Website sie behandelt"
-          },
-          "unreachable": "robots.txt konnte nicht abgerufen werden, daher ist unbekannt, was sie erlaubt. Dies ist ein Verbindungsproblem, kein Befund zur Datei."
-        },
-        "llms": {
-          "title": "llms.txt",
-          "present": "Diese Website veröffentlicht eine llms.txt.",
-          "absent": "Keine llms.txt im Stammverzeichnis der Website (HTTP {{status}}). KI-Systeme haben keine kuratierte Übersicht Ihrer besten Inhalte.",
-          "servedHtml": "Die Website hat für /llms.txt eine HTML-Seite statt einer Textdatei zurückgegeben. Das gilt als nicht vorhanden.",
-          "h1": "Titel",
-          "summary": "Zusammenfassungszeile",
-          "sections": "Abschnitte",
-          "links": "Links",
-          "contentType": "Content-Type",
-          "stale": {
-            "title": "llms.txt verlinkt auf verschobene oder entfernte Seiten",
-            "summary": "{{count}} Links der Datei führen nicht mehr zu einer veröffentlichten Seite. Korrigieren Sie sie unter Zusätzlich, SEO, Llms.txt.",
-            "why": {
-              "addressChanged": "die Adresse hat sich geändert, diese leitet jetzt weiter",
-              "gone": "nicht mehr veröffentlicht oder für Besucher nicht lesbar"
-            }
-          },
-          "fresh": {
-            "title": "Die Links in llms.txt sind aktuell",
-            "summary": "Alle {{count}} Links zu dieser Website führen zu einer veröffentlichten Seite."
-          },
-          "unreachable": "llms.txt konnte nicht abgerufen werden, daher ist unbekannt, ob die Website eine veröffentlicht. Dies ist ein Verbindungsproblem, kein Befund zur Datei.",
-          "view": {
-            "title": "llms.txt",
-            "intro": "Die llms.txt, die diese Website veröffentlicht, so wie das llms-Modul sie ausliefert. Sie wird in der Ansicht dieses Moduls bearbeitet; diese Registerkarte zeigt sie an und prüft, ob jeder ihrer Links noch zu einer veröffentlichten Seite führt.",
-            "published": "Veröffentlichte Datei",
-            "edit": "In Llms.txt bearbeiten",
-            "empty": "Das llms-Modul ist aktiviert, aber es ist noch keine llms.txt veröffentlicht. Erstellen Sie sie unter Zusätzlich, SEO, Llms.txt und veröffentlichen Sie sie.",
-            "emptyTitle": "Noch keine llms.txt",
-            "placeholder": "Veröffentlicht ist der Platzhalter des llms-Moduls, keine echte Datei. Erstellen Sie sie unter Zusätzlich, SEO, Llms.txt.",
-            "placeholderTitle": "Nur Platzhalter",
-            "moduleOff": "llms.txt wird vom llms-Modul erstellt und ausgeliefert, das auf dieser Website nicht aktiviert ist. Installieren Sie es und aktivieren Sie es auf der Website, um eine zu veröffentlichen.",
-            "moduleOffTitle": "llms-Modul nicht aktiviert",
-            "error": "Die veröffentlichte llms.txt konnte nicht gelesen werden.",
-            "errorTitle": "llms.txt"
-          }
-        },
-        "llmsFull": {
-          "label": "llms-full.txt"
-        },
-        "editedInSettings": "robots.txt und llms.txt gelten für die gesamte Website. robots.txt wird unter Zusätzlich, SEO, GEO-Bereitschaft bearbeitet, llms.txt unter Zusätzlich, SEO, Llms.txt.",
         "onSiteQuality": "robots.txt und llms.txt gelten für die gesamte Website: Zusätzlich, Website-Qualität zeigt, was die Website-Regeln gefunden haben."
       },
       "score": {
@@ -300,71 +175,26 @@
         "passed": "Bestanden",
         "failed": "Nicht bestanden"
       },
-      "diff": {
-        "identical": "Keine Änderung. Die Datei würde genau so geschrieben, wie sie jetzt ist.",
-        "summary": "{{added}} Zeilen hinzugefügt, {{removed}} entfernt",
-        "unchanged": "… {{count}} unveränderte Zeilen"
-      },
       "dashboard": {
-        "navLabel": "GEO-Bereitschaft",
-        "title": "GEO-Bereitschaft für die Website {{site}} - {{language}}",
-        "intro": "robots.txt legt die Richtlinie für KI-Crawler fest und wird hier bearbeitet. llms.txt gibt an, welche Seiten wichtig sind und warum: Sie wird im llms-Modul erstellt und hier schreibgeschützt angezeigt. Beide gelten für die gesamte Website, nicht für eine einzelne Seite.",
+        "navLabel": "KI-Zitate",
+        "title": "KI-Zitate der Website {{site}} - {{language}}",
         "tab": {
-          "robots": "robots.txt",
-          "llms": "llms.txt",
-          "visibility": "Unsichtbare Inhalte",
-          "score": "Website-Score",
-          "sitemap": "Sitemap und Realität",
-          "links": "Interne Links",
-          "vanity": "Adressen",
-          "freshness": "Aktualität",
-          "languages": "Sprachen",
-          "schema": "Strukturierte Daten",
           "report": "Bericht",
           "citations-overview": "Übersicht",
           "citations-ranking": "Ranking",
           "citations-pages": "Seiten",
           "citations-engines": "Engines"
         },
-        "group": {
-          "overview": "Übersicht",
-          "reach": "Kann ein Crawler sie erreichen",
-          "usable": "Ist das Gelieferte verwertbar",
-          "files": "Dateien auf Website-Ebene",
-          "citations": "KI-Zitate"
-        }
+        "emptyTitle": "Nichts anzuzeigen",
+        "empty": "Die Website schaltet die KI-Zitate aus, und kein Modul schreibt den Bericht für Sie auf dieser Website."
       },
       "visibility": {
-        "title": "Inhalte, die keine KI lesen kann",
-        "intro": "Veröffentlichte Seiten, die ein Besucher ohne Konto nicht lesen kann. Ein Crawler, dem ein Anmeldeformular ausgeliefert wird, erhält ein fröhliches 200 und meldet Erfolg, daher weiß nur das Repository, dass diese Seiten unsichtbar sind.",
-        "scan": "Website scannen",
-        "scanning": "Alle veröffentlichten Seiten werden gelesen…",
-        "rescan": "Erneut scannen",
-        "summary": "{{readable}} von {{scanned}} veröffentlichten Seiten sind für Besucher ohne Konto lesbar",
-        "noFindings": "Alle veröffentlichten Seiten sind ohne Konto lesbar.",
-        "truncated": "Nur die ersten {{scanned}} Seiten wurden gescannt. Die übrigen wurden nicht geprüft.",
-        "findingsTitle": "Vermutlich nicht beabsichtigt",
-        "deliberateTitle": "Absichtlich geschlossen",
-        "deliberateIntro": "Seiten in einem Zweig, der als Ganzes geschlossen ist. Das ist in der Regel ein Mitgliederbereich und kein Fehler.",
-        "page": "Seite",
-        "reason": "Grund",
-        "error": "Der Scan konnte nicht abgeschlossen werden.",
-        "errorTitle": "Scan fehlgeschlagen",
-        "kind": {
-          "isolatedRestriction": "Geschlossen, innerhalb eines offenen Bereichs",
-          "expiredCondition": "Eine Sichtbarkeitsbedingung ist am {{date}} abgelaufen",
-          "hiddenByCondition": "Derzeit durch eine Sichtbarkeitsbedingung ausgeblendet",
-          "gatedBranch": "Teil eines geschlossenen Zweigs",
-          "noindex": "Auf noindex gesetzt, wird daher nicht zitiert"
-        },
         "noindexTitle": "Diese Seite ist auf noindex gesetzt",
         "noindex": "Suchmaschinen und KI-Crawler werden angewiesen, diese Seite nicht zu indexieren, daher wird sie nicht zitiert. Bei rechtlichen Seiten oder Hilfsseiten ist das oft beabsichtigt. Falls nicht, befindet sich die Einstellung auf der Seite selbst.",
         "gatedTitle": "Kein Besucher kann diese Seite lesen",
         "gated": "Ein Besucher ohne Konto kann diese Seite nicht öffnen, also wird es auch kein KI-Crawler je können. Manche Server beantworten eine geschützte Seite mit einem Anmeldeformular und Status 200, was von außen wie ein Erfolg aussieht. Die Einstellung befindet sich in den Zugriffsbeschränkungen der Seite."
       },
       "score17": {
-        "title": "Website-Score",
-        "intro": "Jede veröffentlichte Seite wird bewertet, mit je einem Abruf, nach einem von Ihnen festgelegten Zeitplan. Das Seiten-Panel ruft die Seite als sechzehn Crawler ab, um sie zu vergleichen; websiteweit wären das Hunderttausende Anfragen, daher ruft ein Scan jede Seite nur einmal als einzelner KI-Crawler ab.",
         "headline": "{{percent}} % der Prüfungen auf der Website bestanden",
         "up": "{{n}} Punkte mehr seit dem letzten Lauf",
         "down": "{{n}} Punkte weniger seit dem letzten Lauf",
@@ -402,8 +232,7 @@
         "scopeLabel": "Umfang des Scans",
         "scopeHelp": "Leer lassen für die gesamte Website oder einen Zweig wählen, um nur diesen Teil zu scannen.",
         "browse": "Durchsuchen…",
-        "openPage": "Diese Seite in jContent öffnen",
-        "whyFewer": "Hier 17 Prüfungen, im Seiten-Panel 18. Um zu vergleichen, was ein Crawler und was ein Browser erhält, ist ein zweiter Abruf derselben Seite nötig, daher wird „{{check}}“ nur Seite für Seite ausgewertet. Beide Zählungen melden dieselben Fehler.",
+        "whyFewer": "Der Website-Scan zählt eine Prüfung weniger als das Panel einer Seite. Um zu vergleichen, was ein Crawler und was ein Browser erhält, muss dieselbe Seite zweimal abgerufen werden, daher wird „{{check}}“ nur Seite für Seite bewertet. Beide Zählungen melden dieselben Fehler.",
         "byTemplate": "Nach Template",
         "byTemplateHelp": "Eine Prüfung wird dem Template nur zugeschrieben, wenn sie auf fast jeder Seite fehlschlägt, die dieses Template rendert. Drei Fehler bei vierhundert Seiten stammen von drei Autoren; vierhundert von vierhundert vom Template.",
         "oneFix": "{{count}} Korrektur hier wirkt auf alle Seiten",
@@ -444,113 +273,23 @@
         }
       },
       "sitemap": {
-        "title": "Sitemap im Abgleich mit der Realität",
-        "agreesTitle": "Die Sitemap stimmt mit der Website überein",
-        "agrees": "Alle {{entries}} Einträge führen zu veröffentlichten Inhalten, und nichts Veröffentlichtes fehlt darin.",
-        "andMore": "und {{count}} weitere",
         "notListedTitle": "Diese Seite ist nicht in der Sitemap",
         "notListed": "Die Website veröffentlicht eine Sitemap, und diese Seite ist nicht darin enthalten, daher hat ein Crawler keinen Grund, nach ihr zu suchen.",
-        "kind": {
-          "missing": "Veröffentlicht, aber nicht in der Sitemap",
-          "unknown": "In der Sitemap, aber kein veröffentlichter Inhalt antwortet",
-          "staleDate": "Das Datum in der Sitemap ist falsch",
-          "noindexListed": "In der Sitemap aufgeführt und als noindex markiert",
-          "redirects": "Die Sitemap führt eine Adresse auf, die weiterleitet"
-        },
-        "why": {
-          "missing": "Ein Crawler hat keinen Grund, nach diesen Seiten zu suchen.",
-          "unknown": "Crawl-Budget wird für Adressen verbraucht, die ins Leere führen.",
-          "staleDate": "Wird eine Seite als älter angegeben, als sie ist, sehen Crawler keinen Grund, sie erneut abzurufen. Angezeigt als angegebenes, dann tatsächliches Datum.",
-          "noindexListed": "Die Sitemap sagt „indexieren“, die Seite sagt „nicht indexieren“. Eines von beiden ist ein Fehler.",
-          "redirects": "Diese Seiten haben eine Vanity-URL, und die Sitemap nennt noch die Adresse, von der Jahia weiterleitet. Crawler werden über eine Weiterleitung zu Inhalten geschickt, die eine direkte Adresse haben, und Suchmaschinen erwarten die endgültige URL in einer Sitemap."
-        },
-        "counts": "{{entries}} Einträge in der Sitemap · {{published}} veröffentlichte Seiten und Inhalte, die ein Besucher lesen kann.",
         "noindexListedTitle": "Diese Seite ist in der Sitemap und als noindex markiert",
         "noindexListedPage": "Die Sitemap fordert Crawler auf, diese Seite zu indexieren, und die Seite selbst untersagt es. Eines von beiden ist ein Fehler.",
         "staleTitle": "Das Datum dieser Seite in der Sitemap ist falsch",
         "stalePage": "Die Sitemap gibt {{detail}} an. Ein Crawler, der dem früheren Datum vertraut, hat keinen Grund, wegen der Änderungen zurückzukommen.",
-        "intro": "Was die Sitemap angibt, im Vergleich zu dem, was die Website tatsächlich veröffentlicht. Die Einträge werden im Repository aufgelöst statt abgerufen, das kostet also keine Anfragen und erfordert keinen Website-Scan. Der geplante Scan aktualisiert dies ebenfalls.",
-        "checkNow": "JETZT PRÜFEN",
-        "checking": "WIRD GEPRÜFT…",
-        "lastCheck": "Letzte Prüfung: {{date}}",
-        "figureEntries": "In der Sitemap",
-        "figurePublished": "Veröffentlicht",
-        "neverTitle": "Noch nicht geprüft",
-        "never": "Starten Sie eine Prüfung oder warten Sie auf den nächsten geplanten Website-Scan, der dies ebenfalls aktualisiert.",
-        "limits": "Einträge werden mit Inhalten abgeglichen, nicht abgerufen, daher wird eine Weiterleitung nicht erkannt: Ein Eintrag, der woandershin weiterleitet, gilt als aufgelöst. Alle Sprachen der Website werden verglichen, und jeder Befund nennt die zugehörige URL.",
-        "error": {
-          "failedTitle": "Die Prüfung konnte nicht ausgeführt werden",
-          "failed": "Die Sitemap konnte nicht gelesen oder verglichen werden. Details finden Sie im Server-Log.",
-          "rateTitle": "Zu viele Prüfungen",
-          "rate": "Warten Sie einen Moment, bevor Sie erneut prüfen."
-        },
-        "absent": {
-          "noneTitle": "Es wird keine Sitemap ausgeliefert",
-          "none": "Unter {{url}} antwortet nichts (HTTP {{status}}), daher erhalten Crawler überhaupt keine Übersicht dieser Website. Das Sitemap-Modul veröffentlicht eine pro Website.",
-          "notSitemapTitle": "Diese Adresse antwortet, aber nicht mit einer Sitemap",
-          "notSitemap": "{{url}} liefert HTTP {{status}}, aber die Antwort ist keine Sitemap - meist eine Seite oder eine Fehlerseite mit Erfolgscode. Solange diese Adresse keine echte Sitemap liefert, haben Crawler keine verwertbare Übersicht, und hier kann nichts verglichen werden.",
-          "unreachableTitle": "Die Sitemap war nicht erreichbar",
-          "unreachable": "{{url}} konnte überhaupt nicht abgerufen werden, daher ist unbekannt, ob eine Sitemap existiert. Dies ist ein Verbindungsproblem, kein Befund zu Ihren Inhalten."
-        },
         "fromScan": "Aus dem Website-Scan vom {{date}}.",
         "unreachablePageTitle": "Der letzte Website-Scan konnte die Sitemap nicht erreichen",
         "unreachablePage": "{{url}} konnte beim Website-Scan vom {{date}} nicht abgerufen werden, daher ist unbekannt, ob diese Seite in der Sitemap steht."
       },
       "links": {
-        "title": "Seiten, auf die nichts verlinkt",
-        "intro": "Ein Crawler kann Ihnen sagen, was er gefunden hat. Was er übersehen hat, kann er nicht sagen, weil er nie wusste, dass die Seite existiert. Hier wird alles Veröffentlichte mit allem verglichen, worauf die Website tatsächlich verlinkt, anhand des gerenderten HTML jeder Seite, die der letzte Scan abgerufen hat.",
-        "counts": "{{pages}} veröffentlichte Seiten bewertet, aus {{read}} in dieser Sprache gelesenen Seiten.",
-        "neverTitle": "Noch kein Scan",
-        "never": "Der Link-Graph wird aus dem gerenderten HTML jeder Seite aufgebaut und stammt daher aus einem Website-Scan. Starten Sie einen über die Registerkarte „Website-Score“.",
-        "allLinkedTitle": "Jede Seite wird von irgendwo verlinkt",
-        "allLinked": "Keine veröffentlichte Seite in dieser Sprache ist unerreichbar, und keine hängt allein von den Menüs ab.",
-        "kind": {
-          "orphans": "Nichts verlinkt hierher, und die Sitemap führt sie nicht auf",
-          "weak": "Erreichbar, aber niemand hat bewusst darauf verlinkt"
-        },
-        "why": {
-          "orphans": "Keine Seite verlinkt auf diese Seiten, und kein Sitemap-Eintrag nennt sie. Nichts wird sie je finden.",
-          "weak": "Ein Crawler kann diese Seiten erreichen, aber nur über ein Menü, das alles auflistet, oder über die Sitemap. Kein Autor hat darauf verlinkt, und Crawler, die Links gewichten, werten das als schwaches Signal.",
-          "navOnly": "nur Menü",
-          "sitemapOnly": "nur Sitemap"
-        },
-        "limits": "Links werden aus gerendertem HTML gelesen, daher zählen ein aus dem Seitenbaum erzeugtes Menü, eine Auflistung, ein Link im Rich Text und ein konfigurierter Button gleich. Ein Link pro Quellseite: Zwei Links von derselben Seite sind eine Entscheidung. Nur die Sprache dieses Scans wird bewertet, da nur deren Seiten abgerufen wurden. Ihre Startseite wird nie gemeldet.",
         "orphanTitle": "Nichts verlinkt auf diese Seite",
         "orphanPage": "Keine andere veröffentlichte Seite verlinkt hierher, und die Sitemap führt sie nicht auf, daher kann ein Crawler sie überhaupt nicht entdecken.",
         "navOnlyTitle": "Nur das Menü verlinkt auf diese Seite",
-        "navOnlyPage": "Sie erscheint in der Navigation auf {{count}} Seiten, aber keine Seite verlinkt aus ihrem Inhalt darauf. Crawler, die Links gewichten, werten einen Menüeintrag als schwächeres Signal als einen Link, den ein Autor bewusst gesetzt hat.",
-        "figure": {
-          "orphans": "Verwaiste Seiten",
-          "weak": "Schwach verlinkt"
-        }
+        "navOnlyPage": "Sie erscheint in der Navigation auf {{count}} Seiten, aber keine Seite verlinkt aus ihrem Inhalt darauf. Crawler, die Links gewichten, werten einen Menüeintrag als schwächeres Signal als einen Link, den ein Autor bewusst gesetzt hat."
       },
       "vanity": {
-        "title": "Eine Seite, mehrere Adressen",
-        "intro": "Der Vanity-URL-Dienst gehört zu Jahia, daher ist jede Adresse, unter der eine Seite antwortet, im Repository hinterlegt und muss nicht erst durch Crawlen ermittelt werden. Dies ist diese Liste, abgeglichen mit den Sprachen, die die Website ausliefert, und mit der kanonischen URL, die jede Seite angibt.",
-        "counts": "{{total}} Vanity-URLs. Diese Website liefert aus: {{languages}}.",
-        "neverTitle": "Noch kein Scan",
-        "never": "Der Teil dieser Prüfung zur kanonischen URL liest die gerenderten Seiten und stammt daher aus einem Website-Scan. Starten Sie einen über die Registerkarte „Website-Score“.",
-        "noneTitle": "Diese Website verwendet keine Vanity-URLs",
-        "none": "Jede Seite antwortet nur unter ihrer eigenen Adresse, daher kann sich hier nichts auf Duplikate verteilen.",
-        "agreesTitle": "Jede Adresse ist zugeordnet",
-        "agrees": "Alle {{total}} Vanity-URLs werden aufgelöst, keine konkurriert mit einer anderen, und die Seiten geben an, welche Adresse zählt.",
-        "kind": {
-          "unresolvable": "Unter einer Sprache registriert, die diese Website nicht ausliefert",
-          "duplicates": "Eine Seite, mehrere aktive Adressen",
-          "canonical": "Nichts gibt an, welche Adresse zählt"
-        },
-        "why": {
-          "unresolvable": "Diese können nicht aufgelöst werden. Die Sprache, unter der sie abgelegt sind, wird von dieser Website nicht veröffentlicht, daher liefert die Adresse allen einen 404, auch Crawlern, denen sie bekannt gemacht wurde.",
-          "duplicates": "Derselbe Inhalt antwortet in derselben Sprache unter mehr als einer Adresse. Wer Links zählt, hat nun zwei Stellen, denen er sie zurechnen kann.",
-          "canonical": "Die Seite hat kein Canonical-Tag oder eines, das auf eine Adresse verweist, die weder ihre eigene noch einer ihrer Aliase ist."
-        },
-        "tag": {
-          "duplicate": "eine ist Standard",
-          "noDefault": "keine ist Standard",
-          "missing": "keine kanonische URL",
-          "elsewhere": "verweist woandershin"
-        },
-        "limits": "Inaktive Vanity-URLs werden ignoriert: Eine zu deaktivieren ist eine Entscheidung, kein Fehler. Zwei Seiten können nicht dieselbe Adresse beanspruchen - Jahia benennt die zweite beim Speichern um, daher stammen die Suffixe -1 auf importierten Websites - deshalb gibt es bewusst keine Prüfung dafür. Der Teil zur kanonischen URL umfasst nur Seiten, die der letzte Scan abgerufen hat.",
         "page": {
           "unresolvableTitle": "Diese Seite hat eine Adresse, die nicht funktionieren kann",
           "unresolvable": "Eine Vanity-URL ist unter der Sprache „{{detail}}“ abgelegt, die diese Website nicht ausliefert, daher liefert diese Adresse allen einen 404.",
@@ -564,128 +303,13 @@
           "elsewhere": "Die kanonische URL nennt {{detail}}, was weder die eigene Adresse dieser Seite noch eine ihrer Vanity-URLs ist. Alles, was diese Seite erzielt, wird einer anderen Adresse zugerechnet.",
           "canonicalTitle": "Die kanonische URL dieser Seite muss geprüft werden",
           "canonical": "Das Canonical-Tag nennt weder die eigene Adresse dieser Seite noch einen ihrer Aliase."
-        },
-        "figure": {
-          "unresolvable": "Nicht ausgelieferte Sprache",
-          "duplicates": "Doppelte Adressen",
-          "canonical": "Keine kanonische URL"
-        }
-      },
-      "freshness": {
-        "title": "Wo die Website veraltet ist",
-        "intro": "Wie alt alles, was ein Besucher lesen kann, tatsächlich ist, ermittelt aus dem Repository und nicht aus den Daten, die Seiten selbst veröffentlichen. Gruppiert statt sortiert: Ein Impressum und ein Immobilienangebot altern aus unterschiedlichen Gründen, und eine einzige Liste nach Alter würde sie nebeneinanderstellen.",
-        "counts": "{{total}} veröffentlichte Elemente mit Datum, {{undated}} ohne Änderungsdatum.",
-        "thresholdLabel": "Gruppe markieren, wenn sich darin nichts geändert hat seit",
-        "threshold": {
-          "90": "3 Monaten",
-          "180": "6 Monaten",
-          "365": "einem Jahr",
-          "730": "zwei Jahren"
-        },
-        "measuring": "wird gemessen…",
-        "neverTitle": "Noch nichts gemessen",
-        "never": "Wählen Sie oben einen Schwellenwert, um das Alter der veröffentlichten Inhalte zu ermitteln. Es ist eine Repository-Abfrage, die Antwort kommt also sofort.",
-        "bucket": {
-          "month": "Im letzten Monat geändert",
-          "quarter": "Vor 1 bis 3 Monaten",
-          "halfYear": "Vor 3 bis 6 Monaten",
-          "year": "Vor 6 Monaten bis einem Jahr",
-          "older": "Vor mehr als einem Jahr"
-        },
-        "byType": "Nach Content-Typ",
-        "byTypeHelp": "Wie lange es her ist, dass sich überhaupt etwas dieser Art geändert hat. Länger ist schlechter, und diese Unterscheidung verhindert, dass eine rechtliche Seite neben einem News-Artikel markiert wird.",
-        "bySection": "Nach Bereich",
-        "bySectionHelp": "Dasselbe Maß, gruppiert so, wie die Arbeit üblicherweise aufgeteilt ist.",
-        "stale": "über dem Schwellenwert",
-        "days": "{{count}} Tage",
-        "months": "{{count}} Monate",
-        "limits": "Eine Gruppe wird nach ihrem neuesten Element markiert, nicht nach dem ältesten oder dem Durchschnitt: „Hier wurde nichts angefasst“ ist umsetzbar, „das älteste Element ist alt“ trifft auf jede Website zu. Die Daten stammen aus dem Repository, daher gilt eine ohne inhaltliche Änderung neu erstellte Seite nicht als aktuell. Nur die angezeigte Sprache wird gemessen, da eine Übersetzung ihre eigenen Daten hat.",
-        "items": "{{count}} Elemente",
-        "whenTitle": "Wann die Website zuletzt bearbeitet wurde",
-        "bucketShort": {
-          "month": "Diesen Monat",
-          "quarter": "1-3 Monate",
-          "halfYear": "3-6 Monate",
-          "year": "6-12 Monate",
-          "older": "Über ein Jahr"
-        },
-        "axisOlder": "älter",
-        "axisRecent": "neuer",
-        "untouched": "Alter der letzten Änderung hier: {{age}}",
-        "allTitle": "Alle Seiten, älteste zuerst",
-        "allHelp": "Die vollständige Liste: Die Gruppen oben zeigen, wo Sie suchen sollten, diese Liste zeigt, welche Seite. Jede Zeile öffnet sich in jContent.",
-        "noDate": "kein Datum",
-        "truncated": "Lange Listen werden nach {{count}} Zeilen abgeschnitten; die Gruppen oben zählen trotzdem alles.",
-        "figure": {
-          "dated": "Elemente mit Datum",
-          "undated": "Kein Änderungsdatum"
         }
       },
       "languages": {
-        "title": "Bereitschaft Sprache für Sprache",
-        "intro": "Ein einziger Wert für die gesamte Website verbirgt den Markt, der zurückfällt. Hier stehen Abdeckung und Score jeder von der Website deklarierten Sprache nebeneinander, damit eine starke Sprache eine schwache nicht im Durchschnitt ausgleicht.",
-        "counts": "{{total}} veröffentlichte Elemente, {{count}} von dieser Website deklarierte Sprachen.",
-        "coverage": "{{published}} von {{total}} veröffentlicht · {{percent}} % abgedeckt",
-        "missing": "{{count}} nie übersetzt",
-        "pagesScored": "{{count}} Seiten bewertet",
-        "notMeasured": "nicht gemessen",
-        "unmeasuredTitle": "Einige Sprachen wurden noch nie gescannt",
-        "unmeasured": "Für {{count}} dieser Sprachen gibt es noch keinen Score, was nicht dasselbe ist wie ein schlechter Score. Ein Scan läuft jeweils für eine Sprache, daher braucht jede ihren eigenen Zeitplan in der Registerkarte „Website-Score“.",
-        "spreadTitle": "Ein Markt liegt messbar hinter einem anderen",
-        "spread": "Zwischen der besten und der schlechtesten Sprache liegen {{points}} Punkte. Ein Durchschnitt über die gesamte Website hätte das verborgen, und genau so wird ein Markt für Assistenten unsichtbar, während die Marke insgesamt gesund wirkt.",
-        "errorTitle": "Die Sprachabdeckung konnte nicht gelesen werden",
-        "error": "Das Repository konnte nicht nach Übersetzungen abgefragt werden. Details finden Sie im Server-Log.",
-        "limits": "Die Abdeckung zählt Seiten und Inhalte mit einer Übersetzung, unabhängig davon, ob jemand etwas hineingeschrieben hat; eine leere Übersetzung gilt als vorhanden. Scores stammen aus dem letzten Scan in der jeweiligen Sprache, daher werden zwei Sprachen, die im Abstand von Wochen gescannt wurden, nicht am selben Stand der Website gemessen.",
         "pageMissingTitle": "Diese Seite existiert nicht in jeder Sprache",
         "pageMissing": "Ihr fehlt eine Übersetzung in: {{languages}}. Assistenten, die in diesen Sprachen antworten, können von dieser Seite nichts zitieren.",
         "pageUnpublishedTitle": "Eine Übersetzung dieser Seite ist nicht veröffentlicht",
-        "pageUnpublished": "Sie ist in {{languages}} übersetzt, aber diese Übersetzung wurde nicht veröffentlicht, daher kann kein Besucher und kein Crawler sie sehen.",
-        "series": {
-          "coverage": "Übersetzungsabdeckung",
-          "score": "Bereitschafts-Score"
-        },
-        "figure": {
-          "published": "Veröffentlichte Elemente",
-          "declared": "Sprachen",
-          "unmeasured": "Nicht gemessen",
-          "spread": "Abstand zwischen Sprachen",
-          "points": "{{points}} Pkt."
-        }
-      },
-      "schema": {
-        "panel": {
-          "title": "Strukturierte Daten aus dem Content-Modell",
-          "intro": "Alle anderen Tools leiten die schema.org-Ausgabe aus den Wörtern auf einer Seite ab. Der Content-Typ gibt bereits an, was der Inhalt ist, daher lässt sie sich direkt ableiten - das ist günstiger und genauer. Ordnen Sie jeden Typ einmal zu, und jedes seiner Elemente kann korrektes JSON-LD ausgeben.",
-          "counts": "{{mapped}} von {{total}} veröffentlichten Elementen haben einen zugeordneten Typ, {{complete}} davon können alles füllen, was ihr Schema-Typ verlangt.",
-          "items": "{{count}} veröffentlichte Elemente",
-          "ready": "bereit",
-          "gaps": "{{count}} ohne Quelle",
-          "readyType": "jede erforderliche Property hat eine Quelle",
-          "noSource": "keine Quelle für: {{properties}}",
-          "thin": "Empfohlen, aber nicht verfügbar: {{properties}}. Ohne sie gültig, mit ihnen aussagekräftiger.",
-          "save": "ZUORDNUNG SPEICHERN",
-          "saving": "WIRD GESPEICHERT…",
-          "saved": "Zuordnung gespeichert.",
-          "errorTitle": "Das Content-Modell konnte nicht gelesen werden",
-          "error": "Die Node-Typen dieser Website konnten nicht aufgelistet werden. Details finden Sie im Server-Log.",
-          "limits": "Beim Speichern wird nur die Zuordnung gespeichert. Sie wird nie in eine Seite oder ein Template geschrieben: Das Seiten-Panel zeigt das Snippet für eine Seite, und eine Person fügt es ein. „Bewusst keine“ kennzeichnet einen Typ, der keine strukturierten Daten ausgeben soll, damit er nicht mehr als nicht zugeordnet gemeldet wird.",
-          "legend": {
-            "complete": "Kann vollständiges JSON-LD ausgeben",
-            "incomplete": "Zugeordnet, aber einer erforderlichen Property fehlt die Quelle",
-            "unmapped": "Nicht zugeordnet"
-          },
-          "suggested": "Nach seinen Properties beschreibt {{type}} dieses Modell besser.",
-          "useSuggested": "{{type}} verwenden",
-          "figure": {
-            "complete": "Vollständiges JSON-LD",
-            "incomplete": "Quelle fehlt",
-            "unmapped": "Nicht zugeordnet"
-          }
-        },
-        "mapping": {
-          "unmapped": "Nicht zugeordnet",
-          "none": "Bewusst keine"
-        }
+        "pageUnpublished": "Sie ist in {{languages}} übersetzt, aber diese Übersetzung wurde nicht veröffentlicht, daher kann kein Besucher und kein Crawler sie sehen."
       },
       "context": {
         "site": "Diese Website erreicht durchschnittlich {{percent}} %",
@@ -695,11 +319,6 @@
           "listed": "In llms.txt aufgeführt",
           "notListed": "Nicht in llms.txt aufgeführt"
         }
-      },
-      "paging": {
-        "rowsPerView": "Zeilen pro Ansicht",
-        "of": "von",
-        "showing": "{{from}}–{{to}} von {{total}}"
       },
       "report": {
         "title": "Der schriftliche Bericht",
@@ -1015,9 +634,7 @@
       },
       "export": {
         "csv": "CSV exportieren",
-        "json": "JSON exportieren",
-        "error": "Der letzte Website-Scan konnte nicht gelesen werden, daher wurde nichts exportiert.",
-        "freshnessStale": "Seit {{days}} Tagen oder länger nicht aktualisiert"
+        "json": "JSON exportieren"
       }
     },
     "audit": {
@@ -1507,6 +1124,11 @@
           "missing": "Die Befunde dieses Audits wurden nicht gespeichert. Öffnen Sie die Seite und führen Sie ihr Audit erneut aus.",
           "elements": "{{count}} Element",
           "elements_plural": "{{count}} Elemente"
+        },
+        "scan": {
+          "title": "Website-Scan",
+          "intro": "Was der letzte Website-Scan auf den veröffentlichten Seiten in dieser Sprache gefunden hat: ein Abruf pro Seite, wie ein KI-Crawler. Wer auf der Website veröffentlichen darf, scannt sie unter Website-Qualität.",
+          "none": "In dieser Sprache ist noch kein Website-Scan abgeschlossen."
         }
       },
       "incomplete": {
@@ -1646,7 +1268,28 @@
         "duplicateType": "{{count}} JSON-LD-Blöcke haben den Typ {{type}}",
         "typeMismatch": "Das Tag og:type ist {{ogType}}, und der JSON-LD-Block ist ein {{type}}",
         "titleMismatch": "Das Tag og:title und die Eigenschaft {{property}} des JSON-LD-{{type}} unterscheiden sich",
-        "urlMismatch": "{{first}} und {{second}} zeigen auf verschiedene Seiten"
+        "urlMismatch": "{{first}} und {{second}} zeigen auf verschiedene Seiten",
+        "isolatedRestriction": "{{title}} ist geschlossen, in einem offenen Bereich",
+        "expiredCondition": "{{title}} ist ausgeblendet: ihre Sichtbarkeitsbedingung endete am {{date}}",
+        "hiddenByCondition": "{{title}} ist gerade durch eine Sichtbarkeitsbedingung ausgeblendet",
+        "notLinked": "Keine Seite verlinkt auf {{title}}, und die Sitemap listet sie nicht",
+        "extraAddress": "{{title}} antwortet auch unter dieser Adresse",
+        "noDefaultAddress": "{{title}} antwortet unter mehreren Adressen, und keine ist die Standardadresse",
+        "canonicalMissing": "{{title}} hat kein Canonical-Tag, das eine Adresse nennt",
+        "canonicalElsewhere": "Das Canonical-Tag von {{title}} nennt eine andere Adresse",
+        "languageNotServed": "Diese Adresse von {{title}} ist in {{language}}, einer Sprache, die die Website nicht anbietet",
+        "staleContent": "{{title}} hat sich seit {{days}} Tagen nicht geändert",
+        "noSitemap": "Die Website liefert keine sitemap.xml ({{status}})",
+        "sitemapNotXml": "Die Adresse sitemap.xml antwortet mit einer Seite, die keine Sitemap ist ({{status}})",
+        "sitemapUnreachable": "Die Adresse sitemap.xml hat nicht geantwortet ({{status}})",
+        "notInSitemap": "{{title}} ist veröffentlicht, aber nicht in der Sitemap",
+        "sitemapRedirect": "Die Sitemap listet eine Adresse von {{title}}, die weiterleitet",
+        "unknownInSitemap": "Die Sitemap listet {{path}}, und keine veröffentlichte Seite antwortet dort",
+        "noindexInSitemap": "Die Sitemap listet {{title}}, das auf noindex steht",
+        "sitemapDate": "Die Sitemap gibt {{title}} ein falsches Datum: {{detail}}",
+        "llmsLinkMoved": "llms.txt verlinkt {{title}} unter einer alten Adresse, die jetzt weiterleitet",
+        "llmsLinkGone": "llms.txt verlinkt {{title}}, das nicht mehr veröffentlicht ist",
+        "languageCoverage": "{{language}} übersetzt {{coverage}} % der Seiten: {{missing}} fehlen"
       }
     },
     "compliance": {
@@ -1965,13 +1608,19 @@
       "summary_plural": "{{count}} Website-Regeln schlagen fehl",
       "summaryNone": "Alle Website-Regeln sind erfüllt",
       "lastRun": "Letzte Ausführung: {{date}}.",
-      "hint": "Eine Website-Regel prüft die gesamte Website, nicht eine Seite. Beispiel: Die Website liefert eine llms.txt-Datei aus. Ihre Befunde erscheinen hier und nie im Panel einer Seite. Der Website-Scan der GEO-Bereitschaft führt die Website-Regeln aus, und ein Website-Administrator kann sie hier ausführen.",
-      "notChecked": "Die letzte Ausführung hat diese Regel nicht geprüft. Führen Sie die Website-Regeln erneut aus.",
+      "hint": "Eine Website-Regel prüft die ganze Website, nicht eine Seite. Beispiel: Die Website liefert eine llms.txt-Datei. Ihre Ergebnisse erscheinen hier und nie im Panel einer Seite. Der Website-Scan führt die Website-Regeln aus, und ein Website-Administrator kann sie hier ausführen.",
+      "notChecked": "Der letzte Lauf hat diese Regel nicht geprüft. Scannen Sie die Website, oder führen Sie die Website-Regeln erneut aus.",
       "emptyTitle": "Keine Website-Regel",
       "empty": "Die Website hat keine Website-Regel aktiviert. Ein Website-Administrator aktiviert sie unter Zusätzlich, Regeln und Bereiche.",
       "errorTitle": "Die Website-Regeln konnten nicht gelesen werden",
       "runErrorTitle": "Die Website-Regeln konnten nicht ausgeführt werden",
-      "error": "Aktualisieren Sie die Seite; tritt der Fehler weiterhin auf, findet ein Server-Administrator die Ursache im Serverprotokoll."
+      "error": "Aktualisieren Sie die Seite; tritt der Fehler weiterhin auf, findet ein Server-Administrator die Ursache im Serverprotokoll.",
+      "exportCsv": "Als CSV exportieren",
+      "exportJson": "Als JSON exportieren",
+      "scan": {
+        "title": "Website-Scan",
+        "intro": "Der Website-Scan ruft jede veröffentlichte Seite einmal ab, wie ein KI-Crawler, in der Sprache von jContent. Er bewertet die Seiten, die Seitenqualität anzeigt, und führt dann die Website-Regeln dieses Bildschirms aus. Beispiel: Eine veröffentlichte Seite, auf die keine Seite verlinkt, verletzt hier eine Website-Regel."
+      }
     }
   }
 }

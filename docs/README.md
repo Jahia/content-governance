@@ -18,10 +18,11 @@ every tab shows, which findings are yours to fix and which belong to a developer
 
 ## If you look after a whole site
 
-- **[`geo-readiness/dashboard-guide.md`](geo-readiness/dashboard-guide.md)**: **Additional > SEO >
-  GEO readiness**, its panels, the two that write to the site, scheduled scans and the written report.
+- **[`geo-readiness/ai-citations-guide.md`](geo-readiness/ai-citations-guide.md)**: **Additional > SEO >
+  AI citations**, the AI citations of BotRank and the written report, and where each part of the former
+  GEO readiness dashboard went.
 - **[`site-quality.md`](site-quality.md)**: **Additional > Site quality**, what the site rules found on
-  the whole site, such as a site that serves no `llms.txt`.
+  the whole site, such as a site that serves no `llms.txt`, and the site scan with its schedule.
 - **[`compliance/dashboard-guide.md`](compliance/dashboard-guide.md)**: **Additional > Compliance**,
   its tables and the CSV and JSON exports.
 - **[`compliance/glossary-guide.md`](compliance/glossary-guide.md)**: for the people who own the

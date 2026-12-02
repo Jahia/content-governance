@@ -30,9 +30,8 @@ class GeoReportRequestTest {
         when(writer.write(anyString(), anyString()))
                 .thenReturn(new GeoReportWriter.Answer(ANSWER, true, "mistral", "mistral-small", 900, 300, 0.0042));
         try (MockedStatic<ScanStore> store = mockStatic(ScanStore.class);
-             MockedStatic<Languages> languages = mockStatic(Languages.class);
-             MockedStatic<StructuredData> schema = mockStatic(StructuredData.class)) {
-            stubMeasurements(store, languages, schema);
+             MockedStatic<Languages> languages = mockStatic(Languages.class)) {
+            stubMeasurements(store, languages);
 
             JSONObject report = GeoReport.generate("/sites/acme", "en", "fr", "https://acme.example", writer);
 
@@ -54,9 +53,8 @@ class GeoReportRequestTest {
         when(writer.write(anyString(), anyString())).thenThrow(
                 new GeoReportWriter.Failure(GeoReportWriter.Failure.Reason.QUOTA, "too many calls", null));
         try (MockedStatic<ScanStore> store = mockStatic(ScanStore.class);
-             MockedStatic<Languages> languages = mockStatic(Languages.class);
-             MockedStatic<StructuredData> schema = mockStatic(StructuredData.class)) {
-            stubMeasurements(store, languages, schema);
+             MockedStatic<Languages> languages = mockStatic(Languages.class)) {
+            stubMeasurements(store, languages);
 
             assertThatThrownBy(() -> GeoReport.generate("/sites/acme", "en", "en", "https://acme.example", writer))
                     .isInstanceOf(GeoReportWriter.Failure.class);
@@ -64,11 +62,8 @@ class GeoReportRequestTest {
         }
     }
 
-    private static void stubMeasurements(MockedStatic<ScanStore> store, MockedStatic<Languages> languages,
-            MockedStatic<StructuredData> schema) {
+    private static void stubMeasurements(MockedStatic<ScanStore> store, MockedStatic<Languages> languages) {
         store.when(() -> ScanStore.read("/sites/acme", "en")).thenReturn(new JSONObject());
         languages.when(() -> Languages.check("/sites/acme")).thenThrow(new RepositoryException("not here"));
-        schema.when(() -> StructuredData.coverage(any(), any(), any(), any()))
-                .thenThrow(new RepositoryException("not here"));
     }
 }
