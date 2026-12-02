@@ -1,4 +1,4 @@
-import {toLocaleTag} from '../common/locale';
+import {formatAnyOf, toLocaleTag} from '../common/locale';
 
 /**
  * The texts of a finding, from its rule only: every rule, built-in or of another module, is worded the
@@ -72,3 +72,24 @@ export function wordFinding(rule, values, language) {
  * @returns {{passed: number, total: number}} the counts
  */
 export const passedOf = results => ({passed: results.filter(result => result.passed).length, total: results.length});
+
+/**
+ * The words of one finding whose check names its problem (`values.problem`), in the editor's interface language:
+ * the text `audit.findings.<problem>` with the other values of the finding, a list joined by "or". Example: the
+ * finding `{problem: "missingTag", tag: "og:image"}` reads "La page n'a pas de balise og:image" in French.
+ *
+ * @param {{values: ?object}} item an occurrence of a recommendation
+ * @param {function(string, object): string} t the translation function of `audit`
+ * @param {function(string): boolean} exists whether `audit.<key>` has a text
+ * @param {string} language the editor's interface language
+ * @returns {?string} the words, or null when the finding names no problem that the drawer words
+ */
+export function wordedFinding(item, t, exists, language) {
+    const problem = item?.values?.problem;
+    if (typeof problem !== 'string' || !exists(`findings.${problem}`)) {
+        return null;
+    }
+    const params = Object.fromEntries(Object.entries(item.values)
+        .map(([key, value]) => [key, Array.isArray(value) ? formatAnyOf(value.map(String), language) : value]));
+    return t(`findings.${problem}`, {...params, interpolation: {escapeValue: false}});
+}

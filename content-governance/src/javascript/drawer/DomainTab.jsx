@@ -10,11 +10,12 @@ import {GeoFacts, GeoFindingsOf, GeoSubdomainView, GeoToolbar} from '../geo/GeoP
 import {ComplianceFacts, ComplianceSubdomainView, ComplianceToolbar} from '../compliance/ComplianceParts';
 import {ManualRules} from '../audit/ManualRules';
 import {COMPLIANCE, GEO, PAGE, PATTERN, sectionElementId, viewOf} from './subdomains';
+import {SectionFindingsContext} from './SectionFindingsContext';
 import styles from './DomainTab.module.css';
 
 /**
- * What a subdomain shows: the last run of its rules on demand with Run, the dedicated view of its check, then the
- * findings of the rules that the site places in it and that this view does not show, whatever check found them.
+ * What a subdomain shows: the dedicated view of its check, the findings of the rules that the site places in it and
+ * that this view does not show, whatever check found them, then the last run of its rules on demand with Run.
  */
 function SubdomainContent({id, engines, places, path, complianceUnavailable, onEdit}) {
     const {t} = useGovernanceTranslation('drawer');
@@ -24,10 +25,11 @@ function SubdomainContent({id, engines, places, path, complianceUnavailable, onE
     const hasTerms = rules.some(rule => rule.checkType === PATTERN);
     const edit = uuid => onEdit(uuid, id);
     const hasManual = Boolean(engines.manual) && rules.some(rule => rule.trigger === 'manual');
+    // A rule that another section shows, such as seo.title in SEO, shows there only
+    const elsewhere = rule => Boolean(places.shownElsewhere?.(rule, id));
     return (
         <>
-            {hasManual && <ManualRules manual={engines.manual} id={id} rules={engines.rules}/>}
-            {view === GEO && <GeoSubdomainView geo={engines.geo} id={id} path={path}/>}
+            {view === GEO && <GeoSubdomainView geo={engines.geo} id={id} path={path} elsewhere={elsewhere}/>}
             {view === COMPLIANCE && complianceUnavailable && <Typography>{t(`unavailable.${complianceUnavailable}`)}</Typography>}
             {view === COMPLIANCE && !complianceUnavailable &&
                 <ComplianceSubdomainView dedicated scan={engines.compliance} id={id} subdomainOf={places.subdomainOf} onEdit={edit}/>}
@@ -37,6 +39,7 @@ function SubdomainContent({id, engines, places, path, complianceUnavailable, onE
             {view === null && <GeoFindingsOf geo={engines.geo} id={id} path={path} ruleIds={ruleIds}/>}
             {view !== COMPLIANCE && hasTerms && !complianceUnavailable &&
                 <ComplianceSubdomainView scan={engines.compliance} id={id} subdomainOf={places.subdomainOf} dedicated={false} onEdit={edit}/>}
+            {hasManual && <ManualRules manual={engines.manual} id={id} rules={engines.rules}/>}
         </>
     );
 }
@@ -101,12 +104,14 @@ export function DomainTab({sections, checks, engines, places, path, requested, c
                                             isOpen={isOpen(section.id)}
                                             onToggle={() => setOpen([section.id], !isOpen(section.id))}
                         >
-                            <SubdomainContent id={section.id}
-                                              engines={engines}
-                                              places={places}
-                                              path={path}
-                                              complianceUnavailable={complianceUnavailable}
-                                              onEdit={onEdit}/>
+                            <SectionFindingsContext.Provider value={section.count > 0}>
+                                <SubdomainContent id={section.id}
+                                                  engines={engines}
+                                                  places={places}
+                                                  path={path}
+                                                  complianceUnavailable={complianceUnavailable}
+                                                  onEdit={onEdit}/>
+                            </SectionFindingsContext.Provider>
                         </CollapsibleSection>
                     ))}
                 </div>

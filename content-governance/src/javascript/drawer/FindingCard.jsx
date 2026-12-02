@@ -1,7 +1,8 @@
 import React, {useContext, useMemo} from 'react';
 import PropTypes from 'prop-types';
 import {Button} from '@jahia/moonstone';
-import {useGovernanceTranslation} from '../common/i18n';
+import {NS, useGovernanceTranslation} from '../common/i18n';
+import {wordedFinding} from '../audit/ruleText';
 import {ResultCard} from '../common/results/ResultCard';
 import {LEVELS} from '../common/results/levels';
 import results from '../common/results/Results.module.css';
@@ -16,14 +17,23 @@ import {FixAllBar, FixerButton, FixerState, PAGE, useFixRuns} from './Fixers';
 /** What a check proposes to write instead of an occurrence, such as the `fix` that a model gives. */
 const fixOf = item => (typeof item?.values?.fix === 'string' && item.values.fix !== '' ? item.values.fix : null);
 
-/** An occurrence as most checks give it: its text, its context, and the fix that the check proposes. */
-const plainContent = item => (
+/**
+ * An occurrence as most checks give it: its text, its context, and the fix that the check proposes. A finding that
+ * names its problem reads as a sentence in the language of the interface, with what it read under it.
+ */
+const plainContent = (item, words) => (words ? (
+    <>
+        <span>{words}</span>
+        {item.context && <code className={results.code}>{item.context}</code>}
+        {fixOf(item) && <div className={results.muted}>{fixOf(item)}</div>}
+    </>
+) : (
     <>
         <code className={results.code}>{item.text}</code>
         {item.context && <span className={results.muted}> {item.context}</span>}
         {fixOf(item) && <div className={results.muted}>{fixOf(item)}</div>}
     </>
-);
+));
 
 /** What a check that axe-core could not decide offers: Highlight only. */
 const REVIEW = {highlight: true, edit: false, others: false, fixers: false, copy: false, open: false};
@@ -40,6 +50,8 @@ const REVIEW = {highlight: true, edit: false, others: false, fixers: false, copy
 export function FindingCard({finding, findingKey, level, chips, detail, occurrencesLabel, contentOf, locatorOf, quoteOf: quoteOfItem,
     onEdit, isReview, children}) {
     const {t} = useGovernanceTranslation('common.results.fixers.all');
+    const {t: tAudit, i18n} = useGovernanceTranslation('audit');
+    const word = item => wordedFinding(item, tAudit, key => Boolean(i18n?.exists?.(`audit.${key}`, {ns: NS})), i18n?.language || 'en');
     const {path, language, ruleOf, previewDocument, fixers: available} = useContext(DrawerEntryContext);
     const rule = useMemo(() => ruleOf?.(finding.rule) || {id: finding.rule}, [ruleOf, finding.rule]);
     const can = isReview ? REVIEW : actionsOf(rule);
@@ -81,7 +93,7 @@ export function FindingCard({finding, findingKey, level, chips, detail, occurren
         const highlight = can.highlight && (locator || quote) ? <Highlight locator={locator || undefined} quote={quote || undefined}/> : null;
         return {
             key: `${index}`,
-            content: (contentOf || plainContent)(item),
+            content: contentOf ? contentOf(item) : plainContent(item, word(item)),
             action: fixer || edit || highlight ? <span className={tabs.itemAction}>{fixer}{edit}{highlight}</span> : null,
             below: fixes.runs[index] ? <FixerState fixes={fixes} target={index}/> : null
         };

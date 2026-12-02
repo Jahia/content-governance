@@ -33,7 +33,8 @@ const combine = parts => {
  */
 const checkStates = (engines, places, complianceUnavailable) => ({
     page: id => (engines.page.ready ? pageStateOf(engines.page.results, id, places.subdomainOf) : NONE),
-    geo: id => geoStateOf(engines.geo, id, new Set(places.rulesIn(id).map(rule => rule.id))),
+    geo: id => geoStateOf(engines.geo, id, new Set(places.rulesIn(id).map(rule => rule.id)),
+        rule => Boolean(places.shownElsewhere?.(rule, id))),
     compliance: id => (complianceUnavailable ? NONE : complianceStateOf(engines.compliance, id, places.subdomainOf)),
     // The last stored run of the rules on demand of the subdomain
     manual: id => (engines.manual ? runStateOf(engines.manual.of(id).run) : NONE)

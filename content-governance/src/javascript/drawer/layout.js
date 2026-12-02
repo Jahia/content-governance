@@ -67,21 +67,26 @@ export const governanceDomains = domains => (domains || [])
  *
  * @param {Array<{id: string, subdomain: ?string, checkType: string, evaluator: ?string, enabled: boolean}>} [rules] what
  *     `contentRules` gives
+ * @param {Array<{subdomains: Array<{id: string}>}>} [domains] the domains of the drawer, whose subdomains show
  * @returns {{subdomainOf: function(string): (string|undefined), rulesIn: function(string): Array<object>,
- *     manualSubdomains: function(): Array<string>}} `subdomainOf(ruleId)` is undefined for a rule the site does not
- *     know; `rulesIn(subdomainId)` lists the rules on in a subdomain; `manualSubdomains()` the subdomains that hold a
- *     rule on demand (`trigger: manual`)
+ *     manualSubdomains: function(): Array<string>, shownElsewhere: function(string, string): boolean}}
+ *     `subdomainOf(ruleId)` is undefined for a rule the site does not know; `rulesIn(subdomainId)` lists the rules on
+ *     in a subdomain; `manualSubdomains()` the subdomains that hold a rule on demand (`trigger: manual`);
+ *     `shownElsewhere(ruleId, subdomainId)` is true when the drawer shows the rule in a section other than the
+ *     subdomain, such as `seo.title` in SEO rather than in the GEO score
  */
-export function rulePlaces(rules) {
+export function rulePlaces(rules, domains) {
     const on = (rules || []).filter(rule => rule.enabled !== false && rule.subdomain);
     const bySubdomain = new Map();
     on.forEach(rule => bySubdomain.set(rule.subdomain, [...(bySubdomain.get(rule.subdomain) || []), rule]));
     const byId = new Map((rules || []).filter(rule => rule.subdomain).map(rule => [rule.id, rule.subdomain]));
     const manual = [...new Set(on.filter(rule => rule.trigger === 'manual').map(rule => rule.subdomain))];
+    const shown = new Set((domains || []).flatMap(domain => (domain.subdomains || []).map(subdomain => subdomain.id)));
     return {
         subdomainOf: id => byId.get(id),
         rulesIn: subdomainId => bySubdomain.get(subdomainId) || EMPTY,
-        manualSubdomains: () => manual
+        manualSubdomains: () => manual,
+        shownElsewhere: (id, subdomainId) => byId.has(id) && byId.get(id) !== subdomainId && shown.has(byId.get(id))
     };
 }
 
@@ -131,7 +136,7 @@ function useReadOnce(query, variables) {
 export function useDrawerLayout(siteKey, language) {
     const {data, error} = useReadOnce(DRAWER_LAYOUT, {siteKey, language});
     const domains = useMemo(() => governanceDomains(data?.contentDomains), [data]);
-    const places = useMemo(() => rulePlaces(data?.contentRules), [data]);
+    const places = useMemo(() => rulePlaces(data?.contentRules, domains), [data, domains]);
     return {loading: Boolean(siteKey) && !data && !error, error, domains, places};
 }
 

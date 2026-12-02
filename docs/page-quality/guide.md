@@ -200,8 +200,23 @@ best-practice rules.
   followed (`nofollow`), no canonical URL, incomplete Open Graph tags, invalid or missing structured
   data, missing or wrong `lang` attribute, images without alt, generic link texts such as "click
   here" or "read more".
+- **Open Graph tags** (`seo.openGraph`): one finding per problem, such as "The page has no og:image
+  tag". The rule checks `og:title`, `og:description`, `og:type`, `og:image` and `og:url`, an
+  `og:url` that is absolute and not the preview URL of another page, and whole numbers in
+  `og:image:width` and `og:image:height`. The edit workspace writes the preview URL of the page itself
+  where the live page writes its live URL, so that URL is no problem.
+- **Structured data** (`seo.structuredData`, `seo.structuredDataValid`): a page with no JSON-LD block,
+  a block that does not parse, and a block that lacks a property that search engines require for its
+  type. Example: a Product with none of `offers`, `review` or `aggregateRating`.
+- **Tags written twice** (`seo.duplicateTags`): an `og:*` or `twitter:*` tag, the meta description,
+  the canonical link, or two JSON-LD blocks of the same `@type`. Several `og:image` tags are an array
+  of images, and a problem only when one image repeats.
+- **Sources that disagree** (`seo.metadataMismatch`): `og:type` and the `@type` of the JSON-LD block,
+  such as `website` and a Product; `og:title` and the `headline` or `name` of the block; `og:url`,
+  the canonical URL and the `url` of the block.
 - **Social sharing preview**: roughly how the page looks when shared on a social network or in a chat
-  tool, from its `og:title`, `og:description` and `og:image` (or its title and description).
+  tool, from its `og:title`, `og:description` and `og:image` (or its title and description). Every
+  address of the drawer opens on the host of jContent, never on the `localhost` of the server render.
 - **Tag checklist**: each tag with a tick or a cross and its current value.
 
 Title, description and social fields are set in the page's SEO properties; how they are named

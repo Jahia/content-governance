@@ -4,6 +4,7 @@ import {useGovernanceTranslation} from '../../common/i18n';
 import {PassedFold} from '../../common/results/ResultCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
 import {Recommendations} from './Recommendations';
+import {openableUrl} from '../../common/url';
 import styles from './Tabs.module.css';
 
 /**
@@ -22,11 +23,13 @@ export function SeoTab({result}) {
     const rows = [
         {key: 'title', ok: Boolean(result.title.text), value: result.title.text ? `${result.title.text} (${t('seo.chars', {count: result.title.length})})` : null},
         {key: 'description', ok: Boolean(result.description.text), value: result.description.text ? `${result.description.text} (${t('seo.chars', {count: result.description.length})})` : null},
-        {key: 'canonical', ok: Boolean(result.canonical), value: result.canonical},
+        {key: 'canonical', ok: Boolean(result.canonical), value: openableUrl(result.canonical)},
         {key: 'robots', ok: !result.robots.noindex, value: result.robots.content || t('seo.defaultIndexable')},
         {key: 'ogTitle', ok: Boolean(result.og.title), value: result.og.title},
         {key: 'ogDescription', ok: Boolean(result.og.description), value: result.og.description},
-        {key: 'ogImage', ok: Boolean(result.og.image), value: result.og.image},
+        {key: 'ogType', ok: Boolean(result.og.type), value: result.og.type},
+        {key: 'ogUrl', ok: Boolean(result.og.url), value: openableUrl(result.og.url)},
+        {key: 'ogImage', ok: Boolean(result.og.image), value: result.ogImageResolved || result.og.image},
         {key: 'twitterCard', ok: Boolean(result.twitterCard), value: result.twitterCard},
         {key: 'jsonLd', ok: result.jsonLd.count > 0 && result.jsonLd.errors === 0, value: t('seo.jsonLdValue', {count: result.jsonLd.count, errors: result.jsonLd.errors})},
         {key: 'lang', ok: Boolean(result.lang.htmlLang) && (!result.lang.expected || result.lang.htmlLang.startsWith(result.lang.expected)), value: result.lang.htmlLang},

@@ -51,6 +51,13 @@ public record Finding(String ruleId, String severity, String text, String contex
      * {@code page} for the whole page. The tool {@code audit.accessibility} reports it beside the finding.
      */
     public static final String SCOPE = "scope";
+    /**
+     * The value that names the problem of a finding, such as {@code missingTag}, when its text is a sentence. The
+     * drawer words the finding from it in the language of the interface, with the other values as parameters, and
+     * shows the text when it knows no wording. Example: {@code {problem: "missingTag", tag: "og:image"}} for the text
+     * "The page has no og:image tag".
+     */
+    public static final String PROBLEM = "problem";
 
     public Finding {
         text = text == null ? "" : text;

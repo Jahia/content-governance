@@ -21,7 +21,7 @@ class ShippedRulesTest {
         ShippedRules.Shipment own = ShippedRules.own();
 
         assertThat(own.complete()).isTrue();
-        assertThat(own.rules().keySet().stream().filter(id -> !id.startsWith("axe."))).hasSize(58);
+        assertThat(own.rules().keySet().stream().filter(id -> !id.startsWith("axe."))).hasSize(60);
         assertThat(own.rules().keySet().stream().filter(id -> id.startsWith("axe."))).hasSize(92);
         assertThat(own.rules().values()).allSatisfy(rule -> {
             assertThat(rule.values()).containsKey(RuleValues.EVALUATOR).containsEntry(RuleValues.CHECK_TYPE, "CODE");

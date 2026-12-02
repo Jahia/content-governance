@@ -10,6 +10,7 @@ import {FindingCard} from '../../drawer/FindingCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
 import {ScoreBlock} from '../../common/results/ScoreBlock';
 import {LEVEL_RANK, levelOf} from '../../common/results/levels';
+import {scoreCardsOf} from '../geoState';
 import results from '../../common/results/Results.module.css';
 import styles from './Tabs.module.css';
 
@@ -128,7 +129,7 @@ FailedChecks.propTypes = {
  * a number they cannot see inside. Each row is the pass/fail result of a rule, worded by that rule, and
  * the counts come from the rows: a rule of the domain geo of another module counts the same way.
  */
-export const ScoreTab = ({report, path}) => {
+export const ScoreTab = ({report, path, elsewhere}) => {
     const {t} = useGovernanceTranslation('geo');
     const rules = useRuleBook(path);
     const score = report.score;
@@ -156,7 +157,9 @@ export const ScoreTab = ({report, path}) => {
         importantFailed > 0 && t('score.importantFailed', {count: importantFailed})
     ].filter(Boolean).join(' · ') || t('score.allGood');
     const order = check => GROUPS.indexOf(check.group);
-    const failed = checks.filter(check => !check.passed).sort((a, b) => (LEVEL_RANK[levelOf(a.severity)] - LEVEL_RANK[levelOf(b.severity)]) || (order(a) - order(b)));
+    // A rule that another section shows, such as seo.title in SEO, counts in the score and shows there only
+    const shownHere = new Set(scoreCardsOf(report, elsewhere).map(check => check.id));
+    const failed = checks.filter(check => shownHere.has(check.id)).sort((a, b) => (LEVEL_RANK[levelOf(a.severity)] - LEVEL_RANK[levelOf(b.severity)]) || (order(a) - order(b)));
 
     /*
      * A page score with no reference point is not information: nobody knows whether sixteen of eighteen is
@@ -191,5 +194,7 @@ export const ScoreTab = ({report, path}) => {
 ScoreTab.propTypes = {
     report: PropTypes.object.isRequired,
     // The page, whose site gives the rules
-    path: PropTypes.string
+    path: PropTypes.string,
+    // Whether another section of the drawer shows a rule, whose failed check then shows there only
+    elsewhere: PropTypes.func
 };

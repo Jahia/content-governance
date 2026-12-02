@@ -1,6 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import {useGovernanceTranslation} from '../../common/i18n';
+import {openableUrl} from '../../common/url';
 import {FactBlock} from '../../common/results/FactBlock';
 import {PassedFold, ResultCard} from '../../common/results/ResultCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
@@ -105,7 +106,7 @@ export const CrawlerTab = ({report}) => {
                             occurrences={failing}/>}
 
             <FactBlock rows={[
-                {key: 'url', label: t('drawer.url'), value: <a href={report.url} target="_blank" rel="noopener noreferrer">{report.url}</a>},
+                {key: 'url', label: t('drawer.url'), value: <a href={openableUrl(report.url)} target="_blank" rel="noopener noreferrer">{openableUrl(report.url)}</a>},
                 metaRefresh && {key: 'refresh', label: t('crawler.metaRefresh', {url: metaRefresh})}
             ].filter(Boolean)}/>
 

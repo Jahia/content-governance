@@ -154,7 +154,7 @@ A page that no agent got fails these checks, except `imageAlt`: it has no image 
 
 **Important.** Schema types are the most direct way to state what a page is about, rather than leaving a model to infer it.
 
-*Fails when:* The page has no JSON-LD block. Rule `seo.structuredData`. A block that does not parse is a finding of `seo.structuredDataValid` in Page quality.
+*Fails when:* The page has no JSON-LD block. Rule `seo.structuredData`. A block that does not parse, or that lacks a property that search engines require for its type, is a finding of `seo.structuredDataValid` in the SEO section.
 
 *Shown in the interface as:* “No JSON-LD was found. Schema types are the most direct way to state what this page is about.”
 

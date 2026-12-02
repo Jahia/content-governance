@@ -9,7 +9,6 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 
-import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -36,14 +35,15 @@ public class SeoChecks {
     static final String OPEN_GRAPH = "seo.openGraph";
     static final String STRUCTURED_DATA = "seo.structuredData";
     static final String STRUCTURED_DATA_VALID = "seo.structuredDataValid";
+    static final String DUPLICATE_TAGS = "seo.duplicateTags";
+    static final String METADATA_MISMATCH = "seo.metadataMismatch";
     /** The measure rule of the tags of the page. */
     public static final String TAGS = "seo.tags";
     /** The ids of the checks, which are the ids of their rules. */
     public static final List<String> IDS = List.of(INDEXABLE, FOLLOW_LINKS, CANONICAL, OPEN_GRAPH, STRUCTURED_DATA,
-            STRUCTURED_DATA_VALID, TAGS);
+            STRUCTURED_DATA_VALID, DUPLICATE_TAGS, METADATA_MISMATCH, TAGS);
 
     private static final String SHARED = "content-governance:seo";
-    private static final String HEAD = "<head>";
     private static final String CONTENT = "content";
     private static final String TITLE_KEY = "title";
     private static final String NAME = "name";
@@ -130,7 +130,7 @@ public class SeoChecks {
         Element canonical = html.selectFirst("link[rel=canonical]");
         out.put(CANONICAL_KEY, canonical == null ? null : canonical.attr(HREF).trim());
         Map<String, Object> og = new LinkedHashMap<>();
-        for (String property : List.of(TITLE_KEY, DESCRIPTION_KEY, "image", "type")) {
+        for (String property : List.of(TITLE_KEY, DESCRIPTION_KEY, "image", "type", "url")) {
             og.put(property, orNull(meta(html, "property", "og:" + property)));
         }
         out.put(OG, og);
@@ -194,33 +194,44 @@ public class SeoChecks {
             found.add(FOLLOW_LINKS, robots, null);
         }
         if (html.selectFirst("link[rel=canonical]") == null) {
-            found.add(CANONICAL, HEAD, null);
+            found.add(CANONICAL, Family.worded("noCanonical", "The page has no canonical link", null));
         }
-        List<String> missing = new ArrayList<>();
-        for (String property : List.of("og:title", "og:image")) {
-            if (meta(html, "property", property).isEmpty()) {
-                missing.add(property);
-            }
-        }
-        if (!missing.isEmpty()) {
-            found.add(OPEN_GRAPH, String.join(" ", missing), null);
-        }
+        OpenGraphTags.problems(html, input.path()).forEach(hit -> found.add(OPEN_GRAPH, hit));
         structuredData(blocks, found);
+        DuplicateTags.problems(html, blocks).forEach(hit -> found.add(DUPLICATE_TAGS, hit));
+        MetadataMismatch.problems(html, blocks, input.path()).forEach(hit -> found.add(METADATA_MISMATCH, hit));
         return found;
     }
 
+    /**
+     * A page with no block breaks {@code seo.structuredData}. Each block that does not parse, and each group of
+     * required properties that a node of a block lacks, breaks {@code seo.structuredDataValid}.
+     */
     private static void structuredData(List<JsonLdBlocks.Block> blocks, Family.Found found) {
-        List<JsonLdBlocks.Block> invalid = blocks.stream().filter(block -> !block.parses()).toList();
-        if (!invalid.isEmpty()) {
-            // The start of each block that does not parse, or an empty text for a blank block
-            invalid.forEach(block -> found.add(STRUCTURED_DATA_VALID, Family.cut(block.text().trim(), 160), null));
-        } else if (blocks.isEmpty()) {
-            found.add(STRUCTURED_DATA, HEAD, null);
+        if (blocks.isEmpty()) {
+            found.add(STRUCTURED_DATA, Family.worded("noJsonLd", "The page outputs no JSON-LD block", null));
+        }
+        for (JsonLdBlocks.Block block : blocks) {
+            String start = Family.cut(block.text().trim(), 160);
+            if (block.error() != null && block.error().message() == null) {
+                found.add(STRUCTURED_DATA_VALID, Family.worded("emptyBlock", "A JSON-LD block is empty", null));
+            } else if (block.error() != null) {
+                found.add(STRUCTURED_DATA_VALID, Family.worded("notParsed", "A JSON-LD block does not parse at line "
+                        + block.error().line() + ": " + block.error().message(), start, "line", block.error().line(),
+                        "message", block.error().message()));
+            }
+            for (JsonLdBlocks.Missing missing : block.missing()) {
+                String lacks = missing.anyOf().size() == 1 ? " lacks the required property "
+                        : " lacks one of the required properties ";
+                found.add(STRUCTURED_DATA_VALID, Family.worded("missingProperties", "The JSON-LD " + missing.type()
+                                + lacks + String.join(", ", missing.anyOf()), null,
+                        "type", missing.type(), "properties", missing.anyOf()));
+            }
         }
     }
 
     /** The trimmed content of the first meta tag with this attribute, or an empty text. */
-    private static String meta(Document html, String attribute, String name) {
+    static String meta(Document html, String attribute, String name) {
         Element meta = tag(html, attribute, name);
         return meta == null ? "" : meta.attr(CONTENT).trim();
     }
