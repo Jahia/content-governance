@@ -384,8 +384,10 @@ curl -u root:<password> http://localhost:8080/modules/api/provisioning \
 ```
 
 `mvn clean install` runs the unit tests: the Java ones and the front-end ones (`yarn test`, Vitest, in
-`content-governance/src/test/javascript/`); `-DskipTests` skips both. `content-governance/test-fixtures/`
-holds a local site and a BotRank stub for the GEO checks.
+`content-governance/src/test/javascript/`); `-DskipTests` skips both. It writes their coverage too:
+`target/site/jacoco/index.html` in each module for Java, `content-governance/target/js-coverage/index.html`
+for the front-end. `content-governance/test-fixtures/` holds a local site and a BotRank stub for the GEO
+checks.
 
 `yarn lint` (ESLint, `content-governance/eslint.config.mjs`), run in `content-governance/`, checks the
 front-end code against the rules the SonarQube gate of the pull requests fails on; run it before a push.
@@ -404,14 +406,21 @@ check that did not finish named), the shared audits (stored with counts computed
 by a colleague, the last 10 kept, refused outside the site or with the section off, listed in the
 dashboard), and how much of the module jContent loads when it starts.
 
+On a running Jahia 8.2.3 or later with a license (`jahia/jahia-ee:8.2.3.2`, the image of the nightly),
+after `mvn clean install` at the root, `tests/local.run.sh` sets the Jahia up as the nightly does (the
+modules of the provisioning manifest, the jars of the build and the test module of `tests/jahia-module/`)
+and runs the suite; its arguments go to `cypress run`. `JAHIA_URL` and `SUPER_USER_PASSWORD` come from
+`tests/.env`, else from `tests/.env.example`.
+
 ```bash
-cd tests && yarn install
-JAHIA_URL=http://localhost:8080 SUPER_USER_PASSWORD=<password> yarn e2e:ci
+tests/local.run.sh                                          # the whole suite, about 15 minutes
+tests/local.run.sh --spec cypress/e2e/audit.spec.ts          # one spec
+SKIP_DEPLOY=1 tests/local.run.sh --spec cypress/e2e/audit.spec.ts  # the spec only, nothing deployed
 ```
 
-Fixture sites are built from `dx-base-demo-templates`; on an instance without it set
-`CYPRESS_CG_TEMPLATE_SET` to an installed template set (for example `classic-templates`). The suite
-creates and deletes its own sites (`cg-*`) and users, and signs out after each back-office login.
+Fixture sites are built from `classic-templates` with the script (`dx-base-demo-templates` with a bare
+`yarn e2e:ci`); `CYPRESS_CG_TEMPLATE_SET` names another installed template set. The suite creates and
+deletes its own sites (`cg-*`) and users, and signs out after each back-office login.
 
 It also runs every night in GitHub Actions (`.github/workflows/nightly.yml`, or by hand with **Run
 workflow**): the module built from `main` on `jahia/jahia-ee:8.2.3.2`, with jContent 3.8.0, engine 1.2.0

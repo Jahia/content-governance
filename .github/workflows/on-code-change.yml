@@ -93,7 +93,24 @@ jobs:
           # The action defaults to Java 11; sonar-maven-plugin 5.x needs a Java 17 runtime.
           java_version: '17'
 
-  # No integration-tests job yet: the module has no tests/ Cypress suite. When it gets one, add
-  # the job GEO Readiness used (Jahia/jahia-modules-action/.github/workflows/
-  # reusable-integration-tests.yml@v2, module_id content-governance, jahia_image
-  # ghcr.io/jahia/jahia-ee-dev:8-SNAPSHOT, the default self-hosted instance_type, checks: write).
+  # The Cypress suite (tests/) runs nightly against a Jahia (nightly.yml), not here: it takes about
+  # 15 minutes, and the team wants this CI short. Its specs are type-checked here, in seconds, so a
+  # change of a helper they share fails the pull request rather than the next nightly.
+  cypress-typecheck:
+    permissions:
+      contents: read
+    name: Type-check the Cypress suite
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The binary of Cypress is not needed to type-check, and is 500 MB
+      - run: yarn install --frozen-lockfile
+        env:
+          CYPRESS_INSTALL_BINARY: '0'
+      - run: yarn typecheck

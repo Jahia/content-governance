@@ -209,9 +209,16 @@ overwrites it. A server administrator creates the BotRank files, and the module 
   before this check existed (#30, #31, #49, #63). The pull request CI runs it (`Static Analysis`). A rule
   is added when the gate reports one this file lacks; a rule is switched off on a line only with the
   reason beside it (`-- ...`). Keys of a list come from `common/keys.js` (`withKeys`), never the index.
-- The Cypress suite in `tests/` (README, "Build") against the local Jahia: settings, compliance scan,
-  CSRF guard, drawer, Page quality audit (axe-core, readability per language). Not run by the pull request
-  CI; it runs nightly on `main` (`nightly.yml`, README "Build"), so check the last nightly before a release.
+- Coverage: the same build writes `target/site/jacoco/` (Java, per module) and
+  `content-governance/target/js-coverage/` (Vitest; `yarn test:coverage` alone), each with an
+  `index.html`. A refactor reads them to know what its tests reach before it moves code.
+- The Cypress suite in `tests/` (README, "Build") against a running Jahia: settings, compliance scan,
+  CSRF guard, drawer, Page quality audit (axe-core, readability per language). `tests/local.run.sh`
+  deploys what the nightly deploys and runs it (`--spec` for one file). Not run by the pull request
+  CI, which type-checks it only; it runs nightly on `main` (`nightly.yml`).
+- **A change of what the drawer shows runs the specs that open it** (`audit`, `pageQuality`, `fixers`,
+  `drawer*`) before it merges, and updates them in the same pull request (2026-12-02): `main` stayed
+  red for eight nights after #174, #175 and #213 changed the cards, the sections and the ⋮ menu.
 - Deploy, enable on a site, open a page: the drawer shows the switched-on sections; switch a tab off
   in Site Settings > Content governance and reopen the drawer; the GEO servlet answers 403 and the
   compliance query refuses once their section is off.

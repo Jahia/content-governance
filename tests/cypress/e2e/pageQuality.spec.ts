@@ -197,6 +197,9 @@ describe('Content Governance - shared Page quality audits', () => {
         cy.get(DRAWER).contains(`by ${author.username}`, {timeout: 30000}).should('exist');
         cy.logout();
 
+        // The colleague works in a browser of their own: the tab of the author keeps its drawer open
+        // (drawerMemory.js), and the press on the button would close it
+        cy.clearAllSessionStorage();
         cy.login(colleague.username, colleague.password);
         cy.visit(pageUrl);
         cy.contains('button', BUTTON, {timeout: 30000}).click();
