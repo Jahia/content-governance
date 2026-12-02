@@ -10,7 +10,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
@@ -34,7 +33,11 @@ final class MetadataMismatch {
     private static final String ARTICLE = "article";
     /** The kind of page of each schema.org type that says what a page is. */
     private static final Map<String, String> KIND_OF_TYPE = kinds();
-    private static final Pattern RENDER = Pattern.compile("^(?:.*?)/cms/render/live/[^/]+(/.*)$");
+    /** The servlet path of the live render, which a language follows: {@code /cms/render/live/en/sites/luxe/home}. */
+    private static final String LIVE_RENDER = "/cms/render/live/";
+    private static final String PRODUCT = "product";
+    private static final String PLACE = "place";
+    private static final String PROPERTY = "property";
     private static final Pattern SPACES = Pattern.compile("\\s+");
     private static final String OG_URL = OpenGraphTags.OG_URL;
     private static final String CANONICAL = "canonical";
@@ -54,7 +57,7 @@ final class MetadataMismatch {
             out.put(type, ARTICLE);
         }
         for (String type : List.of("Product", "ProductGroup", "ProductModel", "IndividualProduct", "Car", "Vehicle")) {
-            out.put(type, "product");
+            out.put(type, PRODUCT);
         }
         for (String type : List.of("Person", "ProfilePage")) {
             out.put(type, "profile");
@@ -67,7 +70,7 @@ final class MetadataMismatch {
             out.put(type, "music");
         }
         for (String type : List.of("Place", "LocalBusiness", "Restaurant", "Store", "Hotel", "TouristAttraction")) {
-            out.put(type, "place");
+            out.put(type, PLACE);
         }
         return Map.copyOf(out);
     }
@@ -81,11 +84,11 @@ final class MetadataMismatch {
         if (type.startsWith("music.")) {
             return "music";
         }
-        if (type.startsWith("product") || "og:product".equals(type)) {
-            return "product";
+        if (type.startsWith(PRODUCT) || "og:product".equals(type)) {
+            return PRODUCT;
         }
-        if (type.equals("place") || type.startsWith("business.") || type.startsWith("restaurant.")) {
-            return "place";
+        if (type.equals(PLACE) || type.startsWith("business.") || type.startsWith("restaurant.")) {
+            return PLACE;
         }
         return Set.of(WEBSITE, ARTICLE, "profile", "book").contains(type) ? type : null;
     }
@@ -103,16 +106,16 @@ final class MetadataMismatch {
     static List<Family.Hit> problems(Document html, List<JsonLdBlocks.Block> blocks, String path) {
         List<Subject> subjects = subjects(blocks);
         List<Family.Hit> out = new ArrayList<>();
-        String ogType = SeoChecks.meta(html, "property", "og:type");
+        String ogType = SeoChecks.meta(html, PROPERTY, "og:type");
         typeMismatch(ogType, subjects, out);
-        String ogTitle = SeoChecks.meta(html, "property", "og:title");
+        String ogTitle = SeoChecks.meta(html, PROPERTY, "og:title");
         if (!ogTitle.isEmpty()) {
             for (Subject subject : subjects) {
                 String key = subject.node().hasNonNull("headline") ? "headline" : "name";
                 String name = subject.node().path(key).asText("").trim();
                 if (!name.isEmpty() && !agree(ogTitle, name)) {
                     out.add(Family.worded("titleMismatch", "The og:title tag and the " + key + " of the JSON-LD "
-                            + subject.type() + " differ", ogTitle + " ≠ " + name, "type", subject.type(), "property", key));
+                            + subject.type() + " differ", ogTitle + " ≠ " + name, "type", subject.type(), PROPERTY, key));
                 }
             }
         }
@@ -138,7 +141,7 @@ final class MetadataMismatch {
 
     private static void urlMismatch(Document html, List<Subject> subjects, String path, List<Family.Hit> out) {
         Map<String, String> urls = new LinkedHashMap<>();
-        urls.put(OG_URL, SeoChecks.meta(html, "property", OG_URL));
+        urls.put(OG_URL, SeoChecks.meta(html, PROPERTY, OG_URL));
         Element canonical = html.selectFirst("link[rel=canonical]");
         urls.put(CANONICAL, canonical == null ? "" : canonical.attr("href").trim());
         urls.put(JSON_LD_URL, subjects.stream().map(subject -> subject.node().path("url").asText("").trim())
@@ -198,9 +201,11 @@ final class MetadataMismatch {
 
     private static String pageOf(String url) {
         String path = OpenGraphTags.pathOf(url);
-        Matcher live = RENDER.matcher(path);
-        if (live.matches()) {
-            path = live.group(1);
+        int live = path.indexOf(LIVE_RENDER);
+        if (live >= 0) {
+            // The path after the language that follows the servlet path
+            int language = path.indexOf('/', live + LIVE_RENDER.length());
+            path = language < 0 ? "/" : path.substring(language);
         }
         if (path.endsWith(".html")) {
             path = path.substring(0, path.length() - ".html".length());

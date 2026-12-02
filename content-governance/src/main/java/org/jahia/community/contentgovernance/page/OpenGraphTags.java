@@ -25,8 +25,9 @@ import java.util.regex.Pattern;
 final class OpenGraphTags {
 
     /** The tags that a social network reads for the card of a page, in the order of the findings. */
-    static final List<String> NEEDED = List.of("og:title", "og:description", "og:type", "og:image", "og:url");
     static final String OG_URL = "og:url";
+    static final List<String> NEEDED = List.of("og:title", "og:description", "og:type", "og:image", OG_URL);
+    private static final String PROPERTY = "property";
     private static final List<String> SIZES = List.of("og:image:width", "og:image:height");
     private static final Pattern WHOLE_NUMBER = Pattern.compile("\\d+");
     /** A URL of the edit workspace, and the path of the content it renders. */
@@ -44,18 +45,18 @@ final class OpenGraphTags {
     static List<Family.Hit> problems(Document html, String path) {
         List<Family.Hit> out = new ArrayList<>();
         for (String property : NEEDED) {
-            if (SeoChecks.meta(html, "property", property).isEmpty()) {
+            if (SeoChecks.meta(html, PROPERTY, property).isEmpty()) {
                 out.add(Family.worded("missingTag", "The page has no " + property + " tag", null, TAG, property));
             }
         }
-        String url = SeoChecks.meta(html, "property", OG_URL);
+        String url = SeoChecks.meta(html, PROPERTY, OG_URL);
         if (!url.isEmpty() && !isAbsolute(url)) {
             out.add(Family.worded("relativeUrl", "The og:url tag is not an absolute URL", url, TAG, OG_URL));
         } else if (!url.isEmpty() && isPreview(url) && !isPreviewOf(url, path)) {
             out.add(Family.worded("previewUrl", "The og:url tag points to a preview URL", url, TAG, OG_URL));
         }
         for (Element meta : html.select("meta[property]")) {
-            String property = meta.attr("property").trim().toLowerCase(Locale.ROOT);
+            String property = meta.attr(PROPERTY).trim().toLowerCase(Locale.ROOT);
             String value = meta.attr("content").trim();
             if (SIZES.contains(property) && !WHOLE_NUMBER.matcher(value).matches()) {
                 out.add(Family.worded("notWholeNumber", "The " + property + " tag is not a whole number", value,
