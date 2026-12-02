@@ -9,6 +9,7 @@ import org.jahia.community.contentgovernance.rules.ContentRules;
 import org.jahia.community.contentgovernance.settings.SiteFeatures;
 import org.jahia.services.content.JCRCallback;
 import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.JCRTemplate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Reference;
@@ -73,12 +74,8 @@ public class SiteRules {
     public SiteRun last(String siteKey) throws RepositoryException {
         return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, WORKSPACE, null,
                 (JCRCallback<SiteRun>) session -> {
-                    String path = SITES + siteKey + "/" + SiteFeatures.STORE_NODE + "/" + NODE;
-                    if (!session.nodeExists(path)) {
-                        return null;
-                    }
-                    JCRNodeWrapper node = session.getNode(path);
-                    if (!node.hasProperty(RAN_AT) || !node.hasProperty(RESULTS)) {
+                    JCRNodeWrapper node = stored(session, siteKey);
+                    if (node == null || !node.hasProperty(RAN_AT) || !node.hasProperty(RESULTS)) {
                         return null;
                     }
                     Instant ranAt = node.getProperty(RAN_AT).getDate().toInstant();
@@ -89,6 +86,19 @@ public class SiteRules {
                         return null;
                     }
                 });
+    }
+
+    /** The node of the last run of a site, or null when the site or the node is missing. */
+    private static JCRNodeWrapper stored(JCRSessionWrapper session, String siteKey) throws RepositoryException {
+        if (!session.nodeExists(SITES + siteKey)) {
+            return null;
+        }
+        JCRNodeWrapper site = session.getNode(SITES + siteKey);
+        if (!site.hasNode(SiteFeatures.STORE_NODE)) {
+            return null;
+        }
+        JCRNodeWrapper store = site.getNode(SiteFeatures.STORE_NODE);
+        return store.hasNode(NODE) ? store.getNode(NODE) : null;
     }
 
     private static void store(String siteKey, SiteRun run) throws RepositoryException {

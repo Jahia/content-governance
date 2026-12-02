@@ -112,33 +112,42 @@ export function siteSections(domains, book, run) {
     return governanceDomains(domains).map(domain => ({
         id: domain.id,
         label: domain.label,
-        subdomains: domain.subdomains.map(subdomain => {
-            const section = {id: subdomain.id, label: subdomain.label, help: subdomain.help || null, failed: [], passed: [], unchecked: []};
-            siteRules.filter(rule => rule.subdomain === subdomain.id).forEach(rule => {
-                const result = results.get(rule.id);
-                if (!result) {
-                    section.unchecked.push({key: rule.id, rule: rule.id, title: book.word(rule.id, {}).label});
-                    return;
-                }
-                const findings = result.findings || [];
-                const params = {...parsed(result.values), count: findings.length, ...(findings[0] ? {value: findings[0].text} : {})};
-                const text = book.word(rule.id, params);
-                if (result.passed) {
-                    section.passed.push({key: rule.id, rule: rule.id, title: text.label});
-                } else {
-                    section.failed.push({
-                        key: rule.id,
-                        rule: rule.id,
-                        severity: severityOf(findings, rule.severity || 'minor'),
-                        title: text.title,
-                        detail: text.detail,
-                        items: findings.map(finding => itemOf({...finding, values: parsed(finding.values)}))
-                    });
-                }
-            });
-            return section;
-        }).filter(section => section.failed.length + section.passed.length + section.unchecked.length > 0)
+        subdomains: domain.subdomains
+            .map(subdomain => sectionOf(subdomain, siteRules.filter(rule => rule.subdomain === subdomain.id), results, book))
+            .filter(section => section.failed.length + section.passed.length + section.unchecked.length > 0)
     })).filter(domain => domain.subdomains.length > 0);
+}
+
+/** The card of a site rule that failed, as the cards of the drawer read it. */
+function failedCard(rule, findings, text) {
+    return {
+        key: rule.id,
+        rule: rule.id,
+        severity: severityOf(findings, rule.severity || 'minor'),
+        title: text.title,
+        detail: text.detail,
+        items: findings.map(finding => itemOf({...finding, values: parsed(finding.values)}))
+    };
+}
+
+/** The site rules of one subdomain, sorted into the rules that failed, that passed and that the last run did not check. */
+function sectionOf(subdomain, rules, results, book) {
+    const section = {id: subdomain.id, label: subdomain.label, help: subdomain.help || null, failed: [], passed: [], unchecked: []};
+    rules.forEach(rule => {
+        const result = results.get(rule.id);
+        if (!result) {
+            section.unchecked.push({key: rule.id, rule: rule.id, title: book.word(rule.id, {}).label});
+            return;
+        }
+        const findings = result.findings || [];
+        const text = book.word(rule.id, {...parsed(result.values), count: findings.length, ...(findings[0] ? {value: findings[0].text} : {})});
+        if (result.passed) {
+            section.passed.push({key: rule.id, rule: rule.id, title: text.label});
+        } else {
+            section.failed.push(failedCard(rule, findings, text));
+        }
+    });
+    return section;
 }
 
 /**
