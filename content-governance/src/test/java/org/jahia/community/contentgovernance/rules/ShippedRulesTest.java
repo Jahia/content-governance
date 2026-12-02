@@ -16,12 +16,12 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ShippedRulesTest {
 
     @Test
-    @DisplayName("the module ships 58 rules, four of them measures, and one rule per check of axe-core but the four checks of the headings, and each names its evaluator, the check type CODE and one declared subdomain")
+    @DisplayName("the module ships 67 rules besides those of axe-core, four of them measures, and one rule per check of axe-core but the four checks of the headings, and each names its evaluator, the check type CODE and one declared subdomain")
     void ownRules_load() {
         ShippedRules.Shipment own = ShippedRules.own();
 
         assertThat(own.complete()).isTrue();
-        assertThat(own.rules().keySet().stream().filter(id -> !id.startsWith("axe."))).hasSize(60);
+        assertThat(own.rules().keySet().stream().filter(id -> !id.startsWith("axe."))).hasSize(67);
         assertThat(own.rules().keySet().stream().filter(id -> id.startsWith("axe."))).hasSize(92);
         assertThat(own.rules().values()).allSatisfy(rule -> {
             assertThat(rule.values()).containsKey(RuleValues.EVALUATOR).containsEntry(RuleValues.CHECK_TYPE, "CODE");

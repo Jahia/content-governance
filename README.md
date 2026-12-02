@@ -56,8 +56,8 @@ rewrites come from the module ai-assistant, which adds its own tab to the drawer
 |---|---|
 | **Score** | Fifteen checks in two groups, each showing the fact it read; a count of checks, not a rating |
 | **Crawler access** | Whether each AI crawler gets the page, and what blocks it (robots.txt, status, redirects, a server that answers crawlers differently) |
-| **Site files** | Whether the sitemap lists the page; **Additional > Site quality** shows `robots.txt` and `llms.txt` |
-| **Structured data** | The JSON-LD that says what the page is about, and what is missing |
+| **Site files** | Whether the sitemap lists the page; **Additional > Site quality** shows `robots.txt`, `llms.txt` and the sitemap |
+| **Structured data** | The JSON-LD blocks that the page outputs, and what is missing |
 | **AI citations** | How often AI answers cite the page and for which questions, from BotRank |
 
 ### Compliance
@@ -73,18 +73,18 @@ states how to write them.
 
 They stay in jContent's **Additional** accordion:
 
-- **SEO > GEO readiness**: site score, reach, invisible content, sitemap against reality, internal
-  links, addresses, freshness, languages, structured data, the `robots.txt` editor, the published
-  `llms.txt` (read only, written in the `llms` module's own **Llms.txt** screen), AI citations, and
-  a written report that another module, such as ai-assistant, writes with a model. Scans can be
-  scheduled; **Export CSV** and **Export JSON** download what the last scan found.
+- **SEO > AI citations**: how often AI answers cite the site and its pages, from BotRank, and a
+  written report that another module, such as ai-assistant, writes with a model.
 - **Page quality**: the latest audit of every audited page, as editors ran it from the drawer, most
   issues first, with its trend, **Export CSV** and **Export JSON**. Expand a page to read its
   findings, the most serious first, with what to do about each. Audits are shared: every editor
-  of the site sees a page's newest audit and its last 10 in the drawer.
-- **Site quality**: what the site rules found, such as a site that serves no `llms.txt`. A site rule
-  checks the whole site, runs once per site, and the drawer of a page never shows it. The site scan of
-  GEO readiness runs the site rules, and a site administrator runs them from the screen
+  of the site sees a page's newest audit and its last 10 in the drawer. Below them, the scores of the
+  last site scan: by section, by template and by page, with their own exports.
+- **Site quality**: what the site rules found, such as a site that serves no `llms.txt`, or a
+  published page that no page links to. A site rule checks the whole site, runs once per site, and
+  the drawer of a page never shows it. The screen also holds the site scan: **Scan now** and its
+  schedule. The scan fetches every published page once, scores it for Page quality, and runs the
+  site rules. A site administrator also runs the site rules from the screen
   ([`docs/site-quality.md`](docs/site-quality.md)).
 - **Compliance**: the whole-site scan, with **Export CSV** and **Export JSON**.
 
@@ -137,16 +137,16 @@ also come in the four languages.
 
 - Jahia 8.2.2.0 or later (tested on 8.2.3.2) with jContent 3.7 or later (`jcontent=[3.7,4)`; UI tested on 3.7.1,
   API also on 3.8.0) and graphql-dxm-provider. React 18 and Moonstone 2.20 come from jContent.
-- Optional: the `robots` module, for the GEO `robots.txt` editor, and the `llms` module, which writes
-  and serves `llms.txt` (Content Governance shows it read only and checks its links). Without them
-  the rest of the module works and those tabs say why they cannot.
+- Optional: the `robots` module and the `llms` module, which write and serve `robots.txt` and
+  `llms.txt`. A finding of a site rule on these files opens their screen. Without them the rest of the
+  module works, and the site rules still fetch both files over HTTP.
 - Optional: the `mcp-server` module, 0.5.0 or a later 0.x version, which serves the tool `frame.check`
   of the editorial frame and the two tools of the HTML check to AI agents. Without it, or with an older
   version, the module starts and adds no tool.
 - Optional: the module ai-assistant, which adds the AI features: the AI review tab of the drawer
   and the writer of the GEO report
   ([`docs/geo-readiness/architecture.md`](docs/geo-readiness/architecture.md#the-geo-report-writer)).
-  Without it the drawer has no AI tab, and the GEO dashboard has no **Report** tab.
+  Without it the drawer has no AI tab, and the AI citations screen has no **Report** tab.
 - Optional: a BotRank organisation API key, for AI citations.
 - Optional: the module content-governance-heading-levels of this repository, at the same version, for
   the rules of the headings. Without it, no rule checks a heading level, an empty heading or the `h1`.
@@ -177,8 +177,8 @@ each editor's browser are simply recomputed.
 
 What a site administrator saves again once: the GEO scan schedule and the BotRank daily sync. The
 first time the module starts on a site's existing GEO data, it keeps their settings but switches both
-off, with a note on the dashboard and in **Site Settings > Content governance > BotRank**; saving them
-from there turns them back on.
+off. Saving the schedule on **Additional > Site quality**, and the sync in **Site Settings > Content
+governance > BotRank**, turns them back on.
 
 What does not carry over: the AI settings. Page Quality Audit and GEO Readiness each had their own.
 This module calls no model: the AI features come from ai-assistant, which has its own model
@@ -271,18 +271,17 @@ call to BotRank: a daily sync, on the processing server, stores the citations of
 | Header button and drawer | read the page | the site enables the module, and the layout keeps a domain on or the site keeps a tab on |
 | A domain and its subdomains | read the page | the layout of the site keeps them on |
 | The compliance scan | `jcr:write` on a page | a domain shows its subdomains; on content that is not a page, or without write access, its sections say why |
-| GEO readiness dashboard and its endpoints | `publish` on the site | always listed; says it is switched off when the GEO section is off |
+| AI citations screen, the site scan and their endpoints | `publish` on the site | always listed; says it is switched off when the GEO section is off |
 | Publish menu line | read the page; `jcr:write` for the forbidden terms | the page is in view, Page quality or Compliance is on, and something was found |
 | Page quality dashboard and the shared audits | `jContentAccess` on the site, read on the page | always listed; says it is switched off when the Page quality section is off |
 | Compliance dashboard | `jContentAccess` on the site | always listed; says it is switched off when the Compliance section is off |
-| Site quality and the last run of the site rules | `jContentAccess` on the site; `site-admin` to run the site rules | always listed |
+| Site quality and the last run of the site rules | `jContentAccess` on the site; `site-admin` to run the site rules, `publish` to scan the site | always listed |
 | jContent > Additional > Rules & domains, Site Settings > Content governance | `site-admin` on the site | always; the server checks every save |
 | Server settings > Content governance rules | `admin` on the root node | always; the server checks every save |
 
 Switches in the browser only hide. Every servlet and GraphQL field checks the permission, the module
 on the site and the site's switches on the server. The page checks and the compliance scans read with
-the caller's own rights and change no content; the only content write is the `robots.txt` editor
-(diff, then a confirming click). The module keeps its own state (site settings, GEO
+the caller's own rights and change no content. The module keeps its own state (site settings, GEO
 scans, schedules and reports, BotRank binding) in nodes under each site that only the module reads and
 writes, after its own permission checks; GEO site scans and the BotRank sync run on the server and
 store their results there.
@@ -327,7 +326,7 @@ modules add. `saveSiteLayout` saves the layout of the site, and `resetSiteLayout
 [`docs/content-rules/catalog.md`](docs/content-rules/catalog.md#the-layout-of-a-site) states the JSON.
 Everything is on until the site switches it off. The
 compliance scans stay under `complianceScan { scanPage, scanSite }`. Servlets live under
-`/modules/content-governance/` (`geo/crawler-check`, `geo/report`, `geo/site-scan`, `geo/site-files`,
+`/modules/content-governance/` (`geo/crawler-check`, `geo/report`, `geo/site-scan`,
 `geo/citations`). The Java API of the editorial frame is the OSGi service
 `org.jahia.pm.modules.editorialframe.api.EditorialFrameService`. The HTML check on the server is the
 OSGi service `org.jahia.community.contentgovernance.html.HtmlCheck`, and
@@ -396,7 +395,7 @@ and who changes them, unknown ids dropped, a site without the module), the compl
 glossary, a page scan, a site scan, the refusals, a section switched off), the CSRF guard on the servlets
 (basic auth and a session without the token refused, a session with the token answered, `publish`
 required), the drawer in jContent (a tab per section kept on, no button once every section is off),
-the GEO dashboard asking the guard for its token once per page, and the Page quality audit (the
+the AI citations screen asking the guard for its token once per page, and the Page quality audit (the
 bundled axe-core is the declared version, the rules axe-core turns on reach the Accessibility tab, and
 the Readability tab scores English and German with their own formula, leaves Russian unscored and
 counts characters in Japanese, and a page whose requests never answer is still audited, with the

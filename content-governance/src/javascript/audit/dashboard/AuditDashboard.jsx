@@ -8,6 +8,7 @@ import {languageName, pageBuilderUrl} from '../../common/url';
 import {SITE_AUDITS, countsOf} from '../auditHistory';
 import {keyed, readFindings, subRowsOf} from './pageFindings';
 import {TAB_COLUMNS, exportCsv, exportJson} from './exportAudits';
+import {ScanScore} from './ScanScore';
 import styles from './AuditDashboard.module.css';
 
 const PER_PAGE_OPTIONS = [10, 20, 50];
@@ -222,6 +223,7 @@ PagesTable.propTypes = {
 /**
  * The site dashboard of Page quality: the latest audit of every audited page of the site in the
  * current language, most issues first, with exports. Audits are the ones editors ran in the drawer.
+ * Below them, what the last site scan found on the pages in the same language (ScanScore).
  */
 export const AuditDashboard = ({siteKey, language}) => {
     const {t} = useGovernanceTranslation('audit');
@@ -295,6 +297,7 @@ export const AuditDashboard = ({siteKey, language}) => {
                         <EmptyData title={t('dashboard.emptyTitle')} message={t('dashboard.empty', {language: languageLabel})}/>}
                 </section>
             )}
+            <ScanScore siteKey={siteKey} language={language}/>
         </div>
     );
 

@@ -398,7 +398,11 @@ public class CheckRegistry {
     private static CheckResult alone(CheckInput input, Running one) {
         try {
             CheckResult result = one.registered().check().result(input, one.rule());
-            if (result == null) {
+            if (result == null && input.scope() == Scope.SITE) {
+                // A site rule waits for what it reads, such as the first site scan: the screen shows it as not checked
+                logger.debug("The check {} gave no result on the rule {} at {}", one.registered().id(), one.rule().id(),
+                        input.path());
+            } else if (result == null) {
                 logger.warn("The check {} gave no result on the rule {} at {}", one.registered().id(), one.rule().id(),
                         input.path());
             }

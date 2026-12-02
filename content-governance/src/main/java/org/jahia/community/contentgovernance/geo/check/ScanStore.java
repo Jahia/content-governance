@@ -98,8 +98,8 @@ public final class ScanStore {
     /** GEO-24, and the threshold it was computed against. */
     private static final String FRESHNESS = "geoFreshness";
     private static final String STALE_DAYS = "geoStaleDays";
-    /** GEO-23: node type to schema.org type, chosen by whoever defined the types. */
-    private static final String SCHEMA_MAP = "geoSchemaMap";
+    /** GEO-19: the published pages that a visitor with no account cannot read. */
+    private static final String VISIBILITY = "geoVisibility";
     /** The written report, as the provider answered it after parsing. One per language. */
     private static final String REPORT = "geoReport";
 
@@ -115,7 +115,6 @@ public final class ScanStore {
             out.put("scope", str(store, SCOPE, ""));
             out.put("baseUrl", str(store, BASE_URL, ""));
             out.put("staleDays", (int) num(store, STALE_DAYS));
-            out.put("schemaMap", json(store, SCHEMA_MAP));
             out.put("language", language);
 
             JSONObject run = new JSONObject();
@@ -154,8 +153,33 @@ public final class ScanStore {
                 out.put("vanity", json(l, VANITY));
                 out.put("llms", json(l, LLMS));
                 out.put("freshness", json(l, FRESHNESS));
+                out.put("visibility", json(l, VISIBILITY));
             }
             return out;
+        });
+    }
+
+    /**
+     * The language of the last scan of a site that finished, which the site rules of the scan read when no scan gives
+     * them its results. Example: a site scanned in English yesterday and in French today gives {@code fr}.
+     *
+     * @param sitePath the path of the site
+     * @return the language, or null when no scan of the site ever finished
+     * @throws RepositoryException when the store could not be read
+     */
+    public static String lastScanLanguage(String sitePath) throws RepositoryException {
+        return inStore(sitePath, (store, session) -> {
+            String language = null;
+            long latest = Long.MIN_VALUE;
+            for (NodeIterator it = store.getNodes(); it.hasNext(); ) {
+                JCRNodeWrapper l = (JCRNodeWrapper) it.nextNode();
+                if (STATUS_DONE.equals(str(l, STATUS, STATUS_IDLE)) && l.hasProperty(FINISHED)
+                        && l.getProperty(FINISHED).getDate().getTimeInMillis() > latest) {
+                    latest = l.getProperty(FINISHED).getDate().getTimeInMillis();
+                    language = l.getName();
+                }
+            }
+            return language;
         });
     }
 
@@ -259,7 +283,7 @@ public final class ScanStore {
                             + " a site administrator saves it again to turn it back on.");
                 }
             }
-            LOGGER.info("GEO scan schedule of {} switched off at set-up; it is saved again from the dashboard",
+            LOGGER.info("GEO scan schedule of {} switched off at set-up; it is saved again from Site quality",
                     store.getParent().getPath());
         }
         if (store.hasNode(CitationStore.NODE)) {
@@ -487,13 +511,12 @@ public final class ScanStore {
         });
     }
 
-    /**
-     * The site's node-type to schema.org-type mapping. Site level, not language
-     * level: a type is the same thing in every language.
-     */
-    public static void saveSchemaMap(String sitePath, JSONObject map) throws RepositoryException {
+    /** Records which published pages a visitor with no account cannot read. Produced by a scan. */
+    public static void saveVisibility(String sitePath, String language, JSONObject visibility)
+            throws RepositoryException {
         inStore(sitePath, (store, session) -> {
-            store.setProperty(SCHEMA_MAP, map.toString());
+            JCRNodeWrapper l = language(store, language);
+            l.setProperty(VISIBILITY, visibility.toString());
             session.save();
             return null;
         });

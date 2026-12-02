@@ -24,7 +24,7 @@ const LOCALES = {
 };
 
 const named = (load, name) => lazy(() => load().then(module => ({default: module[name]})));
-const GeoDashboard = named(() => import('./geo/dashboard/GeoDashboard'), 'GeoDashboard');
+const AiCitations = named(() => import('./geo/dashboard/AiCitations'), 'AiCitations');
 const ComplianceDashboardRoute = named(() => import('./compliance/dashboard/ComplianceDashboard'), 'ComplianceDashboardRoute');
 const SettingsPanel = named(() => import('./settings/SettingsPanel'), 'SettingsPanel');
 const RulesScreen = named(() => import('./layout/RulesScreen'), 'RulesScreen');
@@ -60,11 +60,11 @@ Loading.propTypes = {
     children: PropTypes.node.isRequired
 };
 
-const GeoDashboardRoute = () => {
+const AiCitationsRoute = () => {
     const title = i18next.t(`${NS}:geo.dashboard.navLabel`);
     return (
         <SectionGate section="geo" title={title}>
-            {isOn => <Loading title={title}><GeoDashboard isOn={isOn}/></Loading>}
+            {isOn => <Loading title={title}><AiCitations isOn={isOn}/></Loading>}
         </SectionGate>
     );
 };
@@ -142,16 +142,15 @@ function register() {
         component: PublishCheckAction
     });
 
-    // Site dashboards stay where editors know them, in jContent's Additional accordion: GEO
-    // readiness next to Robots.txt and Sitemap (robots.txt and llms.txt belong to the site), the
-    // compliance report beside the other site reports.
-    registry.add('adminRoute', 'siteSettingsSeo/geoReadiness', {
+    // Site dashboards stay where editors know them, in jContent's Additional accordion: AI citations
+    // and the written report under SEO, the compliance report beside the other site reports.
+    registry.add('adminRoute', 'siteSettingsSeo/aiCitations', {
         targets: ['jcontent-siteSettingsSeo:80'],
         label: `${NS}:geo.dashboard.navLabel`,
         isSelectable: true,
         requiredPermission: 'publish',
         requireModuleInstalledOnSite: MODULE,
-        render: () => <GeoDashboardRoute/>
+        render: () => <AiCitationsRoute/>
     });
     // The Page quality report lists the audits editors ran from the drawer, for whoever may open
     // jContent on the site, like the compliance report beside it.
@@ -166,7 +165,7 @@ function register() {
     });
     // What the site rules found, such as a site that serves no llms.txt: rules that judge the whole site, which the
     // drawer of a page never shows. Beside Page quality, for whoever may open jContent on the site; a site
-    // administrator runs the site rules there.
+    // administrator runs the site rules there, and whoever may publish on the site scans it there.
     registry.add('adminRoute', 'contentGovernanceSiteQuality', {
         targets: ['jcontent:89.5'],
         label: `${NS}:site.navLabel`,

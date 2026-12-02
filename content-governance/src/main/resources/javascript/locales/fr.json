@@ -68,131 +68,6 @@
         "notPublished": "Publiez d'abord cette page, puis lancez le test."
       },
       "files": {
-        "tab": "Fichiers du site",
-        "robots": {
-          "title": "robots.txt",
-          "absent": "Ce site n'a pas de robots.txt. Tous les robots sont autorisés partout par défaut. Cela fonctionne, mais personne ne l'a décidé.",
-          "noneNamed": "Aucun robot d'IA n'est nommé dans le robots.txt. Ils dépendent tous de la règle générique : ils sont autorisés par défaut, pas volontairement.",
-          "someNamed": "{{count}} robot d'IA est nommé explicitement dans le robots.txt.",
-          "someNamed_plural": "{{count}} robots d'IA sont nommés explicitement dans le robots.txt.",
-          "someDisallowed": "{{count}} d'entre eux ne peuvent pas récupérer cette page.",
-          "declared": "Déclaré",
-          "effective": "Pour cette page",
-          "rule": "Règle appliquée",
-          "byName": "Par son nom",
-          "byWildcard": "Générique",
-          "allowed": "Autorisé",
-          "disallowed": "Interdit",
-          "noRule": "Aucune règle ne correspond, donc autorisé",
-          "sitemaps": "{{count}} sitemap déclaré :",
-          "sitemaps_plural": "{{count}} sitemaps déclarés :",
-          "control": {
-            "title": "Contrôler les robots IA",
-            "intro": "Définit la position du site pour chaque robot dans robots.txt. Les groupes que vous ne modifiez pas restent intacts, commentaires et lignes Sitemap compris.",
-            "stance": "Position",
-            "allow": "Autoriser",
-            "block": "Bloquer",
-            "loading": "Lecture de robots.txt…",
-            "changes": "Ce qui va changer",
-            "apply": "Appliquer et publier",
-            "confirm": "Confirmer le remplacement",
-            "applied": "Enregistré et publié. Relancez la vérification pour le voir.",
-            "cannotWrite": "Vous n'avez pas les droits pour modifier les paramètres de ce site.",
-            "noMixin": "Ce site n'a pas encore de robots.txt. L'appliquer en créera un.",
-            "placeholder": "Ce qui est enregistré est le texte par défaut du module, pas un vrai fichier.",
-            "error": "Impossible de lire ou d'écrire robots.txt.",
-            "rule": "Bloquer remplace les règles du robot par un refus global. Autoriser ne fait que lever un refus global : un robot ayant des règles de chemin comme Disallow: /docs/ n'est pas touché, car les aplatir détruirait ce travail. Un robot partageant un groupe est déplacé dans son propre groupe pour que les autres conservent leurs règles.",
-            "allowed": "Autorisé",
-            "errorTitle": "robots.txt",
-            "noMixinTitle": "Pas encore de robots.txt",
-            "placeholderTitle": "Texte par défaut",
-            "appliedTitle": "Enregistré",
-            "checkAccess": "Vérifier ce que fait le serveur",
-            "recheckAccess": "Vérifier à nouveau",
-            "checkingAccess": "Requête pour chaque robot…",
-            "accessExplain": "robots.txt énonce une politique. Seule une requête montre si le serveur la respecte.",
-            "accessTested": "Testé sur {{url}}",
-            "served": "servi en {{ms}}ms",
-            "refused": "refusé, HTTP {{status}}",
-            "verdictServed": "Les {{count}} robots IA sont servis par ce site",
-            "verdictRefused": "{{count}} robot IA est refusé par le serveur",
-            "verdictRefused_plural": "{{count}} robots IA sont refusés par le serveur",
-            "verdictAgree": "robots.txt et le serveur sont d'accord pour chaque robot.",
-            "verdictMismatch": "{{count}} robot est traité différemment de ce qu'indique robots.txt. L'un des deux a tort.",
-            "verdictMismatch_plural": "{{count}} robots sont traités différemment de ce qu'indique robots.txt. L'un des deux a tort.",
-            "bot": {
-              "GPTBot": "Collecte des pages pour entraîner les modèles d'OpenAI. La bloquer n'empêche pas ChatGPT de vous citer.",
-              "OAI-SearchBot": "Construit l'index des résultats de recherche de ChatGPT. La bloquer vous retire de ces réponses.",
-              "ChatGPT-User": "Récupère une page quand quelqu'un interroge ChatGPT à son sujet. La bloquer empêche ChatGPT d'ouvrir vos pages à la demande.",
-              "ClaudeBot": "Collecte des pages pour entraîner les modèles d'Anthropic. La bloquer n'empêche pas Claude de vous citer.",
-              "Claude-SearchBot": "Construit l'index de recherche de Claude. La bloquer vous retire de ces réponses.",
-              "PerplexityBot": "Construit l'index de recherche de Perplexity. La bloquer vous retire de ses réponses.",
-              "Perplexity-User": "Récupère une page quand quelqu'un interroge Perplexity à son sujet.",
-              "Google-Extended": "Détermine si votre contenu entraîne Gemini et alimente ses réponses. Sans effet sur le classement dans Google Search.",
-              "GoogleOther": "Robot Google polyvalent utilisé par plusieurs équipes produit. Son usage exact n'est pas documenté.",
-              "Bingbot": "Construit l'index Bing, qui alimente aussi Microsoft Copilot. La bloquer vous retire des deux.",
-              "CCBot": "Collecte des pages pour Common Crawl, un jeu de données public sur lequel de nombreux modèles s'entraînent.",
-              "Bytespider": "Collecte des pages pour entraîner les modèles de ByteDance.",
-              "Amazonbot": "Explore le site pour les réponses d'Alexa et la recherche Amazon.",
-              "Applebot-Extended": "Détermine si votre contenu entraîne Apple Intelligence. Sans effet sur les résultats Siri ou Spotlight.",
-              "meta-externalagent": "Collecte des pages pour entraîner les modèles de Meta."
-            },
-            "purpose": {
-              "search": "Répond aux questions",
-              "training": "Entraîne les modèles",
-              "other": "Mixte ou non documenté"
-            },
-            "searchBlockedTitle": "{{count}} robot qui répond aux questions est bloqué",
-            "searchBlockedTitle_plural": "{{count}} robots qui répondent aux questions sont bloqués",
-            "searchBlocked": "Bloquer un robot qui construit les réponses vous retire des réponses de cet assistant. Bloquer un robot qui ne fait qu'entraîner les modèles, non. Vérifiez que c'est bien votre intention : {{names}}.",
-            "noAnswer": "pas de réponse",
-            "verdictUnreachable": "Le serveur n'a pas pu joindre la page pour {{count}} robot : on ne sait donc pas ce que le site en fait",
-            "verdictUnreachable_plural": "Le serveur n'a pas pu joindre la page pour {{count}} robots : on ne sait donc pas ce que le site en fait"
-          },
-          "unreachable": "Le robots.txt n'a pas pu être récupéré : on ne sait donc pas ce qu'il autorise. C'est un problème de connexion, pas un constat sur le fichier."
-        },
-        "llms": {
-          "title": "llms.txt",
-          "present": "Ce site publie un fichier llms.txt.",
-          "absent": "Pas de llms.txt à la racine du site (HTTP {{status}}). Les moteurs d'IA n'ont aucune carte de vos meilleurs contenus.",
-          "servedHtml": "Le site a renvoyé une page HTML pour /llms.txt au lieu d'un fichier texte. Cela revient à ne pas en avoir.",
-          "h1": "Titre",
-          "summary": "Ligne de résumé",
-          "sections": "Sections",
-          "links": "Liens",
-          "contentType": "Type de contenu",
-          "stale": {
-            "title": "llms.txt pointe vers des pages déplacées ou retirées",
-            "summary": "{{count}} liens du fichier ne mènent plus à une page publiée. Corrigez-les dans Additionnel, SEO, Llms.txt.",
-            "why": {
-              "addressChanged": "l'adresse a changé, celle-ci redirige désormais",
-              "gone": "n'est plus publiée, ou aucun visiteur ne peut la lire"
-            }
-          },
-          "fresh": {
-            "title": "Les liens de llms.txt sont à jour",
-            "summary": "Les {{count}} liens vers ce site mènent tous à une page publiée."
-          },
-          "unreachable": "Le llms.txt n'a pas pu être récupéré : on ne sait donc pas si le site en publie un. C'est un problème de connexion, pas un constat sur le fichier.",
-          "view": {
-            "title": "llms.txt",
-            "intro": "Le llms.txt publié par ce site, tel que le module llms le sert. Il se rédige dans l'écran de ce module ; cet onglet l'affiche et vérifie que chacun de ses liens mène encore à une page publiée.",
-            "published": "Fichier publié",
-            "edit": "Modifier dans Llms.txt",
-            "empty": "Le module llms est activé mais aucun llms.txt n'est encore publié. Rédigez-le dans Additionnel, SEO, Llms.txt, puis publiez.",
-            "emptyTitle": "Pas encore de llms.txt",
-            "placeholder": "Le contenu publié est le texte provisoire du module llms, pas un vrai fichier. Rédigez-le dans Additionnel, SEO, Llms.txt.",
-            "placeholderTitle": "Texte provisoire",
-            "moduleOff": "Le llms.txt est rédigé et servi par le module llms, qui n'est pas activé sur ce site. Installez-le et activez-le sur le site pour en publier un.",
-            "moduleOffTitle": "Module llms non activé",
-            "error": "Le llms.txt publié n'a pas pu être lu.",
-            "errorTitle": "llms.txt"
-          }
-        },
-        "llmsFull": {
-          "label": "llms-full.txt"
-        },
-        "editedInSettings": "robots.txt et llms.txt concernent tout le site. robots.txt se modifie dans Additionnel, SEO, Préparation GEO ; llms.txt dans Additionnel, SEO, Llms.txt.",
         "onSiteQuality": "robots.txt et llms.txt concernent tout le site : Additionnel, Qualité du site montre ce que les règles du site ont trouvé."
       },
       "score": {
@@ -300,71 +175,26 @@
         "passed": "Réussi",
         "failed": "Échoué"
       },
-      "diff": {
-        "identical": "Aucun changement. Le fichier serait écrit tel qu'il est aujourd'hui.",
-        "summary": "{{added}} lignes ajoutées, {{removed}} supprimées",
-        "unchanged": "… {{count}} lignes inchangées"
-      },
       "dashboard": {
-        "navLabel": "Préparation GEO",
-        "title": "Préparation GEO du site {{site}} - {{language}}",
-        "intro": "robots.txt fixe la politique des robots d'IA et se modifie ici. llms.txt indique quelles pages comptent et pourquoi : il se rédige dans le module llms et s'affiche ici en lecture seule. Les deux concernent tout le site, pas une page.",
+        "navLabel": "Citations IA",
+        "title": "Citations IA du site {{site}} - {{language}}",
         "tab": {
-          "robots": "robots.txt",
-          "llms": "llms.txt",
-          "visibility": "Contenu invisible",
-          "score": "Score du site",
-          "sitemap": "Sitemap face à la réalité",
-          "links": "Liens internes",
-          "vanity": "Adresses",
-          "freshness": "Fraîcheur",
-          "languages": "Langues",
-          "schema": "Données structurées",
           "report": "Rapport",
           "citations-overview": "Vue d'ensemble",
           "citations-ranking": "Classement",
           "citations-pages": "Pages",
           "citations-engines": "Moteurs"
         },
-        "group": {
-          "overview": "Vue d'ensemble",
-          "reach": "Un robot peut-il y accéder",
-          "usable": "Ce qui arrive est-il exploitable",
-          "files": "Fichiers du site",
-          "citations": "Citations par les IA"
-        }
+        "emptyTitle": "Rien à afficher",
+        "empty": "Le site désactive les citations IA, et aucun module n'écrit le rapport pour vous sur ce site."
       },
       "visibility": {
-        "title": "Contenu qu'aucune IA ne peut lire",
-        "intro": "Pages publiées qu'un visiteur sans compte ne peut pas lire. Un robot à qui l'on sert un formulaire de connexion reçoit un code 200 et conclut au succès : seul le référentiel sait que ces pages sont invisibles.",
-        "scan": "Analyser le site",
-        "scanning": "Lecture de toutes les pages publiées…",
-        "rescan": "Relancer l'analyse",
-        "summary": "{{readable}} pages publiées sur {{scanned}} sont lisibles par un visiteur sans compte",
-        "noFindings": "Toutes les pages publiées sont lisibles sans compte.",
-        "truncated": "Seules les {{scanned}} premières pages ont été analysées. Les autres n'ont pas été examinées.",
-        "findingsTitle": "Probablement involontaire",
-        "deliberateTitle": "Fermé volontairement",
-        "deliberateIntro": "Pages situées dans une branche fermée dans son ensemble, ce qui correspond normalement à un espace membres et non à une erreur.",
-        "page": "Page",
-        "reason": "Raison",
-        "error": "L'analyse n'a pas pu aboutir.",
-        "errorTitle": "Échec de l'analyse",
-        "kind": {
-          "isolatedRestriction": "Fermée, dans une section ouverte",
-          "expiredCondition": "Une condition de visibilité s'est terminée le {{date}}",
-          "hiddenByCondition": "Masquée actuellement par une condition de visibilité",
-          "gatedBranch": "Dans une branche fermée",
-          "noindex": "Marquée noindex, elle ne sera pas citée"
-        },
         "noindexTitle": "Cette page est marquée noindex",
         "noindex": "Les moteurs et les robots IA sont priés de ne pas indexer cette page, elle ne sera donc pas citée. C'est souvent volontaire pour une page légale ou utilitaire. Si ce n'est pas le cas, le réglage se trouve sur la page elle-même.",
         "gatedTitle": "Aucun visiteur ne peut lire cette page",
         "gated": "Un visiteur sans compte ne peut pas ouvrir cette page, aucun robot IA ne le pourra donc jamais. Certains serveurs renvoient un formulaire de connexion avec un code 200, ce qui ressemble à un succès vu de l'extérieur. Le réglage se trouve dans les restrictions d'accès de la page."
       },
       "score17": {
-        "title": "Score du site",
-        "intro": "Chaque page publiée est évaluée, une requête par page, selon la planification que vous définissez. Le tiroir interroge seize robots pour les comparer ; le faire sur tout le site représenterait des centaines de milliers de requêtes, l'analyse n'interroge donc qu'un seul robot IA par page.",
         "headline": "{{percent}} % des vérifications réussissent sur le site",
         "up": "{{n}} points de plus qu'à la dernière analyse",
         "down": "{{n}} points de moins qu'à la dernière analyse",
@@ -402,8 +232,7 @@
         "scopeLabel": "Quoi analyser",
         "scopeHelp": "Laissez vide pour tout le site, ou choisissez une branche pour n'analyser que cette partie.",
         "browse": "Parcourir…",
-        "openPage": "Ouvrir cette page dans jContent",
-        "whyFewer": "17 vérifications ici, 18 dans le tiroir de la page. Comparer ce que reçoit un robot à ce que reçoit un navigateur exige une seconde requête sur la même page : « {{check}} » n'est donc évalué que page par page. Les deux comptes signalent les mêmes échecs.",
+        "whyFewer": "Le scan du site compte une vérification de moins que le panneau d'une page. Comparer ce que reçoit un robot et ce que reçoit un navigateur demande de récupérer deux fois la même page : « {{check}} » ne s'évalue donc que page par page. Les deux comptes signalent les mêmes échecs.",
         "byTemplate": "Par gabarit",
         "byTemplateHelp": "Une vérification n'est imputée au gabarit que si elle échoue sur presque toutes les pages qu'il produit. Trois pages en échec sur quatre cents, ce sont trois auteurs ; quatre cents sur quatre cents, c'est le gabarit.",
         "oneFix": "{{count}} correction ici couvre toutes les pages",
@@ -444,113 +273,23 @@
         }
       },
       "sitemap": {
-        "title": "Le sitemap face à la réalité",
-        "agreesTitle": "Le sitemap correspond au site",
-        "agrees": "Les {{entries}} entrées correspondent toutes à du contenu publié, et rien de publié n'y manque.",
-        "andMore": "et {{count}} de plus",
         "notListedTitle": "Cette page n'est pas dans le sitemap",
         "notListed": "Le site publie un sitemap et cette page n'y figure pas : un robot n'a donc aucune raison de la chercher.",
-        "kind": {
-          "missing": "Publiée, mais absente du sitemap",
-          "unknown": "Dans le sitemap, mais rien de publié ne répond",
-          "staleDate": "La date du sitemap est fausse",
-          "noindexListed": "Listée dans le sitemap et marquée noindex",
-          "redirects": "Le sitemap indique une adresse qui redirige"
-        },
-        "why": {
-          "missing": "Un robot n'a aucune raison de les chercher.",
-          "unknown": "Du budget d'exploration dépensé sur des adresses qui ne mènent nulle part.",
-          "staleDate": "Annoncer une page plus ancienne qu'elle n'est dissuade les robots de la réexplorer. Affiché ainsi : annoncé puis réel.",
-          "noindexListed": "La carte dit d'indexer, la page dit de ne pas le faire. L'un des deux est une erreur.",
-          "redirects": "Ces pages ont une URL personnalisée, et le sitemap nomme encore l'adresse depuis laquelle Jahia redirige. Les robots passent par une redirection pour atteindre un contenu qui a une adresse directe, alors que les moteurs attendent l'URL finale dans un sitemap."
-        },
-        "counts": "{{entries}} entrées dans le sitemap · {{published}} pages et contenus publiés lisibles par un visiteur.",
         "noindexListedTitle": "Cette page est dans le sitemap et marquée noindex",
         "noindexListedPage": "Le sitemap demande aux robots d'indexer cette page et la page elle-même le leur interdit. L'un des deux est une erreur.",
         "staleTitle": "La date du sitemap pour cette page est fausse",
         "stalePage": "Le sitemap annonce {{detail}}. Un robot qui se fie à la date la plus ancienne n'a aucune raison de revenir chercher ce qui a changé.",
-        "intro": "Ce que dit le sitemap face à ce que le site publie réellement. Les entrées sont résolues dans le référentiel plutôt que téléchargées : cette comparaison ne coûte aucune requête et ne nécessite aucun scan du site. Le scan planifié la rafraîchit également.",
-        "checkNow": "VÉRIFIER",
-        "checking": "VÉRIFICATION…",
-        "lastCheck": "Dernière vérification : {{date}}",
-        "figureEntries": "Dans le sitemap",
-        "figurePublished": "Publiés",
-        "neverTitle": "Pas encore vérifié",
-        "never": "Lancez une vérification, ou attendez le prochain scan planifié du site, qui la rafraîchit aussi.",
-        "limits": "Les entrées sont rapprochées du contenu, non téléchargées : une redirection n'est donc pas détectée, une entrée qui redirige ailleurs est comptée comme résolue. Toutes les langues du site sont comparées et chaque constat indique l'URL concernée.",
-        "error": {
-          "failedTitle": "La vérification n'a pas pu être lancée",
-          "failed": "Le sitemap n'a pas pu être lu ou comparé. Le détail figure dans le journal du serveur.",
-          "rateTitle": "Trop de vérifications",
-          "rate": "Patientez un instant avant de relancer une vérification."
-        },
-        "absent": {
-          "noneTitle": "Aucun sitemap n'est servi",
-          "none": "Rien ne répond à {{url}} (HTTP {{status}}) : les robots ne reçoivent aucune carte de ce site. Le module Sitemap en publie un par site.",
-          "notSitemapTitle": "Cette adresse répond, mais pas avec un sitemap",
-          "notSitemap": "{{url}} renvoie HTTP {{status}}, mais la réponse n'est pas un sitemap - le plus souvent une page ou une page d'erreur servie avec un code de succès. Tant que cette adresse ne renvoie pas un vrai sitemap, les robots n'ont pas de carte exploitable et rien ne peut être comparé ici.",
-          "unreachableTitle": "Le sitemap n'a pas pu être atteint",
-          "unreachable": "{{url}} n'a pas pu être récupéré : l'existence d'un sitemap est donc inconnue. Il s'agit d'un problème de connexion, pas d'un constat sur votre contenu."
-        },
         "fromScan": "D'après le scan du site du {{date}}.",
         "unreachablePageTitle": "Le dernier scan du site n'a pas pu joindre le sitemap",
         "unreachablePage": "{{url}} n'a pas pu être récupéré lors du scan du site du {{date}} : on ne sait donc pas si cette page figure dans le sitemap."
       },
       "links": {
-        "title": "Pages vers lesquelles rien ne pointe",
-        "intro": "Un robot peut dire ce qu'il a trouvé. Il ne peut pas dire ce qu'il a manqué, car il n'a jamais su que la page existait. Cette comparaison confronte tout ce qui est publié à tout ce que le site relie réellement, à partir du HTML rendu de chaque page lue lors du dernier scan.",
-        "counts": "{{pages}} pages publiées évaluées, sur {{read}} pages lues dans cette langue.",
-        "neverTitle": "Aucun scan pour l'instant",
-        "never": "Le graphe de liens est construit à partir du HTML rendu de chaque page : il provient donc d'un scan du site. Lancez-en un depuis l'onglet Score du site.",
-        "allLinkedTitle": "Chaque page est reliée depuis quelque part",
-        "allLinked": "Aucune page publiée dans cette langue n'est inatteignable, et aucune ne dépend uniquement des menus.",
-        "kind": {
-          "orphans": "Rien ne pointe ici, et le sitemap ne les liste pas",
-          "weak": "Atteignables, mais personne n'a choisi d'y faire un lien"
-        },
-        "why": {
-          "orphans": "Aucune page ne pointe vers elles et aucune entrée de sitemap ne les nomme. Rien ne les trouvera jamais.",
-          "weak": "Un robot peut les atteindre, mais seulement via un menu qui liste tout ou via le sitemap. Aucun rédacteur n'y a fait de lien, et les robots qui pondèrent les liens y voient un signal faible.",
-          "navOnly": "menu uniquement",
-          "sitemapOnly": "sitemap uniquement"
-        },
-        "limits": "Les liens sont lus dans le HTML rendu : un menu construit sur l'arborescence, une liste, un lien en texte riche et un bouton configuré comptent donc de la même façon. Un lien par page source : faire deux fois le lien depuis la même page reste une seule décision. Seule la langue de ce scan est évaluée, puisque seules ses pages ont été récupérées. Votre page d'accueil n'est jamais signalée.",
         "orphanTitle": "Rien ne pointe vers cette page",
         "orphanPage": "Aucune autre page publiée n'y fait de lien et le sitemap ne la liste pas : un robot n'a aucun moyen de la découvrir.",
         "navOnlyTitle": "Seul le menu pointe vers cette page",
-        "navOnlyPage": "Elle figure dans la navigation de {{count}} pages, mais aucune page n'y fait de lien depuis son contenu. Les robots qui pondèrent les liens considèrent une entrée de menu comme un signal plus faible qu'un lien voulu par un rédacteur.",
-        "figure": {
-          "orphans": "Pages orphelines",
-          "weak": "Liens faibles"
-        }
+        "navOnlyPage": "Elle figure dans la navigation de {{count}} pages, mais aucune page n'y fait de lien depuis son contenu. Les robots qui pondèrent les liens considèrent une entrée de menu comme un signal plus faible qu'un lien voulu par un rédacteur."
       },
       "vanity": {
-        "title": "Une page, plusieurs adresses",
-        "intro": "Jahia gère lui-même le service d'URL personnalisées : chaque adresse à laquelle une page répond est donc une donnée du référentiel, et non quelque chose à découvrir en explorant le site. Voici cette liste, confrontée aux langues servies par le site et à l'adresse canonique déclarée par chaque page.",
-        "counts": "{{total}} URL personnalisées. Ce site sert : {{languages}}.",
-        "neverTitle": "Aucun scan pour l'instant",
-        "never": "La partie canonique de cette vérification lit les pages rendues : elle provient donc d'un scan du site. Lancez-en un depuis l'onglet Score du site.",
-        "noneTitle": "Ce site n'utilise aucune URL personnalisée",
-        "none": "Chaque page ne répond qu'à sa propre adresse : rien ici ne peut être dispersé entre des doublons.",
-        "agreesTitle": "Toutes les adresses sont cohérentes",
-        "agrees": "Les {{total}} URL personnalisées résolvent, aucune n'en concurrence une autre, et les pages indiquent quelle adresse fait foi.",
-        "kind": {
-          "unresolvable": "Enregistrées sous une langue que ce site ne sert pas",
-          "duplicates": "Une page, plusieurs adresses actives",
-          "canonical": "Rien n'indique quelle adresse fait foi"
-        },
-        "why": {
-          "unresolvable": "Elles ne peuvent pas résoudre. La langue sous laquelle elles sont enregistrées n'est pas publiée par ce site : l'adresse renvoie donc un 404 à tout le monde, y compris aux robots à qui on l'a annoncée.",
-          "duplicates": "Le même contenu répond à plusieurs adresses dans la même langue. Tout ce qui compte les liens a désormais deux endroits où porter le crédit.",
-          "canonical": "La page ne porte pas de balise canonique, ou en porte une qui pointe vers autre chose que sa propre adresse ou l'un de ses alias."
-        },
-        "tag": {
-          "duplicate": "une par défaut",
-          "noDefault": "aucune par défaut",
-          "missing": "pas de canonique",
-          "elsewhere": "pointe ailleurs"
-        },
-        "limits": "Les URL personnalisées inactives sont ignorées : en désactiver une est une décision, pas un défaut. Deux pages ne peuvent pas revendiquer la même adresse - Jahia renomme la seconde à l'enregistrement, d'où les suffixes -1 sur les sites importés - il n'y a donc volontairement aucune vérification à ce sujet. La partie canonique ne couvre que les pages récupérées lors du dernier scan.",
         "page": {
           "unresolvableTitle": "Cette page a une adresse qui ne peut pas fonctionner",
           "unresolvable": "Une URL personnalisée est enregistrée sous la langue « {{detail}} », que ce site ne sert pas : cette adresse renvoie un 404 à tout le monde.",
@@ -564,128 +303,13 @@
           "elsewhere": "La canonique désigne {{detail}}, qui n'est ni l'adresse propre de cette page ni l'une de ses URL personnalisées. Tout ce que cette page gagne est crédité ailleurs.",
           "canonicalTitle": "La balise canonique de cette page est à vérifier",
           "canonical": "La balise canonique ne désigne ni l'adresse propre de cette page ni l'un de ses alias."
-        },
-        "figure": {
-          "unresolvable": "Langue non servie",
-          "duplicates": "Adresses en double",
-          "canonical": "Sans canonique"
-        }
-      },
-      "freshness": {
-        "title": "Où le site a vieilli",
-        "intro": "L'âge réel de tout ce qu'un visiteur peut lire, pris dans le référentiel plutôt que dans les dates que les pages choisissent d'afficher. Regroupé plutôt que classé : des mentions légales et une annonce immobilière vieillissent pour des raisons différentes, et une simple liste du plus ancien au plus récent les mettrait côte à côte.",
-        "counts": "{{total}} contenus publiés datés, {{undated}} sans date de modification.",
-        "thresholdLabel": "Signaler un groupe quand rien n'y a changé depuis",
-        "threshold": {
-          "90": "3 mois",
-          "180": "6 mois",
-          "365": "un an",
-          "730": "deux ans"
-        },
-        "measuring": "mesure en cours…",
-        "neverTitle": "Rien n'a encore été mesuré",
-        "never": "Choisissez un seuil ci-dessus pour dater les contenus publiés. C'est une requête sur le référentiel : la réponse est immédiate.",
-        "bucket": {
-          "month": "Modifié le mois dernier",
-          "quarter": "Il y a 1 à 3 mois",
-          "halfYear": "Il y a 3 à 6 mois",
-          "year": "Il y a 6 mois à un an",
-          "older": "Il y a plus d'un an"
-        },
-        "byType": "Par type de contenu",
-        "byTypeHelp": "Depuis combien de temps plus rien de ce type n'a changé. Plus c'est long, plus c'est préoccupant, et cette distinction évite qu'une page légale soit signalée à côté d'un article d'actualité.",
-        "bySection": "Par section",
-        "bySectionHelp": "La même mesure, regroupée selon la façon dont le travail se répartit habituellement.",
-        "stale": "au-delà du seuil",
-        "days": "{{count}} jours",
-        "months": "{{count}} mois",
-        "limits": "Un groupe est signalé sur son contenu le plus récent, pas le plus ancien ni la moyenne : « rien n'a été touché ici » est actionnable, alors que « le plus ancien est ancien » est vrai de tous les sites. Les dates sont celles du référentiel : une page régénérée sans modification de contenu ne compte donc pas comme fraîche. Seule la langue affichée est mesurée, car une traduction porte ses propres dates.",
-        "items": "{{count}} contenus",
-        "whenTitle": "Quand le site a été modifié pour la dernière fois",
-        "bucketShort": {
-          "month": "Ce mois-ci",
-          "quarter": "1 à 3 mois",
-          "halfYear": "3 à 6 mois",
-          "year": "6 à 12 mois",
-          "older": "Plus d'un an"
-        },
-        "axisOlder": "plus ancien",
-        "axisRecent": "plus récent",
-        "untouched": "rien n'a changé ici depuis {{age}}",
-        "allTitle": "Toutes les pages, de la plus ancienne à la plus récente",
-        "allHelp": "La liste complète : les regroupements ci-dessus indiquent où chercher, celle-ci indique quelle page. Chaque ligne s'ouvre dans jContent.",
-        "noDate": "sans date",
-        "truncated": "Les listes longues sont coupées à {{count}} lignes ; les regroupements ci-dessus comptent toujours la totalité.",
-        "figure": {
-          "dated": "Contenus datés",
-          "undated": "Sans date de modification"
         }
       },
       "languages": {
-        "title": "La préparation, langue par langue",
-        "intro": "Un chiffre unique pour tout le site masque le marché en difficulté. Voici la couverture et le score de chaque langue déclarée par le site, côte à côte, pour qu'une langue solide ne compense pas une langue faible.",
-        "counts": "{{total}} contenus publiés, {{count}} langues déclarées par ce site.",
-        "coverage": "{{published}} sur {{total}} publiés · {{percent}}% de couverture",
-        "missing": "{{count}} jamais traduits",
-        "pagesScored": "{{count}} pages évaluées",
-        "notMeasured": "non mesuré",
-        "unmeasuredTitle": "Certaines langues n'ont jamais été scannées",
-        "unmeasured": "{{count}} de ces langues n'a pas encore de score, ce qui n'est pas la même chose qu'un mauvais score. Un scan traite une langue à la fois : chacune a donc besoin de sa propre planification dans l'onglet Score du site.",
-        "spreadTitle": "Un marché est mesurablement en retard sur un autre",
-        "spread": "Il y a {{points}} points d'écart entre la meilleure et la moins bonne langue. Une moyenne sur le site l'aurait masqué : c'est exactement ainsi qu'un marché devient invisible pour les assistants alors que la marque paraît en bonne santé.",
-        "errorTitle": "La couverture linguistique n'a pas pu être lue",
-        "error": "Le référentiel n'a pas pu être interrogé sur les traductions. Le détail figure dans le journal du serveur.",
-        "limits": "La couverture compte les pages et contenus qui portent une traduction, que quelqu'un y ait écrit ou non : une traduction vide compte comme présente. Les scores proviennent du dernier scan effectué dans chaque langue : deux langues scannées à des semaines d'intervalle ne sont donc pas mesurées sur le même site.",
         "pageMissingTitle": "Cette page n'existe pas dans toutes les langues",
         "pageMissing": "Elle n'a pas de traduction en : {{languages}}. Les assistants qui répondent dans ces langues n'ont rien de cette page à citer.",
         "pageUnpublishedTitle": "Une traduction de cette page n'est pas publiée",
-        "pageUnpublished": "Elle est traduite en {{languages}}, mais cette traduction n'a pas été publiée : aucun visiteur ni robot ne peut la voir.",
-        "series": {
-          "coverage": "Couverture traduite",
-          "score": "Score de préparation"
-        },
-        "figure": {
-          "published": "Contenus publiés",
-          "declared": "Langues",
-          "unmeasured": "Non mesurées",
-          "spread": "Écart entre langues",
-          "points": "{{points}} pts"
-        }
-      },
-      "schema": {
-        "panel": {
-          "title": "Données structurées issues du modèle de contenu",
-          "intro": "Tous les autres outils déduisent le schema.org des mots présents sur la page. Le type de contenu dit déjà ce qu'est le contenu : on peut donc le dériver, ce qui est à la fois moins coûteux et plus exact. Associez chaque type une fois et tous ses éléments peuvent émettre un JSON-LD correct.",
-          "counts": "{{mapped}} des {{total}} contenus publiés ont un type associé, dont {{complete}} peuvent remplir tout ce que leur type schema.org exige.",
-          "items": "{{count}} contenus publiés",
-          "ready": "prêt",
-          "gaps": "{{count}} sans source",
-          "readyType": "chaque propriété requise a une source",
-          "noSource": "aucune source pour : {{properties}}",
-          "thin": "Recommandées mais indisponibles : {{properties}}. Valide sans elles, plus riche avec.",
-          "save": "ENREGISTRER",
-          "saving": "ENREGISTREMENT…",
-          "saved": "Association enregistrée.",
-          "errorTitle": "Le modèle de contenu n'a pas pu être lu",
-          "error": "Les types de nœuds n'ont pas pu être listés pour ce site. Le détail figure dans le journal du serveur.",
-          "limits": "Enregistrer une association la stocke. Cela n'écrit jamais dans une page ni dans un template : le tiroir affiche le snippet d'une page et une personne le place. « Volontairement aucun » marque un type qui ne doit pas émettre de données structurées, afin qu'il cesse d'être signalé comme non associé.",
-          "legend": {
-            "complete": "Peut émettre un JSON-LD complet",
-            "incomplete": "Associé, mais une propriété requise n'a pas de source",
-            "unmapped": "Non associé"
-          },
-          "suggested": "D'après les propriétés qu'il contient, {{type}} décrit mieux ce modèle.",
-          "useSuggested": "Utiliser {{type}}",
-          "figure": {
-            "complete": "JSON-LD complet",
-            "incomplete": "Source manquante",
-            "unmapped": "Non associé"
-          }
-        },
-        "mapping": {
-          "unmapped": "Non associé",
-          "none": "Volontairement aucun"
-        }
+        "pageUnpublished": "Elle est traduite en {{languages}}, mais cette traduction n'a pas été publiée : aucun visiteur ni robot ne peut la voir."
       },
       "context": {
         "site": "Ce site est en moyenne à {{percent}}%",
@@ -695,11 +319,6 @@
           "listed": "Présente dans llms.txt",
           "notListed": "Absente de llms.txt"
         }
-      },
-      "paging": {
-        "rowsPerView": "Lignes par vue",
-        "of": "sur",
-        "showing": "Affichage de {{from}} à {{to}} sur {{total}}"
       },
       "report": {
         "title": "Le rapport rédigé",
@@ -1015,9 +634,7 @@
       },
       "export": {
         "csv": "Exporter en CSV",
-        "json": "Exporter en JSON",
-        "error": "La dernière analyse du site n'a pas pu être lue : rien n'a été exporté.",
-        "freshnessStale": "Non mis à jour depuis {{days}} jours ou plus"
+        "json": "Exporter en JSON"
       }
     },
     "audit": {
@@ -1507,6 +1124,11 @@
           "missing": "Les constats de cet audit n'ont pas été enregistrés. Ouvrez la page et relancez son audit.",
           "elements": "{{count}} élément",
           "elements_plural": "{{count}} éléments"
+        },
+        "scan": {
+          "title": "Scan du site",
+          "intro": "Ce que le dernier scan du site a trouvé sur les pages publiées dans cette langue : une récupération par page, comme un robot d'IA. Qui peut publier sur le site le scanne depuis Qualité du site.",
+          "none": "Aucun scan du site n'est encore terminé dans cette langue."
         }
       },
       "incomplete": {
@@ -1646,7 +1268,28 @@
         "duplicateType": "{{count}} blocs JSON-LD ont le type {{type}}",
         "typeMismatch": "La balise og:type vaut {{ogType}}, et le bloc JSON-LD est un {{type}}",
         "titleMismatch": "La balise og:title et la propriété {{property}} du {{type}} JSON-LD diffèrent",
-        "urlMismatch": "{{first}} et {{second}} pointent vers des pages différentes"
+        "urlMismatch": "{{first}} et {{second}} pointent vers des pages différentes",
+        "isolatedRestriction": "{{title}} est fermée, dans une section ouverte",
+        "expiredCondition": "{{title}} est masquée : sa condition de visibilité a pris fin le {{date}}",
+        "hiddenByCondition": "{{title}} est masquée en ce moment par une condition de visibilité",
+        "notLinked": "Aucune page ne mène à {{title}}, et le sitemap ne la liste pas",
+        "extraAddress": "{{title}} répond aussi à cette adresse",
+        "noDefaultAddress": "{{title}} répond à plusieurs adresses, et aucune n'est celle par défaut",
+        "canonicalMissing": "{{title}} n'a pas de balise canonique qui nomme une adresse",
+        "canonicalElsewhere": "La balise canonique de {{title}} nomme une autre adresse",
+        "languageNotServed": "Cette adresse de {{title}} est en {{language}}, une langue que le site ne sert pas",
+        "staleContent": "{{title}} n'a pas changé depuis {{days}} jours",
+        "noSitemap": "Le site ne sert pas de sitemap.xml ({{status}})",
+        "sitemapNotXml": "L'adresse sitemap.xml répond par une page qui n'est pas un sitemap ({{status}})",
+        "sitemapUnreachable": "L'adresse sitemap.xml n'a pas répondu ({{status}})",
+        "notInSitemap": "{{title}} est publiée, mais absente du sitemap",
+        "sitemapRedirect": "Le sitemap liste une adresse de {{title}} qui redirige",
+        "unknownInSitemap": "Le sitemap liste {{path}}, et aucune page publiée n'y répond",
+        "noindexInSitemap": "Le sitemap liste {{title}}, qui est en noindex",
+        "sitemapDate": "Le sitemap donne une date fausse à {{title}} : {{detail}}",
+        "llmsLinkMoved": "llms.txt mène à {{title}} par une ancienne adresse, qui redirige maintenant",
+        "llmsLinkGone": "llms.txt mène à {{title}}, qui n'est plus publiée",
+        "languageCoverage": "{{language}} traduit {{coverage}} % des pages : il en manque {{missing}}"
       }
     },
     "compliance": {
@@ -1965,13 +1608,19 @@
       "summary_plural": "{{count}} règles du site échouent",
       "summaryNone": "Toutes les règles du site passent",
       "lastRun": "Dernier passage : {{date}}.",
-      "hint": "Une règle du site vérifie le site entier, pas une page. Exemple : le site sert un fichier llms.txt. Ses constats s'affichent ici, et jamais dans le panneau d'une page. Le scan du site de Préparation GEO lance les règles du site, et un administrateur du site peut les lancer ici.",
-      "notChecked": "Le dernier passage n'a pas vérifié cette règle. Relancez les règles du site.",
+      "hint": "Une règle de site vérifie le site entier, et non une page. Exemple : le site sert un fichier llms.txt. Ses constats s'affichent ici, et jamais dans le panneau d'une page. Le scan du site exécute les règles de site, et un administrateur du site peut les exécuter ici.",
+      "notChecked": "La dernière exécution n'a pas vérifié cette règle. Scannez le site, ou exécutez de nouveau les règles de site.",
       "emptyTitle": "Aucune règle du site",
       "empty": "Le site n'active aucune règle du site. Un administrateur du site les active dans Additionnel, Règles et domaines.",
       "errorTitle": "Les règles du site n'ont pas pu être lues",
       "runErrorTitle": "Les règles du site n'ont pas pu être lancées",
-      "error": "Actualisez la page ; si cela persiste, un administrateur du serveur trouvera la cause dans le journal du serveur."
+      "error": "Actualisez la page ; si cela persiste, un administrateur du serveur trouvera la cause dans le journal du serveur.",
+      "exportCsv": "Exporter en CSV",
+      "exportJson": "Exporter en JSON",
+      "scan": {
+        "title": "Scan du site",
+        "intro": "Le scan du site récupère une fois chaque page publiée, comme un robot d'IA, dans la langue de jContent. Il note les pages, que Qualité de la page affiche, puis exécute les règles de site de cet écran. Exemple : une page publiée vers laquelle aucune page ne mène échoue à une règle de site ici."
+      }
     }
   }
 }

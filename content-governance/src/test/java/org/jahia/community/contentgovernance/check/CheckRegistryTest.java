@@ -9,6 +9,7 @@ import org.jahia.community.contentgovernance.check.spi.Rule;
 import org.jahia.community.contentgovernance.check.spi.RuleSetCheck;
 import org.jahia.community.contentgovernance.geo.check.GeoChecks;
 import org.jahia.community.contentgovernance.geo.check.GeoSiteChecks;
+import org.jahia.community.contentgovernance.geo.check.ScanSiteChecks;
 import org.jahia.community.contentgovernance.html.rules.HtmlRule;
 import org.jahia.community.contentgovernance.page.HealthChecks;
 import org.jahia.community.contentgovernance.page.LinkChecks;
@@ -486,6 +487,7 @@ class CheckRegistryTest {
         Set<String> registered = new HashSet<>(List.of(ContentRule.THRESHOLD, ContentRule.PRESENCE));
         registered.addAll(GeoChecks.IDS);
         registered.addAll(GeoSiteChecks.IDS);
+        registered.addAll(ScanSiteChecks.IDS);
         registered.addAll(SeoChecks.IDS);
         registered.addAll(ReadabilityChecks.IDS);
         registered.addAll(LinkChecks.IDS);

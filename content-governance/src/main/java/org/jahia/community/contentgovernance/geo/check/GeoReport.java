@@ -158,7 +158,6 @@ public final class GeoReport {
         appendLlms(sb, state.optJSONObject("llms"));
         appendFreshness(sb, state.optJSONObject("freshness"));
         appendLanguages(sb, sitePath);
-        appendSchema(sb, sitePath, language, base, state.optJSONObject("schemaMap"));
 
         String text = sb.toString();
         if (text.length() > MAX_DIGEST_CHARS) {
@@ -361,33 +360,6 @@ public final class GeoReport {
                             .append(", readiness score ")
                             .append(l.optBoolean("scored") ? l.optInt(PERCENT) + "%" : "not measured")
                             .append('\n');
-                }
-            }
-        } catch (RepositoryException e) {
-            sb.append("could not be measured: ").append(e.getClass().getSimpleName()).append('\n');
-        }
-    }
-
-    private static void appendSchema(StringBuilder sb, String sitePath, String language, String base,
-            JSONObject overrides) {
-        sb.append("\n== STRUCTURED DATA (schema.org from the content model) ==\n");
-        try {
-            JSONObject schema = StructuredData.coverage(sitePath, language, base, overrides);
-            sb.append("items: ").append(schema.optInt(TOTAL)).append("  mapped: ")
-                    .append(schema.optInt("mappedItems")).append("  able to emit complete JSON-LD: ")
-                    .append(schema.optInt("completeItems")).append('\n');
-            JSONArray types = schema.optJSONArray("types");
-            if (types != null) {
-                sb.append("content types (type: items, mapped to, missing required properties):\n");
-                for (int i = 0; i < types.length(); i++) {
-                    JSONObject t = types.getJSONObject(i);
-                    sb.append(INDENT).append(t.optString("nodeType")).append(": ").append(t.optInt(COUNT))
-                            .append(", ").append(t.optBoolean("mapped") ? t.optString("schemaType") : "NOT MAPPED");
-                    JSONArray missing = t.optJSONArray(MISSING);
-                    if (missing != null && missing.length() > 0) {
-                        sb.append(", missing ").append(missing.join(",").replace("\"", ""));
-                    }
-                    sb.append('\n');
                 }
             }
         } catch (RepositoryException e) {

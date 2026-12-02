@@ -24,13 +24,13 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
 | `src/javascript/checks/` | The checks of the browser that Content Governance registers (`register.js`): axe-core, the web vitals and eco-design |
 | `src/main/java/.../audit/` | Shared audits: `service/spi/AuditHistoryService` and its DS component, `AuditResults` (input check), `model/`, `graphql/` (`AuditAccess`, `AuditFields`, types) |
 | `src/javascript/publish/` | The line at the top of jContent's Publish menu (`PublishCheckAction`) |
-| `src/javascript/site/` | The Site quality screen of jContent's Additional accordion (`SiteQuality.jsx`), which shows the last run of the site rules with the cards of the drawer, and its queries and model (`siteRules.js`) |
-| `src/main/java/.../site/` | The site rules: `SiteRules` runs the rules whose check runs in the scope `SITE` once per site and keeps the last run under `/sites/<key>/content-governance/site-rules`; the site scan of GEO readiness and the GraphQL mutation `runSiteRules` call it (`docs/site-quality.md`) |
-| `src/javascript/geo/` | The GEO check of the drawer (`useGeoCheck`, `GeoParts`), its views, the GEO dashboard, the BotRank screen |
+| `src/javascript/site/` | The Site quality screen of jContent's Additional accordion (`SiteQuality.jsx`), which shows the last run of the site rules with the cards of the drawer, its queries and model (`siteRules.js`), its exports, and the card of the site scan with its schedule (`SiteScan.jsx`, `CronBuilder.jsx`) |
+| `src/main/java/.../site/` | The site rules: `SiteRules` runs the rules whose check runs in the scope `SITE` once per site and keeps the last run under `/sites/<key>/content-governance/site-rules`; the site scan and the GraphQL mutation `runSiteRules` call it (`docs/site-quality.md`) |
+| `src/javascript/geo/` | The GEO check of the drawer (`useGeoCheck`, `GeoParts`), its views, the AI citations screen (`dashboard/AiCitations.jsx`), the BotRank screen, and the client of the site scan (`api/siteScore.js`) |
 | `src/javascript/compliance/` | The compliance scan of the drawer (`useComplianceScan`, `ComplianceParts`) and the compliance dashboard |
 | `src/javascript/settings/` | Site Settings > Content governance: Features, BotRank |
 | `src/javascript/common/` | i18n hook, settings query and hook, the hook of what the drawer shows (`useDrawerDisplay`), `SectionGate`, URL helper |
-| `src/main/java/.../geo/spi/` | `GeoReportWriter` (exported, `1.0.0`), which another module implements to write the report of the GEO dashboard. Its contract is in `docs/geo-readiness/architecture.md`, "The GEO report writer" |
+| `src/main/java/.../geo/spi/` | `GeoReportWriter` (exported, `1.0.0`), which another module implements to write the report of the AI citations screen. Its contract is in `docs/geo-readiness/architecture.md`, "The GEO report writer" |
 | `src/main/java/.../settings/` | `Features` (section and tab ids), `SiteFeatures` (the server-side gate) and `DrawerDisplay` (what the drawer shows to every editor of the server, from `org.jahia.community.contentgovernance.drawer.cfg`) |
 | `src/main/java/.../graphql/` | `contentGovernance { siteSettings, drawerDisplay }`, `saveSiteSettings`, `complianceScan` |
 | `src/main/java/.../{audit,geo,compliance}/` | Each section's server side, as in the original modules |
@@ -127,8 +127,8 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
   `css/glossary-term.css`): jContent's Preview renders it (never a `cm` view). Labels come from the
   type's own keys in the four bundles, every value is escaped; `compliance.spec.ts` renders it as
   jContent does.
-- `robots` and `llms` are optional dependencies (`=optional`): only the GEO robots.txt editor and the
-  read-only llms.txt tab need them. llms.txt is written in the `llms` module, never here.
+- `robots` and `llms` are optional dependencies (`=optional`): a finding on robots.txt or llms.txt opens
+  their screen. Both files are written in their own module, never here.
 - **The editorial frame keeps the names of the module editorial-frame** (1.12.0): the Java packages
   `org.jahia.pm.modules.editorialframe.*`, the namespaces `efnt` and `efmix` and the tool name. The
   export of `api` is at version `1.0.0`, since its methods for a model moved to ai-assistant: a

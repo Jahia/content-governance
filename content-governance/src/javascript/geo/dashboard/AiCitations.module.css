@@ -39,23 +39,8 @@
     z-index: 1;
 }
 
-/*
- * The second tab row. Separated from the panel below it and set apart from the
- * header above, so the two levels read as a hierarchy rather than as two rows
- * of equal weight.
- */
+/* The row of tabs, separated from the panel below it. */
 .subTabs {
     margin: 0 0 1.75rem;
     border-bottom: 1px solid var(--moon-color-gray_light, #e7e9ec);
-}
-
-/* Header has a fixed height: wrapped group tabs fell under the content and could not be clicked. */
-.headerTabs {
-    overflow-x: auto;
-    max-width: 100%;
-}
-
-.headerTabsInner {
-    flex-wrap: nowrap;
-    width: max-content;
 }

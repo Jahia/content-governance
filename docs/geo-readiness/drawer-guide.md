@@ -32,7 +32,8 @@ If you do not see **SEO & GEO**, a site administrator switched it off for this s
 **jContent > Additional > Rules & domains**. A single subdomain can be switched off the same way, and
 is then absent.
 
-A companion guide covers the site-wide screen: [`dashboard-guide.md`](dashboard-guide.md).
+A companion guide covers the AI citations of the whole site: [`ai-citations-guide.md`](ai-citations-guide.md). The
+site scan and the site rules are on Site quality: [`../site-quality.md`](../site-quality.md).
 
 ## What happens when you click Run check
 

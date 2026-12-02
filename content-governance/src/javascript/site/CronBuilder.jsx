@@ -1,8 +1,8 @@
 import React, {useEffect, useState} from 'react';
 import PropTypes from 'prop-types';
-import {useGovernanceTranslation} from '../../common/i18n';
+import {useGovernanceTranslation} from '../common/i18n';
 import {Dropdown, Typography} from '@jahia/moonstone';
-import styles from './Tabs.module.css';
+import styles from '../geo/tabs/Tabs.module.css';
 
 
 /**

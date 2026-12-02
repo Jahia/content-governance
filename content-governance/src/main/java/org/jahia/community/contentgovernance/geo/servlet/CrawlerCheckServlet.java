@@ -11,7 +11,6 @@ import org.jahia.community.contentgovernance.geo.check.LlmsFreshness;
 import org.jahia.community.contentgovernance.geo.check.PublishedMap;
 import org.jahia.community.contentgovernance.geo.check.ScanStore;
 import org.jahia.community.contentgovernance.geo.check.SitemapCheck;
-import org.jahia.community.contentgovernance.geo.check.StructuredData;
 import org.jahia.community.contentgovernance.geo.check.VanityUrls;
 import org.jahia.community.contentgovernance.geo.check.TemplateRollup;
 import org.jahia.community.contentgovernance.geo.check.GuestVisibility;
@@ -225,7 +224,7 @@ public class CrawlerCheckServlet extends GeoServlet {
         if (publicUrl == null) {
             return;
         }
-        writeJson(resp, HttpServletResponse.SC_OK, report(path, language, publicUrl, req));
+        writeJson(resp, HttpServletResponse.SC_OK, report(path, language, publicUrl));
     }
 
     /**
@@ -289,7 +288,7 @@ public class CrawlerCheckServlet extends GeoServlet {
      * The report itself, for a page already established as published and
      * readable. Every step from here on adds to the object; none of them refuse.
      */
-    private JSONObject report(String path, String language, String publicUrl, HttpServletRequest req) {
+    private JSONObject report(String path, String language, String publicUrl) {
         JSONObject out = new JSONObject();
         out.put("published", true);
         out.put("url", publicUrl);
@@ -320,11 +319,9 @@ public class CrawlerCheckServlet extends GeoServlet {
         JSONObject score = GeoScore.compute(out, contentRules);
         out.put("score", score);
 
-        boolean storedScanAllowed = mayReadStoredScan(path, language);
-        if (storedScanAllowed) {
+        if (mayReadStoredScan(path, language)) {
             addStoredScanFields(out, path, language, score);
         }
-        addSchema(out, path, language, req, storedScanAllowed);
         return out;
     }
 
@@ -610,37 +607,10 @@ public class CrawlerCheckServlet extends GeoServlet {
     }
 
     /**
-     * GEO-23. Generated, shown, and copied by a human - never written into the
-     * page from here.
-     *
-     * The JSON-LD is derived from this page's own content, so it stays available
-     * whoever asks; the overrides it can be tuned with are stored scan data and
-     * are only read for a caller entitled to that.
-     */
-    private void addSchema(JSONObject out, String path, String language, HttpServletRequest req,
-            boolean withStoredOverrides) {
-        try {
-            JSONObject firstAgent = out.optJSONArray(AGENTS) == null
-                    ? null : out.getJSONArray(AGENTS).optJSONObject(0);
-            JSONObject html = firstAgent == null ? null : firstAgent.optJSONObject("html");
-            String pageTitle = html == null ? null : html.optString("title", null);
-            out.put("schema", schemaFor(path, language, req, pageTitle, withStoredOverrides));
-        } catch (Exception e) {
-            logger.debug("structured data unavailable for {}", path, e);
-        }
-    }
-
-
-
-
-
-
-
-    /**
      * True when the caller may be shown what the stored scan holds about this
      * page's site.
      *
-     * The same gate the dashboard servlets use, SiteScanServlet, SiteFilesServlet
+     * The same gate the dashboard servlets use, SiteScanServlet
      * and GeoReportServlet alike: SiteScope.DASHBOARD on the site the path
      * resolves to, decided in the caller's own session. Anything else - no
      * permission, no such node, or a repository that cannot answer - omits the
@@ -755,30 +725,6 @@ public class CrawlerCheckServlet extends GeoServlet {
                 .getCurrentUserSession("live", Locales.of(language));
         String sitePath = live.getNode(path).getResolveSite().getPath();
         return Languages.forNode(sitePath, path);
-    }
-
-    /**
-     * This page's JSON-LD, derived from its content type.
-     *
-     * The page's own title is passed in so the generator can say when what it
-     * produced disagrees with what the page displays - the one criterion that
-     * makes structured data worse than none when it is broken.
-     */
-    private JSONObject schemaFor(String path, String language, HttpServletRequest req,
-            String pageTitle, boolean withStoredOverrides) throws RepositoryException {
-        JCRSessionWrapper live = JCRSessionFactory.getInstance()
-                .getCurrentUserSession("live", Locales.of(language));
-        JCRNodeWrapper node = live.getNode(path);
-        String sitePath = node.getResolveSite().getPath();
-        // The overrides are the one part of this that is site configuration read
-        // from the stored scan, so they follow the same permission as the rest
-        // of it. Without them the generator falls back to the defaults, which is
-        // what it does on a site that has never been scanned.
-        JSONObject overrides = withStoredOverrides
-                ? ScanStore.read(sitePath, language).optJSONObject("schemaMap") : null;
-        String base = org.jahia.community.contentgovernance.geo.util.PublicUrls
-                .base(node, req, config.getPublicBaseUrl());
-        return StructuredData.forNode(live, path, base, overrides, pageTitle);
     }
 
     /**

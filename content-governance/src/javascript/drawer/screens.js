@@ -6,7 +6,8 @@
 const SCREENS = {
     'geo.robotsPresent': 'siteSettingsSeo/robots',
     'geo.namedInRobots': 'siteSettingsSeo/robots',
-    'geo.llmsPresent': 'siteSettingsSeo/llms'
+    'geo.llmsPresent': 'siteSettingsSeo/llms',
+    'geo.llmsLinksPublished': 'siteSettingsSeo/llms'
 };
 
 /**

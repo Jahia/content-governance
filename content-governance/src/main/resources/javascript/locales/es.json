@@ -68,131 +68,6 @@
         "notPublished": "Publique primero esta página y, a continuación, ejecute la comprobación."
       },
       "files": {
-        "tab": "Archivos del sitio",
-        "robots": {
-          "title": "robots.txt",
-          "absent": "Este sitio no tiene robots.txt. Por defecto, todos los rastreadores tienen acceso a todo. Funciona, pero nadie lo ha decidido.",
-          "noneNamed": "Ningún rastreador de IA se menciona en robots.txt. Todos quedan bajo la regla comodín, por lo que están permitidos por defecto y no por decisión.",
-          "someNamed": "{{count}} rastreador de IA se menciona explícitamente en robots.txt.",
-          "someNamed_plural": "{{count}} rastreadores de IA se mencionan explícitamente en robots.txt.",
-          "someDisallowed": "{{count}} de ellos no pueden obtener esta página.",
-          "declared": "Declarado",
-          "effective": "Para esta página",
-          "rule": "Regla aplicable",
-          "byName": "Por nombre",
-          "byWildcard": "Comodín",
-          "allowed": "Permitido",
-          "disallowed": "No permitido",
-          "noRule": "Ninguna regla aplicable, por lo tanto permitido",
-          "sitemaps": "{{count}} sitemap declarado:",
-          "sitemaps_plural": "{{count}} sitemaps declarados:",
-          "control": {
-            "title": "Controlar los rastreadores de IA",
-            "intro": "Define en robots.txt la postura de cada rastreador para todo el sitio. Los grupos que no ha modificado se conservan exactamente como están, incluidos los comentarios y las líneas Sitemap.",
-            "stance": "Postura",
-            "allow": "Permitir",
-            "block": "Bloquear",
-            "loading": "Leyendo robots.txt…",
-            "changes": "Qué cambiaría",
-            "apply": "Aplicar y publicar",
-            "confirm": "Confirmar la sobrescritura",
-            "applied": "Escrito y publicado. Vuelva a ejecutar la comprobación para verlo.",
-            "cannotWrite": "No tiene permiso para modificar la configuración de este sitio.",
-            "noMixin": "Este sitio todavía no tiene robots.txt. Al aplicar se creará uno.",
-            "placeholder": "Lo que está almacenado es el marcador de posición del módulo, no un archivo real.",
-            "error": "No se pudo leer ni escribir robots.txt.",
-            "rule": "Bloquear sustituye las reglas de ese rastreador por un rechazo en todo el sitio. Permitir solo anula un rechazo en todo el sitio: un rastreador con reglas de ruta como Disallow: /docs/ no se modifica, porque simplificarlas supondría perder ese trabajo. Un rastreador que comparte grupo con otros se traslada a su propio grupo para que los demás conserven sus reglas.",
-            "allowed": "Permitido",
-            "errorTitle": "robots.txt",
-            "noMixinTitle": "Todavía no hay robots.txt",
-            "placeholderTitle": "Solo un marcador de posición",
-            "appliedTitle": "Guardado",
-            "checkAccess": "Comprobar lo que hace el servidor",
-            "recheckAccess": "Volver a comprobar",
-            "checkingAccess": "Obteniendo la página como cada rastreador…",
-            "accessExplain": "robots.txt define una política. Solo una solicitud real muestra si el servidor la respeta.",
-            "accessTested": "Probado con {{url}}",
-            "served": "servido en {{ms}} ms",
-            "refused": "rechazado, HTTP {{status}}",
-            "verdictServed": "Este sitio sirve a los {{count}} rastreadores de IA",
-            "verdictRefused": "El servidor rechaza {{count}} rastreador de IA",
-            "verdictRefused_plural": "El servidor rechaza {{count}} rastreadores de IA",
-            "verdictAgree": "robots.txt y el servidor coinciden en todos los rastreadores.",
-            "verdictMismatch": "{{count}} rastreador recibe un trato distinto del que indica robots.txt. Uno de los dos está mal.",
-            "verdictMismatch_plural": "{{count}} rastreadores reciben un trato distinto del que indica robots.txt. Uno de los dos está mal.",
-            "bot": {
-              "GPTBot": "Recopila páginas para entrenar los modelos de OpenAI. Bloquearlo no impide que ChatGPT le cite.",
-              "OAI-SearchBot": "Crea el índice en el que se basan los resultados de búsqueda de ChatGPT. Bloquearlo le excluye de esas respuestas.",
-              "ChatGPT-User": "Obtiene una página cuando alguien pregunta a ChatGPT sobre ella. Bloquearlo impide que ChatGPT abra sus páginas cuando se lo piden.",
-              "ClaudeBot": "Recopila páginas para entrenar los modelos de Anthropic. Bloquearlo no impide que Claude le cite.",
-              "Claude-SearchBot": "Crea el índice en el que se basa la búsqueda de Claude. Bloquearlo le excluye de esas respuestas.",
-              "PerplexityBot": "Crea el índice de búsqueda de Perplexity. Bloquearlo le excluye de sus respuestas.",
-              "Perplexity-User": "Obtiene una página cuando alguien pregunta a Perplexity sobre ella.",
-              "Google-Extended": "Determina si su contenido entrena a Gemini y fundamenta sus respuestas. No afecta al posicionamiento en la Búsqueda de Google.",
-              "GoogleOther": "Un rastreador de Google de uso general que emplean varios equipos de producto. Su uso exacto no se ha publicado.",
-              "Bingbot": "Crea el índice de Bing, que también fundamenta Microsoft Copilot. Bloquearlo le excluye de ambos.",
-              "CCBot": "Recopila páginas para Common Crawl, un conjunto de datos público con el que se entrenan muchos modelos.",
-              "Bytespider": "Recopila páginas para entrenar los modelos de ByteDance.",
-              "Amazonbot": "Rastrea para las respuestas de Alexa y la búsqueda de Amazon.",
-              "Applebot-Extended": "Determina si su contenido entrena a Apple Intelligence. No afecta a los resultados de Siri ni de Spotlight.",
-              "meta-externalagent": "Recopila páginas para entrenar los modelos de Meta."
-            },
-            "purpose": {
-              "search": "Responde preguntas",
-              "training": "Entrena modelos",
-              "other": "Mixto o sin documentar"
-            },
-            "searchBlockedTitle": "{{count}} rastreador que responde preguntas está bloqueado",
-            "searchBlockedTitle_plural": "{{count}} rastreadores que responden preguntas están bloqueados",
-            "searchBlocked": "Bloquear un rastreador que elabora respuestas le excluye de las respuestas de ese asistente. Bloquear uno que solo entrena modelos, no. Compruebe que es lo que pretendía: {{names}}.",
-            "noAnswer": "sin respuesta",
-            "verdictUnreachable": "El servidor no pudo acceder a la página para {{count}} rastreador, por lo que se desconoce cómo lo trata el sitio",
-            "verdictUnreachable_plural": "El servidor no pudo acceder a la página para {{count}} rastreadores, por lo que se desconoce cómo los trata el sitio"
-          },
-          "unreachable": "No se pudo obtener robots.txt, por lo que se desconoce lo que permite. Es un problema de conexión, no una conclusión sobre el archivo."
-        },
-        "llms": {
-          "title": "llms.txt",
-          "present": "Este sitio publica un llms.txt.",
-          "absent": "No hay llms.txt en la raíz del sitio (HTTP {{status}}). Los motores de IA no disponen de un mapa seleccionado de su mejor contenido.",
-          "servedHtml": "El sitio devolvió una página HTML para /llms.txt en lugar de un archivo de texto. Esto equivale a no tenerlo.",
-          "h1": "Título",
-          "summary": "Línea de resumen",
-          "sections": "Secciones",
-          "links": "Enlaces",
-          "contentType": "Tipo de contenido",
-          "stale": {
-            "title": "llms.txt enlaza a páginas que se han movido o eliminado",
-            "summary": "{{count}} enlaces del archivo ya no llevan a una página publicada. Corríjalos en Adicional, SEO, Llms.txt.",
-            "why": {
-              "addressChanged": "la dirección ha cambiado, esta ahora redirige",
-              "gone": "ya no está publicada o ningún visitante puede leerla"
-            }
-          },
-          "fresh": {
-            "title": "Los enlaces de llms.txt están al día",
-            "summary": "Los {{count}} enlaces a este sitio llevan a una página publicada."
-          },
-          "unreachable": "No se pudo obtener llms.txt, por lo que se desconoce si el sitio publica uno. Es un problema de conexión, no una conclusión sobre el archivo.",
-          "view": {
-            "title": "llms.txt",
-            "intro": "El llms.txt que publica este sitio, tal como lo sirve el módulo llms. Se redacta en la pantalla propia de ese módulo; esta pestaña lo muestra y comprueba que cada uno de sus enlaces sigue llevando a una página publicada.",
-            "published": "Archivo publicado",
-            "edit": "Editar en Llms.txt",
-            "empty": "El módulo llms está activado, pero todavía no se ha publicado ningún llms.txt. Redáctelo en Adicional, SEO, Llms.txt y, a continuación, publíquelo.",
-            "emptyTitle": "Todavía no hay llms.txt",
-            "placeholder": "Lo publicado es el marcador de posición del módulo llms, no un archivo real. Redáctelo en Adicional, SEO, Llms.txt.",
-            "placeholderTitle": "Solo un marcador de posición",
-            "moduleOff": "llms.txt lo redacta y lo sirve el módulo llms, que no está activado en este sitio. Instálelo y actívelo en el sitio para publicar uno.",
-            "moduleOffTitle": "Módulo llms no activado",
-            "error": "No se pudo leer el llms.txt publicado.",
-            "errorTitle": "llms.txt"
-          }
-        },
-        "llmsFull": {
-          "label": "llms-full.txt"
-        },
-        "editedInSettings": "robots.txt y llms.txt pertenecen a todo el sitio. robots.txt se edita en Adicional, SEO, Preparación GEO; llms.txt en Adicional, SEO, Llms.txt.",
         "onSiteQuality": "robots.txt y llms.txt pertenecen a todo el sitio: Adicional, Calidad del sitio muestra lo que encontraron las reglas del sitio."
       },
       "score": {
@@ -300,71 +175,26 @@
         "passed": "Superada",
         "failed": "No superada"
       },
-      "diff": {
-        "identical": "Sin cambios. El archivo se escribiría exactamente como está ahora.",
-        "summary": "{{added}} líneas añadidas, {{removed}} eliminadas",
-        "unchanged": "… {{count}} líneas sin cambios"
-      },
       "dashboard": {
-        "navLabel": "Preparación GEO",
-        "title": "Preparación GEO del sitio {{site}} - {{language}}",
-        "intro": "robots.txt define la política para los rastreadores de IA y se edita aquí. llms.txt indica qué páginas importan y por qué: se redacta en el módulo llms y aquí se muestra en solo lectura. Ambos pertenecen a todo el sitio, no a una página.",
+        "navLabel": "Citas de IA",
+        "title": "Citas de IA del sitio {{site}} - {{language}}",
         "tab": {
-          "robots": "robots.txt",
-          "llms": "llms.txt",
-          "visibility": "Contenido invisible",
-          "score": "Puntuación del sitio",
-          "sitemap": "Sitemap frente a realidad",
-          "links": "Enlaces internos",
-          "vanity": "Direcciones",
-          "freshness": "Actualidad",
-          "languages": "Idiomas",
-          "schema": "Datos estructurados",
           "report": "Informe",
           "citations-overview": "Resumen",
           "citations-ranking": "Clasificación",
           "citations-pages": "Páginas",
           "citations-engines": "Motores"
         },
-        "group": {
-          "overview": "Resumen",
-          "reach": "¿Puede un rastreador acceder?",
-          "usable": "¿Es útil lo que llega?",
-          "files": "Archivos del sitio",
-          "citations": "Citas de IA"
-        }
+        "emptyTitle": "Nada que mostrar",
+        "empty": "El sitio desactiva las citas de IA, y ningún módulo escribe el informe para usted en este sitio."
       },
       "visibility": {
-        "title": "Contenido que ninguna IA puede leer",
-        "intro": "Páginas publicadas que un visitante sin cuenta no puede leer. Un rastreador que recibe un formulario de inicio de sesión obtiene un alegre 200 e informa de un éxito, así que solo el repositorio sabe que estas páginas son invisibles.",
-        "scan": "Analizar el sitio",
-        "scanning": "Leyendo todas las páginas publicadas…",
-        "rescan": "Volver a analizar",
-        "summary": "Un visitante sin cuenta puede leer {{readable}} de {{scanned}} páginas publicadas",
-        "noFindings": "Todas las páginas publicadas se pueden leer sin cuenta.",
-        "truncated": "Solo se analizaron las primeras {{scanned}} páginas. El resto no se revisó.",
-        "findingsTitle": "Probablemente no intencionado",
-        "deliberateTitle": "Cerrado a propósito",
-        "deliberateIntro": "Páginas dentro de una rama cerrada en su conjunto, lo que normalmente indica un área de miembros y no un error.",
-        "page": "Página",
-        "reason": "Motivo",
-        "error": "No se pudo completar el análisis.",
-        "errorTitle": "Error en el análisis",
-        "kind": {
-          "isolatedRestriction": "Cerrada, dentro de una sección abierta",
-          "expiredCondition": "Una condición de visibilidad terminó el {{date}}",
-          "hiddenByCondition": "Oculta ahora mismo por una condición de visibilidad",
-          "gatedBranch": "Forma parte de una rama cerrada",
-          "noindex": "Configurada como noindex, por lo que no se citará"
-        },
         "noindexTitle": "Esta página está configurada como noindex",
         "noindex": "Se indica a los motores de búsqueda y a los rastreadores de IA que no indexen esta página, por lo que no se citará. Suele ser deliberado en páginas legales o de servicio. Si no lo es, el ajuste está en la propia página.",
         "gatedTitle": "Ningún visitante puede leer esta página",
         "gated": "Un visitante sin cuenta no puede abrir esta página, así que ningún rastreador de IA lo hará nunca. Algunos servidores responden a una página restringida con un formulario de inicio de sesión y un 200, lo que desde fuera parece un éxito. El ajuste está en las restricciones de acceso de la página."
       },
       "score17": {
-        "title": "Puntuación del sitio",
-        "intro": "Todas las páginas publicadas puntuadas, con una solicitud cada una, según la programación que usted defina. El panel lateral de cada página la obtiene como dieciséis rastreadores para compararlos; hacerlo en todo el sitio supondría cientos de miles de solicitudes, por lo que un análisis obtiene cada página una sola vez, como un único rastreador de IA.",
         "headline": "El {{percent}} % de las comprobaciones se superan en todo el sitio",
         "up": "{{n}} puntos más que en la ejecución anterior",
         "down": "{{n}} puntos menos que en la ejecución anterior",
@@ -402,8 +232,7 @@
         "scopeLabel": "Qué analizar",
         "scopeHelp": "Déjelo vacío para todo el sitio o elija una rama para analizar solo esa parte.",
         "browse": "Examinar…",
-        "openPage": "Abrir esta página en jContent",
-        "whyFewer": "Aquí hay 17 comprobaciones y 18 en el panel lateral de la página. Comparar lo que recibe un rastreador con lo que recibe un navegador requiere una segunda solicitud de la misma página, por lo que «{{check}}» solo se evalúa página por página. Ambos recuentos indican los mismos fallos.",
+        "whyFewer": "El escaneo del sitio cuenta una comprobación menos que el panel de una página. Comparar lo que recibe un rastreador con lo que recibe un navegador requiere obtener dos veces la misma página, así que «{{check}}» solo se evalúa página por página. Ambos recuentos señalan los mismos fallos.",
         "byTemplate": "Por plantilla",
         "byTemplateHelp": "Una comprobación se atribuye a la plantilla solo cuando falla en casi todas las páginas que genera. Tres páginas con fallos de cuatrocientas son tres autores; cuatrocientas de cuatrocientas, la plantilla.",
         "oneFix": "{{count}} corrección aquí cubre todas las páginas",
@@ -444,113 +273,23 @@
         }
       },
       "sitemap": {
-        "title": "Sitemap frente a realidad",
-        "agreesTitle": "El sitemap coincide con el sitio",
-        "agrees": "Las {{entries}} entradas llevan a contenido publicado y no falta en él nada de lo publicado.",
-        "andMore": "y {{count}} más",
         "notListedTitle": "Esta página no está en el sitemap",
         "notListed": "El sitio publica un sitemap y esta página no figura en él, por lo que un rastreador no tiene motivos para buscarla.",
-        "kind": {
-          "missing": "Publicado, pero no está en el sitemap",
-          "unknown": "En el sitemap, pero no responde nada publicado",
-          "staleDate": "La fecha del sitemap es incorrecta",
-          "noindexListed": "Incluido en el sitemap y marcado como noindex",
-          "redirects": "El sitemap incluye una dirección que redirige"
-        },
-        "why": {
-          "missing": "Un rastreador no tiene motivos para buscarlas.",
-          "unknown": "Presupuesto de rastreo gastado en direcciones que no llevan a ninguna parte.",
-          "staleDate": "Afirmar que una página es más antigua de lo que es indica a los rastreadores que no merece la pena volver a rastrearla. Se muestra la fecha declarada y luego la real.",
-          "noindexListed": "El mapa dice que se indexe, la página dice que no. Uno de los dos es un error.",
-          "redirects": "Estas páginas tienen una URL personalizada y el sitemap sigue indicando la dirección desde la que Jahia redirige. Se envía a los rastreadores a través de una redirección para llegar a un contenido que tiene una dirección directa, y los motores de búsqueda quieren la URL final en un sitemap."
-        },
-        "counts": "{{entries}} entradas en el sitemap · {{published}} páginas y contenidos publicados que un visitante puede leer.",
         "noindexListedTitle": "Esta página está en el sitemap y marcada como noindex",
         "noindexListedPage": "El sitemap indica a los rastreadores que indexen esta página y la propia página les indica que no lo hagan. Uno de los dos es un error.",
         "staleTitle": "La fecha del sitemap para esta página es incorrecta",
         "stalePage": "El sitemap indica {{detail}}. Un rastreador que confía en la fecha anterior no tiene motivos para volver a buscar lo que ha cambiado.",
-        "intro": "Lo que dice el sitemap frente a lo que el sitio publica realmente. Las entradas se resuelven en el repositorio en lugar de obtenerse, por lo que no cuesta ninguna solicitud ni requiere un análisis del sitio. El análisis programado también lo actualiza.",
-        "checkNow": "COMPROBAR AHORA",
-        "checking": "COMPROBANDO…",
-        "lastCheck": "Última comprobación: {{date}}",
-        "figureEntries": "En el sitemap",
-        "figurePublished": "Publicado",
-        "neverTitle": "Aún sin comprobar",
-        "never": "Ejecute una comprobación o espere al próximo análisis programado del sitio, que también lo actualiza.",
-        "limits": "Las entradas se asocian al contenido, no se obtienen, por lo que no se detectan las redirecciones: una entrada que redirige a otro lugar cuenta como resuelta. Se comparan todos los idiomas del sitio y cada incidencia indica la URL a la que corresponde.",
-        "error": {
-          "failedTitle": "No se pudo ejecutar la comprobación",
-          "failed": "No se pudo leer ni comparar el sitemap. El registro del servidor contiene los detalles.",
-          "rateTitle": "Demasiadas comprobaciones",
-          "rate": "Espere un momento antes de volver a comprobar."
-        },
-        "absent": {
-          "noneTitle": "No se sirve ningún sitemap",
-          "none": "Nada responde en {{url}} (HTTP {{status}}), así que los rastreadores no reciben ningún mapa de este sitio. El módulo Sitemap publica uno por sitio.",
-          "notSitemapTitle": "Esa dirección responde, pero no con un sitemap",
-          "notSitemap": "{{url}} devuelve HTTP {{status}}, pero la respuesta no es un sitemap: casi siempre es una página o una página de error servida con un código de éxito. Hasta que esa dirección devuelva un sitemap real, los rastreadores no tienen un mapa utilizable y aquí no se puede comparar nada.",
-          "unreachableTitle": "No se pudo acceder al sitemap",
-          "unreachable": "No se pudo obtener {{url}}, por lo que se desconoce si existe un sitemap. Es un problema de conexión, no una conclusión sobre su contenido."
-        },
         "fromScan": "Según el análisis del sitio del {{date}}.",
         "unreachablePageTitle": "El último análisis del sitio no pudo acceder al sitemap",
         "unreachablePage": "No se pudo obtener {{url}} durante el análisis del sitio del {{date}}, por lo que se desconoce si esta página está en el sitemap."
       },
       "links": {
-        "title": "Páginas a las que nada enlaza",
-        "intro": "Un rastreador puede decirle lo que encontró. No puede decirle lo que se le escapó, porque nunca supo que la página existía. Aquí se compara todo lo publicado con todo lo que el sitio enlaza realmente, a partir del HTML generado de cada página obtenida en el último análisis.",
-        "counts": "{{pages}} páginas publicadas evaluadas, a partir de {{read}} páginas leídas en este idioma.",
-        "neverTitle": "Aún no hay análisis",
-        "never": "El grafo de enlaces se construye a partir del HTML generado de cada página, por lo que procede de un análisis del sitio. Ejecute uno desde la pestaña Puntuación del sitio.",
-        "allLinkedTitle": "Todas las páginas están enlazadas desde algún sitio",
-        "allLinked": "Ninguna página publicada en este idioma es inaccesible y ninguna depende solo de los menús.",
-        "kind": {
-          "orphans": "Nada enlaza aquí y el sitemap no la incluye",
-          "weak": "Accesible, pero nadie decidió enlazarla"
-        },
-        "why": {
-          "orphans": "Ninguna página enlaza a estas y ninguna entrada del sitemap las menciona. Nada las encontrará nunca.",
-          "weak": "Un rastreador puede llegar a ellas, pero solo a través de un menú que lo enumera todo o del sitemap. Ningún autor las enlazó, y los rastreadores que ponderan los enlaces lo interpretan como una señal débil.",
-          "navOnly": "solo menú",
-          "sitemapOnly": "solo sitemap"
-        },
-        "limits": "Los enlaces se leen del HTML generado, por lo que un menú construido a partir del árbol de páginas, un listado, un enlace en texto enriquecido y un botón configurado cuentan igual. Un enlace por página de origen: enlazar dos veces desde la misma página es una sola decisión. Solo se evalúa el idioma de este análisis, ya que solo se obtuvieron sus páginas. Su página de inicio nunca se incluye.",
         "orphanTitle": "Nada enlaza a esta página",
         "orphanPage": "Ninguna otra página publicada enlaza aquí y el sitemap no la incluye, por lo que un rastreador no tiene forma de descubrirla.",
         "navOnlyTitle": "Solo el menú enlaza a esta página",
-        "navOnlyPage": "Aparece en la navegación de {{count}} páginas, pero ninguna página la enlaza desde su contenido. Los rastreadores que ponderan los enlaces consideran una entrada de menú una señal más débil que un enlace que un autor decidió crear.",
-        "figure": {
-          "orphans": "Páginas huérfanas",
-          "weak": "Poco enlazadas"
-        }
+        "navOnlyPage": "Aparece en la navegación de {{count}} páginas, pero ninguna página la enlaza desde su contenido. Los rastreadores que ponderan los enlaces consideran una entrada de menú una señal más débil que un enlace que un autor decidió crear."
       },
       "vanity": {
-        "title": "Una página, varias direcciones",
-        "intro": "Jahia gestiona el servicio de URL personalizadas, por lo que cada dirección en la que responde una página es un dato del repositorio y no algo que haya que descubrir rastreando. Esta es esa lista, contrastada con los idiomas que sirve el sitio y con lo que cada página indica como su URL canónica.",
-        "counts": "{{total}} URL personalizadas. Este sitio sirve: {{languages}}.",
-        "neverTitle": "Aún no hay análisis",
-        "never": "La parte canónica de esta comprobación lee las páginas generadas, por lo que procede de un análisis del sitio. Ejecute uno desde la pestaña Puntuación del sitio.",
-        "noneTitle": "Este sitio no usa URL personalizadas",
-        "none": "Cada página responde solo en su propia dirección, por lo que aquí nada puede repartirse entre duplicados.",
-        "agreesTitle": "Todas las direcciones están en orden",
-        "agrees": "Las {{total}} URL personalizadas se resuelven, ninguna compite con otra y las páginas indican qué dirección cuenta.",
-        "kind": {
-          "unresolvable": "Registrada en un idioma que este sitio no sirve",
-          "duplicates": "Una página, varias direcciones activas",
-          "canonical": "Nada indica qué dirección cuenta"
-        },
-        "why": {
-          "unresolvable": "No se pueden resolver. El idioma en el que están registradas no es uno que publique este sitio, por lo que la dirección devuelve un 404 a todo el mundo, incluidos los rastreadores a los que se les comunicó.",
-          "duplicates": "El mismo contenido responde en más de una dirección en el mismo idioma. Todo lo que cuenta enlaces tiene ahora dos lugares a los que atribuir el mérito.",
-          "canonical": "La página no tiene etiqueta canónica, o tiene una que apunta a un lugar que no es ni su propia dirección ni ninguno de sus alias."
-        },
-        "tag": {
-          "duplicate": "una es la predeterminada",
-          "noDefault": "ninguna es la predeterminada",
-          "missing": "sin canónica",
-          "elsewhere": "apunta a otro lugar"
-        },
-        "limits": "Las URL personalizadas inactivas se ignoran: desactivar una es una decisión, no un fallo. Dos páginas no pueden reclamar la misma dirección - Jahia cambia el nombre de la segunda al guardar, de ahí los sufijos -1 en los sitios importados -, por lo que deliberadamente no hay comprobación para ello. La parte canónica solo cubre las páginas obtenidas en el último análisis.",
         "page": {
           "unresolvableTitle": "Esta página tiene una dirección que no puede funcionar",
           "unresolvable": "Una URL personalizada está registrada en el idioma «{{detail}}», que este sitio no sirve, por lo que esa dirección devuelve un 404 a todo el mundo.",
@@ -564,128 +303,13 @@
           "elsewhere": "La canónica indica {{detail}}, que no es ni la dirección propia de esta página ni ninguna de sus URL personalizadas. Todo lo que gana esta página se atribuye a otro lugar.",
           "canonicalTitle": "Hay que revisar la URL canónica de esta página",
           "canonical": "La etiqueta canónica no indica la dirección propia de esta página ni ninguno de sus alias."
-        },
-        "figure": {
-          "unresolvable": "Idioma no servido",
-          "duplicates": "Direcciones duplicadas",
-          "canonical": "Sin canónica"
-        }
-      },
-      "freshness": {
-        "title": "Dónde se ha quedado anticuado el sitio",
-        "intro": "La antigüedad real de todo lo que un visitante puede leer, tomada del repositorio y no de las fechas que las páginas deciden publicar. Agrupado en lugar de clasificado: un aviso legal y una ficha inmobiliaria envejecen por motivos distintos, y una única lista de lo más antiguo primero los pondría uno al lado del otro.",
-        "counts": "{{total}} elementos publicados con fecha, {{undated}} sin fecha de modificación.",
-        "thresholdLabel": "Señalar un grupo cuando nada en él haya cambiado en",
-        "threshold": {
-          "90": "3 meses",
-          "180": "6 meses",
-          "365": "un año",
-          "730": "dos años"
-        },
-        "measuring": "midiendo…",
-        "neverTitle": "Aún no se ha medido nada",
-        "never": "Elija un umbral arriba para calcular la antigüedad del contenido publicado. Es una consulta al repositorio, por lo que responde de inmediato.",
-        "bucket": {
-          "month": "Modificado en el último mes",
-          "quarter": "Hace entre 1 y 3 meses",
-          "halfYear": "Hace entre 3 y 6 meses",
-          "year": "Hace entre 6 meses y un año",
-          "older": "Hace más de un año"
-        },
-        "byType": "Por tipo de contenido",
-        "byTypeHelp": "Cuánto tiempo hace que no cambia nada de este tipo. Cuanto más, peor, y esta distinción es lo que evita que una página legal se señale junto a una noticia.",
-        "bySection": "Por sección",
-        "bySectionHelp": "La misma medida, agrupada según se suele repartir el trabajo.",
-        "stale": "por encima del umbral",
-        "days": "{{count}} días",
-        "months": "{{count}} meses",
-        "limits": "Un grupo se señala según su elemento más reciente, no el más antiguo ni la media: «nada aquí se ha tocado» permite actuar, mientras que «el elemento más antiguo es antiguo» es cierto en cualquier sitio. Las fechas son las del propio repositorio, por lo que una página regenerada sin cambios de contenido no cuenta como actualizada. Solo se mide el idioma mostrado, ya que cada traducción tiene sus propias fechas.",
-        "items": "{{count}} elementos",
-        "whenTitle": "Cuándo se modificó el sitio por última vez",
-        "bucketShort": {
-          "month": "Este mes",
-          "quarter": "1-3 meses",
-          "halfYear": "3-6 meses",
-          "year": "6-12 meses",
-          "older": "Más de un año"
-        },
-        "axisOlder": "más antiguo",
-        "axisRecent": "más reciente",
-        "untouched": "nada aquí ha cambiado en {{age}}",
-        "allTitle": "Todas las páginas, de la más antigua a la más reciente",
-        "allHelp": "La lista completa: los grupos de arriba le indican dónde mirar y esta lista, qué página. Cada fila se abre en jContent.",
-        "noDate": "sin fecha",
-        "truncated": "Las listas largas se cortan en {{count}} filas; los grupos de arriba siguen contándolo todo.",
-        "figure": {
-          "dated": "Elementos con fecha",
-          "undated": "Sin fecha de modificación"
         }
       },
       "languages": {
-        "title": "Preparación idioma por idioma",
-        "intro": "Una sola cifra para todo el sitio oculta el mercado que falla. Aquí se muestran, una al lado de otra, la cobertura y la puntuación de cada idioma que declara el sitio, para que un idioma fuerte no compense en la media a uno débil.",
-        "counts": "{{total}} elementos publicados, {{count}} idiomas declarados por este sitio.",
-        "coverage": "{{published}} de {{total}} publicados · {{percent}} % de cobertura",
-        "missing": "{{count}} nunca traducidos",
-        "pagesScored": "{{count}} páginas puntuadas",
-        "notMeasured": "sin medir",
-        "unmeasuredTitle": "Algunos idiomas nunca se han analizado",
-        "unmeasured": "{{count}} de estos idiomas aún no tienen puntuación, lo que no es lo mismo que puntuar mal. Un análisis se ejecuta idioma por idioma, por lo que cada uno necesita su propia programación en la pestaña Puntuación del sitio.",
-        "spreadTitle": "Un mercado está claramente por detrás de otro",
-        "spread": "Hay {{points}} puntos entre el mejor y el peor idioma. Una media de todo el sitio lo habría ocultado, y así es exactamente como un mercado acaba siendo invisible para los asistentes mientras la marca parece sana en conjunto.",
-        "errorTitle": "No se pudo leer la cobertura de idiomas",
-        "error": "No se pudieron consultar las traducciones en el repositorio. El registro del servidor contiene los detalles.",
-        "limits": "La cobertura cuenta las páginas y los contenidos que tienen una traducción, tanto si alguien ha escrito en ella como si no; una traducción vacía cuenta como presente. Las puntuaciones proceden del último análisis ejecutado en ese idioma, por lo que dos idiomas analizados con semanas de diferencia no se miden sobre el mismo sitio.",
         "pageMissingTitle": "Esta página no existe en todos los idiomas",
         "pageMissing": "No tiene traducción en: {{languages}}. Los asistentes que responden en esos idiomas no tienen nada de esta página que citar.",
         "pageUnpublishedTitle": "Una traducción de esta página no está publicada",
-        "pageUnpublished": "Está traducida a {{languages}}, pero esa traducción no se ha publicado, por lo que ningún visitante ni rastreador puede verla.",
-        "series": {
-          "coverage": "Cobertura traducida",
-          "score": "Puntuación de preparación"
-        },
-        "figure": {
-          "published": "Elementos publicados",
-          "declared": "Idiomas",
-          "unmeasured": "Sin medir",
-          "spread": "Diferencia entre idiomas",
-          "points": "{{points}} pts"
-        }
-      },
-      "schema": {
-        "panel": {
-          "title": "Datos estructurados a partir del modelo de contenido",
-          "intro": "Todas las demás herramientas deducen la salida schema.org de las palabras de una página. El tipo de contenido ya indica qué es el contenido, así que se puede derivar de él, lo que resulta más económico y más preciso. Asocie cada tipo una vez y todos sus elementos podrán emitir un JSON-LD correcto.",
-          "counts": "{{mapped}} de {{total}} elementos publicados tienen un tipo asociado; {{complete}} de ellos pueden rellenar todo lo que exige su tipo de schema.",
-          "items": "{{count}} elementos publicados",
-          "ready": "listo",
-          "gaps": "{{count}} sin fuente",
-          "readyType": "todas las propiedades obligatorias tienen fuente",
-          "noSource": "sin fuente para: {{properties}}",
-          "thin": "Recomendadas pero no disponibles: {{properties}}. Es válido sin ellas y más completo con ellas.",
-          "save": "GUARDAR ASOCIACIÓN",
-          "saving": "GUARDANDO…",
-          "saved": "Asociación guardada.",
-          "errorTitle": "No se pudo leer el modelo de contenido",
-          "error": "No se pudieron enumerar los tipos de nodo de este sitio. El registro del servidor contiene los detalles.",
-          "limits": "Guardar una asociación la almacena. Nunca escribe en una página ni en una plantilla: el panel lateral muestra el fragmento de una página y una persona lo coloca. «Ninguno a propósito» marca un tipo que no debe emitir datos estructurados, de modo que deja de indicarse como no asociado.",
-          "legend": {
-            "complete": "Puede emitir un JSON-LD completo",
-            "incomplete": "Asociado, pero una propiedad obligatoria no tiene fuente",
-            "unmapped": "No asociado"
-          },
-          "suggested": "Por las propiedades que contiene, {{type}} describe mejor este modelo.",
-          "useSuggested": "Usar {{type}}",
-          "figure": {
-            "complete": "JSON-LD completo",
-            "incomplete": "Falta una fuente",
-            "unmapped": "No asociado"
-          }
-        },
-        "mapping": {
-          "unmapped": "No asociado",
-          "none": "Ninguno a propósito"
-        }
+        "pageUnpublished": "Está traducida a {{languages}}, pero esa traducción no se ha publicado, por lo que ningún visitante ni rastreador puede verla."
       },
       "context": {
         "site": "Este sitio tiene una media del {{percent}} %",
@@ -695,11 +319,6 @@
           "listed": "Incluida en llms.txt",
           "notListed": "No incluida en llms.txt"
         }
-      },
-      "paging": {
-        "rowsPerView": "Filas por vista",
-        "of": "de",
-        "showing": "Mostrando {{from}}–{{to}} de {{total}}"
       },
       "report": {
         "title": "El informe redactado",
@@ -1015,9 +634,7 @@
       },
       "export": {
         "csv": "Exportar CSV",
-        "json": "Exportar JSON",
-        "error": "No se pudo leer el último análisis del sitio, por lo que no se exportó nada.",
-        "freshnessStale": "Sin actualizar desde hace {{days}} días o más"
+        "json": "Exportar JSON"
       }
     },
     "audit": {
@@ -1507,6 +1124,11 @@
           "missing": "Los hallazgos de esta auditoría no se guardaron. Abra la página y vuelva a auditarla.",
           "elements": "{{count}} elemento",
           "elements_plural": "{{count}} elementos"
+        },
+        "scan": {
+          "title": "Escaneo del sitio",
+          "intro": "Lo que el último escaneo del sitio encontró en las páginas publicadas en este idioma: una obtención por página, como un rastreador de IA. Quien puede publicar en el sitio lo escanea desde Calidad del sitio.",
+          "none": "Ningún escaneo del sitio ha terminado aún en este idioma."
         }
       },
       "incomplete": {
@@ -1646,7 +1268,28 @@
         "duplicateType": "{{count}} bloques JSON-LD tienen el tipo {{type}}",
         "typeMismatch": "La etiqueta og:type es {{ogType}}, y el bloque JSON-LD es un {{type}}",
         "titleMismatch": "La etiqueta og:title y la propiedad {{property}} del {{type}} JSON-LD difieren",
-        "urlMismatch": "{{first}} y {{second}} apuntan a páginas diferentes"
+        "urlMismatch": "{{first}} y {{second}} apuntan a páginas diferentes",
+        "isolatedRestriction": "{{title}} está cerrada, dentro de una sección abierta",
+        "expiredCondition": "{{title}} está oculta: su condición de visibilidad terminó el {{date}}",
+        "hiddenByCondition": "{{title}} está oculta ahora mismo por una condición de visibilidad",
+        "notLinked": "Ninguna página enlaza a {{title}}, y el sitemap no la lista",
+        "extraAddress": "{{title}} también responde en esta dirección",
+        "noDefaultAddress": "{{title}} responde en varias direcciones, y ninguna es la predeterminada",
+        "canonicalMissing": "{{title}} no tiene una etiqueta canonical que nombre una dirección",
+        "canonicalElsewhere": "La etiqueta canonical de {{title}} nombra otra dirección",
+        "languageNotServed": "Esta dirección de {{title}} está en {{language}}, un idioma que el sitio no sirve",
+        "staleContent": "{{title}} no ha cambiado desde hace {{days}} días",
+        "noSitemap": "El sitio no sirve sitemap.xml ({{status}})",
+        "sitemapNotXml": "La dirección sitemap.xml responde con una página que no es un sitemap ({{status}})",
+        "sitemapUnreachable": "La dirección sitemap.xml no respondió ({{status}})",
+        "notInSitemap": "{{title}} está publicada, pero no en el sitemap",
+        "sitemapRedirect": "El sitemap lista una dirección de {{title}} que redirige",
+        "unknownInSitemap": "El sitemap lista {{path}}, y ninguna página publicada responde allí",
+        "noindexInSitemap": "El sitemap lista {{title}}, que está en noindex",
+        "sitemapDate": "El sitemap da a {{title}} una fecha errónea: {{detail}}",
+        "llmsLinkMoved": "llms.txt enlaza a {{title}} con una dirección antigua, que ahora redirige",
+        "llmsLinkGone": "llms.txt enlaza a {{title}}, que ya no está publicada",
+        "languageCoverage": "{{language}} traduce el {{coverage}} % de las páginas: faltan {{missing}}"
       }
     },
     "compliance": {
@@ -1965,13 +1608,19 @@
       "summary_plural": "{{count}} reglas del sitio fallan",
       "summaryNone": "Todas las reglas del sitio se cumplen",
       "lastRun": "Última ejecución: {{date}}.",
-      "hint": "Una regla del sitio comprueba todo el sitio, no una página. Ejemplo: el sitio sirve un archivo llms.txt. Sus hallazgos se muestran aquí, y nunca en el panel lateral de una página. El análisis del sitio de Preparación GEO ejecuta las reglas del sitio, y un administrador del sitio puede ejecutarlas aquí.",
-      "notChecked": "La última ejecución no comprobó esta regla. Ejecute de nuevo las reglas del sitio.",
+      "hint": "Una regla de sitio comprueba todo el sitio, no una página. Ejemplo: el sitio sirve un archivo llms.txt. Sus hallazgos se muestran aquí, y nunca en el panel de una página. El escaneo del sitio ejecuta las reglas de sitio, y un administrador del sitio puede ejecutarlas aquí.",
+      "notChecked": "La última ejecución no comprobó esta regla. Escanee el sitio, o ejecute de nuevo las reglas de sitio.",
       "emptyTitle": "Ninguna regla del sitio",
       "empty": "El sitio no tiene ninguna regla del sitio activada. Un administrador del sitio las activa en Adicional, Reglas y dominios.",
       "errorTitle": "No se pudieron leer las reglas del sitio",
       "runErrorTitle": "No se pudieron ejecutar las reglas del sitio",
-      "error": "Actualice la página; si persiste, un administrador del servidor puede encontrar la causa en el registro del servidor."
+      "error": "Actualice la página; si persiste, un administrador del servidor puede encontrar la causa en el registro del servidor.",
+      "exportCsv": "Exportar en CSV",
+      "exportJson": "Exportar en JSON",
+      "scan": {
+        "title": "Escaneo del sitio",
+        "intro": "El escaneo del sitio obtiene una vez cada página publicada, como un rastreador de IA, en el idioma de jContent. Puntúa las páginas, que Calidad de la página muestra, y luego ejecuta las reglas de sitio de esta pantalla. Ejemplo: una página publicada a la que ninguna página enlaza falla una regla de sitio aquí."
+      }
     }
   }
 }

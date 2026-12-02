@@ -1,6 +1,7 @@
 import {describe, expect, it} from 'vitest';
 import {ruleBook} from '../../javascript/audit/rules.js';
 import {failedCount, siteSections} from '../../javascript/site/siteRules.js';
+import {siteRuleRows} from '../../javascript/site/exportSiteRules.js';
 
 /** The domains of a site as `contentDomains` gives them, with the domain of another panel. */
 const DOMAINS = [
@@ -19,6 +20,8 @@ const BOOK = ruleBook([
         advice: 'Serve an llms.txt file.'},
     {id: 'geo.namedInRobots', subdomain: 'geo.crawlers', siteRule: true, severity: 'minor',
         label: 'AI crawlers named in robots.txt'},
+    {id: 'geo.pagesLinked', subdomain: 'geo.crawlers', siteRule: true, severity: 'moderate', label: 'Every published page is linked',
+        title: [{form: 'one', text: 'No page links to {{count}} published page'}, {form: 'other', text: 'No page links to {{count}} published pages'}]},
     {id: 'acme.siteOff', subdomain: 'geo.files', siteRule: true, enabled: false, label: 'Off'},
     {id: 'links.broken', subdomain: 'links', siteRule: false, label: 'Broken links'}
 ]);
@@ -59,15 +62,34 @@ describe('siteSections', () => {
     it('names a site rule that the last run did not check, such as a rule switched on after it', () => {
         const crawlers = siteSections(DOMAINS, BOOK, RUN)[0].subdomains[1];
 
-        expect(crawlers.unchecked).toEqual([{key: 'geo.namedInRobots', rule: 'geo.namedInRobots', title: 'AI crawlers named in robots.txt'}]);
+        expect(crawlers.unchecked).toEqual([
+            {key: 'geo.namedInRobots', rule: 'geo.namedInRobots', title: 'AI crawlers named in robots.txt'},
+            {key: 'geo.pagesLinked', rule: 'geo.pagesLinked', title: 'Every published page is linked'}
+        ]);
     });
 
     it('lists every site rule as not checked while the site rules never ran', () => {
         const sections = siteSections(DOMAINS, BOOK, null);
 
         expect(sections[0].subdomains.flatMap(subdomain => subdomain.unchecked.map(item => item.rule)))
-            .toEqual(['geo.robotsPresent', 'geo.llmsPresent', 'geo.namedInRobots']);
+            .toEqual(['geo.robotsPresent', 'geo.llmsPresent', 'geo.namedInRobots', 'geo.pagesLinked']);
         expect(failedCount(sections)).toBe(0);
+    });
+
+    it('titles a site rule of the scan with the count of its values, beyond the findings that the run keeps', () => {
+        const run = {results: [{ruleId: 'geo.pagesLinked', passed: false, values: '{"count":120}', findings: [
+            {ruleId: 'geo.pagesLinked', severity: 'moderate', text: 'Lost', context: '/en/lost.html', values: '{"problem":"notLinked","title":"Lost"}'}]}]};
+
+        const [card] = siteSections(DOMAINS, BOOK, run)[0].subdomains.find(subdomain => subdomain.id === 'geo.crawlers').failed;
+
+        expect(card.title).toBe('No page links to 120 published pages');
+        expect(card.items).toEqual([{text: 'Lost', context: '/en/lost.html', values: {problem: 'notLinked', title: 'Lost'}}]);
+    });
+
+    it('exports one row per finding of a failed site rule, in the order of the screen', () => {
+        expect(siteRuleRows(siteSections(DOMAINS, BOOK, RUN))).toEqual([
+            ['SEO & GEO', 'Site files', 'geo.llmsPresent', 'minor', 'The site serves no llms.txt', '404', '', 'https://www.acme.com/llms.txt']
+        ]);
     });
 
     it('counts the site rules that failed', () => {

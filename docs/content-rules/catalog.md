@@ -537,7 +537,7 @@ A check states the scopes in which it runs:
 |---|---|---|
 | `VALUE` | One value that an editor writes. | The GraphQL field `checkText` and `frame.check` of the editorial frame. The Compliance scan runs the rules of the subdomains of the domain `compliance` on each text, but `readability`, whose rules measure a whole page. |
 | `PAGE` | The HTML of a rendered page or content item. | The page check (`HtmlCheck`): the GraphQL field `checkPage`, which the drawer reads, `frame.check` with a path, the tool `audit.accessibility`, `checkText` with the scope `PAGE`, and the SEO checks of GEO readiness on the HTML that a crawler gets. |
-| `SITE` | A whole site: the input names the site and holds no text. | The site rules (`SiteRules`): the site scan of GEO readiness, once per scan, and the button **Run the site rules** of **Additional > Site quality**. The checks `geo.robotsPresent`, `geo.llmsPresent` and `geo.namedInRobots` run in this scope. A rule whose check runs in this scope only is a site rule, and the drawer of a page never shows its findings ([`../site-quality.md`](../site-quality.md)). |
+| `SITE` | A whole site: the input names the site and holds no text. | The site rules (`SiteRules`): the site scan, once per scan, and the button **Run the site rules** of **Additional > Site quality**. The checks `geo.robotsPresent`, `geo.llmsPresent` and `geo.namedInRobots`, and the seven checks that read the site scan, such as `geo.pagesLinked`, run in this scope. A rule whose check runs in this scope only is a site rule, and the drawer of a page never shows its findings ([`../site-quality.md`](../site-quality.md)). |
 
 A run applies each rule that the site keeps on and whose check is registered for the scope. It gives
 one result per rule, passed or failed. Each finding carries the id of the rule, its severity, and
@@ -722,6 +722,13 @@ important. `minor` shows as advisory.
 | `geo.dateModified` | `geo.dateModified` | minor | none | developer |
 | `geo.robotsPresent` | `geo.robotsPresent` | serious | none | administrator |
 | `geo.llmsPresent` | `geo.llmsPresent` | minor | none | administrator |
+| `geo.pagesReadable` | `geo.pagesReadable` | serious | none | administrator |
+| `geo.pagesLinked` | `geo.pagesLinked` | moderate | none | editor |
+| `geo.oneAddress` | `geo.oneAddress` | moderate | none | editor |
+| `geo.languagesCovered` | `geo.languagesCovered` | minor | minimum 90 percent | editor |
+| `geo.contentFresh` | `geo.contentFresh` | minor | maximum 365 days | editor |
+| `geo.sitemapMatches` | `geo.sitemapMatches` | moderate | none | administrator |
+| `geo.llmsLinksPublished` | `geo.llmsLinksPublished` | minor | none | administrator |
 | `readability.flesch` | `threshold` | moderate | minimum 50 points (a higher score reads easier) | editor |
 | `readability.lix` | `threshold` | moderate | maximum 44 points (Danish, Norwegian and Swedish) | editor |
 | `readability.longSentences` | `threshold` | minor | maximum 25 words | editor |

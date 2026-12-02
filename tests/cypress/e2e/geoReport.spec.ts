@@ -58,9 +58,9 @@ describe('Content Governance - GEO report through a writer of another module', (
         });
     });
 
-    it('offers the Report tab on the GEO dashboard where the writer answers', () => {
+    it('offers the Report tab on the AI citations screen where the writer answers', () => {
         cy.login(admin.username, admin.password);
-        cy.visit(`/jahia/jcontent/${siteKey}/en/apps/siteSettingsSeo/geoReadiness`);
+        cy.visit(`/jahia/jcontent/${siteKey}/en/apps/siteSettingsSeo/aiCitations`);
         cy.get('#geo-dash-tab-report', {timeout: 30000}).should('exist');
     });
 

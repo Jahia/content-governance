@@ -108,6 +108,15 @@ column per tab; **Export JSON** gives the list as shown. Pages nobody has audite
 heading ("12 of 85 pages audited"), not listed: open them and run their audit. Anyone who may open
 jContent on the site sees it; it says so when the site switched Page quality off.
 
+Below the audits, the card **Site scan** shows what the last site scan found on the published pages in
+the same language. The scan fetches every page once, as an AI crawler, and scores it with the checks
+of GEO readiness. The card shows the score of the site and its movement, the score by section, the
+templates that fail a check on nearly every page they render, and the pages with findings as a matrix
+of pages and checks. Example: a template whose pages all lack an H1 shows as one fix that covers every
+page of the template. **Export CSV** gives one row per check that failed on a page; **Export JSON**
+gives the scores as stored. Whoever may publish on the site sees the card, and runs or schedules the
+scan on **Additional > Site quality** ([`../site-quality.md`](../site-quality.md#the-site-scan)).
+
 ## Before publishing
 
 jContent's **Publish** menu of the page you are on starts with a line from Content Governance when

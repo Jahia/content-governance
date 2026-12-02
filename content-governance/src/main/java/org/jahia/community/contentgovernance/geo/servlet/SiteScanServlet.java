@@ -1,17 +1,11 @@
 package org.jahia.community.contentgovernance.geo.servlet;
 
 import org.jahia.community.contentgovernance.util.Locales;
-import org.jahia.community.contentgovernance.geo.check.GuestVisibility;
-import org.jahia.community.contentgovernance.geo.check.Freshness;
-import org.jahia.community.contentgovernance.geo.check.Languages;
-import org.jahia.community.contentgovernance.geo.check.SchemaMap;
-import org.jahia.community.contentgovernance.geo.check.StructuredData;
 import org.jahia.community.contentgovernance.geo.check.ScanInProgressException;
 import org.jahia.community.contentgovernance.geo.check.ScanStore;
 import org.jahia.community.contentgovernance.geo.check.SiteScorer;
 import org.jahia.community.contentgovernance.html.HtmlCheck;
 import org.jahia.community.contentgovernance.site.SiteRules;
-import org.jahia.community.contentgovernance.geo.check.SitemapCheck;
 import org.jahia.community.contentgovernance.geo.scheduler.ScanScheduler;
 import org.jahia.community.contentgovernance.geo.scheduler.SiteScanJob;
 import org.jahia.community.contentgovernance.geo.config.GeoReadinessConfigService;
@@ -26,27 +20,19 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.RepositoryException;
 import javax.servlet.Servlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
 
 /**
- * Site-wide scans that read the repository rather than fetching pages.
- *
- * Read-only, unlike SiteFilesServlet which is the write path. Everything here
- * answers a question about the whole site, which is why it is a separate
- * endpoint from the per-page crawler check: the dashboard calls it, the drawer
- * does not.
+ * The site scan: its state, its schedule, and a scan now. The Site quality screen calls it, the drawer does not. A scan
+ * scores every published page, stores the reports of the site (sitemap, links, addresses, freshness, llms.txt and the
+ * pages that no visitor can read), and runs the site rules on them.
  *
  * POST /modules/content-governance/geo/site-scan
- *   {"action":"guestVisibility","path":"/sites/x","language":"en"}
+ *   {"action":"scanStatus","path":"/sites/x","language":"en"}
  */
 @Component(
         service = {HttpServlet.class, Servlet.class},
@@ -62,18 +48,12 @@ public class SiteScanServlet extends GeoServlet {
 
     private static final int MAX_BODY = 64_000;
 
-    /** The stored type-to-schema mapping, read and written under this one key. */
-    private static final String SCHEMA_MAP = "schemaMap";
-
     /**
-     * The actions that walk the site or fetch from it, and so are rate limited.
-     *
-     * Everything absent from this set reads state that is already stored, which
-     * is what the dashboard polls while a scan runs: limiting those would make a
-     * long scan look like a failure after a minute.
+     * The one action that walks the site and fetches from it, and so is rate limited. The others read state that is
+     * already stored, which is what the screen polls while a scan runs: limiting those would make a long scan look like
+     * a failure after a minute.
      */
-    private static final Set<String> COSTLY_ACTIONS = Collections.unmodifiableSet(new HashSet<>(
-            Arrays.asList("guestVisibility", "runScan", "sitemap", "freshness")));
+    private static final String RUN_SCAN = "runScan";
     /** Applies to the scans only, never to reading their results. */
     private static final int RATE_MAX_CALLS = 30;
     private static final long RATE_WINDOW_MS = 600_000L;
@@ -86,7 +66,7 @@ public class SiteScanServlet extends GeoServlet {
     private final transient GeoReadinessConfigService config;
     /** The page check service, which checks the SEO rules of each page. */
     private final transient HtmlCheck pages;
-    /** The site rules, which a scan runs once on the files of the site. */
+    /** The site rules, which a scan runs once on the files and the reports of the site. */
     private final transient SiteRules siteRules;
 
     @Activate
@@ -137,7 +117,7 @@ public class SiteScanServlet extends GeoServlet {
         // Only the expensive actions are rate limited. Reading the stored state
         // is what the dashboard polls while a scan runs, and limiting that would
         // make a long scan look like a failure after a minute.
-        if (COSTLY_ACTIONS.contains(action) && !rateLimitOk(user.getUserKey(), RATE_WINDOW_MS, RATE_MAX_CALLS)) {
+        if (RUN_SCAN.equals(action) && !rateLimitOk(user.getUserKey(), RATE_WINDOW_MS, RATE_MAX_CALLS)) {
             deny(resp, 429, "rate limit");
             return;
         }
@@ -179,33 +159,6 @@ public class SiteScanServlet extends GeoServlet {
         }
 
         switch (action) {
-            case "guestVisibility":
-                writeJson(resp, HttpServletResponse.SC_OK,
-                        GuestVisibility.scanSite(sitePath, language, MAX_PAGES));
-                return;
-            case "sitemap":
-                writeJson(resp, HttpServletResponse.SC_OK, sitemap(sitePath, language, req));
-                return;
-            case "freshness":
-                writeJson(resp, HttpServletResponse.SC_OK, freshness(sitePath, language, body, req));
-                return;
-            case "languages":
-                // Coverage is a repository question and the scores are read from
-                // whatever scans have run, so this needs no scan of its own and
-                // is not rate limited.
-                writeJson(resp, HttpServletResponse.SC_OK, Languages.check(sitePath));
-                return;
-            case "schema":
-                writeJson(resp, HttpServletResponse.SC_OK, schema(sitePath, language, req));
-                return;
-            case "saveSchemaMap":
-                // A mapping is a statement about content types, so it is stored
-                // and never applied to a page by itself. Generating and writing
-                // stay separate here as everywhere else.
-                JSONObject map = body.optJSONObject("map");
-                ScanStore.saveSchemaMap(sitePath, map == null ? new JSONObject() : map);
-                writeJson(resp, HttpServletResponse.SC_OK, ScanStore.read(sitePath, language));
-                return;
             case "scanStatus":
                 writeJson(resp, HttpServletResponse.SC_OK, status(sitePath, language));
                 return;
@@ -213,62 +166,13 @@ public class SiteScanServlet extends GeoServlet {
                 writeJson(resp, HttpServletResponse.SC_OK,
                         saveSchedule(sitePath, language, within, body, req));
                 return;
-            case "runScan":
+            case RUN_SCAN:
                 runScan(sitePath, language, within, req);
                 writeJson(resp, HttpServletResponse.SC_OK, ScanStore.read(sitePath, language));
                 return;
             default:
                 deny(resp, HttpServletResponse.SC_BAD_REQUEST, "unknown action");
         }
-    }
-
-    /**
-     * GEO-21. Stored as well as returned, so the drawer reports exactly what the
-     * dashboard shows and a sitemap refresh does not need a walk of every page.
-     */
-    private JSONObject sitemap(String sitePath, String language, HttpServletRequest req) throws Exception {
-        JSONObject sitemap = SitemapCheck.check(sitePath, language,
-                baseUrlFor(sitePath, language, req),
-                config.getFetchTimeoutMs(), config.getMaxBodyBytes());
-        ScanStore.saveSitemap(sitePath, language, sitemap);
-        return ScanStore.read(sitePath, language);
-    }
-
-    /**
-     * GEO-24. A repository query, so it answers now and does not wait for a walk
-     * of the site. Stored as well as returned, so a scheduled run keeps it
-     * current with the same threshold.
-     */
-    private JSONObject freshness(String sitePath, String language, JSONObject body, HttpServletRequest req)
-            throws Exception {
-        int staleDays = staleDaysFor(sitePath, language, body);
-        JSONObject freshness = Freshness.check(sitePath, language,
-                baseUrlFor(sitePath, language, req), staleDays);
-        ScanStore.saveFreshness(sitePath, language, freshness, staleDays);
-        return ScanStore.read(sitePath, language);
-    }
-
-    /** What the request asks for, else what the site last used, else the default. */
-    private static int staleDaysFor(String sitePath, String language, JSONObject body)
-            throws RepositoryException {
-        int staleDays = body.optInt("staleDays", 0);
-        if (staleDays <= 0) {
-            staleDays = ScanStore.read(sitePath, language).optInt("staleDays", 0);
-        }
-        return staleDays > 0 ? staleDays : Freshness.DEFAULT_STALE_DAYS;
-    }
-
-    /**
-     * Coverage plus the vocabulary the mapping interface needs, in one read. No
-     * scan: the content model is the source.
-     */
-    private JSONObject schema(String sitePath, String language, HttpServletRequest req) throws Exception {
-        JSONObject state = ScanStore.read(sitePath, language);
-        JSONObject schema = StructuredData.coverage(sitePath, language,
-                baseUrlFor(sitePath, language, req), state.optJSONObject(SCHEMA_MAP));
-        schema.put("vocabulary", SchemaMap.vocabulary());
-        schema.put(SCHEMA_MAP, state.opt(SCHEMA_MAP));
-        return schema;
     }
 
     /** The stored state plus what only the scheduler knows. */
