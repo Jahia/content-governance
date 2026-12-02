@@ -130,7 +130,7 @@ describe('Content Governance - content rules', () => {
             expect(list.map(domain => domain.id)).to.deep.eq(['quality', 'geo', 'compliance']);
             expect(list[1]).to.include({label: 'SEO et GEO', panel: 'governance', on: true});
             expect(list[1].subdomains.map(subdomain => subdomain.id)).to.deep.eq(
-                ['geo.citations', 'seo', 'geo.score', 'geo.content', 'geo.files', 'geo.schema', 'geo.crawlers']);
+                ['geo.citations', 'seo', 'geo.score', 'geo.content', 'geo.files', 'geo.crawlers']);
             expect(list[1].subdomains.find(subdomain => subdomain.id === 'geo.score')?.counts, 'the rules of the GEO score')
                 .to.include('seo.title');
             expect(list[2].subdomains.map(subdomain => subdomain.id)).to.deep.eq(['readability', 'terms', 'glossary', 'writing']);

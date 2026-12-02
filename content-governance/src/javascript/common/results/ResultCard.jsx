@@ -129,7 +129,8 @@ ResultCard.propTypes = {
 /**
  * The checks that passed in a section, folded in one line that opens to their compact cards.
  *
- * @param {{items: Array<{key: string, title: string, detail: ?string, rule: ?string}>}} props the passed checks
+ * @param {{items: Array<{key: string, title: string, detail: ?string, rule: ?string, more: ?object}>}} props the passed
+ *     checks; `more` shows under the detail of one, such as the JSON-LD blocks of the page
  */
 export const PassedFold = ({items}) => {
     const {t} = useGovernanceTranslation('common');
@@ -140,7 +141,9 @@ export const PassedFold = ({items}) => {
         <details className={styles.passed}>
             <summary>{t('results.passed', {count: items.length})}</summary>
             {items.map(item => (
-                <ResultCard key={item.key} isCompact level="passed" title={item.title} detail={item.detail} rule={item.rule}/>
+                <ResultCard key={item.key} isCompact level="passed" title={item.title} detail={item.detail} rule={item.rule}>
+                    {item.more}
+                </ResultCard>
             ))}
         </details>
     );
@@ -151,6 +154,7 @@ PassedFold.propTypes = {
         key: PropTypes.string.isRequired,
         title: PropTypes.node.isRequired,
         detail: PropTypes.node,
-        rule: PropTypes.string
+        rule: PropTypes.string,
+        more: PropTypes.node
     })).isRequired
 };

@@ -49,9 +49,9 @@ function unavailable(entry, isPage, canWrite) {
 
 /**
  * The subdomains that show the results of the page check under a key of `RESULT_KEYS`, when they are not the
- * subdomain of the same id: `health` for `jahia`, and `geo.schema` too for `seo`, whose tags hold the JSON-LD blocks.
+ * subdomain of the same id: `health` for `jahia`.
  */
-const SUBDOMAINS_OF_TAB = {jahia: ['health'], seo: ['seo', 'geo.schema']};
+const SUBDOMAINS_OF_TAB = {jahia: ['health']};
 
 /**
  * @param {Set<string>} shown the subdomains that the layout of the site shows

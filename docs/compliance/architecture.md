@@ -84,7 +84,7 @@ scan does not run. Its sections then say why (`drawer.unavailable.notPage`,
 `drawer.unavailable.noWrite`). **Edit** closes the drawer and opens Content Editor with an
 `onClosedCallback` that reopens the drawer on the subdomain, which scans again.
 
-**Dashboard.** An `adminRoute` on `jcontent:90` (jContent's **Additional** accordion), with
+**Dashboard.** An `adminRoute` on `jcontent-contentGovernanceGroup:30` (the **Content governance** group of jContent's **Additional** accordion), with
 `requiredPermission: 'jContentAccess'` and `requireModuleInstalledOnSite`. `SectionGate` reads the
 site's settings and shows "Switched off for this site" instead of the dashboard when `compliance` is
 off: the route is registered once for every site, so the entry stays listed. The dashboard remounts
@@ -216,7 +216,7 @@ Whether the section is on for a site:
 query { contentGovernance { siteSettings(siteKey: "mySite") { sections { id enabled } } } }
 ```
 
-A site administrator switches the domain `compliance` off in **jContent > Additional > Rules & domains** (`site-admin` on the
+A site administrator switches the domain `compliance` off in **jContent > Additional > Content governance > Rules & domains** (`site-admin` on the
 site), which writes the `off` list of the layout of the site:
 [`../content-rules/catalog.md`](../content-rules/catalog.md#the-layout-of-a-site). A site with no
 layout has the domain on.

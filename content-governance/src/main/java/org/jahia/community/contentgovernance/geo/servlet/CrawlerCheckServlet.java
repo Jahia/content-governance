@@ -7,7 +7,7 @@ import org.jahia.community.contentgovernance.geo.check.GeoScore;
 import org.jahia.community.contentgovernance.geo.check.PageFetch;
 import org.jahia.community.contentgovernance.geo.check.Languages;
 import org.jahia.community.contentgovernance.geo.check.LinkGraph;
-import org.jahia.community.contentgovernance.geo.check.LlmsFreshness;
+import org.jahia.community.contentgovernance.geo.check.LlmsListing;
 import org.jahia.community.contentgovernance.geo.check.PublishedMap;
 import org.jahia.community.contentgovernance.geo.check.ScanStore;
 import org.jahia.community.contentgovernance.geo.check.SitemapCheck;
@@ -18,6 +18,7 @@ import org.jahia.community.contentgovernance.geo.check.GuestVisibility;
 import org.jahia.community.contentgovernance.geo.check.RobotsRules;
 import org.jahia.community.contentgovernance.geo.check.SiteFilesChecker;
 import org.jahia.community.contentgovernance.geo.config.GeoReadinessConfigService;
+import org.jahia.community.contentgovernance.geo.util.LlmsFile;
 import org.jahia.community.contentgovernance.geo.util.PublicUrls;
 import org.jahia.community.contentgovernance.geo.util.SiteScope;
 import org.jahia.community.contentgovernance.html.HtmlCheck;
@@ -586,9 +587,11 @@ public class CrawlerCheckServlet extends GeoServlet {
         // GEO-20, one line while editing: the languages this page is missing are
         // something the author in front of it can act on today.
         put(out, "languages", path, () -> languagesFor(path, language));
-        // Where this page stands against the site and its section, and whether it
-        // is in llms.txt. Both read from the last scan.
+        // Where this page stands against the site and its section, read from the last scan.
         put(out, "context", path, () -> contextFor(path, language));
+        // Whether the llms.txt and the llms-full.txt that cover the page list it, read as the llms module
+        // publishes them, so the answer follows a file published after the last scan.
+        put(out, "llmsFiles", path, () -> llmsFilesFor(path, language));
     }
 
     /**
@@ -788,9 +791,6 @@ public class CrawlerCheckServlet extends GeoServlet {
      * whether sixteen of eighteen is good here. The site average and the score
      * of this page's own section are both already stored by the last scan, and
      * together they say whether this page is the problem or the site is.
-     *
-     * Also carries whether the page is in llms.txt, which the drawer had no way
-     * of saying even though it already reported the sitemap.
      */
     private JSONObject contextFor(String path, String language) throws Exception {
         JCRSessionWrapper live = JCRSessionFactory.getInstance()
@@ -815,15 +815,43 @@ public class CrawlerCheckServlet extends GeoServlet {
                 }
             }
         }
-
-        JSONObject listing = LlmsFreshness.listingFor(state.optJSONObject("llms"), pathOfNode(live, path));
-        if (listing != null) {
-            out.put("llms", listing);
-        }
         return out;
     }
 
-    /** The public path this node answers on, which is how llms.txt names it. */
+    /**
+     * Whether the page is listed in the llms.txt and in the llms-full.txt that cover it: the files of its sections
+     * and of its site, as the llms module stores them in live ({@code j:llms}, {@code j:llmsFull}). Read with the
+     * caller's session, which reads live.
+     */
+    private JSONObject llmsFilesFor(String path, String language) throws RepositoryException {
+        JCRSessionWrapper live = JCRSessionFactory.getInstance()
+                .getCurrentUserSession("live", Locales.of(language));
+        JCRNodeWrapper page = live.getNode(path);
+        String sitePath = page.getResolveSite().getPath();
+        List<LlmsListing.Files> files = new ArrayList<>();
+        for (JCRNodeWrapper node = page; node != null; node = parentOf(node)) {
+            boolean isSite = node.getPath().equals(sitePath);
+            if (node.isNodeType(LlmsFile.MIXIN)) {
+                files.add(new LlmsListing.Files(node.getPath(), isSite ? null : node.getDisplayableName(),
+                        LlmsFile.of(node), LlmsFile.fullOf(node)));
+            }
+            if (isSite) {
+                break;
+            }
+        }
+        return LlmsListing.of(files, pathOfNode(live, path));
+    }
+
+    /** The parent of a node, or null at the root or when the caller cannot read it. */
+    private static JCRNodeWrapper parentOf(JCRNodeWrapper node) {
+        try {
+            return "/".equals(node.getPath()) ? null : node.getParent();
+        } catch (RepositoryException e) {
+            return null;
+        }
+    }
+
+    /** The public path this node answers on, which is how llms.txt and llms-full.txt name it. */
     private String pathOfNode(JCRSessionWrapper live, String path) {
         try {
             return PublishedMap.pathOf(org.jahia.community.contentgovernance.geo.util.PublicUrls

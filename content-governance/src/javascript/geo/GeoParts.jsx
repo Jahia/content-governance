@@ -8,7 +8,7 @@ import {CitationsTab} from './tabs/CitationsTab';
 import {fetchErrorHint} from './util/fetchError';
 import {openableUrl} from '../common/url';
 import {pageFindingsOf, publishedReport} from './geoState';
-import {ResultCard} from '../common/results/ResultCard';
+import {PassedFold, ResultCard} from '../common/results/ResultCard';
 import {ResultBanner} from '../common/results/ResultBanner';
 import styles from './GeoParts.module.css';
 
@@ -96,6 +96,8 @@ const PAGE_FINDING_TEXT = {
     notListed: (report, t) => [t('sitemap.notListedTitle'), t('sitemap.notListed')],
     noindexListed: (report, t) => [t('sitemap.noindexListedTitle'), t('sitemap.noindexListedPage')],
     stale: (report, t) => [t('sitemap.staleTitle'), t('sitemap.stalePage', {detail: report.sitemap.staleDetail})],
+    notInLlms: (report, t) => [t('files.page.notInLlmsTitle'), t('files.page.notInLlms')],
+    notInLlmsFull: (report, t) => [t('files.page.notInLlmsFullTitle'), t('files.page.notInLlmsFull')],
     vanity: (report, t) => {
         const key = `vanity.page.${report.vanity.why || report.vanity.kind}`;
         return [t(`${key}Title`), t(key, {detail: report.vanity.detail})];
@@ -142,10 +144,44 @@ GeoPageFindings.propTypes = {
 };
 
 /**
+ * Where the page stands in the llms.txt and the llms-full.txt of its site, besides the findings of a page that they
+ * do not list: the files that list it, folded as passed, and a line for a file that the site does not publish. The
+ * llms module writes both files; Content Governance only reads them.
+ */
+export function LlmsListing({report}) {
+    const {t} = useGovernanceTranslation('geo');
+    const files = report.llmsFiles;
+    if (!files) {
+        return null;
+    }
+    const passed = [
+        ['llms', 'files.page.inLlms'],
+        ['llmsFull', 'files.page.inLlmsFull']
+    ].filter(([key]) => files[key]?.listed).map(([key, title]) => ({
+        key,
+        title: t(title),
+        detail: files[key].section ? t('files.page.inSection', {section: files[key].section}) : undefined
+    }));
+    const missing = ['llms', 'llmsFull'].filter(key => files[key] && !files[key].served);
+    return (
+        <>
+            {missing.length > 0 && (
+                <ResultBanner variant="info">{t(missing.length === 2 ? 'files.page.noLlmsFiles' : `files.page.no.${missing[0]}`)}</ResultBanner>
+            )}
+            <PassedFold items={passed}/>
+        </>
+    );
+}
+
+LlmsListing.propTypes = {
+    report: PropTypes.object.isRequired
+};
+
+/**
  * The view of a GEO subdomain: the score, the crawler access, the site files or the citations. A view of the
- * report says to run the check while the page has no report of a published page. The site files show what concerns
- * the page only, such as a page missing from the sitemap: robots.txt and llms.txt are site rules, which the Site
- * quality screen shows. The structured data of `geo.schema` is a view of the page check (audit/tabs/JsonLdTab.jsx).
+ * report says to run the check while the page has no report of a published page. The crawler access and the site
+ * files show what concerns the page only: whether each crawler can read it, and whether the sitemap, llms.txt and
+ * llms-full.txt list it. The files themselves are site rules, which the Site quality screen shows.
  */
 export function GeoSubdomainView({geo, id, path, elsewhere}) {
     const {t} = useGovernanceTranslation('geo');
@@ -172,7 +208,7 @@ export function GeoSubdomainView({geo, id, path, elsewhere}) {
             return (
                 <>
                     <GeoPageFindings report={report} id={id}/>
-                    <ResultBanner variant="info">{t('files.onSiteQuality')}</ResultBanner>
+                    <LlmsListing report={report}/>
                 </>
             );
         default:

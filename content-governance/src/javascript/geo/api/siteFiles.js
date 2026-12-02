@@ -24,10 +24,5 @@ async function call(body) {
 /** The llms.txt the llms module publishes for the site, read from live. Writes nothing. */
 export const readLlms = ({path, language}) => call({action: 'readLlms', path, language});
 
-/** Merges the decisions server-side and returns current + proposed. Writes nothing. */
-export const previewRobots = ({path, language, decisions}) =>
-    call({action: 'previewRobots', path, language, decisions});
-
-/** Writes exactly `content`. Only ever called after the editor has seen the diff. */
-export const applyRobots = ({path, language, content}) =>
-    call({action: 'applyRobots', path, language, content});
+/** The robots.txt the robots module publishes for the site, and its stance on each AI crawler. Writes nothing. */
+export const readRobots = ({path, language}) => call({action: 'readRobots', path, language});

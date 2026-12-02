@@ -11,7 +11,7 @@ every tab shows, which findings are yours to fix and which belong to a developer
 
 - **[`page-quality/guide.md`](page-quality/guide.md)**: the **Page quality** section and its seven
   tabs.
-- **[`geo-readiness/drawer-guide.md`](geo-readiness/drawer-guide.md)**: the **GEO readiness**
+- **[`geo-readiness/drawer-guide.md`](geo-readiness/drawer-guide.md)**: the **GEO analysis**
   section, its five tabs and the banners above them.
 - **[`compliance/page-scan-guide.md`](compliance/page-scan-guide.md)**: the **Compliance** section,
   how to read an issue and fix it.
@@ -19,10 +19,10 @@ every tab shows, which findings are yours to fix and which belong to a developer
 ## If you look after a whole site
 
 - **[`geo-readiness/dashboard-guide.md`](geo-readiness/dashboard-guide.md)**: **Additional > SEO >
-  GEO readiness**, its panels, the two that write to the site, scheduled scans and the written report.
-- **[`site-quality.md`](site-quality.md)**: **Additional > Site quality**, what the site rules found on
+  GEO analysis**, its panels, the two that write to the site, scheduled scans and the written report.
+- **[`site-quality.md`](site-quality.md)**: **Additional > Content governance > Site quality**, what the site rules found on
   the whole site, such as a site that serves no `llms.txt`.
-- **[`compliance/dashboard-guide.md`](compliance/dashboard-guide.md)**: **Additional > Compliance**,
+- **[`compliance/dashboard-guide.md`](compliance/dashboard-guide.md)**: **Additional > Content governance > Compliance**,
   its tables and the CSV and JSON exports.
 - **[`compliance/glossary-guide.md`](compliance/glossary-guide.md)**: for the people who own the
   wording (Legal, compliance): writing glossaries and terms, how matching works.
@@ -34,7 +34,7 @@ every tab shows, which findings are yours to fix and which belong to a developer
 
 ## If you are a site administrator
 
-- **[`settings-guide.md`](settings-guide.md)**: **jContent > Additional > Rules & domains**: ordering
+- **[`settings-guide.md`](settings-guide.md)**: **jContent > Additional > Content governance > Rules & domains**: ordering
   and switching the domains, the subdomains and the rules of a site, the defaults of every site, and
   connecting BotRank.
 - **[`content-rules/catalog.md`](content-rules/catalog.md)**: the rules the checks apply, how an
@@ -47,7 +47,7 @@ every tab shows, which findings are yours to fix and which belong to a developer
 |---|---|---|
 | Page quality | [`page-quality/guide.md`](page-quality/guide.md) | [`page-quality/architecture.md`](page-quality/architecture.md) |
 | The HTML check on the server, which AI agents run | [`page-quality/html-rules.md`](page-quality/html-rules.md) | [`page-quality/html-rules.md`](page-quality/html-rules.md) |
-| GEO readiness | [`geo-readiness/checks.md`](geo-readiness/checks.md) | [`geo-readiness/architecture.md`](geo-readiness/architecture.md) |
+| GEO analysis | [`geo-readiness/checks.md`](geo-readiness/checks.md) | [`geo-readiness/architecture.md`](geo-readiness/architecture.md) |
 | Site quality, the site rules | [`site-quality.md`](site-quality.md) | [`site-quality.md`](site-quality.md#how-it-works) |
 | Compliance | [`compliance/glossary-guide.md`](compliance/glossary-guide.md) (matching rules) | [`compliance/architecture.md`](compliance/architecture.md) |
 | Editorial frame (no section of the drawer yet) | [`editorial-frame/guide.md`](editorial-frame/guide.md) | [`editorial-frame/architecture.md`](editorial-frame/architecture.md) |

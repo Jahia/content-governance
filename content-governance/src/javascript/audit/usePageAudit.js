@@ -9,6 +9,7 @@ import {removeToolingElements} from './tooling';
 import {runStep} from './timeLimit';
 import {fetchPageAudits, fetchPageLastModified, saveAudit, storedResults} from './auditHistory';
 import {findByText, findEditFrameDocument, locateInFrame} from './editFrame';
+import {useDrawerDisplay} from '../common/useDrawerDisplay';
 
 // Let client islands hydrate and layout settle before measuring
 const SETTLE_MS = 2500;
@@ -270,6 +271,10 @@ export function usePageAudit({path, language, active, isOn}) {
     // results, where it keeps its size and paints, so the checks of the browser measure it as before.
     // Null until the check is active, which decides.
     const [previewCollapsed, setPreviewCollapsed] = useState(null);
+    // Where the cfg of the server hides the preview, it never shows, and Highlight marks the page of Page Builder only
+    const {preview: previewShown} = useDrawerDisplay();
+    // Whether Page Builder shows the page beside the drawer, read when the check becomes active
+    const [besidePageBuilder, setBesidePageBuilder] = useState(false);
     const frameRef = useRef(null);
     const highlightedRef = useRef(null);
     // The run whose analysis has started: the frame's load event and the load time limit both start
@@ -280,7 +285,9 @@ export function usePageAudit({path, language, active, isOn}) {
 
     useEffect(() => {
         if (active) {
-            setPreviewCollapsed(collapsed => (collapsed === null ? Boolean(findEditFrameDocument(path, language)) : collapsed));
+            const beside = Boolean(findEditFrameDocument(path, language));
+            setBesidePageBuilder(beside);
+            setPreviewCollapsed(collapsed => (collapsed === null ? beside : collapsed));
         }
     }, [active, path, language]);
 
@@ -433,14 +440,14 @@ export function usePageAudit({path, language, active, isOn}) {
         if (!target) {
             return;
         }
-        if (target.ownerDocument === (frameRef.current && frameRef.current.contentDocument)) {
+        if (previewShown && target.ownerDocument === frameRef.current?.contentDocument) {
             setPreviewCollapsed(false);
         }
         target.scrollIntoView({behavior: 'smooth', block: 'center'});
         target.style.outline = '3px solid #e0182d';
         target.style.outlineOffset = '2px';
         highlightedRef.current = target;
-    }, []);
+    }, [previewShown]);
 
     // Marks the element of a selector and answers whether the page has it: false gives "Item not found"
     const highlight = useCallback(selector => {
@@ -458,18 +465,19 @@ export function usePageAudit({path, language, active, isOn}) {
             return false;
         }
         const editDoc = findEditFrameDocument(path, language);
-        mark((editDoc && locateInFrame(el, editDoc)) || el);
-        return true;
-    }, [mark, path, language]);
+        const target = (editDoc && locateInFrame(el, editDoc)) || (previewShown ? el : null);
+        mark(target);
+        return Boolean(target);
+    }, [mark, path, language, previewShown]);
 
     // Marks the first element that holds some words, and answers whether the page has them
     const highlightText = useCallback(sample => {
         const editDoc = findEditFrameDocument(path, language);
         const target = (editDoc && findByText(editDoc, sample))
-            || findByText(frameRef.current?.contentDocument, sample);
+            || (previewShown ? findByText(frameRef.current?.contentDocument, sample) : null);
         mark(target || null);
         return Boolean(target);
-    }, [mark, path, language]);
+    }, [mark, path, language, previewShown]);
 
     // A mark left in the page under edit goes with the drawer
     useEffect(() => () => mark(null), [mark]);
@@ -505,7 +513,9 @@ export function usePageAudit({path, language, active, isOn}) {
         previewUrl,
         frameVisible,
         frameRef,
-        previewCollapsed: previewCollapsed !== false,
+        previewCollapsed: !previewShown || previewCollapsed !== false,
+        // Highlight has a page to mark: the preview where it shows, else the page that Page Builder shows
+        canHighlight: previewShown || besidePageBuilder,
         setPreviewCollapsed,
         handleFrameLoad,
         highlight,

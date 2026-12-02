@@ -3,7 +3,6 @@ package org.jahia.community.contentgovernance.geo.servlet;
 import org.jahia.community.contentgovernance.util.Locales;
 import org.jahia.community.contentgovernance.geo.check.AiCrawlers;
 import org.jahia.community.contentgovernance.geo.check.GuestVisibility;
-import org.jahia.community.contentgovernance.geo.check.RobotsEditor;
 import org.jahia.community.contentgovernance.geo.check.RobotsRules;
 import org.jahia.community.contentgovernance.geo.check.SiteFilesChecker;
 import org.jahia.community.contentgovernance.geo.config.GeoReadinessConfigService;
@@ -12,7 +11,6 @@ import org.jahia.community.contentgovernance.geo.util.PublicUrls;
 import org.jahia.community.contentgovernance.geo.util.SitePages;
 import org.jahia.community.contentgovernance.geo.util.SiteScope;
 import org.jahia.services.content.JCRNodeWrapper;
-import org.jahia.services.content.JCRPublicationService;
 import org.jahia.services.content.JCRSessionFactory;
 import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.decorator.JCRSiteNode;
@@ -32,33 +30,22 @@ import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
-import java.nio.charset.StandardCharsets;
-import java.util.Collections;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Generating the two site files, and writing them back when an editor says so.
- *
- * This is the one part of the module that writes. The crawler check is safe to
- * run against anything; this is not, so the split is deliberate and visible:
- *
- *   preview -> returns the generated text AND the text currently stored,
- *              so the caller can diff them. Changes nothing.
- *   apply   -> writes exactly the text it was given, then publishes.
- *
- * "apply" never invents content. It stores what the editor saw and approved,
- * which means an editor can hand-edit the generated file before saving it and
- * we will not quietly regenerate over the top.
+ * Reads the two site files for the GEO dashboard: robots.txt and llms.txt. Writes nothing: the robots module writes
+ * robots.txt and the llms module writes llms.txt, each in its own screen (Additional, SEO), and the dashboard links to
+ * them.
  *
  * POST /modules/content-governance/geo/site-files
  *   {"action":"readLlms","path":"/sites/x/home","language":"en"}
+ *   {"action":"readRobots","path":"/sites/x/home","language":"en"}
  */
 @Component(
         service = {HttpServlet.class, Servlet.class},
         property = {
                 "alias=/content-governance/geo/site-files",
-                "service.description=GEO readiness robots.txt editing and llms.txt reading",
+                "service.description=GEO readiness robots.txt and llms.txt reading",
                 "service.vendor=Jahia Solutions Group SA"
         },
         immediate = true)
@@ -72,6 +59,8 @@ public class SiteFilesServlet extends GeoServlet {
     /** The community robots module ships this as the autocreated default. */
     private static final String ROBOTS_DEFAULT = "User-agent: *";
     private static final String EDIT_WORKSPACE = "default";
+    private static final String ALLOW = "allow";
+    private static final String BLOCK = "block";
     private static final int MAX_CONTENT = 400_000;
 
     /**
@@ -122,8 +111,7 @@ public class SiteFilesServlet extends GeoServlet {
         }
 
         try {
-            // Both files belong to the site, both preview against live, and an
-            // apply publishes. So the gate is the site and the dashboard's own
+            // Both files belong to the site, so the gate is the site and the dashboard's own
             // permission, settled before any action runs.
             try {
                 SiteScope.require(path, language, SiteScope.DASHBOARD);
@@ -136,13 +124,8 @@ public class SiteFilesServlet extends GeoServlet {
                 case "readLlms":
                     writeJson(resp, HttpServletResponse.SC_OK, readLlms(path, language));
                     return;
-                case "previewRobots":
-                    writeJson(resp, HttpServletResponse.SC_OK,
-                            previewRobots(path, language, body.optJSONObject("decisions")));
-                    return;
-                case "applyRobots":
-                    writeJson(resp, HttpServletResponse.SC_OK, applySiteFile(path, language,
-                            body.optString("content", ""), ROBOTS_MIXIN, ROBOTS_PROP));
+                case "readRobots":
+                    writeJson(resp, HttpServletResponse.SC_OK, readRobots(path, language));
                     return;
                 default:
                     deny(resp, HttpServletResponse.SC_BAD_REQUEST, "unknown action");
@@ -182,27 +165,16 @@ public class SiteFilesServlet extends GeoServlet {
     }
 
     /**
-     * The stance the stored file takes on each AI crawler today, and what the
-     * file would look like with the caller's decisions merged in.
-     *
-     * Nothing is written. The proposed text is returned so the caller can show
-     * the editor exactly which lines change before anything is overwritten.
+     * The robots.txt the robots module stores for the site, and the stance it takes on each AI crawler. Read only:
+     * the file is written in the robots module's own screen (Additional, SEO, Robots.txt).
      */
-    private JSONObject previewRobots(String path, String language, JSONObject decisions) throws Exception {
+    private JSONObject readRobots(String path, String language) throws RepositoryException {
         JCRSessionWrapper edit = JCRSessionFactory.getInstance()
                 .getCurrentUserSession(EDIT_WORKSPACE, Locales.of(language));
         JCRNodeWrapper site = edit.getNode(path).getResolveSite();
         JCRNodeWrapper editSite = edit.getNode(site.getPath());
 
         String current = editSite.hasProperty(ROBOTS_PROP) ? editSite.getProperty(ROBOTS_PROP).getString() : "";
-
-        Map<String, String> wanted = new LinkedHashMap<>();
-        if (decisions != null) {
-            for (String token : decisions.keySet()) {
-                wanted.put(token, decisions.optString(token, ""));
-            }
-        }
-        String proposed = RobotsEditor.apply(current, wanted);
 
         // Where each crawler stands in the file as it is stored right now.
         RobotsRules rules = RobotsRules.parse(current);
@@ -213,7 +185,7 @@ public class SiteFilesServlet extends GeoServlet {
             a.put("name", e.getKey());
             a.put("token", e.getValue());
             a.put("named", v.namedExplicitly);
-            a.put("current", v.allowed ? RobotsEditor.ALLOW : RobotsEditor.BLOCK);
+            a.put("current", v.allowed ? ALLOW : BLOCK);
             // What blocking this one would actually cost the site.
             a.put("purpose", AiCrawlers.purposes().getOrDefault(e.getKey(), AiCrawlers.OTHER));
             agents.put(a);
@@ -227,50 +199,9 @@ public class SiteFilesServlet extends GeoServlet {
         out.put("siteKey", site.getName());
         out.put("homePath", home == null ? JSONObject.NULL : home.getPath());
         out.put("current", current);
-        out.put("proposed", proposed);
-        out.put("changed", !proposed.equals(current));
         out.put("mixinPresent", editSite.isNodeType(ROBOTS_MIXIN));
         out.put("currentIsPlaceholder", ROBOTS_DEFAULT.equals(current.trim()));
-        out.put("canWrite", editSite.hasPermission("jcr:modifyProperties"));
         out.put("agents", agents);
-        return out;
-    }
-
-    /**
-     * Writes exactly what it was handed, then publishes so the community
-     * servlet can serve it. Shared by both files: they have the same shape, one
-     * textarea property on the site node behind one mixin.
-     */
-    private JSONObject applySiteFile(String path, String language, String content, String mixin, String prop)
-            throws Exception {
-        if (content == null || content.trim().isEmpty()) {
-            // Answered 200 with an error object until now, which is the one
-            // refusal in this module that did not carry a matching status. The
-            // frontend's shared call() helper only checks res.ok, so an empty
-            // write was reported to the user as a success.
-            throw new IllegalArgumentException("empty content");
-        }
-        JCRSessionWrapper edit = JCRSessionFactory.getInstance()
-                .getCurrentUserSession(EDIT_WORKSPACE, Locales.of(language));
-        JCRNodeWrapper site = edit.getNode(path).getResolveSite();
-        JCRNodeWrapper editSite = edit.getNode(site.getPath());
-
-        if (!editSite.isNodeType(mixin)) {
-            // Without the mixin the community servlet has nothing to read and the
-            // file stays a 404, however good the text is.
-            editSite.addMixin(mixin);
-        }
-        editSite.setProperty(prop, content);
-        edit.save();
-
-        JCRPublicationService.getInstance().publishByMainId(
-                editSite.getIdentifier(), EDIT_WORKSPACE, "live",
-                Collections.singleton(language), false, null);
-
-        JSONObject out = new JSONObject();
-        out.put("written", true);
-        out.put("sitePath", site.getPath());
-        out.put("bytes", content.getBytes(StandardCharsets.UTF_8).length);
         return out;
     }
 }

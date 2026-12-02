@@ -32,7 +32,7 @@ administrator shows it in `org.jahia.community.contentgovernance.drawer.cfg`: it
 | Section | What it answers | Where it runs |
 |---|---|---|
 | **Page quality** | Is the page I am editing accessible, findable, fast, readable, light, well linked and complete in Jahia? | On the server for SEO, readability, links and Jahia health, as `frame.check` checks it; in the editor's browser for accessibility, load and eco-design; both on the editing version of the page |
-| **GEO readiness** | Can AI assistants and their crawlers read and cite the published page? | On the server, on demand (one fetch per AI crawler) |
+| **GEO analysis** | Can AI assistants and their crawlers read and cite the published page? | On the server, on demand (one fetch per AI crawler) |
 | **Compliance** | Does the page, or content it shows, use a term that a term rule of the site forbids or replaces in this language? | On the server, when the section opens |
 
 ### Page quality
@@ -40,7 +40,7 @@ administrator shows it in `org.jahia.community.contentgovernance.drawer.cfg`: it
 | Tab | What it checks |
 |---|---|
 | **Accessibility** | Automated WCAG A, AA and AAA rules with axe-core, issues by severity with highlighting, what axe cannot decide, and a manual checklist |
-| **SEO** | Title, meta description, indexing, canonical address, social sharing card, structured data, image alt coverage and link texts |
+| **SEO** | Title, meta description, indexing, canonical address, social sharing card, structured data (each JSON-LD block of the page, folded under its line), image alt coverage and link texts |
 | **Web Vitals** | Load timings, layout shift, an estimated LCP, page weight, requests, DOM size and the heaviest resources, measured in the browser |
 | **Readability** | A score with the formula of the page language (English, French, German, Spanish, Italian, Dutch, Portuguese; LIX for Swedish, Danish, Norwegian), long sentences and heading structure |
 | **Ecodesign** | Page-level checks from the French RGESN 2024 referential, plus a checklist for what a page tool cannot judge (not a conformity score) |
@@ -50,14 +50,13 @@ administrator shows it in `org.jahia.community.contentgovernance.drawer.cfg`: it
 The module calls no model. The AI review of a page, its SEO texts, alt texts and plain-language
 rewrites come from the module ai-assistant, which adds its own tab to the drawer when it is installed.
 
-### GEO readiness
+### GEO analysis
 
 | Tab | What it checks |
 |---|---|
 | **Score** | Fifteen checks in two groups, each showing the fact it read; a count of checks, not a rating |
 | **Crawler access** | Whether each AI crawler gets the page, and what blocks it (robots.txt, status, redirects, a server that answers crawlers differently) |
-| **Site files** | Whether the sitemap lists the page; **Additional > Site quality** shows `robots.txt` and `llms.txt` |
-| **Structured data** | The JSON-LD that says what the page is about, and what is missing |
+| **Site files** | Whether the sitemap, `llms.txt` and `llms-full.txt` list the page; **Additional > Content governance > Site quality** shows whether the site publishes the files |
 | **AI citations** | How often AI answers cite the page and for which questions, from BotRank |
 
 ### Compliance
@@ -73,9 +72,9 @@ states how to write them.
 
 They stay in jContent's **Additional** accordion:
 
-- **SEO > GEO readiness**: site score, reach, invisible content, sitemap against reality, internal
-  links, addresses, freshness, languages, structured data, the `robots.txt` editor, the published
-  `llms.txt` (read only, written in the `llms` module's own **Llms.txt** screen), AI citations, and
+- **SEO > GEO analysis**: site score, reach, invisible content, sitemap against reality, internal
+  links, addresses, freshness, languages, structured data, the published `robots.txt` and `llms.txt`
+  (read only, written in the `robots` and `llms` modules' own **Robots.txt** and **Llms.txt** screens), AI citations, and
   a written report that another module, such as ai-assistant, writes with a model. Scans can be
   scheduled; **Export CSV** and **Export JSON** download what the last scan found.
 - **Page quality**: the latest audit of every audited page, as editors ran it from the drawer, most
@@ -84,7 +83,7 @@ They stay in jContent's **Additional** accordion:
   of the site sees a page's newest audit and its last 10 in the drawer.
 - **Site quality**: what the site rules found, such as a site that serves no `llms.txt`. A site rule
   checks the whole site, runs once per site, and the drawer of a page never shows it. The site scan of
-  GEO readiness runs the site rules, and a site administrator runs them from the screen
+  GEO analysis runs the site rules, and a site administrator runs them from the screen
   ([`docs/site-quality.md`](docs/site-quality.md)).
 - **Compliance**: the whole-site scan, with **Export CSV** and **Export JSON**.
 
@@ -99,7 +98,7 @@ review, opening the drawer. It never blocks publishing; jContent's own publish a
 
 ## What site administrators get
 
-- **jContent > Additional > Rules & domains** (`site-admin`): order the domains, the subdomains and
+- **jContent > Additional > Content governance > Rules & domains** (`site-admin`): order the domains, the subdomains and
   the rules of the drawer, move a rule to another subdomain, and switch the panels, the domains, the
   subdomains and the rules on or off. Everything follows the defaults until a save. A domain off hides
   it from the drawer and switches its dashboard off (the entry stays and says so). The server refuses
@@ -137,8 +136,9 @@ also come in the four languages.
 
 - Jahia 8.2.2.0 or later (tested on 8.2.3.2) with jContent 3.7 or later (`jcontent=[3.7,4)`; UI tested on 3.7.1,
   API also on 3.8.0) and graphql-dxm-provider. React 18 and Moonstone 2.20 come from jContent.
-- Optional: the `robots` module, for the GEO `robots.txt` editor, and the `llms` module, which writes
-  and serves `llms.txt` (Content Governance shows it read only and checks its links). Without them
+- Optional: the `robots` module, which writes and serves `robots.txt`, and the `llms` module, which writes
+  and serves `llms.txt` and `llms-full.txt` (Content Governance shows them read only, checks the links of
+  `llms.txt` and whether each page is listed). Without them
   the rest of the module works and those tabs say why they cannot.
 - Optional: the `mcp-server` module, 0.5.0 or a later 0.x version, which serves the tool `frame.check`
   of the editorial frame and the two tools of the HTML check to AI agents. Without it, or with an older
@@ -228,15 +228,19 @@ keeps it. Copy its `AI_PROMPT_APPENDIX` value into `review.instructions` of
 | `CRAWLER_AGENTS` | empty (built-in list) | `name\|user-agent` pairs, comma separated |
 | `PUBLIC_BASE_URL` | empty | Force the public base URL when the site's server name does not resolve from the server |
 
-### `org.jahia.community.contentgovernance.drawer.cfg`: what the drawer shows
+### `org.jahia.community.contentgovernance.drawer.cfg`: what the drawer and the GEO analysis dashboard show
 
 The same for every site of the server. Editors see a change the next time they open the drawer.
 
 | Key | Default | What |
 |---|---|---|
 | `SHOW_FIX_FIRST` | `false` | Shows **Fix first** under the tab bar of the drawer |
-| `SHOW_PREVIEW_BUTTON` | `false` | Shows the **Show preview** button of Page quality. Hidden, the preview keeps its own behaviour: hidden beside Page Builder, shown elsewhere, opened to show an item located in it |
+| `SHOW_PREVIEW` | `false` | Shows the preview of the page above the results of Page quality. Hidden, the page still loads behind the results, where the checks of the browser measure it; **Highlight** then marks an item only in the page that Page Builder shows, and is not offered elsewhere |
+| `SHOW_PREVIEW_BUTTON` | `false` | Shows the **Show preview** button of Page quality, where `SHOW_PREVIEW` shows the preview. Hidden, the preview keeps its own behaviour: hidden beside Page Builder, shown elsewhere, opened to show an item located in it |
 | `SHOW_PAGE_SUMMARY` | `false` | Shows the **Page summary** at the top of Jahia health: the publication status of the page, the content items analyzed and the site languages checked |
+| `SHOW_GEO_REACH` | `false` | Shows the group **Can a crawler reach it** of the GEO analysis dashboard (invisible content, internal links, addresses) |
+| `SHOW_GEO_USABLE` | `false` | Shows the group **Is what arrives usable** of the GEO analysis dashboard (structured data, languages, freshness) |
+| `SHOW_GEO_FILES` | `false` | Shows the group **Site-level files** of the GEO analysis dashboard (sitemap, robots.txt, llms.txt) |
 
 For example, `SHOW_FIX_FIRST=true` gives every editor the list of the critical findings of the page.
 
@@ -271,18 +275,17 @@ call to BotRank: a daily sync, on the processing server, stores the citations of
 | Header button and drawer | read the page | the site enables the module, and the layout keeps a domain on or the site keeps a tab on |
 | A domain and its subdomains | read the page | the layout of the site keeps them on |
 | The compliance scan | `jcr:write` on a page | a domain shows its subdomains; on content that is not a page, or without write access, its sections say why |
-| GEO readiness dashboard and its endpoints | `publish` on the site | always listed; says it is switched off when the GEO section is off |
+| GEO analysis dashboard and its endpoints | `publish` on the site | always listed; says it is switched off when the GEO section is off |
 | Publish menu line | read the page; `jcr:write` for the forbidden terms | the page is in view, Page quality or Compliance is on, and something was found |
 | Page quality dashboard and the shared audits | `jContentAccess` on the site, read on the page | always listed; says it is switched off when the Page quality section is off |
 | Compliance dashboard | `jContentAccess` on the site | always listed; says it is switched off when the Compliance section is off |
 | Site quality and the last run of the site rules | `jContentAccess` on the site; `site-admin` to run the site rules | always listed |
-| jContent > Additional > Rules & domains, Site Settings > Content governance | `site-admin` on the site | always; the server checks every save |
+| jContent > Additional > Content governance > Rules & domains, Site Settings > Content governance | `site-admin` on the site | always; the server checks every save |
 | Server settings > Content governance rules | `admin` on the root node | always; the server checks every save |
 
 Switches in the browser only hide. Every servlet and GraphQL field checks the permission, the module
 on the site and the site's switches on the server. The page checks and the compliance scans read with
-the caller's own rights and change no content; the only content write is the `robots.txt` editor
-(diff, then a confirming click). The module keeps its own state (site settings, GEO
+the caller's own rights and change no content. The module keeps its own state (site settings, GEO
 scans, schedules and reports, BotRank binding) in nodes under each site that only the module reads and
 writes, after its own permission checks; GEO site scans and the BotRank sync run on the server and
 store their results there.
@@ -290,7 +293,7 @@ store their results there.
 ## What leaves the server
 
 - **Nothing by default.** Page quality runs in the editor's browser against the editing workspace.
-- **GEO readiness** fetches the site's own public pages and files, as each AI crawler would.
+- **GEO analysis** fetches the site's own public pages and files, as each AI crawler would.
 - **AI features**: the module sends nothing to a model. For the GEO report, it gives a digest of
   site measurements to the writer that another module registers. That writer may send the digest to
   the provider of its model. The module validates the answer before it reaches the browser.
@@ -307,7 +310,7 @@ query {
     siteSettings(siteKey: "mysite") {
       moduleEnabled canEdit disabled
     }
-    drawerDisplay { fixFirst previewButton pageSummary }
+    drawerDisplay { fixFirst preview previewButton pageSummary }
   }
 }
 

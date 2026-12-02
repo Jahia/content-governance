@@ -14,7 +14,7 @@ These callers use the service, and get the same findings under the same rule ids
 - the tool `frame.check`, with a `path` instead of a `text`;
 - the tool `audit.accessibility`;
 - the GraphQL field `checkText` with the scope `PAGE`, on an HTML text that the caller gives;
-- the SEO checks of GEO readiness, on a page and in a site scan, with the HTML that a crawler gets.
+- the SEO checks of GEO analysis, on a page and in a site scan, with the HTML that a crawler gets.
 
 Example: a rich text links to `http://example.com/report`. The drawer, `frame.check` and
 `checkPage` each report it under `links.mixedContent`, whether Jahia serves the page over HTTP or
@@ -89,7 +89,7 @@ The status of an external link gives its state.
 
 The server never calls a private, loopback, link-local, multicast or unique local address. A link to
 such an address gets the state `blocked`, so a page author cannot make the server call an internal
-address. The checks of GEO readiness obey the same rule.
+address. The checks of GEO analysis obey the same rule.
 
 The server checks 100 external links or fewer for one render, and counts the others. It waits 5
 seconds or less to connect to a link, and 5 seconds or less for the status.
@@ -114,6 +114,6 @@ A tool answers only when three conditions are true:
 - The user has the permission `jContentAccess` on the site.
 - The site enables the module.
 - The subdomain of **Page quality** of the tool is on for the site. Example: `audit.links` needs the
-  subdomain `links`, which a site administrator switches on or off in **jContent > Additional > Rules & domains**.
+  subdomain `links`, which a site administrator switches on or off in **jContent > Additional > Content governance > Rules & domains**.
 
 A site that does not exist and a site that the user cannot open get the same answer.

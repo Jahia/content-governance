@@ -6,6 +6,7 @@ import {CronBuilder} from './CronBuilder';
 import {scanStatus, runScan, saveSchedule} from '../api/siteScore';
 import {jcontentUrl} from '../util/jcontentUrl';
 import {BarList, FailureMatrix} from '../charts/Charts';
+import {Paged} from '../util/Paged';
 import {Actions, Card, Hero, HeroTitle, Note, Panel, PanelHeader, Ring, scoreTone} from '../dashboard/Layout';
 import styles from './Tabs.module.css';
 
@@ -209,60 +210,69 @@ export const SiteScorePanel = ({path, language}) => {
 
             {agg && (agg.sections || []).length > 0 && (
                 <Card title={t('score17.bySection')}>
-                    <BarList
-                        max={100}
-                        format={v => `${v}%`}
-                        tipFor={r => t('score17.pages', {count: r.pages})}
-                        rows={agg.sections.map(s => ({
-                            key: s.section,
-                            label: s.section,
-                            sublabel: t('score17.pages', {count: s.pages}),
-                            value: s.percent,
-                            pages: s.pages,
-                            status: s.percent >= 80 ? undefined : 'warn'
-                        }))}
-                    />
+                    {/* A site with many sections pages them, so the card stays readable */}
+                    <Paged rows={agg.sections}>
+                        {sections => (
+                            <BarList
+                                max={100}
+                                format={v => `${v}%`}
+                                tipFor={r => t('score17.pages', {count: r.pages})}
+                                rows={sections.map(s => ({
+                                    key: s.section,
+                                    label: s.section,
+                                    sublabel: t('score17.pages', {count: s.pages}),
+                                    value: s.percent,
+                                    pages: s.pages,
+                                    status: s.percent >= 80 ? undefined : 'warn'
+                                }))}
+                            />
+                        )}
+                    </Paged>
                 </Card>
             )}
 
             {agg && (agg.templates || []).length > 0 && (
                 <Card title={t('score17.byTemplate')} intro={t('score17.byTemplateHelp')}>
-                    <ul className={styles.checkList}>
-                        {agg.templates.filter(tpl => tpl.template).map(tpl => (
-                            <li key={tpl.template} className={styles.checkItem}>
-                                <span className={styles.checkText}>
-                                    <Typography variant="body" className={styles.checkLabel}>
-                                        {tpl.template}
-                                    </Typography>
-                                    <Typography variant="caption" className={styles.checkFix}>
-                                        {t('score17.pages', {count: tpl.pages})}
-                                    </Typography>
-                                    {(tpl.fromTemplate || []).length > 0 && (
-                                        <span className={styles.agentChips}>
-                                            {tpl.fromTemplate.map(f => (
-                                                <Chip
-                                                    key={f.check}
-                                                    color="warning"
-                                                    label={t(`score.check.${f.check}.label`)}
-                                                />
-                                            ))}
+                    <Paged rows={agg.templates.filter(tpl => tpl.template)}>
+                        {templates => (
+                            <ul className={styles.checkList}>
+                                {templates.map(tpl => (
+                                    <li key={tpl.template} className={styles.checkItem}>
+                                        <span className={styles.checkText}>
+                                            <Typography variant="body" className={styles.checkLabel}>
+                                                {tpl.template}
+                                            </Typography>
+                                            <Typography variant="caption" className={styles.checkFix}>
+                                                {t('score17.pages', {count: tpl.pages})}
+                                            </Typography>
+                                            {(tpl.fromTemplate || []).length > 0 && (
+                                                <span className={styles.agentChips}>
+                                                    {tpl.fromTemplate.map(f => (
+                                                        <Chip
+                                                            key={f.check}
+                                                            color="warning"
+                                                            label={t(`score.check.${f.check}.label`)}
+                                                        />
+                                                    ))}
+                                                </span>
+                                            )}
+                                            {(tpl.fromTemplate || []).length === 0 && (
+                                                <Typography variant="caption" className={styles.checkFix}>
+                                                    {t('score17.templateClean')}
+                                                </Typography>
+                                            )}
                                         </span>
-                                    )}
-                                    {(tpl.fromTemplate || []).length === 0 && (
-                                        <Typography variant="caption" className={styles.checkFix}>
-                                            {t('score17.templateClean')}
-                                        </Typography>
-                                    )}
-                                </span>
-                                <span className={styles.checkMeta}>
-                                    <Chip
-                                        label={t('score17.oneFix', {count: (tpl.fromTemplate || []).length})}
-                                        color={(tpl.fromTemplate || []).length > 0 ? 'warning' : 'success'}
-                                    />
-                                </span>
-                            </li>
-                        ))}
-                    </ul>
+                                        <span className={styles.checkMeta}>
+                                            <Chip
+                                                label={t('score17.oneFix', {count: (tpl.fromTemplate || []).length})}
+                                                color={(tpl.fromTemplate || []).length > 0 ? 'warning' : 'success'}
+                                            />
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        )}
+                    </Paged>
                 </Card>
             )}
 

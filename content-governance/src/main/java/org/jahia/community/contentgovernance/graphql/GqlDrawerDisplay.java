@@ -25,6 +25,34 @@ public class GqlDrawerDisplay {
         return shown.fixFirst();
     }
 
+    /** @return whether the drawer shows the preview of the page */
+    @GraphQLField
+    @GraphQLDescription("Whether the drawer shows the preview of the page above the results of Page quality (SHOW_PREVIEW)")
+    public boolean isPreview() {
+        return shown.preview();
+    }
+
+    /** @return whether the GEO analysis dashboard shows its group "Can a crawler reach it" */
+    @GraphQLField
+    @GraphQLDescription("Whether the GEO analysis dashboard shows its group Can a crawler reach it (SHOW_GEO_REACH)")
+    public boolean isGeoReach() {
+        return shown.geo().reach();
+    }
+
+    /** @return whether the GEO analysis dashboard shows its group "Is what arrives usable" */
+    @GraphQLField
+    @GraphQLDescription("Whether the GEO analysis dashboard shows its group Is what arrives usable (SHOW_GEO_USABLE)")
+    public boolean isGeoUsable() {
+        return shown.geo().usable();
+    }
+
+    /** @return whether the GEO analysis dashboard shows its group "Site-level files" */
+    @GraphQLField
+    @GraphQLDescription("Whether the GEO analysis dashboard shows its group Site-level files (SHOW_GEO_FILES)")
+    public boolean isGeoFiles() {
+        return shown.geo().files();
+    }
+
     /** @return whether Page quality shows its preview button */
     @GraphQLField
     @GraphQLDescription("Whether Page quality shows its Show preview button (SHOW_PREVIEW_BUTTON)")

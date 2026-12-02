@@ -8,8 +8,8 @@ label:
   de: "Website-Dateien"
   es: "Archivos del sitio"
 help:
-  fr: "Les fichiers qui guident les robots : robots.txt et llms.txt."
-  de: "Die Dateien, die Crawler leiten: robots.txt und llms.txt."
-  es: "Los archivos que guían a los rastreadores: robots.txt y llms.txt."
+  fr: "Si les fichiers qui guident les robots listent la page : le sitemap, llms.txt et llms-full.txt."
+  de: "Ob die Dateien, die Crawler leiten, die Seite aufführen: die Sitemap, llms.txt und llms-full.txt."
+  es: "Si los archivos que guían a los rastreadores incluyen la página: el sitemap, llms.txt y llms-full.txt."
 ---
-The files that guide crawlers: robots.txt and llms.txt.
+Whether the files that guide crawlers list the page: the sitemap, llms.txt and llms-full.txt.

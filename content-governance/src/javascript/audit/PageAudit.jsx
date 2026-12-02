@@ -8,7 +8,6 @@ import {VitalsTab} from './tabs/VitalsTab';
 import {ReadabilityTab} from './tabs/ReadabilityTab';
 import {EcodesignTab} from './tabs/EcodesignTab';
 import {SeoTab} from './tabs/SeoTab';
-import {JsonLdTab} from './tabs/JsonLdTab';
 import {LinksTab} from './tabs/LinksTab';
 import {JahiaTab} from './tabs/JahiaTab';
 import {IncompleteStep} from './tabs/IncompleteStep';
@@ -78,8 +77,8 @@ export function PageAuditToolbar({audit}) {
     const {t} = useGovernanceTranslation('audit');
     const {t: tCommon} = useGovernanceTranslation('common');
     const {formatDateTime} = useDateFormat();
-    // The "Show preview" button shows where the cfg of the server shows it
-    const {previewButton} = useDrawerDisplay();
+    // The "Show preview" button shows where the cfg of the server shows it, and the preview with it
+    const {preview, previewButton} = useDrawerDisplay();
     return (
         <>
             <Button variant="outlined"
@@ -92,7 +91,7 @@ export function PageAuditToolbar({audit}) {
                     label={t('drawer.export')}
                     isDisabled={!audit.results}
                     onClick={audit.exportJson}/>
-            {previewButton && (
+            {preview && previewButton && (
                 <Button variant="ghost"
                         icon={<Visibility/>}
                         label={audit.previewCollapsed ? t('drawer.showPreview') : t('drawer.hidePreview')}
@@ -211,8 +210,6 @@ function DedicatedView({id, results, recommendations, onHighlight}) {
             return <AccessibilityTab result={placed}/>;
         case 'seo':
             return <SeoTab result={placed}/>;
-        case 'geo.schema':
-            return <JsonLdTab jsonLd={result.jsonLd} recommendations={recommendations}/>;
         case 'links':
             return <LinksTab result={placed}/>;
         case 'health':
@@ -233,7 +230,7 @@ DedicatedView.propTypes = {
     results: PropTypes.object.isRequired,
     recommendations: PropTypes.array.isRequired,
     // Shows an element of the page from its selector, for the outline of the headings
-    onHighlight: PropTypes.func.isRequired
+    onHighlight: PropTypes.func
 };
 
 /**
@@ -257,7 +254,7 @@ export function PageSubdomainView({audit, id, subdomainOf}) {
                 <DedicatedView id={id}
                                results={results}
                                recommendations={recommendations}
-                               onHighlight={audit.highlight}/> :
+                               onHighlight={audit.canHighlight ? audit.highlight : undefined}/> :
                 <Recommendations items={recommendations} ns="recs" tab="other"/>}
             {notChecked.length > 0 && <NotChecked rules={notChecked}/>}
         </>

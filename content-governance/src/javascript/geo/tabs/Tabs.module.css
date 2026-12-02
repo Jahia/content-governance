@@ -94,58 +94,6 @@
     resize: vertical;
 }
 
-/* Diff */
-.diffSummary {
-    font-size: 0.82rem;
-    margin: 0.5rem 0 0.35rem;
-    opacity: 0.85;
-}
-
-.diff {
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 0.75rem;
-    line-height: 1.5;
-    white-space: pre-wrap;
-    word-break: break-word;
-    border: 1px solid rgba(128, 128, 128, 0.35);
-    border-radius: 3px;
-    padding: 0.5rem;
-    max-height: 22rem;
-    overflow: auto;
-    margin: 0 0 0.75rem;
-}
-
-.diffadd {
-    display: block;
-    background: rgba(46, 160, 67, 0.16);
-    border-left: 3px solid rgba(46, 160, 67, 0.85);
-    padding-left: 0.35rem;
-}
-
-.diffdel {
-    display: block;
-    background: rgba(214, 64, 64, 0.14);
-    border-left: 3px solid rgba(214, 64, 64, 0.85);
-    padding-left: 0.35rem;
-    text-decoration: line-through;
-    text-decoration-color: rgba(214, 64, 64, 0.5);
-}
-
-.diffctx {
-    display: block;
-    opacity: 0.6;
-    padding-left: 0.35rem;
-    border-left: 3px solid transparent;
-}
-
-.diffGap {
-    display: block;
-    opacity: 0.45;
-    font-style: italic;
-    padding-left: 0.35rem;
-    border-left: 3px solid transparent;
-}
-
 /* Robots panel */
 
 /* Settings panels (dashboard) */
@@ -314,12 +262,6 @@
     margin-top: 0.3rem;
 }
 
-.switchMoved {
-    display: inline-flex;
-    outline: 2px solid rgba(230, 160, 30, 0.9);
-    outline-offset: 3px;
-    border-radius: 12px;
-}
 
 
 /*

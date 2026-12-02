@@ -225,39 +225,4 @@ class LlmsFreshnessTest {
             assertThat(listedPaths.getString(99)).isEqualTo("/page-99.html");
         }
     }
-
-    @Nested
-    @DisplayName("listingFor: reading a report produced by check")
-    class ListingFor {
-
-        @Test
-        @DisplayName("null report, or no file, returns null")
-        void noReport_returnsNull() {
-            assertThat(LlmsFreshness.listingFor(null, "/index.html")).isNull();
-            JSONObject report = LlmsFreshness.check(null, null, SITE, BASE);
-            assertThat(LlmsFreshness.listingFor(report, "/index.html")).isNull();
-        }
-
-        @Test
-        @DisplayName("null path returns null even for a present report")
-        void nullPath_returnsNull() {
-            JSONObject report = LlmsFreshness.check(link("Home", "/index.html"), published("/index.html"), SITE, BASE);
-            assertThat(LlmsFreshness.listingFor(report, null)).isNull();
-        }
-
-        @Test
-        @DisplayName("listed=true for a listed path, false otherwise, and nothing else")
-        void listedFlag_only() {
-            JSONObject report = LlmsFreshness.check(link("Home", "/index.html"), published("/index.html"), SITE, BASE);
-
-            JSONObject listed = LlmsFreshness.listingFor(report, "/index.html");
-            assertThat(listed.get("listed")).isInstanceOf(Boolean.class);
-            assertThat(listed.getBoolean("listed")).isTrue();
-            assertThat(listed.length()).isEqualTo(1);
-
-            JSONObject other = LlmsFreshness.listingFor(report, "/elsewhere.html");
-            assertThat(other.getBoolean("listed")).isFalse();
-            assertThat(other.length()).isEqualTo(1);
-        }
-    }
 }

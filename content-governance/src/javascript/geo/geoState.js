@@ -22,7 +22,7 @@ export const scoreCardsOf = (report, elsewhere = () => false) => (report?.score?
 /**
  * The count of each GEO view on a published report, and whether its count is serious. Site files has no count of
  * its own: robots.txt and llms.txt are site rules, which the Site quality screen shows, so the section counts the
- * findings of the page placed there only, such as a page that the sitemap does not list.
+ * findings of the page placed there only, such as a page that the sitemap, llms.txt or llms-full.txt does not list.
  */
 const VIEW_COUNTS = {
     'geo.score': (report, elsewhere) => ({count: scoreCardsOf(report, elsewhere).filter(check => check.severity === 'critical').length, serious: true}),
@@ -45,12 +45,15 @@ export function pageFindingsOf(report) {
     const sitemap = report.sitemap || {};
     const links = report.links;
     const languages = report.languages || {};
+    const llms = report.llmsFiles || {};
     return [
         report.visibility?.guestReadable === false && {id: 'gated', place: 'geo.crawlers', level: 'serious'},
         report.visibility?.noindex && {id: 'noindex', place: 'geo.crawlers', level: 'minor'},
         sitemap.missing && {id: 'notListed', place: 'geo.files', level: 'moderate'},
         sitemap.noindexListed && {id: 'noindexListed', place: 'geo.files', level: 'moderate'},
         sitemap.staleDetail && {id: 'stale', place: 'geo.files', level: 'minor'},
+        llms.llms?.served && !llms.llms.listed && {id: 'notInLlms', place: 'geo.files', level: 'moderate'},
+        llms.llmsFull?.served && !llms.llmsFull.listed && {id: 'notInLlmsFull', place: 'geo.files', level: 'moderate'},
         report.vanity && {id: 'vanity', place: 'geo.files', level: report.vanity.kind === 'unresolvable' ? 'moderate' : 'minor'},
         links && links.content === 0 && links.nav === 0 && {id: 'orphan', place: 'geo.content', level: 'moderate'},
         links && links.content === 0 && links.nav > 0 && {id: 'navOnly', place: 'geo.content', level: 'minor'},

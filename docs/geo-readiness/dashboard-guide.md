@@ -1,10 +1,10 @@
-# The GEO readiness dashboard, for content authors
+# The GEO analysis dashboard, for content authors
 
-The GEO readiness section of the drawer answers for one page. This dashboard answers for the whole
+The GEO analysis section of the drawer answers for one page. This dashboard answers for the whole
 site: where it is weak for AI crawlers, which template is to blame, and what the two files that
 speak for the site currently say.
 
-Open it in jContent under **Additional > SEO > GEO readiness**. The title reads *GEO readiness for
+Open it in jContent under **Additional > SEO > GEO analysis**. The title reads *GEO analysis for
 site (site name) - (language)*. Eleven panels in four groups, the written report among them, measure
 one language at a time. A fifth group, **AI citations**, shows what AI answers do with the site,
 from BotRank.
@@ -53,7 +53,7 @@ permission on the site. Without it the dashboard does not appear, and nor do the
 That is deliberate: these settings affect every page. The server checks the same permission on
 every call behind the screen.
 
-A site administrator can switch the **SEO & GEO** domain off for a site in **jContent > Additional > Rules & domains**.
+A site administrator can switch the **SEO & GEO** domain off for a site in **jContent > Additional > Content governance > Rules & domains**.
 The entry stays in the menu, but opening it then shows *Switched off for this site*, and the server
 refuses the dashboard's calls. The **AI citations** group follows its own switch, the subdomain **AI
 citations**: switched off, the group is not shown.
@@ -88,6 +88,15 @@ The site score counts 17 checks where the drawer counts 18: comparing what a cra
 what a browser receives needs a second fetch of each page, so that check stays in the drawer. Both
 report the same failures.
 
+### Content items
+
+The published contents that have an address of their own (`jmix:mainResource`), such as news items
+and articles. The site scan scores them with the checks of a page, after the pages, and keeps them
+apart: the site score stays the score of the pages. The tab shows the share of the checks that pass
+on them, their score by type, and the items that failed a check, one cell per item and check. Every
+list pages once it is long, ten to a hundred rows at a time. A scan stored before content items were
+scored shows nothing here: run a scan once in **Site score**.
+
 ### Report
 
 Everything else on this dashboard is measured. This tab asks a model to read those measurements and
@@ -114,6 +123,10 @@ costs money. The report is written in your interface language; when a stored rep
 another one, the tab says so.
 
 ## Can a crawler reach it
+
+Shown where a server administrator shows it (`SHOW_GEO_REACH` in
+`org.jahia.community.contentgovernance.drawer.cfg`), as are **Is what arrives usable** (`SHOW_GEO_USABLE`)
+and **Site-level files** (`SHOW_GEO_FILES`). By default the dashboard shows **Overview** and **AI citations**.
 
 ### Invisible content
 
@@ -170,8 +183,8 @@ hours, the panel suggests `LocalBusiness` with a **Use LocalBusiness** button th
 mapping; **SAVE MAPPING** keeps it. **Deliberately none** marks a type that should not produce
 structured data, so it stops being reported as unmapped.
 
-Nothing is written into your pages. The section **Structured data** of the drawer shows the JSON-LD
-blocks that the page outputs, and no snippet generated from this mapping.
+Nothing is written into your pages. The **SEO** section of the drawer shows the JSON-LD blocks that the
+page outputs, folded under its JSON-LD line, and no snippet generated from this mapping.
 
 ### Languages
 
@@ -207,20 +220,19 @@ It finds: published pages the sitemap never mentions, entries pointing at nothin
 disagree with the content's real date, pages advertised while their own markup says to ignore them,
 and pages listed at an address the site redirects away from.
 
-### robots.txt - writes to the site
+### robots.txt - read only
 
-A row per crawler with an **Allow** or **Block** stance, plus what blocking it would cost you.
-Roughly half of them answer people's questions, so refusing one takes you out of that assistant's
-replies; the others only train models, so refusing those costs no visibility at all. **Check what
-the server does** fetches the site as each crawler, to see whether the server honours the file.
+The `robots.txt` this site publishes, as the `robots` module stores it. It is written in that module's
+own screen: **Edit in Robots.txt** opens **Additional > SEO > Robots.txt**. Content Governance never
+writes it.
 
-**Nothing is written until you confirm.** You get a **What would change** view showing the exact
-lines added and removed; **Apply and publish**, then **Confirm overwrite**, applies it. Groups you
-did not touch are left exactly as they are, comments and sitemap lines included.
+A row per AI crawler with the stance the file takes on it, **Allow** or **Block**, whether the file
+names it or it falls under the wildcard, and what blocking it costs you. Roughly half of them answer
+people's questions, so refusing one takes you out of that assistant's replies; the others only train
+models, so refusing those costs no visibility at all. **Check what the server does** fetches the home
+page as each crawler, to see whether the server honours the file.
 
-If the site has no robots.txt yet, applying creates one. If you lack permission, the panel says so
-instead of failing silently. Writing needs the `robots` module on the server; without it the panel
-reports that robots.txt could not be read or written.
+If the site has no robots.txt yet, the tab says so and points to the robots module.
 
 ### llms.txt - read only
 
@@ -288,9 +300,9 @@ Worth a conversation rather than a quick toggle.
 
 Both need the **site-admin** permission on the site. The server checks it again on every save.
 
-**Switches.** **jContent > Additional > Rules & domains** shows one card per domain with an **On**/**Off** switch, and one
+**Switches.** **jContent > Additional > Content governance > Rules & domains** shows one card per domain with an **On**/**Off** switch, and one
 switch per subdomain. For **SEO & GEO** the subdomains are **AI citations**, **SEO**, **Score**,
-**Content**, **Site files**, **Structured data** and **Crawler access**. Everything is on until someone
+**Content**, **Site files** and **Crawler access**. Everything is on until someone
 switches it off. With **SEO & GEO** switched off, the domain disappears from the drawer, the dashboard
 says it is switched off, and the server refuses the dashboard's and BotRank's calls; the subdomains
 keep their own switch for when it comes back. A tab switched off disappears from the drawer. The **AI citations** switch
@@ -319,7 +331,7 @@ dashboard's **AI citations** group.
   A mapping counts from the next sync, in the language the settings screen was showing.
 
 Editors never cause a call to BotRank: only the daily sync and **Sync now** do. The sync stops, and
-turns **Daily sync** off, when the site no longer enables the module, when the GEO readiness section
+turns **Daily sync** off, when the site no longer enables the module, when the GEO analysis section
 or its **AI citations** tab is switched off, or when the administrator who saved the settings loses
 **site-admin**. The note from the last sync says why, and a site administrator turns **Daily sync**
 on and saves again to restart it. While the section or the **AI citations** tab is switched off,

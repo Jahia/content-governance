@@ -38,7 +38,7 @@ The page check feeds sections in several tabs of the drawer. The layout that the
 these sections:
 
 - **Page quality**: **JAHIA HEALTH**, **LINKS**, **ACCESSIBILITY**, **WEB VITALS** and **ECODESIGN**.
-- **SEO & GEO**: **SEO**, beside the sections of GEO readiness.
+- **SEO & GEO**: **SEO**, beside the sections of GEO analysis.
 - **Compliance**: **READABILITY**, beside the terms, and **WRITING** for the writing rules.
 
 A site administrator can move a section to another tab, change the order of the tabs and sections, or
@@ -57,7 +57,7 @@ Under the tabs, **Fix first** appears when a server administrator shows it (`SHO
 `org.jahia.community.contentgovernance.drawer.cfg`) and a tab measured so far holds a critical or serious finding:
 it gives the most serious one on one line, with how many more there are. **Show** lists up to five of
 them (critical, then serious), whatever their tab: accessibility violations and the recommendations of
-every Page quality section, the GEO readiness score and crawler access, and the forbidden terms.
+every Page quality section, the GEO analysis score and crawler access, and the forbidden terms.
 Moderate and minor findings stay in their sections. **Open** goes to the tab and opens the section that
 explains it. The GEO check runs when you press **Run check**. The scan of the terms runs the first time
 the drawer shows its tab. Their findings join the list after that.
@@ -74,7 +74,7 @@ Page Builder and open the drawer again. Each language has its own results.
 |---|---|
 | **Re-run** | Loads the page again and runs every check from scratch. Use it after you have fixed something. |
 | **Export JSON** | Downloads the results of the automated checks as a JSON file (`content-governance-audit-<page name>.json`), with the page path, language and date. Useful to attach to a ticket for a developer. |
-| **Hide preview** / **Show preview** | Hides the page preview to give the results the full height of the drawer. In Page Builder it starts hidden, since the page is beside the drawer. The preview stays loaded behind the results, so the audit measures it the same way and highlighting can still show it. Shown only where a server administrator shows it (`SHOW_PREVIEW_BUTTON` in `org.jahia.community.contentgovernance.drawer.cfg`). |
+| **Hide preview** / **Show preview** | Hides the page preview to give the results the full height of the drawer. In Page Builder it starts hidden, since the page is beside the drawer. The preview stays loaded behind the results, so the audit measures it the same way and highlighting can still show it. Shown only where a server administrator shows the preview and the button (`SHOW_PREVIEW` and `SHOW_PREVIEW_BUTTON` in `org.jahia.community.contentgovernance.drawer.cfg`). By default the preview is hidden: the page still loads behind the results, and **Highlight** marks an item in the page that Page Builder shows, the only place where it is offered. |
 | "Last audit: date by user" | When the results shown were produced, and who ran the audit. |
 | "Issues over the last N audits: 12 → 9 → 7" | The total of the badges at each of the page's last audits (up to 10), oldest first. Hover a number for its date and who ran it. Shown from the second audit. |
 | **Expand all** / **Collapse all** | Opens every section of the results, or closes them all. |
@@ -96,7 +96,7 @@ not stored.
 
 ## The site dashboard
 
-**Additional > Page quality** in jContent lists the latest audit of every audited page of the site, in
+**Additional > Content governance > Page quality** in jContent lists the latest audit of every audited page of the site, in
 the language selected in jContent, most issues first: the page, when and by whom it was audited, its
 issues by tab, the total and how it moved since the audit before (green when it went down, red when
 it went up). Expand a page (the arrow before its title) to read the findings of that audit, the most
@@ -361,7 +361,7 @@ rule is neither passed nor failed. Example: a site keeps the rule of a module th
 
 | What you see | Why | Who to ask |
 |---|---|---|
-| A tab missing | A site administrator switched it off for this site. | A site administrator, in **jContent > Additional > Rules & domains**. |
+| A tab missing | A site administrator switched it off for this site. | A site administrator, in **jContent > Additional > Content governance > Rules & domains**. |
 | **Page quality** missing from the drawer | The section is switched off for this site. | A site administrator. |
 | No **Content governance** button | The module is not enabled on this site, every section is switched off, or the item is not a page or a content item with its own URL. | A site administrator. |
 | **Analysis failed** with "HTTP 404" | The page does not exist or does not render in this language. | Check the language; otherwise a developer. |

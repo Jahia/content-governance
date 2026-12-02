@@ -3,7 +3,7 @@
 For site administrators and server administrators: what the screens of Content Governance change, and
 for whom.
 
-- **jContent > Additional > Rules & domains** arranges the drawer of one site. It needs the
+- **jContent > Additional > Content governance > Rules & domains** arranges the drawer of one site. It needs the
   `site-admin` permission on the site, and the module enabled on the site (**Administration > Server >
   Modules and Extensions > Modules**, **Usage in sites**). Without either, the screen says so and
   changes nothing.

@@ -5,14 +5,14 @@ import {useGovernanceTranslation} from '../../common/i18n';
 import {formatAnyOf} from '../../common/locale';
 import {ResultCard} from '../../common/results/ResultCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
-import {Recommendations} from './Recommendations';
+import results from '../../common/results/Results.module.css';
 import styles from './Tabs.module.css';
 
 /**
- * The JSON-LD blocks that the page outputs, one card per block, as the render of the page check reads them
- * (`seo.tags`): whatever writes them, a template or a module such as Open Graph & schema.org metadata. Example:
- * the card "Product" shows the formatted block, a Copy button, and that the block has none of offers, review or
- * aggregateRating. A block that does not parse shows its text with the error at its line.
+ * The JSON-LD blocks that the page outputs, folded under the JSON-LD line of SEO, one card per block, as the render
+ * of the page check reads them (`seo.tags`): whatever writes them, a template or a module such as Open Graph &
+ * schema.org metadata. Example: the card "Product" shows the formatted block, a Copy button, and that the block has
+ * none of offers, review or aggregateRating. A block that does not parse shows its text with the error at its line.
  */
 
 /**
@@ -128,48 +128,44 @@ BlockCard.propTypes = {
 };
 
 /**
- * The view of `geo.schema`: the findings of the rules that the site places there, then one card per JSON-LD block.
+ * The JSON-LD blocks of the page, folded: "JSON-LD blocks (2)" opens to one card per block. Nothing for a page with
+ * no block, or when the site turns `seo.tags` off.
  *
- * @param {{jsonLd: ?{count: number, errors: number, blocks: ?Array<object>}, recommendations: Array<object>}} props the
- *     values `jsonLd` of `seo.tags`, absent when the site turns the rule off, and the findings placed in the section
+ * @param {{jsonLd: ?{count: number, errors: number, blocks: ?Array<object>}, isOpen: ?boolean}} props the values
+ *     `jsonLd` of `seo.tags`, and whether the fold starts open
  */
-export function JsonLdTab({jsonLd, recommendations}) {
+export function JsonLdBlocks({jsonLd, isOpen}) {
     const {t} = useGovernanceTranslation('audit');
-    let blocks;
-    if (!jsonLd) {
-        blocks = <ResultBanner>{t('jsonLd.off')}</ResultBanner>;
-    } else if (!jsonLd.blocks) {
-        // An audit stored before the blocks were read
-        blocks = <ResultBanner>{t('jsonLd.rerun')}</ResultBanner>;
-    } else if (jsonLd.count === 0) {
-        blocks = <ResultBanner title={t('jsonLd.noneTitle')}>{t('jsonLd.none')}</ResultBanner>;
-    } else {
-        blocks = (
-            <>
-                {jsonLd.blocks.map((block, index) => (
-                    // A block has no id of its own: its place in the page is its key
-                    // eslint-disable-next-line react/no-array-index-key
-                    <BlockCard key={index} block={block}/>
-                ))}
-                {jsonLd.count > jsonLd.blocks.length && (
-                    <p className={styles.note}>{t('jsonLd.more', {shown: jsonLd.blocks.length, count: jsonLd.count})}</p>
-                )}
-            </>
-        );
+    if (!jsonLd || jsonLd.count === 0) {
+        return null;
     }
     return (
-        <div>
-            <Recommendations isQuietWhenEmpty items={recommendations} ns="recs" tab="seo"/>
-            {blocks}
-        </div>
+        <details className={`${results.occurrences} ${styles.jsonLdFold}`} open={isOpen}>
+            <summary>{t('jsonLd.show', {count: jsonLd.count})}</summary>
+            {jsonLd.blocks ? (
+                <>
+                    {jsonLd.blocks.map((block, index) => (
+                        // A block has no id of its own: its place in the page is its key
+                        // eslint-disable-next-line react/no-array-index-key
+                        <BlockCard key={index} block={block}/>
+                    ))}
+                    {jsonLd.count > jsonLd.blocks.length && (
+                        <p className={styles.note}>{t('jsonLd.more', {shown: jsonLd.blocks.length, count: jsonLd.count})}</p>
+                    )}
+                </>
+            ) : (
+                // An audit stored before the blocks were read
+                <ResultBanner>{t('jsonLd.rerun')}</ResultBanner>
+            )}
+        </details>
     );
 }
 
-JsonLdTab.propTypes = {
+JsonLdBlocks.propTypes = {
     jsonLd: PropTypes.shape({
         count: PropTypes.number,
         errors: PropTypes.number,
         blocks: PropTypes.array
     }),
-    recommendations: PropTypes.array.isRequired
+    isOpen: PropTypes.bool
 };

@@ -1,4 +1,4 @@
-# The GEO readiness section of the drawer, for content authors
+# The GEO analysis section of the drawer, for content authors
 
 When ChatGPT, Claude or Perplexity fetch one of your pages, what do they actually get? This section
 answers that for the page you have open, and tells you which parts are yours to fix.
@@ -11,9 +11,10 @@ right, beside the page, with one tab per domain of the layout of the site. The l
 ships has **Page quality**, **SEO & GEO** and **Compliance**. Choose **SEO & GEO**. When it is the only
 domain switched on, the drawer opens on it.
 
-Inside the tab, each subdomain is a section that opens and closes. The checks of GEO readiness are
-**AI CITATIONS**, **SCORE**, **CONTENT**, **SITE FILES**, **STRUCTURED DATA** and **CRAWLER ACCESS**.
-The tab also shows **SEO**, which the page check feeds. Press the title of a section to open or close
+Inside the tab, each subdomain is a section that opens and closes. The checks of GEO analysis are
+**AI CITATIONS**, **SCORE**, **CONTENT**, **SITE FILES** and **CRAWLER ACCESS**. Each one is about the
+page open in the drawer, never the whole site. The tab also shows **SEO**, which the page check feeds,
+with the JSON-LD blocks of the page. Press the title of a section to open or close
 it. Every section starts closed; a red number tells you which to open first. **Expand all** opens every
 section.
 
@@ -29,7 +30,7 @@ usable beside the drawer, and the drawer's left edge drags to make it wider. The
 Escape, its close button, or the **Content governance** button again.
 
 If you do not see **SEO & GEO**, a site administrator switched it off for this site in
-**jContent > Additional > Rules & domains**. A single subdomain can be switched off the same way, and
+**jContent > Additional > Content governance > Rules & domains**. A single subdomain can be switched off the same way, and
 is then absent.
 
 A companion guide covers the site-wide screen: [`dashboard-guide.md`](dashboard-guide.md).
@@ -159,22 +160,30 @@ than the browser did.
 
 ## Section 3 - Site files
 
-**What it answers.** "Does the sitemap of the site list this page?" The section shows the findings of
-the sitemap about this page, such as a page that the sitemap does not list.
+**What it answers.** "Do the files that guide crawlers list this page?" The section shows what concerns
+this page only:
 
-**robots.txt and llms.txt.** These two files belong to the whole site, so the drawer of a page does not
-show them. Their rules are site rules, and **Additional > Site quality** shows what they found
-([`../site-quality.md`](../site-quality.md)). A line in the section says so.
+- the sitemap: a page that the sitemap does not list, or that it lists with a wrong date;
+- **llms.txt**: whether the llms.txt that covers the page links to it;
+- **llms-full.txt**: whether the llms-full.txt that covers the page holds its text (its `Source:` line).
 
-## Section 4 - Structured data
+A page that a file does not list is a finding, Moderate. A file that lists it shows under **passed**,
+with the section whose file lists it when that is not the file of the whole site. A link to the Markdown
+version of the page (`about.md`, `about.html.md`) counts as a link to the page. When the site publishes
+no llms.txt or no llms-full.txt, a line says so instead.
 
-**What it answers.** "Can a machine tell what kind of thing this page is?" Structured data is a
-small block of hidden text that says, in a standard vocabulary, "this is an article, published on
-this date, written by this person". Crawlers rely on it heavily.
+**Who writes the files.** The llms module writes llms.txt and llms-full.txt, in **Additional > SEO >
+Llms.txt**; the robots module writes robots.txt, in **Additional > SEO > Robots.txt**. Content Governance
+only reads them, from what is published. Whether the files themselves exist is a site rule, which
+**Additional > Content governance > Site quality** shows ([`../site-quality.md`](../site-quality.md)).
 
-**What you see.** One card per JSON-LD block that the page outputs, whatever writes it: a template,
-or a module such as Open Graph & schema.org metadata. The section reads the same render as the SEO
-section, so it works on a page that is not published, without **Run check**.
+## Section 4 - JSON-LD, in SEO
+
+The JSON-LD blocks that the page outputs show in the **SEO** section, under the line **Structured data
+(JSON-LD)** among the checks that passed: **JSON-LD blocks (N)** opens to one card per block, whatever
+writes it: a template, or a module such as Open Graph & schema.org metadata. While a block fails (it does
+not parse, or the page has none that parses), the fold sits under the findings instead. The section reads
+the render of the page, so it works on a page that is not published, without **Run check**.
 
 - The title of the card is the `@type` of the block, such as *Product*. The card shows the block as
   formatted JSON, with a **Copy** button.
@@ -183,9 +192,8 @@ section, so it works on a page that is not published, without **Run check**.
   Google.
 - A block that does not parse shows its text with numbered lines, the line of the error marked, and
   the error.
-- A page with no block says so.
 
-**What to do.** The section never writes anything into your page. Fill in the content that feeds a
+**What to do.** The drawer never writes anything into your page. Fill in the content that feeds a
 missing property, or ask a developer to fix the template or the mapping that writes the block.
 
 ## Section 5 - AI citations

@@ -1,6 +1,6 @@
 # Site quality
 
-**jContent > Additional > Site quality** shows what the site rules found on the whole site. A site rule
+**jContent > Additional > Content governance > Site quality** shows what the site rules found on the whole site. A site rule
 checks the whole site and not one page. Example: `geo.llmsPresent` checks that the site serves
 `/llms.txt`, and the answer is the same on every page. The drawer of a page shows no finding of a site
 rule.
@@ -26,8 +26,8 @@ administrator fixes opens the screen that fixes it. Example: a finding of `geo.l
 
 The site rules run once per site, at two moments:
 
-- The site scan of GEO readiness runs them once per scan, on the files of the site that the scan
-  fetched. A scheduled scan and a scan that an editor starts from **Additional > SEO > GEO readiness**
+- The site scan of GEO analysis runs them once per scan, on the files of the site that the scan
+  fetched. A scheduled scan and a scan that an editor starts from **Additional > SEO > GEO analysis**
   both run them.
 - A site administrator clicks **Run the site rules** on the Site quality screen.
 
@@ -50,7 +50,7 @@ The server checks both permissions, and the module must be on the site.
 | `geo.llmsPresent` | `geo.files` Site files | The site serves no `/llms.txt`, or serves an HTML page at that address. |
 | `geo.namedInRobots` | `geo.crawlers` Crawler access | The `robots.txt` file of the site names no AI crawler. |
 
-A site switches a site rule off in **Additional > Rules & domains**, as it switches off any other
+A site switches a site rule off in **Additional > Content governance > Rules & domains**, as it switches off any other
 rule. The Rules & domains screen lists the site rules with the other rules.
 
 ## How it works
@@ -66,7 +66,7 @@ The classes:
 |---|---|
 | `site/SiteRules` | The OSGi service that runs the site rules of a site and keeps the last run. |
 | `site/SiteRun` | One run: when it ended, and the result of each site rule that ran. |
-| `geo/check/GeoSiteChecks` | The checks of the three site rules of GEO readiness. |
+| `geo/check/GeoSiteChecks` | The checks of the three site rules of GEO analysis. |
 | `geo/check/SiteScorer` | The site scan, which runs the site rules once per scan. |
 
 `SiteRules.run` gives `CheckRegistry` an input of the scope `SITE` that names the site and holds no
