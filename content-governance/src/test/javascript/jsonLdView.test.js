@@ -1,7 +1,8 @@
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {anyOf, blockText, JsonLdTab} from '../../javascript/audit/tabs/JsonLdTab.jsx';
+import {blockText, JsonLdTab} from '../../javascript/audit/tabs/JsonLdTab.jsx';
+import {formatAnyOf} from '../../javascript/common/locale.js';
 import {measures, pageStateOf, viewResultOf} from '../../javascript/audit/subdomainResults.js';
 import {PAGE, viewOf} from '../../javascript/drawer/subdomains.js';
 import {pageTabOn} from '../../javascript/drawer/GovernancePanel.jsx';
@@ -50,8 +51,9 @@ describe('the JSON-LD blocks of the page', () => {
     });
 
     it('joins the alternatives of a required property with "or"', () => {
-        expect(anyOf(['offers', 'review', 'aggregateRating'], 'en')).toMatch(/^offers, review,? or aggregateRating$/);
-        expect(anyOf(['name'], 'en')).toBe('name');
+        expect(formatAnyOf(['offers', 'review', 'aggregateRating'], 'en')).toMatch(/^offers, review,? or aggregateRating$/);
+        expect(formatAnyOf(['offers', 'review'], 'fr')).toBe('offers ou review');
+        expect(formatAnyOf(['name'], 'en')).toBe('name');
     });
 
     it('shows one card per block, titled by its type, with its JSON, what it lacks and Copy', () => {

@@ -212,7 +212,7 @@ rules of that run count in the badge of the section. Both fields need a signed-i
 jContent on the site and read the page. The site must keep the subdomain on.
 
 Example: the rule `acme.tone` of the AI assistant has `trigger: manual` and `subdomain: writing`. The
-Writing section shows "Not run yet". An editor clicks Run, and the model judges the page once. Every
+Writing section shows "Not run yet", after the findings of the rules that ran. An editor clicks Run, and the model judges the page once. Every
 editor of the site then sees the result, with the date and the name of the editor.
 
 ## How an administrator changes a rule
@@ -707,6 +707,8 @@ important. `minor` shows as advisory.
 | `seo.openGraph` | `seo.openGraph` | moderate | none | editor |
 | `seo.structuredData` | `seo.structuredData` | moderate | none | developer |
 | `seo.structuredDataValid` | `seo.structuredDataValid` | serious | none | developer |
+| `seo.duplicateTags` | `seo.duplicateTags` | moderate | none | developer |
+| `seo.metadataMismatch` | `seo.metadataMismatch` | moderate | none | developer |
 | `seo.tags` | `seo.tags` | minor | none: a measure | none |
 | `geo.fetched` | `geo.fetched` | critical | none | administrator |
 | `geo.reachable` | `geo.reachable` | critical | none | administrator |

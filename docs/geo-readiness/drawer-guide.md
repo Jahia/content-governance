@@ -106,7 +106,9 @@ quality** shows it ([`../site-quality.md`](../site-quality.md)).
 **Reading a failed check.** Each failed line tells you what to do about it and carries a severity:
 *Critical* means an AI crawler cannot read the page properly; *Important* means it can, but less
 well than it should; *Advisory* is worth doing but not urgent. On the right you often see the
-actual value that was read, such as the length of your title.
+actual value that was read, such as the length of your title. A failed check whose rule another
+section shows, such as the title in **SEO** or `llms.txt` in **SITE FILES**, counts in the score
+and shows its card in that section only, and the number of the section follows.
 
 **The context lines.** Above the checks: how this page compares with the site average and with its
 own section (*This site averages 78%*, *the news section averages 64%*), how many pages link to it

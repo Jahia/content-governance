@@ -200,7 +200,7 @@ final class JsonLdBlocks {
     }
 
     /** The nodes of a block: the object itself, each item of an array, or each node of its {@code @graph}. */
-    private static List<JsonNode> nodes(JsonNode json) {
+    static List<JsonNode> nodes(JsonNode json) {
         List<JsonNode> out = new ArrayList<>();
         if (json.isArray()) {
             json.forEach(item -> out.addAll(nodes(item)));

@@ -1230,7 +1230,9 @@
           "jsonLd": "Structured data (JSON-LD)",
           "lang": "HTML lang attribute",
           "hreflang": "hreflang alternates",
-          "imageAlt": "Image alt texts"
+          "imageAlt": "Image alt texts",
+          "ogType": "og:type",
+          "ogUrl": "og:url"
         },
         "recs": {
           "noTitle": {
@@ -1629,6 +1631,22 @@
         "copied": "Copied",
         "cut": "The block has more than 10,000 characters: the drawer shows its start only.",
         "more": "The drawer shows {{shown}} of the {{count}} JSON-LD blocks of the page."
+      },
+      "findings": {
+        "missingTag": "The page has no {{tag}} tag",
+        "relativeUrl": "The {{tag}} tag is not an absolute URL",
+        "previewUrl": "The {{tag}} tag points to a preview URL",
+        "notWholeNumber": "The {{tag}} tag is not a whole number",
+        "noCanonical": "The page has no canonical link",
+        "noJsonLd": "The page outputs no JSON-LD block",
+        "emptyBlock": "A JSON-LD block is empty",
+        "notParsed": "A JSON-LD block does not parse at line {{line}}",
+        "missingProperties": "The JSON-LD {{type}} lacks a required property: {{properties}}",
+        "duplicateTag": "The page writes the {{tag}} tag {{count}} times",
+        "duplicateType": "{{count}} JSON-LD blocks have the type {{type}}",
+        "typeMismatch": "The og:type tag is {{ogType}}, and the JSON-LD block is a {{type}}",
+        "titleMismatch": "The og:title tag and the {{property}} of the JSON-LD {{type}} differ",
+        "urlMismatch": "The {{first}} and the {{second}} point to different pages"
       }
     },
     "compliance": {

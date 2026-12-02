@@ -2,6 +2,7 @@ import React, {useState} from 'react';
 import PropTypes from 'prop-types';
 import {Button, Copy} from '@jahia/moonstone';
 import {useGovernanceTranslation} from '../../common/i18n';
+import {formatAnyOf} from '../../common/locale';
 import {ResultCard} from '../../common/results/ResultCard';
 import {ResultBanner} from '../../common/results/ResultBanner';
 import {Recommendations} from './Recommendations';
@@ -28,19 +29,6 @@ export function blockText(block) {
         return JSON.stringify(JSON.parse(block.text), null, 2);
     } catch {
         return block.text;
-    }
-}
-
-/**
- * @param {Array<string>} properties alternatives, such as `['offers', 'review', 'aggregateRating']`
- * @param {string} language the language of the interface
- * @returns {string} "offers, review or aggregateRating"
- */
-export function anyOf(properties, language) {
-    try {
-        return new Intl.ListFormat(language, {type: 'disjunction'}).format(properties);
-    } catch {
-        return properties.join(' / ');
     }
 }
 
@@ -118,7 +106,7 @@ function BlockCard({block}) {
             {block.missing.length > 0 && (
                 <ul className={styles.jsonLdMissing}>
                     {block.missing.map(missing => {
-                        const properties = anyOf(missing.anyOf, i18n?.language || 'en');
+                        const properties = formatAnyOf(missing.anyOf, i18n?.language || 'en');
                         return <li key={`${missing.type}:${missing.anyOf.join()}`}>{isSeveralTypes ? `${missing.type}: ${properties}` : properties}</li>;
                     })}
                 </ul>

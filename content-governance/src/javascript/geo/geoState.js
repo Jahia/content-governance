@@ -11,12 +11,21 @@
 export const publishedReport = geo => (geo.report && geo.report.published ? geo.report : null);
 
 /**
+ * @param {?object} report the report of a published page
+ * @param {function(string): boolean} [elsewhere] whether another section of the drawer shows a rule
+ * @returns {Array<object>} the checks of the GEO score that failed, without those of a rule that another section
+ *     shows: SEO shows `seo.title`
+ */
+export const scoreCardsOf = (report, elsewhere = () => false) => (report?.score?.checks || [])
+    .filter(check => !check.passed && !(check.rule && elsewhere(check.rule)));
+
+/**
  * The count of each GEO view on a published report, and whether its count is serious. Site files has no count of
  * its own: robots.txt and llms.txt are site rules, which the Site quality screen shows, so the section counts the
  * findings of the page placed there only, such as a page that the sitemap does not list.
  */
 const VIEW_COUNTS = {
-    'geo.score': report => ({count: report.score ? report.score.criticalFailed : 0, serious: true}),
+    'geo.score': (report, elsewhere) => ({count: scoreCardsOf(report, elsewhere).filter(check => check.severity === 'critical').length, serious: true}),
     'geo.crawlers': report => ({count: report.blockedCount || 0, serious: true})
 };
 
@@ -59,10 +68,11 @@ const failedOn = (report, ruleIds) => (report?.score?.checks || []).filter(check
  * @param {{report: ?object, citationsState: string}} geo the state of the GEO check
  * @param {string} id the subdomain
  * @param {Set<string>} ruleIds the rules on in the subdomain
+ * @param {function(string): boolean} [elsewhere] whether another section of the drawer shows a rule
  * @returns {{count: ?number, serious: boolean, unavailable: boolean}} `count` is null when the GEO check has
  *     no count to give; `unavailable` is true for the citations of a site with no BotRank connection
  */
-export function geoStateOf(geo, id, ruleIds) {
+export function geoStateOf(geo, id, ruleIds, elsewhere) {
     const report = publishedReport(geo);
     if (id === 'geo.citations') {
         return {count: null, serious: false, unavailable: geo.citationsState === 'notConfigured'};
@@ -73,7 +83,7 @@ export function geoStateOf(geo, id, ruleIds) {
         if (!report) {
             return {count: null, serious: false, unavailable: false};
         }
-        const view = VIEW_COUNTS[id](report);
+        const view = VIEW_COUNTS[id](report, elsewhere);
         return {count: view.count + placed.length, serious: (view.serious && view.count > 0) || placedSerious, unavailable: false};
     }
     const failed = failedOn(report, ruleIds);

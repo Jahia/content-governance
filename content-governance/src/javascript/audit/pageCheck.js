@@ -1,6 +1,7 @@
 import {gql} from '@apollo/client';
 import {limits} from './rules';
 import {itemOf, paramsOf, ruleViewsOf, severityOf} from './ruleViews';
+import {openableUrl} from '../common/url';
 
 /**
  * The page check service of the server for the Page quality tabs SEO, Readability, Links and Jahia
@@ -130,18 +131,6 @@ export function recommendationsByTab(findings, rules) {
 }
 
 /**
- * An address of the page as the preview resolves it, such as the image of the sharing card: relative
- * to the address of the render, `images/card.png` beside the page.
- */
-const resolved = (address, pageUrl) => {
-    try {
-        return new URL(address, pageUrl).href;
-    } catch {
-        return address;
-    }
-};
-
-/**
  * The tabs whose values the server could not read in the repository, though it rendered the page and ran
  * their rules: Jahia health with no state of the content, Links with no resolution of the internal links.
  */
@@ -190,7 +179,8 @@ export function tabResults(results, rules, pagePath, pageUrl) {
     const tags = values.get(FEEDS.tags);
     return {
         seo: {
-            ...(tags ? {...tags, ogImageResolved: tags.og.image ? resolved(tags.og.image, pageUrl) : null} : NO_TAGS),
+            // The image of the sharing card as the browser opens it: relative to the render, on the host of jContent
+            ...(tags ? {...tags, ogImageResolved: tags.og.image ? openableUrl(tags.og.image, pageUrl) : null} : NO_TAGS),
             ranges: {title: limits(rules.get('seo.title')), description: limits(rules.get('seo.metaDescription'))},
             recommendations: recs.seo
         },

@@ -1230,7 +1230,9 @@
           "jsonLd": "Strukturierte Daten (JSON-LD)",
           "lang": "HTML-lang-Attribut",
           "hreflang": "hreflang-Alternativen",
-          "imageAlt": "Alternativtexte der Bilder"
+          "imageAlt": "Alternativtexte der Bilder",
+          "ogType": "og:type",
+          "ogUrl": "og:url"
         },
         "recs": {
           "noTitle": {
@@ -1629,6 +1631,22 @@
         "copied": "Kopiert",
         "cut": "Der Block hat mehr als 10.000 Zeichen: Die Seitenleiste zeigt nur seinen Anfang.",
         "more": "Die Seitenleiste zeigt {{shown}} der {{count}} JSON-LD-Blöcke der Seite."
+      },
+      "findings": {
+        "missingTag": "Die Seite hat kein Tag {{tag}}",
+        "relativeUrl": "Das Tag {{tag}} ist keine absolute URL",
+        "previewUrl": "Das Tag {{tag}} zeigt auf eine Vorschau-URL",
+        "notWholeNumber": "Das Tag {{tag}} ist keine ganze Zahl",
+        "noCanonical": "Die Seite hat keinen kanonischen Link",
+        "noJsonLd": "Die Seite gibt keinen JSON-LD-Block aus",
+        "emptyBlock": "Ein JSON-LD-Block ist leer",
+        "notParsed": "Ein JSON-LD-Block ist in Zeile {{line}} nicht lesbar",
+        "missingProperties": "Dem JSON-LD-{{type}} fehlt eine erforderliche Eigenschaft: {{properties}}",
+        "duplicateTag": "Die Seite schreibt das Tag {{tag}} {{count}}-mal",
+        "duplicateType": "{{count}} JSON-LD-Blöcke haben den Typ {{type}}",
+        "typeMismatch": "Das Tag og:type ist {{ogType}}, und der JSON-LD-Block ist ein {{type}}",
+        "titleMismatch": "Das Tag og:title und die Eigenschaft {{property}} des JSON-LD-{{type}} unterscheiden sich",
+        "urlMismatch": "{{first}} und {{second}} zeigen auf verschiedene Seiten"
       }
     },
     "compliance": {

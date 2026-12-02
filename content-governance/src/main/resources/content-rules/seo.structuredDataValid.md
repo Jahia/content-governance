@@ -10,12 +10,12 @@ label:
   fr: "Données structurées valides"
 title:
   en:
-    one: "{{count}} JSON-LD block does not parse"
-    other: "{{count}} JSON-LD blocks do not parse"
+    one: "The structured data has {{count}} error"
+    other: "The structured data has {{count}} errors"
   fr:
-    one: "{{count}} bloc JSON-LD ne se lit pas"
-    other: "{{count}} blocs JSON-LD ne se lisent pas"
+    one: "Les données structurées ont {{count}} erreur"
+    other: "Les données structurées ont {{count}} erreurs"
 advice:
-  fr: "Corrigez les blocs JSON-LD illisibles, car un moteur de recherche les ignore."
+  fr: "Corrigez chaque bloc JSON-LD illisible, et ajoutez les propriétés que les moteurs de recherche exigent pour son type. Sans elles, un moteur ignore le bloc ou n'affiche aucun résultat enrichi."
 ---
-Fix the JSON-LD blocks that do not parse, because a search engine ignores them.
+Fix each JSON-LD block that does not parse, and add the properties that search engines require for its type. Without them, a search engine ignores the block or shows no rich result.

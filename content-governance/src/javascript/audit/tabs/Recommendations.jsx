@@ -1,8 +1,9 @@
-import React, {useMemo} from 'react';
+import React, {useContext, useMemo} from 'react';
 import PropTypes from 'prop-types';
 import {useGovernanceTranslation} from '../../common/i18n';
 import {auditFindingKey, NS_OF, recommendationId, recommendationText} from '../../drawer/findings';
 import {FindingCard} from '../../drawer/FindingCard';
+import {SectionFindingsContext} from '../../drawer/SectionFindingsContext';
 import {ResultBanner} from '../../common/results/ResultBanner';
 import {levelOf} from '../../common/results/levels';
 import styles from './Tabs.module.css';
@@ -44,9 +45,11 @@ RuleCard.propTypes = {
  */
 export function Recommendations({items, ns, tab, title, isQuietWhenEmpty, locatorOf, quoteOf}) {
     const {t} = useGovernanceTranslation('audit');
+    // Another check found something in the section: "Nothing to improve" would contradict it
+    const sectionHasFindings = useContext(SectionFindingsContext);
 
     if (items.length === 0) {
-        return isQuietWhenEmpty ? null : <ResultBanner variant="success">{t('recs.none')}</ResultBanner>;
+        return isQuietWhenEmpty || sectionHasFindings ? null : <ResultBanner variant="success">{t('recs.none')}</ResultBanner>;
     }
     return (
         <div className={styles.recList}>

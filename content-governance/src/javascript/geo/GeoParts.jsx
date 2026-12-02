@@ -6,6 +6,7 @@ import {ScoreTab, FailedChecks} from './tabs/ScoreTab';
 import {CrawlerTab} from './tabs/CrawlerTab';
 import {CitationsTab} from './tabs/CitationsTab';
 import {fetchErrorHint} from './util/fetchError';
+import {openableUrl} from '../common/url';
 import {pageFindingsOf, publishedReport} from './geoState';
 import {ResultCard} from '../common/results/ResultCard';
 import {ResultBanner} from '../common/results/ResultBanner';
@@ -122,7 +123,7 @@ export function GeoPageFindings({report, id}) {
         <>
             {id === 'geo.files' && sitemap.unreachable && (
                 <ResultBanner variant="warning" title={t('sitemap.unreachablePageTitle')}>
-                    {t('sitemap.unreachablePage', {url: sitemap.url, date: formatDateTime(sitemap.checkedAt)})}
+                    {t('sitemap.unreachablePage', {url: openableUrl(sitemap.url), date: formatDateTime(sitemap.checkedAt)})}
                     {sitemap.error && ` ${fetchErrorHint(t, sitemap.error)}`}
                 </ResultBanner>
             )}
@@ -146,7 +147,7 @@ GeoPageFindings.propTypes = {
  * the page only, such as a page missing from the sitemap: robots.txt and llms.txt are site rules, which the Site
  * quality screen shows. The structured data of `geo.schema` is a view of the page check (audit/tabs/JsonLdTab.jsx).
  */
-export function GeoSubdomainView({geo, id, path}) {
+export function GeoSubdomainView({geo, id, path, elsewhere}) {
     const {t} = useGovernanceTranslation('geo');
     if (id === 'geo.citations') {
         return geo.citationsState === 'notConfigured' ?
@@ -159,7 +160,7 @@ export function GeoSubdomainView({geo, id, path}) {
     }
     switch (id) {
         case 'geo.score':
-            return <ScoreTab report={report} path={path}/>;
+            return <ScoreTab report={report} path={path} elsewhere={elsewhere}/>;
         case 'geo.crawlers':
             return (
                 <>
@@ -183,7 +184,9 @@ GeoSubdomainView.propTypes = {
     geo: PropTypes.object.isRequired,
     // The subdomain
     id: PropTypes.string.isRequired,
-    path: PropTypes.string.isRequired
+    path: PropTypes.string.isRequired,
+    // Whether another section of the drawer shows a rule
+    elsewhere: PropTypes.func
 };
 
 /**
