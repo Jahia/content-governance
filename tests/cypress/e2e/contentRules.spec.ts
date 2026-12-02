@@ -13,13 +13,13 @@ import {
     nodeExists
 } from '../support/cg';
 
-type Rule = {id: string; checkType: string; evaluator: string | null; severity: string; blocking: boolean; enabled: boolean; minimum: number | null;
+type Rule = {id: string; checkType: string; evaluator: string | null; severity: string; blocking: boolean; trigger: string; enabled: boolean; minimum: number | null;
     maximum: number | null; subdomain: string | null; order: number; isNew: boolean; sites: string[]; unknownSubdomain: string | null};
 type Subdomain = {id: string; domain: string; label: string; order: number; on: boolean; isNew: boolean; counts: string[]};
 type Domain = {id: string; label: string; panel: string; order: number; on: boolean; subdomains: Subdomain[]};
 
 const RULES = `query R($siteKey: String!) { contentGovernance { contentRules(siteKey: $siteKey) {
-    id checkType evaluator severity blocking enabled minimum maximum subdomain order isNew sites unknownSubdomain } } }`;
+    id checkType evaluator severity blocking trigger enabled minimum maximum subdomain order isNew sites unknownSubdomain } } }`;
 const DOMAINS = `query D($siteKey: String!, $language: String, $includeOff: Boolean) { contentGovernance {
     contentDomains(siteKey: $siteKey, language: $language, includeOff: $includeOff) {
         id label panel order on subdomains { id domain label order on isNew counts } } } }`;
@@ -255,8 +255,10 @@ describe('Content Governance - content rules', () => {
                 ]
             }]
         });
+        // An AI rule that states no trigger runs on demand, and a rule on demand never blocks a publication.
         rule('acme.tone').then(found => {
-            expect(found).to.include({checkType: 'AI', evaluator: null, severity: 'minor', blocking: true, subdomain: 'writing'});
+            expect(found).to.include({checkType: 'AI', evaluator: null, severity: 'minor', blocking: false, trigger: 'manual',
+                subdomain: 'writing'});
         });
 
         gql(asRoot(), `mutation { jcr { addNode(parentPathOrId: "${customFolder}", name: "again",
