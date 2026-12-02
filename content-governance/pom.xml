@@ -228,6 +228,71 @@
             <version>2.6</version>
             <scope>test</scope>
         </dependency>
+        <!-- Types that Jahia's classes name and that Mockito loads when it instruments them, for the tests of
+             the GEO servlets and scheduler: JCRSessionFactory names a validation type, SettingsBean a
+             commons-collections 3 type and a type of Jahia's deployers, SchedulerService a Spring type of
+             Quartz, JCRUserNode a Guava type, and BackgroundJob, the parent of SiteScanJob, makes its id
+             generator with commons-id and commons-discovery. Jahia provides them at run time. -->
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+            <version>1.1.0.Final</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jahia.configuration</groupId>
+            <artifactId>deployers</artifactId>
+            <version>6.14.0</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+            <version>3.2.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+            <version>3.2.18.RELEASE_OSGI</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>commons-id</groupId>
+            <artifactId>commons-id</artifactId>
+            <version>0.1-dev</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>commons-discovery</groupId>
+            <artifactId>commons-discovery</artifactId>
+            <version>0.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>32.1.0-jre</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- Mockito 5 (inline mock maker by default) for the GEO classes that reach the repository
              through JCRTemplate.getInstance() and JCRSessionFactory.getInstance(): mockStatic. -->
         <dependency>
