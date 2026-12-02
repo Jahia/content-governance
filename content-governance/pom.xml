@@ -228,11 +228,17 @@
             <version>2.6</version>
             <scope>test</scope>
         </dependency>
-        <!-- Types that Jahia's classes name and that Mockito loads when it instruments them, for the tests of
-             the GEO servlets and scheduler: JCRSessionFactory names a validation type, SettingsBean a
-             commons-collections 3 type and a type of Jahia's deployers, SchedulerService a Spring type of
-             Quartz, JCRUserNode a Guava type, and BackgroundJob, the parent of SiteScanJob, makes its id
-             generator with commons-id and commons-discovery. Jahia provides them at run time. -->
+        <!-- Types that Jahia's classes name, which Mockito loads when it instruments them. jahia-impl is declared
+             with no dependency of its own, and Jahia provides these at run time:
+             - JCRSessionFactory names a Spring validator, whose signatures name javax.validation types;
+             - SettingsBean names a commons-collections 3 type and a type of Jahia's deployers;
+             - SchedulerService names a Spring type of Quartz (spring-context-support);
+             - JCRUserNode names a Guava type;
+             - BackgroundJob, the parent of SiteScanJob, makes its id generator with commons-id and commons-discovery;
+             - QueryResultWrapper names the facets of Solr (Jahia's own build), which the count of the pages of a
+               site (siteAudits) reads;
+             - DataFetchingEnvironment names the data loaders of graphql-java, whose dependencies the declaration of
+               graphql-java excludes. -->
         <dependency>
             <groupId>javax.validation</groupId>
             <artifactId>validation-api</artifactId>
@@ -285,6 +291,30 @@
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
             <version>32.1.0-jre</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.solr</groupId>
+            <artifactId>solr-solrj</artifactId>
+            <version>3.6.2-jahia1</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.graphql-java</groupId>
+            <artifactId>java-dataloader</artifactId>
+            <version>3.2.1</version>
             <scope>test</scope>
             <exclusions>
                 <exclusion>

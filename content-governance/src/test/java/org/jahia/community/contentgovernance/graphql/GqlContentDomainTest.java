@@ -5,6 +5,7 @@ import org.jahia.community.contentgovernance.rules.ContentDomains;
 import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.ContentRules;
 import org.jahia.community.contentgovernance.rules.Domain;
+import org.jahia.community.contentgovernance.rules.Hierarchies;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
@@ -59,6 +60,45 @@ class GqlContentDomainTest {
                 .extracting(GqlContentSubdomain::getId, GqlContentSubdomain::isOn, GqlContentSubdomain::isNew)
                 .containsExactly(tuple("geo.citations", false, true),
                         tuple("seo", true, false));
+    }
+
+    @Test
+    @DisplayName("a domain and a subdomain with no label are named by their id, and give their order and their own switch")
+    void domainWithNoTexts_isNamedByItsId() {
+        ContentDomains hierarchy = Hierarchies.site("digitall", "{\"off\":[\"geo\"]}");
+        GqlContentDomain geo = new GqlContentDomain(hierarchy.allDomains().get(1), hierarchy, "fr", true);
+        GqlContentSubdomain seo = geo.getSubdomains().get(0);
+        ContentDomains noLayout = Hierarchies.site("digitall", null);
+        GqlContentDomain quality = new GqlContentDomain(noLayout.allDomains().get(0), noLayout, null, false);
+        GqlContentDomain geoByDefault = new GqlContentDomain(noLayout.allDomains().get(1), noLayout, null, false);
+
+        assertThat(geo.getLabel()).isEqualTo("geo");
+        assertThat(geo.getHelp()).isNull();
+        assertThat(geoByDefault.getOrder()).as("the place among the domains of the site")
+                .isEqualTo(noLayout.allDomains().get(1).order()).isGreaterThan(quality.getOrder());
+        assertThat(geoByDefault.getSubdomains()).extracting(GqlContentSubdomain::getOrder)
+                .containsExactly(noLayout.subdomainsOf("geo").get(0).order(), noLayout.subdomainsOf("geo").get(1).order())
+                .isSorted();
+        assertThat(geo.isSwitchedOn()).isFalse();
+        assertThat(geo.isOn()).isFalse();
+        assertThat(seo.getId()).isEqualTo("seo");
+        assertThat(seo.getLabel()).isEqualTo("seo");
+        assertThat(seo.getHelp()).isNull();
+        assertThat(seo.getSites()).containsExactly("*");
+        assertThat(seo.isSwitchedOn()).as("its own switch, whatever its domain").isTrue();
+        assertThat(seo.isOn()).as("under a domain that is off").isFalse();
+    }
+
+    @Test
+    @DisplayName("a shipped subdomain gives its help in the language of the call")
+    void subdomain_givesItsHelp() {
+        ContentDomains hierarchy = ContentDomains.base();
+        GqlContentDomain compliance = new GqlContentDomain(hierarchy.domains().get(2), hierarchy, "fr", false);
+
+        assertThat(compliance.getHelp()).startsWith("Si le texte suit les règles du site");
+        assertThat(compliance.getSubdomains()).filteredOn(subdomain -> "writing".equals(subdomain.getId()))
+                .extracting(GqlContentSubdomain::getHelp)
+                .containsExactly("Les règles de rédaction du cadre éditorial du site.");
     }
 
     @Test
