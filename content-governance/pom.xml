@@ -258,11 +258,12 @@
                              adds the result of a rule (CheckResult), which a check of 1.0.0 gives through a default
                              method, the values of a finding, and RuleSetCheck, a check that applies its rules together.
                              check.spi 1.3.0 adds the fact of a rendered item and the WCAG values of a finding, which
-                             content-governance-heading-levels reads and gives. -->
+                             content-governance-heading-levels reads and gives. check.spi 1.4.0 adds AiRuleEngine, the
+                             engine of the AI rules, which ai-assistant registers: an AI rule no longer names a check. -->
                         <Export-Package>
                             org.jahia.community.contentgovernance.compliance.model,
                             org.jahia.community.contentgovernance.compliance.service.spi,
-                            org.jahia.community.contentgovernance.check.spi;version="1.3.0",
+                            org.jahia.community.contentgovernance.check.spi;version="1.4.0",
                             org.jahia.community.contentgovernance.geo.spi;version="1.0.0",
                             org.jahia.pm.modules.editorialframe.api;version="1.0.0"
                         </Export-Package>

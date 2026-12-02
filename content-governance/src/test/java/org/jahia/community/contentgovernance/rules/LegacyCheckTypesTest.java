@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 
 import javax.jcr.Node;
+import javax.jcr.Property;
 import javax.jcr.RepositoryException;
 import java.util.HashMap;
 import java.util.Map;
@@ -86,6 +87,15 @@ class LegacyCheckTypesTest {
         }
         JCRNodeWrapper node = RuleNodesTest.ruleNode(properties);
         when(node.getPath()).thenReturn("/sites/acme/contents/content-insights/acme/rules/" + values.get(RuleValues.RULE_ID));
+        // Since version 2.0.0, only the node of the repository shows the evaluator of a node with no check type.
+        Object evaluator = values.get(RuleValues.EVALUATOR);
+        if (evaluator != null) {
+            Property property = mock(Property.class);
+            when(property.getString()).thenReturn(evaluator.toString());
+            Node real = node.getRealNode();
+            when(real.hasProperty(RuleValues.EVALUATOR)).thenReturn(true);
+            when(real.getProperty(RuleValues.EVALUATOR)).thenReturn(property);
+        }
         return node;
     }
 }

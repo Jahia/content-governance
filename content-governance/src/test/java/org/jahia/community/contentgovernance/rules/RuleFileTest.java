@@ -42,7 +42,6 @@ class RuleFileTest {
     void patternRule() {
         RuleFile rule = RuleFile.parse("""
                 ---
-                evaluator: pattern
                 checkType: PATTERN
                 subdomain: writing
                 sites: [digitall, luxe]
@@ -66,12 +65,14 @@ class RuleFileTest {
     }
 
     @Test
-    @DisplayName("a file with an unknown key, no evaluator, a bad severity, a limit and no unit, or a bad id is refused")
+    @DisplayName("a file with an unknown key, no check type, a code rule with no evaluator, a bad severity, a limit and no unit, or a bad id is refused")
     void invalidFile_isRefused() {
         assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: threshold\ncheckType: CODE\nsubdomain: seo\nseverity: minor\nminimun: 3\n---\n", "a.b.md"))
                 .hasMessageContaining("minimun");
         assertThatThrownBy(() -> RuleFile.parse("---\nseverity: minor\n---\n", "a.b.md"))
-                .hasMessageContaining("evaluator");
+                .hasMessageContaining("names no check type");
+        assertThatThrownBy(() -> RuleFile.parse("---\ncheckType: CODE\nsubdomain: seo\nseverity: minor\n---\n", "a.b.md"))
+                .hasMessageContaining("names no evaluator");
         assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: threshold\ncheckType: CODE\nsubdomain: seo\nseverity: high\n---\n", "a.b.md"))
                 .hasMessageContaining("severity");
         assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: threshold\ncheckType: CODE\nsubdomain: seo\nseverity: minor\nminimum: 1\n---\n", "a.b.md"))
@@ -99,7 +100,7 @@ class RuleFileTest {
     @Test
     @DisplayName("a pattern rule with no pattern is refused")
     void patternRuleWithoutPattern_isRefused() {
-        assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: pattern\ncheckType: PATTERN\nsubdomain: writing\nseverity: minor\n---\n", "a.b.md"))
+        assertThatThrownBy(() -> RuleFile.parse("---\ncheckType: PATTERN\nsubdomain: writing\nseverity: minor\n---\n", "a.b.md"))
                 .hasMessageContaining("no pattern");
     }
 
@@ -181,16 +182,18 @@ class RuleFileTest {
     }
 
     @Test
-    @DisplayName("a rule sets only the keys of its check type, and a passing score of AI needs no unit")
+    @DisplayName("a rule sets only the keys of its check type, only a code rule names a check, and a passing score of AI needs no unit")
     void checkType_holdsItsKeysOnly() {
         assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: threshold\ncheckType: CODE\nsubdomain: seo\nseverity: minor\npattern: mail\n---\n", "seo.x.md"))
                 .hasMessageContaining("sets pattern, which a rule of the check type CODE does not hold");
-        assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: model\ncheckType: AI\nsubdomain: writing\nseverity: minor\nunit: points\n---\n", "acme.tone.md"))
+        assertThatThrownBy(() -> RuleFile.parse("---\ncheckType: AI\nsubdomain: writing\nseverity: minor\nunit: points\n---\n", "acme.tone.md"))
                 .hasMessageContaining("sets unit");
-        assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: pattern\ncheckType: PATTERN\nsubdomain: writing\nseverity: minor\npattern: mail\nmaximum: 3\n---\n", "acme.mail.md"))
+        assertThatThrownBy(() -> RuleFile.parse("---\ncheckType: PATTERN\nsubdomain: writing\nseverity: minor\npattern: mail\nmaximum: 3\n---\n", "acme.mail.md"))
                 .hasMessageContaining("sets maximum");
+        assertThatThrownBy(() -> RuleFile.parse("---\nevaluator: aiReview\ncheckType: AI\nsubdomain: writing\nseverity: minor\n---\n", "acme.tone.md"))
+                .hasMessageContaining("sets evaluator, which a rule of the check type AI does not hold");
 
-        RuleFile tone = RuleFile.parse("---\nevaluator: model\ncheckType: AI\nsubdomain: writing\nseverity: minor\nminimum: 80\n---\nWrite in a friendly tone.\n", "acme.tone.md");
+        RuleFile tone = RuleFile.parse("---\ncheckType: AI\nsubdomain: writing\nseverity: minor\nminimum: 80\n---\nWrite in a friendly tone.\n", "acme.tone.md");
         assertThat(tone.values()).containsEntry(RuleValues.MINIMUM, 80.0).doesNotContainKey(RuleValues.UNIT);
     }
 
@@ -200,7 +203,6 @@ class RuleFileTest {
         RuleFile rule = RuleFile.parse("""
                 ---
                 id: acme.tone
-                evaluator: model
                 checkType: AI
                 subdomain: writing
                 severity: minor
@@ -223,7 +225,7 @@ class RuleFileTest {
         assertThat(placed.valueLabels("fr")).containsExactly(Map.entry("words", "Mots"), Map.entry("readingTime", "Reading time"));
         assertThat(RuleValues.toRule(Map.of(RuleValues.RULE_ID, "acme.plain")).view()).isEqualTo(ContentRule.CARD);
 
-        String base = "---\nevaluator: model\ncheckType: AI\nsubdomain: writing\nseverity: minor\n";
+        String base = "---\ncheckType: AI\nsubdomain: writing\nseverity: minor\n";
         assertThatThrownBy(() -> RuleFile.parse(base + "trigger: weekly\n---\n", "acme.a.md"))
                 .hasMessageContaining("unknown trigger weekly");
         assertThatThrownBy(() -> RuleFile.parse(base + "view: chart\n---\n", "acme.b.md"))

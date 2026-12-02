@@ -1,6 +1,6 @@
 # Term rules, for the people who maintain the terms
 
-A term rule is a content rule of the check `pattern`. It names a word or a phrase that the content
+A term rule is a content rule of the check type `PATTERN`. It names a word or a phrase that the content
 of a language must not hold, or must write in another way. Each team keeps its terms in a folder of rules
 with its own permissions. Example: the legal team keeps "guaranteed" in its folder, and the brand team
 keeps "seamless" in another folder that the legal team cannot change.

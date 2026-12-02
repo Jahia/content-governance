@@ -67,7 +67,6 @@ describe('Content Governance - the form of a content rule', () => {
                 name: 'acme-mail', primaryNodeType: 'ccs:contentRule', mixins: ['ccsmix:patternCheck'], properties: [
                     {name: 'ruleId', value: 'acme.mail'},
                     {name: 'checkType', value: 'PATTERN'},
-                    {name: 'evaluator', value: 'pattern'},
                     {name: 'subdomain', value: 'writing'},
                     {name: 'kind', value: 'replace'},
                     {name: 'pattern', value: 'mail'},
@@ -79,7 +78,6 @@ describe('Content Governance - the form of a content rule', () => {
                 name: 'acme-tone', primaryNodeType: 'ccs:contentRule', mixins: ['ccsmix:aiCheck'], properties: [
                     {name: 'ruleId', value: 'acme.tone'},
                     {name: 'checkType', value: 'AI'},
-                    {name: 'evaluator', value: 'model'},
                     {name: 'subdomain', value: 'writing'},
                     {name: 'minimum', value: '80'},
                     {name: 'advice', value: 'Write in a friendly tone.', language: 'en'}

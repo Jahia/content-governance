@@ -24,7 +24,7 @@ const RULES = ruleBook([
     {id: 'acme.reading', subdomain: 'writing', evaluator: 'acme.reading', severity: 'minor', view: 'fact',
         title: [{form: 'other', text: 'Reading'}], valueLabels: [{key: 'minutes', label: 'Reading time'}, {key: 'words', label: 'Words'}]},
     {id: 'acme.score', subdomain: 'writing', evaluator: 'acme.score', severity: 'minor', view: 'score', minimum: 60, label: 'Tone'},
-    {id: 'acme.tone', subdomain: 'writing', evaluator: 'model', severity: 'minor', trigger: 'manual', title: [{form: 'other', text: 'Tone of the page'}]},
+    {id: 'acme.tone', subdomain: 'writing', checkType: 'AI', evaluator: null, severity: 'minor', trigger: 'manual', title: [{form: 'other', text: 'Tone of the page'}]},
     {id: 'acme.alt', subdomain: 'writing', evaluator: 'acme.alt', severity: 'minor', runtime: 'browser', trigger: 'manual'},
     {id: 'acme.contrast', subdomain: 'writing', evaluator: 'acme.alt', severity: 'minor', runtime: 'browser'}
 ]);
@@ -102,7 +102,7 @@ describe('the runs of the rules on demand', () => {
 });
 
 describe('the fixers of other modules', () => {
-    const rewrite = {label: 'acme:fixers.rewrite', appliesTo: ({rule}) => rule.evaluator === 'model', run: async () => ({proposals: []})};
+    const rewrite = {label: 'acme:fixers.rewrite', appliesTo: ({rule}) => rule.checkType === 'AI', run: async () => ({proposals: []})};
 
     it('keeps a fixer with a label, appliesTo and run, and applies it where appliesTo answers true', () => {
         vi.spyOn(console, 'warn').mockImplementation(() => {});

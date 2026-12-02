@@ -1,9 +1,10 @@
 package org.jahia.community.contentgovernance.compliance.service.internal;
 
 import org.jahia.community.contentgovernance.check.CheckRegistry;
-import org.jahia.community.contentgovernance.check.PatternCheck;
+import org.jahia.community.contentgovernance.check.PatternEngine;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck.Scope;
 import org.jahia.community.contentgovernance.compliance.model.Glossary;
+import org.jahia.community.contentgovernance.rules.CheckType;
 import org.jahia.community.contentgovernance.rules.ContentDomains;
 import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.ContentRules;
@@ -29,8 +30,8 @@ import java.util.function.Predicate;
 
 /**
  * The rules that the Compliance section applies to the texts of one language of a site: each rule of a
- * subdomain of the domain {@value #DOMAIN} that the check registry runs on a value, of every check. A rule of
- * the evaluator {@code pattern} must also apply on the day, and one text must be able to break it: a
+ * subdomain of the domain {@value #DOMAIN} that the check registry runs on a value, of every check type. A pattern
+ * rule must also apply on the day, and one text must be able to break it: a
  * mandatory mention needs a whole page, so it is left out. Example: the rule {@code compliance.click-here} of
  * the folder of the legal team, the rule {@code glossary.access-token}, which replaces "access token" with
  * "jeton d'accès" in French, and the rule {@code acme.erpPrice} of another module, whose check finds a price
@@ -112,8 +113,8 @@ record ComplianceRules(ContentRules site, Set<String> ids, boolean applies, List
                 continue;
             }
             boolean ofLanguage = true;
-            if (ContentRule.PATTERN.equals(rule.evaluator())) {
-                WritingRule pattern = PatternCheck.writingRule(rule);
+            if (rule.checkType() == CheckType.PATTERN) {
+                WritingRule pattern = PatternEngine.writingRule(rule);
                 patterns.add(pattern);
                 ofLanguage = pattern.appliesTo(language);
             } else {
@@ -124,7 +125,7 @@ record ComplianceRules(ContentRules site, Set<String> ids, boolean applies, List
                 counts.merge(rule.folder(), 1, Integer::sum);
             }
         }
-        // The check pattern also reports, in a text of the language, a form of a glossary term of another language
+        // The pattern engine also reports, in a text of the language, a form of a glossary term of another language
         boolean applies = others || !new RuleChecker.Finder(patterns, language, 1).isEmpty();
         List<Glossary> applied = new ArrayList<>();
         counts.forEach((path, count) -> {
@@ -161,17 +162,17 @@ record ComplianceRules(ContentRules site, Set<String> ids, boolean applies, List
     }
 
     /**
-     * True when the scan runs the rule: a rule of Compliance that the check registry runs on a value. A rule
-     * of the evaluator {@code pattern} must also apply on the day, and must not be a mandatory mention.
+     * True when the scan runs the rule: a rule of Compliance that the check registry runs on a value. A pattern
+     * rule must also apply on the day, and must not be a mandatory mention.
      */
     private static boolean inScan(ContentRule rule, Set<String> subdomains, Predicate<ContentRule> runs, LocalDate day) {
         if (!inCompliance(rule, subdomains) || !runs.test(rule)) {
             return false;
         }
-        if (!ContentRule.PATTERN.equals(rule.evaluator())) {
+        if (rule.checkType() != CheckType.PATTERN) {
             return true;
         }
-        WritingRule pattern = PatternCheck.writingRule(rule);
+        WritingRule pattern = PatternEngine.writingRule(rule);
         return pattern != null && pattern.kind() != WritingRule.Kind.MANDATORY && pattern.inForceOn(day);
     }
 

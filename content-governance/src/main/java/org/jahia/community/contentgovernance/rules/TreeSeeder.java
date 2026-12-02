@@ -298,7 +298,8 @@ final class TreeSeeder {
             }
             case FILL -> {
                 String evaluator = RuleSeeder.browserEvaluator(RuleNodes.read(node), rule.values());
-                if (evaluator != null) {
+                // Only the mixin of a code rule declares the evaluator.
+                if (evaluator != null && node.isNodeType(CheckType.CODE.mixin())) {
                     node.setProperty(RuleValues.EVALUATOR, evaluator);
                     wrote = true;
                 }

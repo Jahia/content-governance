@@ -44,11 +44,11 @@ const RULES = [
     {id: 'links.broken', subdomain: 'links', evaluator: 'links.broken', enabled: true},
     {id: 'html.imageAltMissing', subdomain: 'accessibility', evaluator: 'html.imageAltMissing', enabled: true},
     {id: 'axe.image-alt', subdomain: 'accessibility', evaluator: 'axe', enabled: true},
-    {id: 'acme.tone', subdomain: 'writing', evaluator: 'model', enabled: true},
+    {id: 'acme.tone', subdomain: 'writing', checkType: 'AI', evaluator: null, enabled: true},
     {id: 'geo.dateModified', subdomain: 'geo.content', evaluator: 'geo.dateModified', enabled: true},
-    {id: 'brand.seamless', subdomain: 'terms', evaluator: 'pattern', enabled: true},
-    {id: 'brand.synergy', subdomain: 'writing', evaluator: 'pattern', enabled: true},
-    {id: 'brand.none', subdomain: null, evaluator: 'pattern', enabled: true}
+    {id: 'brand.seamless', subdomain: 'terms', checkType: 'PATTERN', evaluator: null, enabled: true},
+    {id: 'brand.synergy', subdomain: 'writing', checkType: 'PATTERN', evaluator: null, enabled: true},
+    {id: 'brand.none', subdomain: null, checkType: 'PATTERN', evaluator: null, enabled: true}
 ];
 
 const places = rulePlaces(RULES);

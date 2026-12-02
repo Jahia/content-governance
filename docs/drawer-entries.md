@@ -429,7 +429,7 @@ import {registry} from '@jahia/ui-extender';
 
 registry.add('contentGovernanceFixer', 'acmeRewrite', {
     label: 'acme:fixers.rewrite',
-    appliesTo: ({rule, finding}) => rule.evaluator === 'model' && finding.items.length > 0,
+    appliesTo: ({rule, finding}) => rule.checkType === 'AI' && finding.items.length > 0,
     run: async ({finding, occurrence, path, language, signal, document}) => {
         const text = occurrence ? occurrence.text : finding.items[0].text;
         const rewritten = await rewrite(text, language, signal);
@@ -458,7 +458,7 @@ console shows why. A fixer whose `appliesTo` throws an error does not apply. A f
 
 | Argument | Value |
 |---|---|
-| `rule` | The rule of the finding, with the fields of the GraphQL field `contentRules`, such as `id`, `evaluator`, `severity`, `trigger` and `view`. |
+| `rule` | The rule of the finding, with the fields of the GraphQL field `contentRules`, such as `id`, `checkType`, `evaluator`, `severity`, `trigger` and `view`. |
 | `finding` | `{rule, severity, title, detail, items}`. `items` holds the occurrences. |
 | `occurrence` | The occurrence that the fixer runs on: `{text, context, locator, values}`, with the `locator` of the check as is, and `contentId` and `property` when the check names them. An element of an axe-core rule is `{text, context, locator}`: its HTML, why it fails, and its selector. It is null for a finding with no occurrence. |
 | `path`, `language` | The page and the language of its content. |

@@ -9,6 +9,7 @@ export const CONTENT_RULES = gql`
             contentRules(siteKey: $siteKey, language: $language) {
                 id
                 subdomain
+                checkType
                 evaluator
                 runtime
                 title {

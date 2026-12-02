@@ -1,7 +1,6 @@
 package org.jahia.community.contentgovernance.compliance.service.internal;
 
 import org.jahia.community.contentgovernance.check.CheckRegistry;
-import org.jahia.community.contentgovernance.check.PatternCheck;
 import org.jahia.community.contentgovernance.check.Registries;
 import org.jahia.community.contentgovernance.check.spi.CheckInput;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck;
@@ -59,7 +58,6 @@ class ComplianceRulesTest {
 
     private static ComplianceRules of(String language, ContentRule... rules) {
         CheckRegistry checks = new CheckRegistry();
-        Registries.bind(checks, new PatternCheck(), ContentRule.PATTERN);
         Registries.bind(checks, PRICE, "acme.erpPrice");
         ContentRules site = ContentRules.base();
         for (ContentRule rule : rules) {

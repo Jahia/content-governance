@@ -129,10 +129,10 @@ class ContentDomainsTest {
     void defaultSubdomain_followsTheId() {
         ContentDomains luxe = hierarchy("luxe");
 
-        assertThat(ContentRules.defaultSubdomain("seo.slug", "threshold", luxe)).isEqualTo("seo");
-        assertThat(ContentRules.defaultSubdomain("brand.seamless", "pattern", luxe)).isEqualTo(ContentRules.TERMS);
-        assertThat(ContentRules.defaultSubdomain("brand.tone", "model", luxe)).isNull();
-        assertThat(ContentRules.defaultSubdomain("lost.x", "model", luxe)).as("its domain is not declared").isNull();
+        assertThat(ContentRules.defaultSubdomain("seo.slug", CheckType.CODE, luxe)).isEqualTo("seo");
+        assertThat(ContentRules.defaultSubdomain("brand.seamless", CheckType.PATTERN, luxe)).isEqualTo(ContentRules.TERMS);
+        assertThat(ContentRules.defaultSubdomain("brand.tone", CheckType.AI, luxe)).isNull();
+        assertThat(ContentRules.defaultSubdomain("lost.x", CheckType.AI, luxe)).as("its domain is not declared").isNull();
     }
 
     @Test

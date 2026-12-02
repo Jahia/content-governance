@@ -78,7 +78,8 @@ class ContentRulesTest {
         ContentRule noClickHere = merge().get("brand.noClickHere");
 
         assertThat(noClickHere.folder()).isEqualTo(PLATFORM);
-        assertThat(noClickHere.evaluator()).isEqualTo(ContentRule.PATTERN);
+        assertThat(noClickHere.evaluator()).isNull();
+        assertThat(noClickHere.checkType()).isEqualTo(CheckType.PATTERN);
         assertThat(noClickHere.subdomain()).as("a pattern that names no subdomain").isEqualTo(ContentRules.TERMS);
         assertThat(noClickHere.enabled()).isTrue();
     }

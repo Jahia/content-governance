@@ -34,8 +34,8 @@ const VIEWS = {
     glossary: COMPLIANCE
 };
 
-/** The evaluator of the term rules, which the compliance scan applies. */
-export const PATTERN = 'pattern';
+/** The check type of the term rules, which the compliance scan applies. */
+export const PATTERN = 'PATTERN';
 
 /**
  * @param {string} id a subdomain id
@@ -49,14 +49,14 @@ export const viewOf = id => VIEWS[id] || null;
  * The GEO check runs on demand only, where a GEO view offers it.
  *
  * @param {{subdomains: Array<{id: string}>}} domain a domain of the layout
- * @param {{rulesIn: function(string): Array<{evaluator: ?string}>}} places where the rules of the site sit
+ * @param {{rulesIn: function(string): Array<{checkType: ?string}>}} places where the rules of the site sit
  * @returns {Set<string>} the checks, among PAGE, GEO and COMPLIANCE
  */
 export function checksOf(domain, places) {
     const out = new Set();
     domain.subdomains.forEach(subdomain => {
         out.add(viewOf(subdomain.id) || PAGE);
-        if (places.rulesIn(subdomain.id).some(rule => rule.evaluator === PATTERN)) {
+        if (places.rulesIn(subdomain.id).some(rule => rule.checkType === PATTERN)) {
             out.add(COMPLIANCE);
         }
     });

@@ -1,7 +1,6 @@
 package org.jahia.community.contentgovernance.compliance.service.internal;
 
 import org.jahia.community.contentgovernance.rules.CheckType;
-import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.ContentRules;
 import org.jahia.community.contentgovernance.rules.RuleValues;
 import org.jahia.community.contentgovernance.settings.SiteFeatures;
@@ -33,7 +32,7 @@ import java.util.Set;
 /**
  * Creates a site's first list of compliance terms when the module is enabled on it, so editors start from
  * a working example: {@code contents/compliance-glossaries}, which takes rules, holding one folder of rules
- * for the site's default language with one example rule of the evaluator {@code pattern}. Done once per
+ * for the site's default language with one example pattern rule. Done once per
  * site (a flag on the module's settings node), and never on a site that already has that folder, so an
  * editor who deletes the example does not get it back. Each list is a folder, so that the permissions of
  * the folder of the legal team can differ from those of the brand team.
@@ -223,7 +222,6 @@ public class GlossarySeeder extends DefaultEventListener {
         // The mixin of the check type declares the pattern and the other keys of a term.
         rule.addMixin(CheckType.PATTERN.mixin());
         rule.setProperty(RuleValues.RULE_ID, "compliance.example-term");
-        rule.setProperty(RuleValues.EVALUATOR, ContentRule.PATTERN);
         rule.setProperty(RuleValues.CHECK_TYPE, CheckType.PATTERN.name());
         rule.setProperty(RuleValues.SUBDOMAIN, ContentRules.TERMS);
         rule.setProperty(RuleValues.SEVERITY, "serious");

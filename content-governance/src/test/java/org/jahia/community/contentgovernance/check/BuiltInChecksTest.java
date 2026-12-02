@@ -97,11 +97,12 @@ class BuiltInChecksTest {
     @Test
     @DisplayName("pattern checks the writing rule of the rule node on a value")
     void pattern_checksTheWritingRule() {
-        ContentRule robust = rule(Map.of(RuleValues.RULE_ID, "writing.robust", RuleValues.EVALUATOR, "pattern",
+        ContentRule robust = rule(Map.of(RuleValues.RULE_ID, "writing.robust", RuleValues.CHECK_TYPE, "PATTERN",
                 RuleValues.SEVERITY, "moderate", RuleValues.KIND, "forbidden", RuleValues.PATTERN, "robust"));
-        PatternCheck check = new PatternCheck();
+        PatternEngine check = new PatternEngine();
 
-        List<Finding> found = check.check(CheckInput.value(PATH, "en", "A robust and Robust tool, robustness aside."), robust);
+        List<Finding> found = check.check(CheckInput.value(PATH, "en", "A robust and Robust tool, robustness aside."),
+                List.of(robust));
 
         assertThat(found).extracting(Finding::text).containsExactly("robust", "Robust");
         assertThat(found.get(0).ruleId()).isEqualTo("writing.robust");
@@ -111,24 +112,25 @@ class BuiltInChecksTest {
     @Test
     @DisplayName("pattern skips a rule with no pattern, an unknown kind, or a validity that ended")
     void pattern_skipsWhatItCannotCheck() {
-        PatternCheck check = new PatternCheck();
+        PatternEngine check = new PatternEngine();
         CheckInput value = CheckInput.value(PATH, "en", "A robust tool");
 
-        assertThat(check.check(value, rule(Map.of(RuleValues.RULE_ID, "w.none", RuleValues.EVALUATOR, "pattern")))).isEmpty();
-        assertThat(check.check(value, rule(Map.of(RuleValues.RULE_ID, "w.kind", RuleValues.EVALUATOR, "pattern",
-                RuleValues.PATTERN, "robust", RuleValues.KIND, "bogus")))).isEmpty();
-        assertThat(check.check(value, rule(Map.of(RuleValues.RULE_ID, "w.old", RuleValues.EVALUATOR, "pattern",
-                RuleValues.PATTERN, "robust", RuleValues.VALID_UNTIL, LocalDate.of(2020, 1, 1))))).isEmpty();
+        assertThat(check.check(value, List.of(rule(Map.of(RuleValues.RULE_ID, "w.none", RuleValues.CHECK_TYPE, "PATTERN")))))
+                .isEmpty();
+        assertThat(check.check(value, List.of(rule(Map.of(RuleValues.RULE_ID, "w.kind", RuleValues.CHECK_TYPE, "PATTERN",
+                RuleValues.PATTERN, "robust", RuleValues.KIND, "bogus"))))).isEmpty();
+        assertThat(check.check(value, List.of(rule(Map.of(RuleValues.RULE_ID, "w.old", RuleValues.CHECK_TYPE, "PATTERN",
+                RuleValues.PATTERN, "robust", RuleValues.VALID_UNTIL, LocalDate.of(2020, 1, 1)))))).isEmpty();
     }
 
     private static ContentRule term(String id, String pattern) {
-        return rule(Map.of(RuleValues.RULE_ID, id, RuleValues.EVALUATOR, "pattern", RuleValues.KIND, "forbidden",
+        return rule(Map.of(RuleValues.RULE_ID, id, RuleValues.CHECK_TYPE, "PATTERN", RuleValues.KIND, "forbidden",
                 RuleValues.PATTERN, pattern));
     }
 
     /** A glossary rule that writes an English term in another language. */
     private static ContentRule glossary(String id, String pattern, String replacement, String language) {
-        return rule(Map.of(RuleValues.RULE_ID, id, RuleValues.EVALUATOR, "pattern", RuleValues.KIND, "replace",
+        return rule(Map.of(RuleValues.RULE_ID, id, RuleValues.CHECK_TYPE, "PATTERN", RuleValues.KIND, "replace",
                 RuleValues.MATCH_MODE, "term", RuleValues.PATTERN, pattern, RuleValues.PATTERN_LANGUAGE, "en",
                 RuleValues.REPLACEMENT, replacement, RuleValues.RULE_LANGUAGE, language));
     }
@@ -141,7 +143,7 @@ class BuiltInChecksTest {
                 glossary("glossary.frodo-fr", "Frodo", "Frodon", "fr"),
                 glossary("glossary.frodo-es", "Frodo", "Frodo", "es"));
 
-        List<Finding> found = new PatternCheck().check(CheckInput.value(PATH, "es", "<p>Frodon y <b>Sackville-Baggins</b></p>"),
+        List<Finding> found = new PatternEngine().check(CheckInput.value(PATH, "es", "<p>Frodon y <b>Sackville-Baggins</b></p>"),
                 rules);
 
         // In the order of the text, whatever the order of the rules
@@ -158,7 +160,7 @@ class BuiltInChecksTest {
     @Test
     @DisplayName("pattern reads inline tags as one word, and gives each place up to the most findings of a rule")
     void pattern_readsTheTextAsAReaderDoes() {
-        PatternCheck check = new PatternCheck();
+        PatternEngine check = new PatternEngine();
         List<ContentRule> free = List.of(term("compliance.free", "gratuit"));
 
         assertThat(check.check(CheckInput.value(PATH, "fr", "<p>Livraison <b>gra</b>tuit</p>"), free))

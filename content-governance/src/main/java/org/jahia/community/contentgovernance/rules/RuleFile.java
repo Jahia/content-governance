@@ -31,8 +31,9 @@ import java.util.regex.Pattern;
  * </pre>
  *
  * <p>The keys of the frontmatter are the properties of a {@value ContentRules#TYPE} node, with
- * {@code id} for {@code ruleId}. The body is the advice, or the criterion of a {@code model} rule. A rule
- * names its {@code checkType}, and sets only the keys that its {@link CheckType} holds. A rule that names
+ * {@code id} for {@code ruleId}. The body is the advice, or the prompt of a rule of the check type AI. A rule
+ * names its {@code checkType}, and sets only the keys that its {@link CheckType} holds: only a rule of the check
+ * type CODE names its check, in {@code evaluator}. A rule that names
  * no {@code sites} applies to all sites. A rule whose check runs in the browser states
  * {@code runtime: browser}.</p>
  *
@@ -209,10 +210,10 @@ public record RuleFile(String id, Map<String, Object> values) {
         if (!ID_PATTERN.matcher(id).matches()) {
             throw new IllegalArgumentException(fileName + ": the id " + id + " holds a character that a node name refuses");
         }
-        if (values.get(RuleValues.EVALUATOR) == null) {
-            throw new IllegalArgumentException("The rule " + id + " names no evaluator");
-        }
         checkType(id, values);
+        if (CheckType.CODE.name().equals(values.get(RuleValues.CHECK_TYPE)) && values.get(RuleValues.EVALUATOR) == null) {
+            throw new IllegalArgumentException("The rule " + id + " is of the check type CODE and names no evaluator");
+        }
         checkPlace(id, values);
         if (!ContentRule.SEVERITIES.contains(values.get(RuleValues.SEVERITY))) {
             throw new IllegalArgumentException("The rule " + id + " has the unknown severity " + values.get(RuleValues.SEVERITY));
@@ -228,8 +229,8 @@ public record RuleFile(String id, Map<String, Object> values) {
                 && !values.containsKey(RuleValues.UNIT)) {
             throw new IllegalArgumentException("The rule " + id + " has a limit and no unit");
         }
-        if (ContentRule.PATTERN.equals(values.get(RuleValues.EVALUATOR)) && !values.containsKey(RuleValues.PATTERN)) {
-            throw new IllegalArgumentException("The rule " + id + " has the evaluator pattern and no pattern");
+        if (CheckType.PATTERN.name().equals(values.get(RuleValues.CHECK_TYPE)) && !values.containsKey(RuleValues.PATTERN)) {
+            throw new IllegalArgumentException("The rule " + id + " is of the check type PATTERN and has no pattern");
         }
     }
 

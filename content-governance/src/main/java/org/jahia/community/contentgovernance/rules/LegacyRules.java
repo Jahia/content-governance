@@ -154,7 +154,7 @@ final class LegacyRules {
     }
 
     /**
-     * The values of a content rule of the evaluator {@code pattern} for the values of a writing rule. A
+     * The values of a pattern rule for the values of a writing rule. A
      * rule of the kind {@code style} is minor, a {@code blocking} rule is serious and blocking, and a
      * {@code warning} rule is moderate.
      */
@@ -163,7 +163,6 @@ final class LegacyRules {
         String rank = blocking ? "serious" : "moderate";
         Map<String, Object> values = new HashMap<>();
         values.put(RuleValues.RULE_ID, id);
-        values.put(RuleValues.EVALUATOR, ContentRule.PATTERN);
         values.put(RuleValues.CHECK_TYPE, CheckType.PATTERN.name());
         values.put(RuleValues.SUBDOMAIN, WRITING);
         values.put(RuleValues.SEVERITY, "style".equals(kind) ? "minor" : rank);

@@ -35,7 +35,7 @@ import java.util.regex.Pattern;
  * <p>A rule node of the tree of {@code systemsite} takes the subdomain of its parent node, and any other rule
  * node names its subdomain. The {@link SiteLayout} of the site may place the rule in another subdomain. A
  * rule that names no subdomain takes the subdomain of the prefix of its id when one is declared, such as
- * {@code seo} for {@code seo.slug}, else {@value #TERMS} for a rule of the evaluator pattern, such as a term
+ * {@code seo} for {@code seo.slug}, else {@value #TERMS} for a pattern rule, such as a term
  * that a site adds in jContent ({@code brand.seamless}).</p>
  *
  * <p>Every rule of the site stays in the list, and {@link ContentRule#enabled} tells whether it runs: the
@@ -274,7 +274,7 @@ public final class ContentRules {
         if (byLayout != null && hierarchy.known(byLayout)) {
             subdomain = byLayout;
         } else {
-            subdomain = rule.subdomain() != null ? rule.subdomain() : defaultSubdomain(rule.id(), rule.evaluator(), hierarchy);
+            subdomain = rule.subdomain() != null ? rule.subdomain() : defaultSubdomain(rule.id(), rule.checkType(), hierarchy);
         }
         String siteKey = hierarchy.siteKey();
         boolean byDefault = rule.enabled() && (siteKey == null || RuleValues.includes(rule.value(RuleValues.SITES), siteKey));
@@ -286,12 +286,12 @@ public final class ContentRules {
     }
 
     /** The subdomain of a rule that names none: the prefix of its id when declared, else {@value #TERMS} for a pattern. */
-    static String defaultSubdomain(String id, String evaluator, ContentDomains hierarchy) {
+    static String defaultSubdomain(String id, CheckType type, ContentDomains hierarchy) {
         String prefix = RuleValues.prefixOf(id);
         if (hierarchy.known(prefix)) {
             return prefix;
         }
-        return ContentRule.PATTERN.equals(evaluator) ? TERMS : null;
+        return type == CheckType.PATTERN ? TERMS : null;
     }
 
     private static Map<String, Object> shippedValues(List<ShippedRules.Shipment> shipments, String id) {
