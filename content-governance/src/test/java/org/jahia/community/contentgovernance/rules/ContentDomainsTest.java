@@ -1,15 +1,33 @@
 package org.jahia.community.contentgovernance.rules;
 
 import org.jahia.community.contentgovernance.rules.DomainValues.Level;
+import org.jahia.services.content.JCRCallback;
+import org.jahia.services.content.JCRNodeIteratorWrapper;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.JCRPropertyWrapper;
+import org.jahia.services.content.JCRSessionWrapper;
+import org.jahia.services.content.JCRTemplate;
+import org.jahia.services.content.decorator.JCRSiteNode;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
+import javax.jcr.RepositoryException;
 import java.util.EnumMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.RETURNS_DEFAULTS;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.when;
 
 /** The hierarchy of a site, its layout, and the rules that it places. */
 class ContentDomainsTest {
@@ -269,5 +287,139 @@ class ContentDomainsTest {
         assertThat(moved.panelOf("unknown")).isNull();
         assertThat(moved.declares("seo")).isTrue();
         assertThat(moved.declares("chat")).isFalse();
+    }
+
+    /** The nodes of the repository by path; a node reads its id, its label and its child nodes. */
+    private static final class Repository {
+        final Map<String, JCRNodeWrapper> nodes = new LinkedHashMap<>();
+        final JCRSessionWrapper session = mock(JCRSessionWrapper.class, invocation -> switch (invocation.getMethod().getName()) {
+            case "nodeExists" -> nodes.containsKey((String) invocation.getArgument(0));
+            case "getNode" -> nodes.get((String) invocation.getArgument(0));
+            default -> RETURNS_DEFAULTS.answer(invocation);
+        });
+
+        JCRNodeWrapper add(String path, JCRNodeWrapper node) {
+            nodes.put(path, node);
+            return node;
+        }
+    }
+
+    /** A node with these types, properties and child nodes, in their order. */
+    private static JCRNodeWrapper node(String type, Map<String, Object> properties, JCRNodeWrapper... children) {
+        JCRNodeWrapper node = mock(JCRNodeWrapper.class, invocation -> switch (invocation.getMethod().getName()) {
+            case "isNodeType" -> type.equals(invocation.getArgument(0));
+            case "hasProperty" -> properties.containsKey((String) invocation.getArgument(0));
+            case "getProperty" -> {
+                Object value = properties.get((String) invocation.getArgument(0));
+                yield mock(JCRPropertyWrapper.class, call -> switch (call.getMethod().getName()) {
+                    case "getString" -> String.valueOf(value);
+                    case "getBoolean" -> value;
+                    default -> RETURNS_DEFAULTS.answer(call);
+                });
+            }
+            case "getNodes" -> {
+                Iterator<JCRNodeWrapper> items = List.of(children).iterator();
+                yield mock(JCRNodeIteratorWrapper.class, call -> switch (call.getMethod().getName()) {
+                    case "iterator" -> items;
+                    case "hasNext" -> items.hasNext();
+                    case "next", "nextNode" -> items.next();
+                    default -> RETURNS_DEFAULTS.answer(call);
+                });
+            }
+            default -> RETURNS_DEFAULTS.answer(invocation);
+        });
+        return node;
+    }
+
+    private static JCRSiteNode site(String key, Set<String> modules) {
+        JCRSiteNode site = mock(JCRSiteNode.class);
+        when(site.getSiteKey()).thenReturn(key);
+        when(site.getInstalledModulesWithAllDependencies()).thenReturn(modules);
+        return site;
+    }
+
+    @Test
+    @DisplayName("the tree of the system site orders and relabels the shipped domains, and adds the domains of an administrator")
+    void read_theTreeOverridesTheShippedDomains() throws RepositoryException {
+        List<Domain> shipped = ContentDomains.base().allDomains();
+        String first = shipped.get(0).id();
+        String second = shipped.get(1).id();
+        Repository repository = new Repository();
+        repository.add(ContentDomains.TREE, node("jnt:contentFolder", Map.of(),
+                node(ContentDomains.DOMAIN_TYPE, Map.of("domainId", second)),
+                node(ContentDomains.DOMAIN_TYPE, Map.of("domainId", first, "label", "Edited")),
+                node(ContentDomains.DOMAIN_TYPE, Map.of("domainId", first, "label", "Second node of the id")),
+                node(ContentDomains.DOMAIN_TYPE, Map.of("domainId", "acme", "label", "Acme")),
+                node("jnt:acl", Map.of("domainId", "acl"))));
+        repository.add("/sites/digitall/contents/content-governance", node("jnt:contentFolder",
+                Map.of("layout", "{\"domains\": [], \"off\": [\"" + second + "\"]}")));
+
+        ContentDomains domains = ContentDomains.read(repository.session, site("digitall", Set.of(ShippedRules.OWN_MODULE)));
+
+        // The nodes of the tree come first, in their order; the first node of an id wins
+        assertThat(domains.allDomains()).extracting(Domain::id).startsWith(second, first, "acme");
+        assertThat(domains.allDomains()).extracting(Domain::id).doesNotContain("acl").doesNotHaveDuplicates()
+                .hasSize(shipped.size() + 1);
+        assertThat(domains.allDomains().get(1).values().get(DomainValues.LABEL)).isEqualTo("Edited");
+        // The layout of the site switches a domain off
+        assertThat(domains.isOn(second)).isFalse();
+        assertThat(domains.siteKey()).isEqualTo("digitall");
+    }
+
+    @Test
+    @DisplayName("a site that does not install the module sees none of its domains")
+    void read_aSiteSeesTheDomainsOfItsModules() throws RepositoryException {
+        Repository repository = new Repository();
+
+        ContentDomains none = ContentDomains.read(repository.session, site("plain", Set.of("default")));
+        ContentDomains system = ContentDomains.read(repository.session, site("systemsite", Set.of()));
+
+        assertThat(none.allDomains()).isEmpty();
+        // The system site holds the defaults of every site: it sees the domains of every module
+        assertThat(system.allDomains()).extracting(Domain::id)
+                .containsExactlyElementsOf(ContentDomains.base().allDomains().stream().map(Domain::id).toList());
+    }
+
+    @Test
+    @DisplayName("a site whose domains cannot be read gets the shipped ones; an invalid key gets those of no site")
+    void forSite_fallsBackToTheShippedDomains() throws RepositoryException {
+        JCRTemplate template = mock(JCRTemplate.class);
+        when(template.doExecuteWithSystemSessionAsUser(any(), eq("default"), eq(Locale.ENGLISH), any()))
+                .thenThrow(new RepositoryException("down"));
+
+        ContentDomains failed;
+        ContentDomains invalid;
+        try (MockedStatic<JCRTemplate> templates = mockStatic(JCRTemplate.class)) {
+            templates.when(JCRTemplate::getInstance).thenReturn(template);
+            failed = ContentDomains.forSite("digitall");
+            invalid = ContentDomains.forSite("../x");
+        }
+
+        assertThat(failed.siteKey()).isEqualTo("digitall");
+        assertThat(failed.layout()).isEqualTo(SiteLayout.NONE);
+        assertThat(failed.allDomains()).isEqualTo(ContentDomains.base().allDomains());
+        assertThat(invalid.siteKey()).isNull();
+    }
+
+    @Test
+    @DisplayName("a site is read with a system session of the edit workspace, with the modules that it installs")
+    void forSite_readsTheSiteWithASystemSession() throws RepositoryException {
+        Repository repository = new Repository();
+        repository.add("/sites/plain", site("plain", Set.of("default")));
+        JCRTemplate template = mock(JCRTemplate.class);
+        when(template.doExecuteWithSystemSessionAsUser(any(), eq("default"), eq(Locale.ENGLISH), any()))
+                .thenAnswer(call -> call.<JCRCallback<?>>getArgument(3).doInJCR(repository.session));
+
+        ContentDomains plain;
+        ContentDomains gone;
+        try (MockedStatic<JCRTemplate> templates = mockStatic(JCRTemplate.class)) {
+            templates.when(JCRTemplate::getInstance).thenReturn(template);
+            plain = ContentDomains.forSite("plain");
+            gone = ContentDomains.forSite("gone");
+        }
+
+        assertThat(plain.allDomains()).isEmpty();
+        assertThat(gone.allDomains()).isEmpty();
+        assertThat(gone.siteKey()).isEqualTo("gone");
     }
 }
