@@ -39,7 +39,7 @@ final class LegacyRuleGroups {
         for (String workspace : List.of("default", "live")) {
             try {
                 int converted = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, workspace,
-                        Locale.ENGLISH, (JCRCallback<Integer>) LegacyRuleGroups::migrate);
+                        Locale.ENGLISH, (JCRCallback<Integer>) LegacyRuleGroups::convertAll);
                 if (converted > 0) {
                     logger.info("Gave the mixins of their groups and of their place to {} content rules in the "
                             + "workspace {}", converted, workspace);
@@ -51,7 +51,11 @@ final class LegacyRuleGroups {
         }
     }
 
-    private static int migrate(JCRSessionWrapper session) throws RepositoryException {
+    /**
+     * Converts and saves each rule node on its own: a node that the repository refuses is left as it is, with a
+     * warning, and the other nodes of the workspace still convert.
+     */
+    private static int convertAll(JCRSessionWrapper session) throws RepositoryException {
         Query query = session.getWorkspace().getQueryManager().createQuery("SELECT * FROM [" + ContentRules.TYPE + "]",
                 Query.JCR_SQL2);
         List<JCRNodeWrapper> found = new ArrayList<>();
@@ -59,14 +63,24 @@ final class LegacyRuleGroups {
         while (nodes.hasNext()) {
             found.add((JCRNodeWrapper) nodes.nextNode());
         }
+        return convertAll(session, found);
+    }
+
+    /** Converts the rule nodes of a session and saves each on its own, as {@link #convertAll(JCRSessionWrapper)} states. */
+    static int convertAll(JCRSessionWrapper session, List<JCRNodeWrapper> found) throws RepositoryException {
         int converted = 0;
         for (JCRNodeWrapper node : found) {
-            if (convert(node)) {
-                converted++;
+            String path = node.getPath();
+            try {
+                if (convert(node)) {
+                    session.save();
+                    converted++;
+                }
+            } catch (RepositoryException | RuntimeException e) {
+                logger.warn("The content rule {} could not get the mixins of its groups: {}", path, e.getMessage());
+                logger.debug("The refusal of {}", path, e);
+                session.refresh(false);
             }
-        }
-        if (session.hasPendingChanges()) {
-            session.save();
         }
         return converted;
     }
