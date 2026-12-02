@@ -32,6 +32,11 @@ final class JsonLdBlocks {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String TYPE = "@type";
     private static final String GRAPH = "@graph";
+    private static final String NAME = "name";
+    private static final String IMAGE = "image";
+    private static final String DESCRIPTION = "description";
+    private static final String MAIN_ENTITY = "mainEntity";
+    private static final String ADDRESS = "address";
 
     /**
      * The properties that a search engine needs to show a rich result of a schema.org type, after Google Search
@@ -39,32 +44,32 @@ final class JsonLdBlocks {
      * Article, WebPage or Organization, is not listed.
      */
     private static final Map<String, List<List<String>>> REQUIRED = Map.ofEntries(
-            Map.entry("Product", List.of(List.of("name"), List.of("offers", "review", "aggregateRating"))),
-            Map.entry("Event", List.of(List.of("name"), List.of("startDate"), List.of("location"))),
-            Map.entry("Recipe", List.of(List.of("name"), List.of("image"))),
-            Map.entry("JobPosting", List.of(List.of("title"), List.of("description"), List.of("datePosted"),
+            Map.entry("Product", List.of(List.of(NAME), List.of("offers", "review", "aggregateRating"))),
+            Map.entry("Event", List.of(List.of(NAME), List.of("startDate"), List.of("location"))),
+            Map.entry("Recipe", List.of(List.of(NAME), List.of(IMAGE))),
+            Map.entry("JobPosting", List.of(List.of("title"), List.of(DESCRIPTION), List.of("datePosted"),
                     List.of("hiringOrganization"), List.of("jobLocation", "applicantLocationRequirements"))),
-            Map.entry("FAQPage", List.of(List.of("mainEntity"))),
-            Map.entry("QAPage", List.of(List.of("mainEntity"))),
-            Map.entry("ProfilePage", List.of(List.of("mainEntity"))),
+            Map.entry("FAQPage", List.of(List.of(MAIN_ENTITY))),
+            Map.entry("QAPage", List.of(List.of(MAIN_ENTITY))),
+            Map.entry("ProfilePage", List.of(List.of(MAIN_ENTITY))),
             Map.entry("BreadcrumbList", List.of(List.of("itemListElement"))),
             Map.entry("ItemList", List.of(List.of("itemListElement"))),
-            Map.entry("LocalBusiness", List.of(List.of("name"), List.of("address"))),
-            Map.entry("Restaurant", List.of(List.of("name"), List.of("address"))),
-            Map.entry("Store", List.of(List.of("name"), List.of("address"))),
-            Map.entry("Hotel", List.of(List.of("name"), List.of("address"))),
+            Map.entry("LocalBusiness", List.of(List.of(NAME), List.of(ADDRESS))),
+            Map.entry("Restaurant", List.of(List.of(NAME), List.of(ADDRESS))),
+            Map.entry("Store", List.of(List.of(NAME), List.of(ADDRESS))),
+            Map.entry("Hotel", List.of(List.of(NAME), List.of(ADDRESS))),
             Map.entry("Review", List.of(List.of("author"), List.of("itemReviewed"), List.of("reviewRating"))),
             Map.entry("AggregateRating", List.of(List.of("itemReviewed"), List.of("ratingValue"),
                     List.of("ratingCount", "reviewCount"))),
-            Map.entry("VideoObject", List.of(List.of("name"), List.of("thumbnailUrl"), List.of("uploadDate"))),
-            Map.entry("Course", List.of(List.of("name"), List.of("description"))),
-            Map.entry("SoftwareApplication", List.of(List.of("name"), List.of("offers"),
+            Map.entry("VideoObject", List.of(List.of(NAME), List.of("thumbnailUrl"), List.of("uploadDate"))),
+            Map.entry("Course", List.of(List.of(NAME), List.of(DESCRIPTION))),
+            Map.entry("SoftwareApplication", List.of(List.of(NAME), List.of("offers"),
                     List.of("aggregateRating", "review"))),
-            Map.entry("Dataset", List.of(List.of("name"), List.of("description"))),
-            Map.entry("Movie", List.of(List.of("name"), List.of("image"))),
+            Map.entry("Dataset", List.of(List.of(NAME), List.of(DESCRIPTION))),
+            Map.entry("Movie", List.of(List.of(NAME), List.of(IMAGE))),
             Map.entry("ImageObject", List.of(List.of("contentUrl"))),
             Map.entry("DiscussionForumPosting", List.of(List.of("author"), List.of("datePublished"),
-                    List.of("text", "image", "video"))));
+                    List.of("text", IMAGE, "video"))));
 
     private JsonLdBlocks() {
     }
@@ -129,14 +134,18 @@ final class JsonLdBlocks {
         for (JsonNode node : nodes(json)) {
             for (String type : typesOf(node)) {
                 types.add(type);
-                for (List<String> group : REQUIRED.getOrDefault(localName(type), List.of())) {
-                    if (group.stream().noneMatch(property -> has(node, property))) {
-                        missing.add(new Missing(type, group));
-                    }
-                }
+                missing.addAll(missingOf(node, type));
             }
         }
         return new Block(text, json, null, List.copyOf(types), missing);
+    }
+
+    /** The groups of required properties of the type of which the node has none. */
+    private static List<Missing> missingOf(JsonNode node, String type) {
+        return REQUIRED.getOrDefault(localName(type), List.of()).stream()
+                .filter(group -> group.stream().noneMatch(property -> has(node, property)))
+                .map(group -> new Missing(type, group))
+                .toList();
     }
 
     /**
