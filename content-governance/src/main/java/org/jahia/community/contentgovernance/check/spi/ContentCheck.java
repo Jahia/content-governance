@@ -39,8 +39,8 @@ public interface ContentCheck {
         PAGE,
         /**
          * A whole site, once per site: the site scan of GEO readiness, and an administrator on the Site quality
-         * screen. The input names the site and holds no text. A rule whose check runs in this scope is a site rule,
-         * and the drawer of a page shows none of its findings.
+         * screen. The input names the site and holds no text. A rule whose check runs in this scope only is a site
+         * rule, and the drawer of a page shows none of its findings.
          */
         SITE
     }

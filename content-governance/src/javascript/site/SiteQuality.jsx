@@ -10,7 +10,7 @@ import {DrawerEntryContext} from '../drawer/DrawerEntryContext';
 import {FindingCard} from '../drawer/FindingCard';
 import {PassedFold, ResultCard} from '../common/results/ResultCard';
 import {levelOf} from '../common/results/levels';
-import {RUN_SITE_RULES, SITE_QUALITY, failedCount, siteSections} from './siteQuality';
+import {RUN_SITE_RULES, SITE_QUALITY, failedCount, siteSections} from './siteRules';
 import styles from './SiteQuality.module.css';
 
 /** The permission on the site that a run of the site rules needs: the server checks it again. */

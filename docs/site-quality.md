@@ -55,8 +55,9 @@ rule. The Rules & domains screen lists the site rules with the other rules.
 
 ## How it works
 
-A site rule is a code rule whose check runs in the scope `SITE` of `ContentCheck.Scope`. The GraphQL
-field `contentRules` marks a site rule with `siteRule: true`. The drawer leaves out every rule with
+A site rule is a code rule whose check runs in the scope `SITE` of `ContentCheck.Scope` only. A check
+of every scope, such as `threshold`, makes no site rule. The GraphQL field `contentRules` marks a site
+rule with `siteRule: true`. The drawer leaves out every rule with
 `siteRule: true`.
 
 The classes:
@@ -69,7 +70,7 @@ The classes:
 | `geo/check/SiteScorer` | The site scan, which runs the site rules once per scan. |
 
 `SiteRules.run` gives `CheckRegistry` an input of the scope `SITE` that names the site and holds no
-text. The registry runs every rule of the site whose check runs in that scope. The checks of
+text. The registry runs the site rules of the site, and no other rule. The checks of
 `GeoSiteChecks` read the files of the site from the fact `content-governance:siteFiles`, which the site
 scan gives. Without that fact, the first check of the run fetches `robots.txt`, `llms.txt` and
 `llms-full.txt` at the address of the site. The other checks of the run read that fetch.
@@ -80,7 +81,7 @@ the module, which only system sessions reach. The node holds two properties:
 - `ranAt`: the date of the run.
 - `results`: a JSON array of the results, with their values and findings.
 
-The front end is in `src/javascript/site/`. `siteQuality.js` holds the queries and the function that
+The front end is in `src/javascript/site/`. `siteRules.js` holds the queries and the function that
 places the results in the domains of the site. `SiteQuality.jsx` draws the screen with the cards of the
 drawer.
 
@@ -107,7 +108,7 @@ mutation {
 
 ### A site rule from another module
 
-Another module adds a site rule with a check whose scopes hold `Scope.SITE`, and a rule file that names
+Another module adds a site rule with a check whose only scope is `Scope.SITE`, and a rule file that names
 that check as its evaluator. The input of the check names the site, and `CheckInput.siteKey()` gives
 its key. Example: a check `acme.cookieBanner` fetches the home page of the site and gives a finding
 when the page shows no cookie banner. The Site quality screen then shows the findings of

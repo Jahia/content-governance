@@ -1,6 +1,6 @@
 import {describe, expect, it} from 'vitest';
 import {ruleBook} from '../../javascript/audit/rules.js';
-import {failedCount, siteSections} from '../../javascript/site/siteQuality.js';
+import {failedCount, siteSections} from '../../javascript/site/siteRules.js';
 
 /** The domains of a site as `contentDomains` gives them, with the domain of another panel. */
 const DOMAINS = [

@@ -4,33 +4,20 @@
  * subdomain with no GEO view, such as `geo.content`. drawer/sections.js turns them into findings.
  */
 
-/** Things worth a badge on the Site files view: no llms.txt, or an AI bot disallowed. */
-function filesIssueCount(report) {
-    const files = report.siteFiles || {};
-    let n = 0;
-    if (!(files.llms && files.llms.present)) {
-        n++;
-    }
-    if (files.robots && files.robots.disallowedAiBotCount) {
-        n += files.robots.disallowedAiBotCount;
-    }
-    if (files.robots && files.robots.present === false) {
-        n++;
-    }
-    return n;
-}
-
 /**
  * @param {{report: ?object}} geo the state of the GEO check
  * @returns {?object} the report of a published page, whose views the GEO subdomains show, or null
  */
 export const publishedReport = geo => (geo.report && geo.report.published ? geo.report : null);
 
-/** The count of each GEO view on a published report, and whether its count is serious. */
+/**
+ * The count of each GEO view on a published report, and whether its count is serious. Site files has no count of
+ * its own: robots.txt and llms.txt are site rules, which the Site quality screen shows, so the section counts the
+ * findings of the page placed there only, such as a page that the sitemap does not list.
+ */
 const VIEW_COUNTS = {
     'geo.score': report => ({count: report.score ? report.score.criticalFailed : 0, serious: true}),
     'geo.crawlers': report => ({count: report.blockedCount || 0, serious: true}),
-    'geo.files': report => ({count: filesIssueCount(report), serious: false}),
     'geo.schema': report => ({count: report.schema && report.schema.mapped && !report.schema.valid ? 1 : 0, serious: false})
 };
 

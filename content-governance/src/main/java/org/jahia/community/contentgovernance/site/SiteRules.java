@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The site rules: the rules whose check runs in the scope {@link Scope#SITE}, such as {@code geo.llmsPresent}. Runs
+ * The site rules: the rules whose check runs in the scope {@link Scope#SITE} only, such as {@code geo.llmsPresent}. Runs
  * them once per site, and keeps the last run of each site, which the Site quality screen shows. The site scan of GEO
  * readiness runs them, and an administrator runs them from the screen.
  *
@@ -59,7 +59,7 @@ public class SiteRules {
         for (Map.Entry<String, Object> fact : facts.entrySet()) {
             input = input.withFact(fact.getKey(), fact.getValue());
         }
-        List<CheckResult> results = checks.results(ContentRules.forSite(siteKey), input);
+        List<CheckResult> results = checks.siteResults(ContentRules.forSite(siteKey), input);
         SiteRun run = new SiteRun(Instant.now(), results);
         store(siteKey, run);
         return run;

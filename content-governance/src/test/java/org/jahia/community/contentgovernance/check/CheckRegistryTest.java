@@ -122,7 +122,7 @@ class CheckRegistryTest {
     }
 
     @Test
-    @DisplayName("a site rule is a code rule whose check runs in the scope SITE, and a run on a site applies the site rules only")
+    @DisplayName("a site rule is a code rule whose check runs in the scope SITE only, and a site run applies the site rules only")
     void siteRules_runOnTheSiteOnly() {
         ContentCheck llms = new ContentCheck() {
             @Override
@@ -138,12 +138,14 @@ class CheckRegistryTest {
         CheckRegistry registry = new CheckRegistry();
         registry.bindCheck(llms, id("geo.llmsPresent"));
         registry.bindCheck(PRICE, id("acme.erpPrice"));
+        registry.bindCheck(new ThresholdCheck(), id(ContentRule.THRESHOLD));
         ContentRules rules = withRule("acme.erpPrice", "acme.erpPrice");
 
         assertThat(registry.siteRule(rules.get("geo.llmsPresent"))).isTrue();
         assertThat(registry.siteRule(rules.get("acme.erpPrice"))).as("a check of the scope VALUE").isFalse();
+        assertThat(registry.siteRule(rules.get("seo.title"))).as("threshold runs in every scope").isFalse();
         assertThat(registry.siteRule(rules.get("geo.robotsPresent"))).as("no module registers its check").isFalse();
-        assertThat(registry.results(rules, CheckInput.site("digitall"))).extracting(CheckResult::ruleId, CheckResult::passed)
+        assertThat(registry.siteResults(rules, CheckInput.site("digitall"))).extracting(CheckResult::ruleId, CheckResult::passed)
                 .containsExactly(tuple("geo.llmsPresent", false));
         assertThat(registry.results(rules, CheckInput.page(PAGE, "en", "<p>Only 12.50 EUR</p>")))
                 .as("a site rule never runs on a page").extracting(CheckResult::ruleId).doesNotContain("geo.llmsPresent");

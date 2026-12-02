@@ -22,6 +22,7 @@ import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -154,15 +155,30 @@ public class CheckRegistry {
     /**
      * @param rule a rule of a site
      * @return true when the rule is a site rule: a code rule whose check, which a started module registers, runs in the
-     * scope {@link Scope#SITE}, such as {@code geo.llmsPresent}. A site rule runs once per site, and the drawer of a
-     * page shows none of its findings.
+     * scope {@link Scope#SITE} only, such as {@code geo.llmsPresent}. A site rule runs once per site, and the drawer of
+     * a page shows none of its findings. A check of every scope, such as {@code threshold}, makes no site rule.
      */
     public boolean siteRule(ContentRule rule) {
         if (rule.checkType() != CheckType.CODE) {
             return false;
         }
         Registered registered = find(rule.evaluator());
-        return registered != null && registered.check().scopes().contains(Scope.SITE);
+        return registered != null && registered.check().scopes().equals(Set.of(Scope.SITE));
+    }
+
+    /**
+     * Runs on a site the site rules of the site that it keeps on ({@link #siteRule}), and gives one result per rule
+     * that ran, passed or failed. No other rule runs, so a rule whose check runs in every scope, such as
+     * {@code threshold}, and an AI rule never run on a site.
+     *
+     * @param rules the rules of the site
+     * @param input the input of the scope {@link Scope#SITE}
+     * @return the results, in the order of the rules, each with at most {@value #MAX_FINDINGS} findings
+     */
+    public List<CheckResult> siteResults(ContentRules rules, CheckInput input) {
+        Set<String> siteRules = new HashSet<>();
+        rules.all().stream().filter(this::siteRule).forEach(rule -> siteRules.add(rule.id()));
+        return apply(rules, input, Set.of(), siteRules, false).stream().map(Ran::result).toList();
     }
 
     /**

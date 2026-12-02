@@ -160,6 +160,9 @@ describe('the findings of the GEO check and the compliance scan by subdomain', (
         expect(geoStateOf({report}, 'geo.score', new Set())).toEqual({count: 1, serious: true, unavailable: false});
         expect(geoStateOf({report}, 'geo.crawlers', new Set()).count).toBe(2);
         expect(geoStateOf({report: null}, 'geo.score', new Set()).count).toBeNull();
+        // The files of the site are site rules: Site files counts the page missing from the sitemap only
+        const noFiles = {...report, siteFiles: {robots: {present: false}, llms: {present: false}}, sitemap: {missing: true}};
+        expect(geoStateOf({report: noFiles}, 'geo.files', new Set())).toEqual({count: 1, serious: false, unavailable: false});
         expect(geoStateOf({report: {...report, published: false}}, 'geo.files', new Set()).count).toBeNull();
         expect(geoStateOf({citationsState: 'notConfigured'}, 'geo.citations', new Set())).toEqual({count: null, serious: false, unavailable: true});
     });
