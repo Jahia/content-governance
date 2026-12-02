@@ -50,7 +50,7 @@ jContent / Page Builder header
 | `src/javascript/audit/browserResults.js` | Turns the results of the checks of the browser into what each tab shows. These are the recommendations by subdomain, the view of axe-core, the figures of the web vitals and the criteria of eco-design. |
 | `src/javascript/audit/tooling.js`, `timeLimit.js` | The cleanup of the editing tooling in the DOM, and the time limit of a step (`runStep`). |
 | `src/javascript/checks/` | The checks of the browser of Content Governance. `register.js` adds them to the registry, as another module does. The checks are `webVitals.js`, `ecodesign.js` with one evaluator per measure, and `axe.js`. `pageMeasure.js` measures the page for the first two, and `cssPath.js` gives the selector that a highlight finds an element by. |
-| `src/main/java/org/jahia/community/contentgovernance/page/` | The checks of the server for each domain (`SeoChecks`, `ReadabilityChecks`, `LinkChecks`, `HealthChecks`), with the values each one measures, and the checks of the measure rules `seo.tags`, `readability.statistics` and `readability.headings`. |
+| `src/main/java/org/jahia/community/contentgovernance/page/` | The checks of the server for each domain (`SeoChecks`, `ReadabilityChecks`, `LinkChecks`, `HealthChecks`), with the values each one measures, and the checks of the measure rules `seo.tags`, `readability.statistics` and `readability.headings`. `JsonLdBlocks` reads the JSON-LD blocks of the render: the text, the types, the parse error with its line, and the required properties that each block lacks. |
 | `src/javascript/audit/tabs/` | One component per tab, the shared `Recommendations` list, the two manual checklists. |
 | `src/javascript/common/useSiteSettings.js`, `settings.gql.js` | Site switches, from `contentGovernance.siteSettings`. |
 | `src/main/java/org/jahia/community/contentgovernance/settings/Features.java`, `SiteFeatures.java` | Feature ids and the server-side gate. |
@@ -158,7 +158,7 @@ that rule off:
 
 | Rule | Tab | Values |
 |---|---|---|
-| `seo.tags` (measure) | SEO | The tags of the head and the images: the tag list and the sharing preview. |
+| `seo.tags` (measure) | SEO, Structured data | The tags of the head and the images: the tag list and the sharing preview. Its `jsonLd` holds the JSON-LD blocks that the section Structured data (`geo.schema`) shows (`JsonLdBlocks`). |
 | `readability.statistics` (measure) | Readability | The statistics of the main text with the formula of its language (`Readability`), and its paragraphs. |
 | `readability.headings` (measure) | Readability | The outline of the headings, each with a CSS selector of the server render, which the preview resolves to highlight it. |
 | `links.broken` | Links | The links to a page, the internal links resolved in the repository and the broken ones (`missing` or `not_published`). |

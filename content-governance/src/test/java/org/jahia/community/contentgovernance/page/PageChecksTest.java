@@ -310,12 +310,15 @@ class PageChecksTest {
             assertThat(seo).containsEntry("title", Map.of("text", "Annual report of the Digitall company 2026", "length", 42))
                     .containsEntry("canonical", "/home")
                     .containsEntry("twitterCard", null)
-                    .containsEntry("jsonLd", Map.of("count", 1, "errors", 0))
                     .containsEntry("totalImages", 2)
                     .containsEntry("imagesWithoutAlt", 1)
                     .containsEntry("lang", Map.of("htmlLang", "en", "expected", "en"));
             assertThat(map(seo.get("robots"))).containsEntry("content", null).containsEntry("noindex", false);
             assertThat(map(seo.get("og"))).containsEntry("title", "Report").containsEntry("description", null);
+            assertThat(map(seo.get("jsonLd"))).containsEntry("count", 1).containsEntry("errors", 0);
+            assertThat(list(map(seo.get("jsonLd")).get("blocks"))).singleElement()
+                    .satisfies(block -> assertThat(map(block)).containsEntry("text", "{\"@type\":\"Report\"}")
+                            .containsEntry("types", List.of("Report")).containsEntry("error", null));
         }
 
         @Test
@@ -424,6 +427,8 @@ class PageChecksTest {
             });
             assertThat(results.get("seo.canonical").values()).containsEntry("href", null);
             assertThat(results.get("seo.openGraph").values()).containsOnlyKeys("title", "description", "image", "type");
+            assertThat(results.get("seo.structuredData").values()).as("the rules keep the counts, the tags the blocks")
+                    .containsOnlyKeys("count", "errors");
             assertThat(results.get("links.broken")).satisfies(result -> {
                 assertThat(result.passed()).isTrue();
                 assertThat(result.values()).containsEntry("total", 1).containsEntry("checked", 1)
