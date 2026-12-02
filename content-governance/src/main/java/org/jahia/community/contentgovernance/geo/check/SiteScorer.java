@@ -3,6 +3,7 @@ package org.jahia.community.contentgovernance.geo.check;
 import org.jahia.community.contentgovernance.check.spi.Finding;
 import org.jahia.community.contentgovernance.html.HtmlCheck;
 import org.jahia.community.contentgovernance.rules.ContentRules;
+import org.jahia.community.contentgovernance.site.SiteRules;
 import org.jahia.community.contentgovernance.util.Locales;
 import org.jahia.services.content.JCRCallback;
 import org.jahia.services.content.JCRNodeWrapper;
@@ -95,6 +96,8 @@ public final class SiteScorer {
         public String scope = "";
         /** The page check service, which checks the SEO rules of each page on the HTML that the crawler got. */
         private HtmlCheck pages;
+        /** The site rules, which the scan runs once on the files of the site that it fetched, or null to run none. */
+        private SiteRules siteRules;
 
         public void setPages(HtmlCheck pages) {
             this.pages = pages;
@@ -102,6 +105,14 @@ public final class SiteScorer {
 
         HtmlCheck pages() {
             return pages;
+        }
+
+        public void setSiteRules(SiteRules siteRules) {
+            this.siteRules = siteRules;
+        }
+
+        SiteRules siteRules() {
+            return siteRules;
         }
     }
 
@@ -181,6 +192,7 @@ public final class SiteScorer {
 
             siteFiles = SiteFilesChecker.check(siteBase, "/", opts.fetchTimeoutMs, opts.maxBodyBytes);
             rules = rulesOf(siteFiles);
+            runSiteRules();
 
             walk(paths);
             JSONObject aggregate = aggregate(paths.size());
@@ -189,6 +201,22 @@ public final class SiteScorer {
             ScanStore.progress(sitePath, language, paths.size());
             ScanStore.finishRun(sitePath, language, aggregate, failures);
             return aggregate;
+        }
+
+        /**
+         * The site rules, once per scan, on the files of the site that the scan just fetched, such as
+         * {@code geo.llmsPresent}. Their findings show on the Site quality screen, and never on a page. A failed
+         * run is logged and costs the scan nothing.
+         */
+        private void runSiteRules() {
+            if (opts.siteRules() == null) {
+                return;
+            }
+            try {
+                opts.siteRules().run(sitePath.substring(sitePath.lastIndexOf('/') + 1), Map.of(GeoSiteChecks.FILES, siteFiles));
+            } catch (Exception e) {
+                logger.warn("The site rules of {} could not run in the site scan: {}", sitePath, e.toString());
+            }
         }
 
         /** Every published page under the scope, or under the site when none is set. */

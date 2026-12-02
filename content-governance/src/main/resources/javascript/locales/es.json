@@ -192,7 +192,8 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt y llms.txt pertenecen a todo el sitio. robots.txt se edita en Adicional, SEO, Preparación GEO; llms.txt en Adicional, SEO, Llms.txt."
+        "editedInSettings": "robots.txt y llms.txt pertenecen a todo el sitio. robots.txt se edita en Adicional, SEO, Preparación GEO; llms.txt en Adicional, SEO, Llms.txt.",
+        "onSiteQuality": "robots.txt y llms.txt pertenecen a todo el sitio: Adicional, Calidad del sitio muestra lo que encontraron las reglas del sitio."
       },
       "score": {
         "tab": "Puntuación",
@@ -1935,6 +1936,25 @@
       "saved": "Los editores verán el cambio la próxima vez que abran el panel lateral.",
       "resetDoneTitle": "Restablecido",
       "resetDone": "El sitio sigue de nuevo los valores predeterminados."
+    },
+    "site": {
+      "navLabel": "Calidad del sitio",
+      "title": "Calidad del sitio",
+      "run": "Ejecutar las reglas del sitio",
+      "running": "Ejecutando…",
+      "refresh": "Actualizar",
+      "neverRun": "Las reglas del sitio aún no se han ejecutado",
+      "summary": "{{count}} regla del sitio falla",
+      "summary_plural": "{{count}} reglas del sitio fallan",
+      "summaryNone": "Todas las reglas del sitio se cumplen",
+      "lastRun": "Última ejecución: {{date}}.",
+      "hint": "Una regla del sitio comprueba todo el sitio, no una página. Ejemplo: el sitio sirve un archivo llms.txt. Sus hallazgos se muestran aquí, y nunca en el panel lateral de una página. El análisis del sitio de Preparación GEO ejecuta las reglas del sitio, y un administrador del sitio puede ejecutarlas aquí.",
+      "notChecked": "La última ejecución no comprobó esta regla. Ejecute de nuevo las reglas del sitio.",
+      "emptyTitle": "Ninguna regla del sitio",
+      "empty": "El sitio no tiene ninguna regla del sitio activada. Un administrador del sitio las activa en Adicional, Reglas y dominios.",
+      "errorTitle": "No se pudieron leer las reglas del sitio",
+      "runErrorTitle": "No se pudieron ejecutar las reglas del sitio",
+      "error": "Actualice la página; si persiste, un administrador del servidor puede encontrar la causa en el registro del servidor."
     }
   }
 }

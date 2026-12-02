@@ -24,6 +24,8 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
 | `src/javascript/checks/` | The checks of the browser that Content Governance registers (`register.js`): axe-core, the web vitals and eco-design |
 | `src/main/java/.../audit/` | Shared audits: `service/spi/AuditHistoryService` and its DS component, `AuditResults` (input check), `model/`, `graphql/` (`AuditAccess`, `AuditFields`, types) |
 | `src/javascript/publish/` | The line at the top of jContent's Publish menu (`PublishCheckAction`) |
+| `src/javascript/site/` | The Site quality screen of jContent's Additional accordion (`SiteQuality.jsx`), which shows the last run of the site rules with the cards of the drawer, and its queries and model (`siteQuality.js`) |
+| `src/main/java/.../site/` | The site rules: `SiteRules` runs the rules whose check runs in the scope `SITE` once per site and keeps the last run under `/sites/<key>/content-governance/site-rules`; the site scan of GEO readiness and the GraphQL mutation `runSiteRules` call it (`docs/site-quality.md`) |
 | `src/javascript/geo/` | The GEO check of the drawer (`useGeoCheck`, `GeoParts`), its views, the GEO dashboard, the BotRank screen |
 | `src/javascript/compliance/` | The compliance scan of the drawer (`useComplianceScan`, `ComplianceParts`) and the compliance dashboard |
 | `src/javascript/settings/` | Site Settings > Content governance: Features, BotRank |

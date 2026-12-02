@@ -19,10 +19,14 @@ import org.jahia.community.contentgovernance.rules.ContentDomains;
 import org.jahia.community.contentgovernance.rules.ContentRules;
 import org.jahia.community.contentgovernance.rules.SiteLayout;
 import org.jahia.community.contentgovernance.settings.DrawerDisplay;
+import org.jahia.community.contentgovernance.settings.SiteFeatures;
+import org.jahia.community.contentgovernance.site.SiteRules;
+import org.jahia.community.contentgovernance.site.SiteRun;
 import org.jahia.community.contentgovernance.util.Locales;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.osgi.annotations.GraphQLOsgiService;
 import org.jahia.services.content.JCRSessionFactory;
+import org.jahia.services.content.decorator.JCRSiteNode;
 import org.jsoup.Jsoup;
 
 import javax.inject.Inject;
@@ -68,6 +72,12 @@ public class GqlContentGovernance {
     @Inject
     @GraphQLOsgiService
     private DrawerDisplay display;
+
+    // graphql-java-annotations injects OSGi services into fields only (@GraphQLOsgiService)
+    @SuppressWarnings("java:S6813")
+    @Inject
+    @GraphQLOsgiService
+    private SiteRules siteRules;
 
     /**
      * What the drawer shows to every editor of the server, as the cfg of the module sets it. Any
@@ -188,8 +198,33 @@ public class GqlContentGovernance {
         SiteLayout layout = rules.hierarchy().layout();
         return rules.all().stream()
                 .map(rule -> new GqlContentRule(rule, checks.status(rule), checks.blocking(rule), language,
-                        layout.isNew(rule.id()), rules.switchedOn(rule)))
+                        layout.isNew(rule.id()), rules.switchedOn(rule), checks.siteRule(rule)))
                 .toList();
+    }
+
+    /**
+     * The last run of the site rules of a site, which the Site quality screen shows, for whoever may open jContent
+     * on the site, as the Page quality screen beside it.
+     *
+     * @param siteKey key of the site
+     * @return the run, or null when the site rules never ran on the site
+     */
+    @GraphQLField
+    @GraphQLName("siteRuleRun")
+    @GraphQLDescription("The last run of the site rules of a site: the rules whose check judges the whole site, such as "
+            + "geo.llmsPresent; null when they never ran there")
+    public GqlSiteRuleRun siteRuleRun(
+            @GraphQLName("siteKey") @GraphQLNonNull @GraphQLDescription("Key of the site") String siteKey) {
+        JCRSiteNode site = SiteAccess.site(siteKey);
+        if (!site.hasPermission(SiteAccess.CONTENT_PERMISSION) || !SiteFeatures.moduleEnabled(site)) {
+            throw new DataFetchingException(SiteAccess.DENIED);
+        }
+        try {
+            SiteRun run = siteRules.last(siteKey);
+            return run == null ? null : new GqlSiteRuleRun(run);
+        } catch (RepositoryException e) {
+            throw new DataFetchingException("The site rules could not be read");
+        }
     }
 
     /**

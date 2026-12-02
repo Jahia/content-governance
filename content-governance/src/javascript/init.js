@@ -30,6 +30,7 @@ const SettingsPanel = named(() => import('./settings/SettingsPanel'), 'SettingsP
 const RulesScreen = named(() => import('./layout/RulesScreen'), 'RulesScreen');
 const DefaultRulesScreen = named(() => import('./layout/RulesScreen'), 'DefaultRulesScreen');
 const AuditDashboardRoute = named(() => import('./audit/dashboard/AuditDashboard'), 'AuditDashboardRoute');
+const SiteQualityScreen = named(() => import('./site/SiteQuality'), 'SiteQualityRoute');
 
 /** The language of the editor's interface that the module ships, else English (i18next's fallback). */
 function uiLanguage() {
@@ -85,6 +86,10 @@ const PageQualityRoute = () => {
         </SectionGate>
     );
 };
+
+const SiteQualityRoute = () => (
+    <Loading title={i18next.t(`${NS}:site.title`)}><SiteQualityScreen/></Loading>
+);
 
 const SettingsRoute = () => (
     <Loading title={i18next.t(`${NS}:settings.navLabel`)}><SettingsPanel/></Loading>
@@ -158,6 +163,18 @@ function register() {
         requiredPermission: 'jContentAccess',
         requireModuleInstalledOnSite: MODULE,
         render: () => <PageQualityRoute/>
+    });
+    // What the site rules found, such as a site that serves no llms.txt: rules that judge the whole site, which the
+    // drawer of a page never shows. Beside Page quality, for whoever may open jContent on the site; a site
+    // administrator runs the site rules there.
+    registry.add('adminRoute', 'contentGovernanceSiteQuality', {
+        targets: ['jcontent:89.5'],
+        label: `${NS}:site.navLabel`,
+        icon: buttonIcon,
+        isSelectable: true,
+        requiredPermission: 'jContentAccess',
+        requireModuleInstalledOnSite: MODULE,
+        render: () => <SiteQualityRoute/>
     });
     registry.add('adminRoute', 'contentGovernanceCompliance', {
         targets: ['jcontent:90'],

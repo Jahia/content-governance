@@ -25,7 +25,8 @@ import java.util.Set;
  * finding when {@link GeoScore} fails it. An input with no report gives no finding.
  *
  * <p>The rules of GEO readiness whose evaluator is {@code threshold}, such as {@code seo.title}, need no
- * check of their own.</p>
+ * check of their own. The rules of the files of the site, such as {@code geo.llmsPresent}, are site rules:
+ * {@link GeoSiteChecks} checks them once per site.</p>
  */
 @Component(immediate = true)
 public class GeoChecks {
@@ -34,8 +35,7 @@ public class GeoChecks {
     public static final String REPORT = "content-governance:geoReport";
     /** The ids of the checks, which are the ids of their rules. */
     public static final List<String> IDS = List.of("geo.fetched", "geo.reachable", "geo.policyMatchesReality",
-            "geo.noClientRedirect", "geo.namedInRobots", "geo.guestReadable", "geo.headingOutline",
-            "geo.dateModified", "geo.robotsPresent", "geo.llmsPresent");
+            "geo.noClientRedirect", "geo.guestReadable", "geo.headingOutline", "geo.dateModified");
     private static final String SHARED = "content-governance:geoScore";
 
     private final CheckServices services = new CheckServices();

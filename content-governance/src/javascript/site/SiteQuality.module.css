@@ -1,0 +1,59 @@
+/* Site quality: layout only; components are Moonstone and the result cards of the drawer. Same frame as Page quality. */
+
+/* Never wider than the panel (jContent 3.8 sizes an app on its widest content). */
+.root,
+.content {
+    width: 100%;
+    min-width: 0;
+    contain: inline-size;
+    isolation: isolate;
+}
+
+/* Fill jContent's flex column, so that LayoutContent's scroll box is bounded and the screen scrolls. */
+.root {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-large, 24px);
+}
+
+/* Content card, as jContent draws it; full width of the panel. */
+.card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-medium, 16px);
+    min-width: 0;
+    padding: var(--moon-spacing-large, 24px);
+    border-radius: 4px;
+    background: var(--moon-color-white, #fff);
+    box-shadow: 0 4px 8px 0 rgba(19, 28, 33, 0.2);
+}
+
+.loading {
+    align-items: center;
+    padding: var(--moon-spacing-big, 32px);
+}
+
+.muted {
+    color: var(--moon-color-gray, #6b7780);
+}
+
+/* A domain, such as SEO & GEO, then one block per subdomain with its cards. */
+.domain,
+.subdomain {
+    display: flex;
+    flex-direction: column;
+    gap: var(--moon-spacing-small, 8px);
+    min-width: 0;
+}
+
+.domain {
+    padding-top: var(--moon-spacing-medium, 16px);
+    border-top: 1px solid var(--moon-color-gray_light40, #dfe3e6);
+}

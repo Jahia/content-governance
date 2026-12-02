@@ -9,6 +9,7 @@ import org.jahia.community.contentgovernance.geo.util.SiteScope;
 import org.jahia.community.contentgovernance.html.HtmlCheck;
 import org.jahia.community.contentgovernance.settings.Features;
 import org.jahia.community.contentgovernance.settings.SiteFeatures;
+import org.jahia.community.contentgovernance.site.SiteRules;
 import org.jahia.services.content.JCRCallback;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRTemplate;
@@ -109,6 +110,9 @@ public class SiteScanJob extends BackgroundJob {
         }
 
         opts.setPages(pages);
+        // The site rules run once per scan when their service is started; the scan of the pages does not need them
+        ServiceReference<SiteRules> siteRulesReference = bundle.getServiceReference(SiteRules.class);
+        opts.setSiteRules(siteRulesReference == null ? null : bundle.getService(siteRulesReference));
 
         long t0 = System.currentTimeMillis();
         try {
@@ -128,6 +132,9 @@ public class SiteScanJob extends BackgroundJob {
             throw e;
         } finally {
             bundle.ungetService(reference);
+            if (siteRulesReference != null) {
+                bundle.ungetService(siteRulesReference);
+            }
         }
     }
 

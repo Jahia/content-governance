@@ -192,7 +192,8 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt und llms.txt gelten für die gesamte Website. robots.txt wird unter Zusätzlich, SEO, GEO-Bereitschaft bearbeitet, llms.txt unter Zusätzlich, SEO, Llms.txt."
+        "editedInSettings": "robots.txt und llms.txt gelten für die gesamte Website. robots.txt wird unter Zusätzlich, SEO, GEO-Bereitschaft bearbeitet, llms.txt unter Zusätzlich, SEO, Llms.txt.",
+        "onSiteQuality": "robots.txt und llms.txt gelten für die gesamte Website: Zusätzlich, Website-Qualität zeigt, was die Website-Regeln gefunden haben."
       },
       "score": {
         "tab": "Score",
@@ -1935,6 +1936,25 @@
       "saved": "Redakteure sehen die Änderung, wenn sie das Panel das nächste Mal öffnen.",
       "resetDoneTitle": "Zurückgesetzt",
       "resetDone": "Die Website folgt wieder dem Standard."
+    },
+    "site": {
+      "navLabel": "Website-Qualität",
+      "title": "Website-Qualität",
+      "run": "Website-Regeln ausführen",
+      "running": "Wird ausgeführt…",
+      "refresh": "Aktualisieren",
+      "neverRun": "Die Website-Regeln wurden noch nicht ausgeführt",
+      "summary": "{{count}} Website-Regel schlägt fehl",
+      "summary_plural": "{{count}} Website-Regeln schlagen fehl",
+      "summaryNone": "Alle Website-Regeln sind erfüllt",
+      "lastRun": "Letzte Ausführung: {{date}}.",
+      "hint": "Eine Website-Regel prüft die gesamte Website, nicht eine Seite. Beispiel: Die Website liefert eine llms.txt-Datei aus. Ihre Befunde erscheinen hier und nie im Panel einer Seite. Der Website-Scan der GEO-Bereitschaft führt die Website-Regeln aus, und ein Website-Administrator kann sie hier ausführen.",
+      "notChecked": "Die letzte Ausführung hat diese Regel nicht geprüft. Führen Sie die Website-Regeln erneut aus.",
+      "emptyTitle": "Keine Website-Regel",
+      "empty": "Die Website hat keine Website-Regel aktiviert. Ein Website-Administrator aktiviert sie unter Zusätzlich, Regeln und Bereiche.",
+      "errorTitle": "Die Website-Regeln konnten nicht gelesen werden",
+      "runErrorTitle": "Die Website-Regeln konnten nicht ausgeführt werden",
+      "error": "Aktualisieren Sie die Seite; tritt der Fehler weiterhin auf, findet ein Server-Administrator die Ursache im Serverprotokoll."
     }
   }
 }

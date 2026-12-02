@@ -153,6 +153,20 @@ public class CheckRegistry {
 
     /**
      * @param rule a rule of a site
+     * @return true when the rule is a site rule: a code rule whose check, which a started module registers, runs in the
+     * scope {@link Scope#SITE}, such as {@code geo.llmsPresent}. A site rule runs once per site, and the drawer of a
+     * page shows none of its findings.
+     */
+    public boolean siteRule(ContentRule rule) {
+        if (rule.checkType() != CheckType.CODE) {
+            return false;
+        }
+        Registered registered = find(rule.evaluator());
+        return registered != null && registered.check().scopes().contains(Scope.SITE);
+    }
+
+    /**
+     * @param rule a rule of a site
      * @return true when a finding of the rule stops the publication: never for a rule of the browser or a rule that
      * runs on demand
      */

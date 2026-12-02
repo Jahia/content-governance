@@ -20,6 +20,8 @@ every tab shows, which findings are yours to fix and which belong to a developer
 
 - **[`geo-readiness/dashboard-guide.md`](geo-readiness/dashboard-guide.md)**: **Additional > SEO >
   GEO readiness**, its panels, the two that write to the site, scheduled scans and the written report.
+- **[`site-quality.md`](site-quality.md)**: **Additional > Site quality**, what the site rules found on
+  the whole site, such as a site that serves no `llms.txt`.
 - **[`compliance/dashboard-guide.md`](compliance/dashboard-guide.md)**: **Additional > Compliance**,
   its tables and the CSV and JSON exports.
 - **[`compliance/glossary-guide.md`](compliance/glossary-guide.md)**: for the people who own the
@@ -46,6 +48,7 @@ every tab shows, which findings are yours to fix and which belong to a developer
 | Page quality | [`page-quality/guide.md`](page-quality/guide.md) | [`page-quality/architecture.md`](page-quality/architecture.md) |
 | The HTML check on the server, which AI agents run | [`page-quality/html-rules.md`](page-quality/html-rules.md) | [`page-quality/html-rules.md`](page-quality/html-rules.md) |
 | GEO readiness | [`geo-readiness/checks.md`](geo-readiness/checks.md) | [`geo-readiness/architecture.md`](geo-readiness/architecture.md) |
+| Site quality, the site rules | [`site-quality.md`](site-quality.md) | [`site-quality.md`](site-quality.md#how-it-works) |
 | Compliance | [`compliance/glossary-guide.md`](compliance/glossary-guide.md) (matching rules) | [`compliance/architecture.md`](compliance/architecture.md) |
 | Editorial frame (no section of the drawer yet) | [`editorial-frame/guide.md`](editorial-frame/guide.md) | [`editorial-frame/architecture.md`](editorial-frame/architecture.md) |
 | Content rules (the id, severity and limits of each check) | [`content-rules/catalog.md`](content-rules/catalog.md) | [`content-rules/catalog.md`](content-rules/catalog.md#how-a-check-reads-the-rules) |

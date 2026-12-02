@@ -54,9 +54,9 @@ rewrites come from the module ai-assistant, which adds its own tab to the drawer
 
 | Tab | What it checks |
 |---|---|
-| **Score** | Eighteen checks in three groups, each showing the fact it read; a count of checks, not a rating |
+| **Score** | Fifteen checks in two groups, each showing the fact it read; a count of checks, not a rating |
 | **Crawler access** | Whether each AI crawler gets the page, and what blocks it (robots.txt, status, redirects, a server that answers crawlers differently) |
-| **Site files** | What `robots.txt` and `llms.txt` say to AI crawlers |
+| **Site files** | Whether the sitemap lists the page; **Additional > Site quality** shows `robots.txt` and `llms.txt` |
 | **Structured data** | The JSON-LD that says what the page is about, and what is missing |
 | **AI citations** | How often AI answers cite the page and for which questions, from BotRank |
 
@@ -82,6 +82,10 @@ They stay in jContent's **Additional** accordion:
   issues first, with its trend, **Export CSV** and **Export JSON**. Expand a page to read its
   findings, the most serious first, with what to do about each. Audits are shared: every editor
   of the site sees a page's newest audit and its last 10 in the drawer.
+- **Site quality**: what the site rules found, such as a site that serves no `llms.txt`. A site rule
+  checks the whole site, runs once per site, and the drawer of a page never shows it. The site scan of
+  GEO readiness runs the site rules, and a site administrator runs them from the screen
+  ([`docs/site-quality.md`](docs/site-quality.md)).
 - **Compliance**: the whole-site scan, with **Export CSV** and **Export JSON**.
 
 A section switched off for a site switches its dashboard off too: the entry stays in **Additional**
@@ -271,6 +275,7 @@ call to BotRank: a daily sync, on the processing server, stores the citations of
 | Publish menu line | read the page; `jcr:write` for the forbidden terms | the page is in view, Page quality or Compliance is on, and something was found |
 | Page quality dashboard and the shared audits | `jContentAccess` on the site, read on the page | always listed; says it is switched off when the Page quality section is off |
 | Compliance dashboard | `jContentAccess` on the site | always listed; says it is switched off when the Compliance section is off |
+| Site quality and the last run of the site rules | `jContentAccess` on the site; `site-admin` to run the site rules | always listed |
 | jContent > Additional > Rules & domains, Site Settings > Content governance | `site-admin` on the site | always; the server checks every save |
 | Server settings > Content governance rules | `admin` on the root node | always; the server checks every save |
 
@@ -312,6 +317,9 @@ mutation {
   }
 }
 ```
+
+`siteRuleRun(siteKey)` gives the last run of the site rules of a site, and `runSiteRules(siteKey)` runs
+them: [`docs/site-quality.md`](docs/site-quality.md#the-graphql-api) states both.
 
 `disabled` lists the ids that are off on the site: the panels (`governance`, `chat`), the domains
 (`quality`, `geo`, `compliance`), the subdomains (`geo.citations`, `vitals`) and the tabs that other

@@ -37,7 +37,11 @@ public interface ContentCheck {
         VALUE,
         /** The HTML of a rendered page or of a rendered content item. */
         PAGE,
-        /** A whole site, in a scheduled job. */
+        /**
+         * A whole site, once per site: the site scan of GEO readiness, and an administrator on the Site quality
+         * screen. The input names the site and holds no text. A rule whose check runs in this scope is a site rule,
+         * and the drawer of a page shows none of its findings.
+         */
         SITE
     }
 

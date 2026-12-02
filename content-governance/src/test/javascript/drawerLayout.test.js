@@ -101,6 +101,15 @@ describe('the layout of the site', () => {
         expect(places.rulesIn('seo').map(rule => rule.id)).toEqual(['seo.title']);
         expect(places.rulesIn('nowhere')).toEqual([]);
     });
+
+    it('leaves a site rule out of the drawer of a page: the Site quality screen shows it', () => {
+        const withSiteRule = rulePlaces([...RULES,
+            {id: 'geo.llmsPresent', subdomain: 'geo.files', evaluator: 'geo.llmsPresent', enabled: true, siteRule: true},
+            {id: 'geo.namedInRobots', subdomain: 'geo.crawlers', evaluator: 'geo.namedInRobots', enabled: true, siteRule: true}]);
+        expect(withSiteRule.rulesIn('geo.files')).toEqual([]);
+        expect(withSiteRule.rulesIn('geo.crawlers')).toEqual([]);
+        expect(withSiteRule.rulesIn('links').map(rule => rule.id)).toEqual(['seo.canonical', 'links.broken']);
+    });
 });
 
 describe('what feeds a subdomain', () => {

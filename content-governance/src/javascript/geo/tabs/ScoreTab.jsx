@@ -13,7 +13,7 @@ import {LEVEL_RANK, levelOf} from '../../common/results/levels';
 import results from '../../common/results/Results.module.css';
 import styles from './Tabs.module.css';
 
-const GROUPS = ['access', 'content', 'files'];
+const GROUPS = ['access', 'content'];
 
 /** Whether the site's llms.txt lists this page. Not being listed is the author's choice. */
 function llmsKey(llms) {
@@ -61,8 +61,8 @@ function useRuleBook(path) {
 /**
  * A failed check of the GEO score as the card of a finding (drawer/FindingCard.jsx): its level from its severity,
  * its text, its rule, its group and the value it read, and why the failure comes from the template of the page. Its
- * actions follow "Fixed by": a check that an administrator fixes, such as `geo.llmsPresent`, opens the screen of
- * the file.
+ * actions follow "Fixed by": a check that an administrator fixes opens the screen that fixes it. The rules of the files
+ * of the site, such as `geo.llmsPresent`, are site rules: the Site quality screen shows them, and the score never.
  */
 function CheckCard({check, fromTemplate}) {
     const {t} = useGovernanceTranslation('geo');

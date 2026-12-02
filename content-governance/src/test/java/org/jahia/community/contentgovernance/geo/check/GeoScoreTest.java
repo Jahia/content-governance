@@ -37,12 +37,12 @@ class GeoScoreTest {
     private static final ContentRules RULES = ContentRules.base()
             .with(headingRule("html.headingH1Missing")).with(headingRule("html.headingH1Multiple"));
 
-    /** The eighteen check ids, in the order compute emits them. */
+    /** The check ids, in the order compute emits them. */
     private static final String[] ALL_CHECKS = {
-        "reachable", "policyMatchesReality", "noClientRedirect", "namedInRobots",
+        "reachable", "policyMatchesReality", "noClientRedirect",
         "contentInInitialHtml", "sameContentForCrawlers", "title", "singleH1",
         "headingOutline", "metaDescription", "canonical", "langDeclared",
-        "structuredData", "freshness", "imageAlt", "robotsPresent", "llmsPresent"
+        "structuredData", "freshness", "imageAlt"
     };
 
     // ---------------------------------------------------------------- helpers
@@ -98,12 +98,12 @@ class GeoScoreTest {
     class Shape {
 
         @Test
-        @DisplayName("an empty report still produces all seventeen unconditional checks")
-        void emptyReport_emitsSeventeenChecks() {
+        @DisplayName("an empty report still produces all fourteen unconditional checks")
+        void emptyReport_emitsFourteenChecks() {
             JSONObject score = GeoScore.compute(emptyReport(), RULES);
 
-            assertThat(score.getInt("total")).isEqualTo(17);
-            assertThat(score.getJSONArray("checks").length()).isEqualTo(17);
+            assertThat(score.getInt("total")).isEqualTo(14);
+            assertThat(score.getJSONArray("checks").length()).isEqualTo(14);
         }
 
         @Test
@@ -129,7 +129,7 @@ class GeoScoreTest {
                         .as("check %s", c.optString("id"))
                         .contains("id", "rule", "group", "severity", "passed", "value")
                         .isSubsetOf("id", "rule", "group", "severity", "passed", "value", "min", "max");
-                assertThat(c.getString("group")).isIn("access", "content", "files");
+                assertThat(c.getString("group")).isIn("access", "content");
                 assertThat(c.getString("severity")).isIn("critical", "important", "advisory");
             }
         }
@@ -139,7 +139,6 @@ class GeoScoreTest {
             "reachable,             access,  critical",
             "policyMatchesReality,  access,  important",
             "noClientRedirect,      access,  critical",
-            "namedInRobots,         access,  advisory",
             "contentInInitialHtml,  content, critical",
             "sameContentForCrawlers,content, critical",
             "title,                 content, important",
@@ -150,9 +149,7 @@ class GeoScoreTest {
             "langDeclared,          content, important",
             "structuredData,        content, important",
             "freshness,             content, advisory",
-            "imageAlt,              content, critical",
-            "robotsPresent,         files,   important",
-            "llmsPresent,           files,   advisory"
+            "imageAlt,              content, critical"
         })
         @DisplayName("each check keeps its group and severity")
         void groupAndSeverity_arePinned(String id, String group, String severity) {
@@ -179,23 +176,23 @@ class GeoScoreTest {
     class GuestReadable {
 
         @Test
-        @DisplayName("is absent when the repository did not answer, so the total stays seventeen")
+        @DisplayName("is absent when the repository did not answer, so the total stays fourteen")
         void absentVisibility_omitsTheCheck() {
             JSONObject score = GeoScore.compute(emptyReport(), RULES);
 
-            assertThat(score.getInt("total")).isEqualTo(17);
+            assertThat(score.getInt("total")).isEqualTo(14);
             assertThat(score.getJSONArray("checks").toString()).doesNotContain("guestReadable");
         }
 
         @Test
-        @DisplayName("appears only when visibility actually carries the key, taking the total to eighteen")
+        @DisplayName("appears only when visibility actually carries the key, taking the total to fifteen")
         void presentVisibility_addsTheCheck() {
             JSONObject report = emptyReport();
             report.put("visibility", new JSONObject().put("guestReadable", true));
 
             JSONObject score = GeoScore.compute(report, RULES);
 
-            assertThat(score.getInt("total")).isEqualTo(18);
+            assertThat(score.getInt("total")).isEqualTo(15);
             assertThat(passed(score, "guestReadable")).isTrue();
         }
 
@@ -207,7 +204,7 @@ class GeoScoreTest {
             JSONObject report = emptyReport();
             report.put("visibility", new JSONObject().put("kind", "unknown"));
 
-            assertThat(GeoScore.compute(report, RULES).getInt("total")).isEqualTo(17);
+            assertThat(GeoScore.compute(report, RULES).getInt("total")).isEqualTo(14);
         }
 
         @Test
@@ -303,15 +300,6 @@ class GeoScoreTest {
             assertThat(check(score, "noClientRedirect").getString("value")).isEqualTo("0;url=/elsewhere");
         }
 
-        @Test
-        @DisplayName("namedInRobots is advisory and passes on any non-zero count")
-        void namedInRobots_passesOnAnyCount() {
-            JSONObject report = emptyReport();
-            report.put("siteFiles", new JSONObject()
-                    .put("robots", new JSONObject().put("namedAiBotCount", 1)));
-
-            assertThat(passed(GeoScore.compute(report, RULES), "namedInRobots")).isTrue();
-        }
     }
 
     // -------------------------------------------------------- content checks
@@ -529,26 +517,20 @@ class GeoScoreTest {
     class Files {
 
         @Test
-        @DisplayName("both fail when siteFiles is absent entirely")
-        void absentSiteFiles_bothFail() {
-            JSONObject score = GeoScore.compute(emptyReport(), RULES);
-
-            assertThat(passed(score, "robotsPresent")).isFalse();
-            assertThat(passed(score, "llmsPresent")).isFalse();
-        }
-
-        @Test
-        @DisplayName("each passes only on its own present flag")
-        void presentFlags_areIndependent() {
+        @DisplayName("no page carries a site rule, whatever the files of the site say")
+        void siteRules_areNotPageChecks() {
+            // The files of the site give the same answer on every page: GeoSiteChecks checks them once per site
             JSONObject report = emptyReport();
             report.put("siteFiles", new JSONObject()
-                    .put("robots", new JSONObject().put("present", true))
+                    .put("robots", new JSONObject().put("present", false))
                     .put("llms", new JSONObject().put("present", false)));
 
-            JSONObject score = GeoScore.compute(report, RULES);
+            JSONArray checks = GeoScore.compute(report, RULES).getJSONArray("checks");
 
-            assertThat(passed(score, "robotsPresent")).isTrue();
-            assertThat(passed(score, "llmsPresent")).isFalse();
+            for (int i = 0; i < checks.length(); i++) {
+                assertThat(checks.getJSONObject(i).getString("rule"))
+                        .isNotIn("geo.robotsPresent", "geo.llmsPresent", "geo.namedInRobots");
+            }
         }
     }
 
@@ -559,8 +541,8 @@ class GeoScoreTest {
     class Tally {
 
         @Test
-        @DisplayName("an empty report scores five of seventeen with ONE critical failure")
-        void emptyReport_scoresFiveOfSeventeen() {
+        @DisplayName("an empty report scores five of fourteen with ONE critical failure")
+        void emptyReport_scoresFiveOfFourteen() {
             // The exact baseline. If a refactor moves any of these four numbers it
             // has changed what every unscored page reports.
             //
@@ -580,10 +562,10 @@ class GeoScoreTest {
             // wanting. Pinned as today's behaviour, not endorsed.
             JSONObject score = GeoScore.compute(emptyReport(), RULES);
 
-            assertThat(score.getInt("total")).isEqualTo(17);
+            assertThat(score.getInt("total")).isEqualTo(14);
             assertThat(score.getInt("passed")).isEqualTo(5);
             assertThat(score.getInt("criticalFailed")).isEqualTo(1);
-            assertThat(score.getInt("importantFailed")).isEqualTo(7);
+            assertThat(score.getInt("importantFailed")).isEqualTo(6);
         }
 
         @Test
@@ -640,15 +622,12 @@ class GeoScoreTest {
             report.put(GeoScore.PAGE_FINDINGS, new JSONArray());
             report.put("controlWords", 500);
             report.put("blockedCount", 0);
-            report.put("siteFiles", new JSONObject()
-                    .put("robots", new JSONObject().put("present", true).put("namedAiBotCount", 4))
-                    .put("llms", new JSONObject().put("present", true)));
             report.put("visibility", new JSONObject().put("guestReadable", true));
 
             JSONObject score = GeoScore.compute(report, RULES);
 
-            assertThat(score.getInt("total")).isEqualTo(18);
-            assertThat(score.getInt("passed")).isEqualTo(18);
+            assertThat(score.getInt("total")).isEqualTo(15);
+            assertThat(score.getInt("passed")).isEqualTo(15);
             assertThat(score.getInt("criticalFailed")).isZero();
             assertThat(score.getInt("importantFailed")).isZero();
         }
