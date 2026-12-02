@@ -125,10 +125,14 @@ public record ContentRule(String id, String subdomain, String evaluator, String 
     }
 
     /**
-     * True when the rule states {@code trigger: manual}: no audit runs it, and an editor runs it in the drawer.
+     * True when no audit runs the rule, and an editor runs it in the drawer: the rule states {@code trigger: manual},
+     * or it states no trigger and is of the check type AI, whose run calls a model. The form of a rule has no field
+     * for the trigger, so a rule that an administrator makes runs as its kind states. Example: a rule of the check type
+     * AI that an administrator adds runs on demand, and a pattern rule runs in every audit.
      */
     public boolean manualTrigger() {
-        return MANUAL.equals(values.get(RuleValues.TRIGGER));
+        Object trigger = values.get(RuleValues.TRIGGER);
+        return trigger == null ? checkType() == CheckType.AI : MANUAL.equals(trigger);
     }
 
     /** How the drawer shows the result: {@value #CARD}, {@value #FACT} or {@value #SCORE}; {@value #CARD} when unknown. */

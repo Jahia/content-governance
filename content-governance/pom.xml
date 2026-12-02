@@ -21,6 +21,9 @@
              its checks, its drawer tabs and its GEO report writer here. -->
         <jahia-depends>default,jcontent=[3.7,4),graphql-dxm-provider,robots=optional,llms=optional,mcp-server=optional</jahia-depends>
         <jahia-module-type>module</jahia-module-type>
+        <!-- The system site holds the tree of the rules: installed there, the module has jContent apply the forms
+             of META-INF/jahia-content-editor-forms to its rules, which apply only on a site that installs it. -->
+        <jahia-deploy-on-site>system</jahia-deploy-on-site>
         <yarn.arguments>build:production</yarn.arguments>
         <!-- Read by surefire and by the front-end unit tests (yarn test): -DskipTests skips both. -->
         <skipTests>false</skipTests>

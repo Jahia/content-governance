@@ -185,7 +185,12 @@ final class TreeSeeder {
         if (outcome == Outcome.OVERWRITTEN && !node.getParent().getPath().equals(parent.getPath())) {
             String target = parent.getPath() + "/" + node.getName();
             node.getSession().move(node.getPath(), target);
-            byId.put(item.id(), node.getSession().getNode(target));
+            JCRNodeWrapper moved = node.getSession().getNode(target);
+            if (ContentRules.TYPE.equals(item.type())) {
+                // The write marked the node at its former place.
+                RuleNodes.markPlace(moved);
+            }
+            byId.put(item.id(), moved);
         }
         return outcome == Outcome.UNCHANGED && !takenOver ? 0 : 1;
     }

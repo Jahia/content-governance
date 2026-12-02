@@ -31,7 +31,10 @@
 // contents, such as contents/content-governance/ai-assistant/rules, and names its subdomain. Each list of a
 // site, such as the terms of the legal team, is a folder of rules with its own permissions.
 // The check type decides what checks the rule: the pattern engine, the AI engine of a module, or the check that a
-// code rule names. It picks the mixin that holds the fields of its kind of check.
+// code rule names. It picks the mixin that holds the fields of its kind of check. The form of a rule shows the
+// fields of its kind only: a field whose value code sets is hidden, and the forms of
+// META-INF/jahia-content-editor-forms make the id and the check type read-only once the rule exists. Version 2.0.0
+// moved view and valueLabels to the mixins of the check types AI and CODE.
 [ccs:contentRule] > jnt:content, ccsmix:complianceContent
  - ruleId (string) mandatory primary nofulltext
  // PATTERN, AI or CODE. The choicelist adds the mixin of the value, so jContent shows only its fields.
@@ -42,15 +45,12 @@
  // A finding of a blocking rule stops the publication of the content.
  - blocking (boolean) = 'false' autocreated
  - fixer (string, choicelist[resourceBundle]) = 'editor' autocreated < 'editor', 'developer', 'administrator'
- // When the rule runs. manual: only when an editor runs it in the drawer, such as a rule that calls a model. It
- // never blocks a publication. Empty: auto, in every audit.
- - trigger (string, choicelist[resourceBundle]) nofulltext < 'auto', 'manual'
- // How the drawer shows the result of the rule. fact: its values as label and value lines. score: its values as
- // score tiles. Empty: card, a result card for a rule that fails.
- - view (string, choicelist[resourceBundle]) nofulltext < 'card', 'fact', 'score'
- // The label of each value of the result, one line per value, such as "words: Words".
- - valueLabels (string, textarea) i18n
- // What to do about a finding. For a rule of the check type AI, the criterion that the model checks.
+ // When the rule runs, which its module sets. manual: only when an editor runs it in the drawer, such as a rule that
+ // calls a model. It never blocks a publication. Empty: manual for a rule of the check type AI, else auto, in every
+ // audit.
+ - trigger (string, choicelist[resourceBundle]) hidden nofulltext < 'auto', 'manual'
+ // What to do about a finding. For a rule of the check type AI, the criterion that the model checks, which the form
+ // of an AI rule labels Prompt.
  - advice (string, textarea) i18n
  // The title of a finding, with one line per plural form, such as "one: {{count}} image has no text
  // alternative" and "other: {{count}} images have no text alternative".
@@ -58,12 +58,12 @@
  // A neutral name of what the rule checks, such as "Title length", for a list of passed and failed rules.
  - label (string) i18n
  // The file an import of the editorial frame read the rule from, so that a new import of that file replaces it.
- - source (string)
- // Where the check of the rule runs. browser: the drawer runs it on the preview of the page, the server
- // never runs it and never blocks a publication on it. Empty: server.
- - runtime (string, choicelist[resourceBundle]) nofulltext < 'server', 'browser'
+ - source (string) hidden
+ // Where the check of the rule runs, which its module sets. browser: the drawer runs it on the preview of the page,
+ // the server never runs it and never blocks a publication on it. Empty: server.
+ - runtime (string, choicelist[resourceBundle]) hidden nofulltext < 'server', 'browser'
  // Set by the seeder on a rule that an administrator changed and that its module no longer ships.
- - retired (boolean)
+ - retired (boolean) hidden
  // The fingerprint of the values that the seeder last wrote, so that it tells a rule that an administrator
  // changed or moved.
  - seedDigest (string) hidden nofulltext
@@ -71,8 +71,8 @@
  - seedModule (string) hidden nofulltext
  // The id of the subdomain of a rule outside the tree, such as writing: its findings show in it. Empty: the
  // subdomain of the prefix of the id when one is declared, else terms for a pattern rule. A rule of the
- // tree takes the subdomain of its parent node. A rule whose subdomain nobody declares does not run. Version
- // 2.0.0 replaced the properties domain and subdomains with it.
+ // tree takes the subdomain of its parent node, and holds ccsmix:treeRule, whose form hides the field. A rule whose
+ // subdomain nobody declares does not run. Version 2.0.0 replaced the properties domain and subdomains with it.
  - subdomain (string) nofulltext
  // The keys of the sites where the rule is on by default, or * for all sites. The layout of a site that
  // places the rule wins.
@@ -81,27 +81,47 @@
 // The fields of a rule of the check type PATTERN: a writing rule, which the pattern engine checks with no
 // model. A term that ends with * is a stem, and a term that starts with * may end another word. Each check type
 // is a jmix:dynamicFieldset that extends the rule, so jContent shows its fields when the editor picks the type.
+// Version 2.0.0 moved the replacement, the other forms, the examples and the decision to the mixins below.
 [ccsmix:patternCheck] > jmix:dynamicFieldset mixin
  extends = ccs:contentRule
- - kind (string, choicelist[resourceBundle]) < 'forbidden', 'replace', 'mandatory', 'style'
+ // What to find. The choice replace adds ccsmix:patternReplacement, which holds the replacement.
+ - kind (string, choicelist[contentRulePatternKinds,resourceBundle]) < 'forbidden', 'replace', 'mandatory', 'style'
  - pattern (string)
  - matchMode (string, choicelist[resourceBundle]) < 'term', 'regex'
- - replacement (string)
  // A language code such as fr. Empty: every language.
  - ruleLanguage (string)
- // The other forms of a term and of its replacement, such as the plurals "access tokens" and "jetons d'accès".
- - patternForms (string) multiple
- - replacementForms (string) multiple
  // The language of the pattern of a glossary term that the rule translates, such as en for "access token"
- // in a rule of fr. Empty: the pattern is in the language of the rule.
- - patternLanguage (string) nofulltext
- // Texts that break the rule, and texts that keep it. ai-assistant gives them to a model.
+ // in a rule of fr, which the import of a glossary sets. Empty: the pattern is in the language of the rule.
+ - patternLanguage (string) hidden nofulltext
+
+// The replacement of a term to replace: the choice replace of the kind of a pattern rule adds it.
+[ccsmix:patternReplacement] > jmix:dynamicFieldset mixin
+ extends = ccs:contentRule
+ - replacement (string)
+ // The other forms of the replacement, such as the plural "jetons d'accès".
+ - replacementForms (string) multiple
+
+// The optional groups of a pattern rule. Each is a plain mixin that extends the rule, so jContent shows it as a
+// switch, off by default; a jmix:dynamicFieldset gets no switch. The forms of the rules of another check type
+// hide them.
+
+// The other forms of the term, such as the plural "access tokens".
+[ccsmix:patternForms] mixin
+ extends = ccs:contentRule
+ - patternForms (string) multiple
+
+// Texts that break the rule, and texts that keep it. ai-assistant gives them to a model.
+[ccsmix:patternExamples] mixin
+ extends = ccs:contentRule
  - wrongExamples (string, textarea) multiple
  - rightExamples (string, textarea) multiple
- // Who decided the rule, such as a name or a team, and on which day.
+
+// Who decided the rule, such as a name or a team, and on which day, and the first and the last day on which the
+// rule applies, both included. Empty: no limit.
+[ccsmix:patternDecision] mixin
+ extends = ccs:contentRule
  - owner (string)
  - decidedOn (date, datepicker)
- // The first and the last day on which the rule applies, both included. Empty: no limit.
  - validFrom (date, datepicker)
  - validUntil (date, datepicker)
 
@@ -110,20 +130,45 @@
 [ccsmix:aiCheck] > jmix:dynamicFieldset mixin
  extends = ccs:contentRule
  // The lowest score that passes, from 0 to 100. Empty: the passing score of the check, such as 70.
- // ccsmix:codeCheck declares the same name, and a rule holds one of the two mixins only.
+ // ccsmix:codeLimits declares the same name, and a rule holds one of the two mixins only.
  - minimum (double)
+ // How the drawer shows the result of the rule. fact: its values as label and value lines. score: its values as
+ // score tiles, whose labels ccsmix:scoreLabels holds. Empty: card, a result card for a rule that fails.
+ - view (string, choicelist[contentRuleViews,resourceBundle]) nofulltext < 'card', 'fact', 'score'
 
-// The fields of a rule of the check type CODE: its check and the limits of a measure, such as the length of a title.
+// The labels of the scores of an AI rule that the drawer shows as score tiles: the choice score of its view adds it.
+[ccsmix:scoreLabels] > jmix:dynamicFieldset mixin
+ extends = ccs:contentRule
+ // The label of each value of the result, one line per value, such as "voice: Voice score".
+ // ccsmix:codeCheck declares the same name, and a rule holds one of the two mixins only.
+ - valueLabels (string, textarea) i18n
+
+// The fields of a rule of the check type CODE: its check, and how the drawer shows its result. The module of the
+// rule sets them, so the form shows the check read-only and hides the rest.
 [ccsmix:codeCheck] > jmix:dynamicFieldset mixin
  extends = ccs:contentRule
  // The id of the check that a module registers, which jContent labels Check: threshold, presence, or the id of a
  // check of its own, such as seo.canonical. Version 2.0.0 moved it here from ccs:contentRule: only a code rule
  // names a check.
  - evaluator (string) nofulltext
- // The limits of a rule of the evaluator threshold, in this unit, such as characters.
+ // As the view of ccsmix:aiCheck, and the label of each value of the result, such as "words: Words".
+ - view (string, choicelist[resourceBundle]) hidden nofulltext < 'card', 'fact', 'score'
+ - valueLabels (string, textarea) hidden i18n
+
+// The limits of a code rule that measures a value, such as the length of a title: the seeder adds it to a code rule
+// whose file sets a unit or a limit, so the form of any other code rule shows none. Version 2.0.0 moved these
+// fields here from ccsmix:codeCheck.
+[ccsmix:codeLimits] mixin
+ // The limits of the measure, in this unit, such as characters.
  - unit (string)
+ // ccsmix:aiCheck declares the same name, and a rule holds one of the two mixins only.
  - minimum (double)
  - maximum (double)
+
+// The mark of a rule node of the tree, under a node of ccs:contentSubdomain: the rule takes the subdomain of its
+// parent, so its form hides the field subdomain. The module adds it and takes it off when it writes the node and
+// when it starts.
+[ccsmix:treeRule] mixin
 
 // The folder of the rules of one module, contents/content-insights/<module>/rules, before version 2.0.0. The
 // module removes the rules that it seeded there when it starts.

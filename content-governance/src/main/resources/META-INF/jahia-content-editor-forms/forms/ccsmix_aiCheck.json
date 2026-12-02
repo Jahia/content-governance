@@ -1,0 +1,44 @@
+{
+  "nodeType": "ccsmix:aiCheck",
+  "condition": {
+    "nodeType": "ccsmix:aiCheck"
+  },
+  "priority": 2.0,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "ccs:contentRule",
+          "fields": [
+            {
+              "name": "ruleId",
+              "readOnly": true
+            },
+            {
+              "name": "checkType",
+              "readOnly": true
+            },
+            {
+              "name": "advice",
+              "labelKey": "ccs_contentRule.advice.prompt",
+              "descriptionKey": "ccs_contentRule.advice.prompt.ui.tooltip"
+            }
+          ]
+        },
+        {
+          "name": "ccsmix:patternForms",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternExamples",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternDecision",
+          "hide": true
+        }
+      ]
+    }
+  ]
+}
