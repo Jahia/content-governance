@@ -386,8 +386,8 @@ ends up disagreeing with the page it describes.
 rendered, allowing for the suffix a template adds, so "Fees" and "Fees | Example Site" agree while
 "Fees" and "Our pricing" do not.
 
-Nothing is injected. The drawer shows the snippet for the page in front of you and a person places
-it, ideally in the template for that type rather than on one page.
+Nothing is injected. The drawer does not show this snippet: its section **Structured data** shows
+the JSON-LD blocks that the page outputs.
 
 
 ## The written report
@@ -423,7 +423,7 @@ on the site. Nothing leaves the server then. The contract of a writer is in
 Three facts that live on the dashboard but are about one page, because a score with no reference
 point is not information:
 
-- the site average and the page's own **section** average, so "16 of 18" can be read
+- the site average and the page's own **section** average, so "13 of 15" can be read
 - how many pages link here, from navigation and from content separately
 - whether the page is listed in **llms.txt**
 

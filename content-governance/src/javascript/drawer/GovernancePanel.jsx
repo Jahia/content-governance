@@ -47,8 +47,18 @@ function unavailable(entry, isPage, canWrite) {
     return undefined;
 }
 
-/** The subdomain that shows the results of the page check under a key of `RESULT_KEYS`: `health` for `jahia`. */
-const SUBDOMAIN_OF_TAB = {jahia: 'health'};
+/**
+ * The subdomains that show the results of the page check under a key of `RESULT_KEYS`, when they are not the
+ * subdomain of the same id: `health` for `jahia`, and `geo.schema` too for `seo`, whose tags hold the JSON-LD blocks.
+ */
+const SUBDOMAINS_OF_TAB = {jahia: ['health'], seo: ['seo', 'geo.schema']};
+
+/**
+ * @param {Set<string>} shown the subdomains that the layout of the site shows
+ * @param {string} tab a key of `RESULT_KEYS`
+ * @returns {boolean} whether the page check keeps the results of the key
+ */
+export const pageTabOn = (shown, tab) => tab === OTHER || (SUBDOMAINS_OF_TAB[tab] || [tab]).some(id => shown.has(id));
 
 /**
  * The tabs of the governance panel, "Fix first", and the content of those tabs. The main tabs are the domains of
@@ -154,7 +164,7 @@ export const GovernanceSections = ({path, language, domains = NO_DOMAINS, places
     // The checks run once a domain that reads them showed
     const shownKey = domains.flatMap(domain => domain.subdomains.map(subdomain => subdomain.id)).join(',');
     const shown = useMemo(() => new Set(shownKey.split(',')), [shownKey]);
-    const pageIsOn = useCallback(tab => tab === OTHER || shown.has(SUBDOMAIN_OF_TAB[tab] || tab), [shown]);
+    const pageIsOn = useCallback(tab => pageTabOn(shown, tab), [shown]);
     const checks = useMemo(() => Object.fromEntries(domains.map(domain => [domain.id, checksOf(domain, places)])), [domains, places]);
     const needed = new Set(domains.filter(domain => visited.has(domain.id)).flatMap(domain => [...checks[domain.id]]));
     let complianceUnavailable = null;

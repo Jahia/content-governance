@@ -653,22 +653,6 @@
         }
       },
       "schema": {
-        "tab": "Données structurées",
-        "none": "Aucune donnée structurée n'a été générée pour cette page.",
-        "headline": "schema.org {{type}}",
-        "complete": "tout ce qui est requis a une source dans le modèle de contenu",
-        "incomplete": "{{count}} propriétés requises n'ont aucune source",
-        "unmappedTitle": "Ce type de contenu n'est pas encore associé",
-        "unmapped": "Rien n'indique ce qu'est un {{nodeType}} au sens de schema.org : aucune donnée structurée ne peut en être dérivée.",
-        "unmappedHelp": "Associez-le dans l'onglet Données structurées du tableau de bord GEO. Rien n'est deviné ici : un type est ce que la personne qui l'a défini dit qu'il est.",
-        "conflictTitle": "Ceci contredirait la page",
-        "conflict": "Le {{property}} généré est « {{generated}} » alors que la page affiche « {{page}} ». Des données structurées en désaccord avec le contenu visible sont pires que pas de données du tout : corrigez l'un des deux avant de l'utiliser.",
-        "missingTitle": "Des propriétés requises n'ont aucune source",
-        "missing": "Le modèle de contenu n'a rien pour remplir : {{properties}}. Elles sont omises plutôt qu'inventées, car une valeur absente du contenu est une valeur que la page ne soutient pas.",
-        "copy": "COPIER LE SNIPPET",
-        "copied": "COPIÉ",
-        "sources": "D'où vient chaque valeur",
-        "limits": "Généré depuis le type de contenu, non écrit dans la page. Collez-le dans le template de ce type pour que chaque élément en bénéficie, plutôt que dans une seule page. Les valeurs sont lues dans le contenu publié de cette langue.",
         "panel": {
           "title": "Données structurées issues du modèle de contenu",
           "intro": "Tous les autres outils déduisent le schema.org des mots présents sur la page. Le type de contenu dit déjà ce qu'est le contenu : on peut donc le dériver, ce qui est à la fois moins coûteux et plus exact. Associez chaque type une fois et tous ses éléments peuvent émettre un JSON-LD correct.",
@@ -1630,6 +1614,21 @@
         "lastRun": "{{date}}",
         "lastRunBy": "{{date}}, par {{user}}",
         "failed": "L'exécution a échoué"
+      },
+      "jsonLd": {
+        "off": "La règle Balises de la page (seo.tags) est désactivée sur ce site : le tiroir ne lit pas les blocs JSON-LD de la page.",
+        "rerun": "Cet audit date d'avant la lecture des blocs JSON-LD. Relancez la vérification pour les voir.",
+        "noneTitle": "Aucun bloc JSON-LD",
+        "none": "La page ne produit aucun bloc <script type=\"application/ld+json\">.",
+        "invalidTitle": "Bloc illisible",
+        "noType": "Bloc sans @type",
+        "parseError": "Le bloc ne se lit pas à la ligne {{line}}, colonne {{column}} : {{message}}. Les moteurs de recherche l'ignorent.",
+        "empty": "Le bloc est vide. Les moteurs de recherche l'ignorent.",
+        "missing": "Il manque au bloc des propriétés que les moteurs de recherche exigent pour un résultat enrichi de son type. Ajoutez une propriété de chaque ligne :",
+        "copy": "Copier",
+        "copied": "Copié",
+        "cut": "Le bloc a plus de 10 000 caractères : le tiroir n'en montre que le début.",
+        "more": "Le tiroir montre {{shown}} des {{count}} blocs JSON-LD de la page."
       }
     },
     "compliance": {

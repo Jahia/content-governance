@@ -101,8 +101,8 @@ check, crawler list, public base URL. It has no AI key, because the module calls
 
 | Path | Role |
 |---|---|
-| `useGeoCheck.js`, `GeoParts.jsx`, `geoState.js` | The GEO check of the drawer. `GeoParts.jsx` draws the **Run check** button, the banners above the sections, and the views of the subdomains `geo.score`, `geo.crawlers`, `geo.files`, `geo.schema` and `geo.citations`. A subdomain with no GEO view, such as `geo.content`, lists the checks of the score that failed on its rules. The last result is cached in the browser's local storage per page and language. **AI citations** loads on its own and says so while the site has no BotRank binding. |
-| `tabs/` | One component per drawer tab (`ScoreTab`, `CrawlerTab`, `SchemaTab`, `CitationsTab`) and per dashboard panel (`SiteScorePanel`, `ReportPanel`, `VisibilityPanel`, `LinksPanel`, `VanityPanel`, `SchemaPanel`, `LanguagesPanel`, `FreshnessPanel`, `SitemapPanel`, `RobotsControlPanel`, `LlmsPanel`, `SiteCitationsPanel`), plus `CronBuilder` and `DiffView`. |
+| `useGeoCheck.js`, `GeoParts.jsx`, `geoState.js` | The GEO check of the drawer. `GeoParts.jsx` draws the **Run check** button, the banners above the sections, and the views of the subdomains `geo.score`, `geo.crawlers`, `geo.files` and `geo.citations`. The view of `geo.schema` is a view of the page check (`audit/tabs/JsonLdTab.jsx`): the JSON-LD blocks that the render outputs. A subdomain with no GEO view, such as `geo.content`, lists the checks of the score that failed on its rules. The last result is cached in the browser's local storage per page and language. **AI citations** loads on its own and says so while the site has no BotRank binding. |
+| `tabs/` | One component per drawer tab (`ScoreTab`, `CrawlerTab`, `CitationsTab`) and per dashboard panel (`SiteScorePanel`, `ReportPanel`, `VisibilityPanel`, `LinksPanel`, `VanityPanel`, `SchemaPanel`, `LanguagesPanel`, `FreshnessPanel`, `SitemapPanel`, `RobotsControlPanel`, `LlmsPanel`, `SiteCitationsPanel`), plus `CronBuilder` and `DiffView`. |
 | `dashboard/GeoDashboard.jsx` | The Additional > SEO screen: five groups of tabs (overview, reach, usable, files, AI citations), one panel per tab. The **Report** tab shows while the report status is `enabled`, and when the status call failed for another reason than a 403, so that the tab can offer a retry ([The GEO report writer](#the-geo-report-writer)). The AI citations group shows only while `geo.citations` is on. |
 | `dashboard/exportScan.js` | **Export CSV** / **Export JSON** of the header: reads the stored scan (`scanStatus`) at click time and builds both files in the browser, one CSV row per finding. The cell quoting and download helpers are shared with the Compliance dashboard (`common/exportFile.js`). |
 | `dashboard/Layout.jsx` | The one layout every dashboard panel uses: `Panel`, `PanelHeader` (title and intro, `Meta` pills for dates), `Card` per section, `Figures`/`Figure` for key numbers with a tone, `Ring` and `Hero` for the figure a panel leads with, `Actions`, `Note`, `Source`. A panel places no Separator and no heading Typography of its own. |
@@ -438,8 +438,9 @@ citations panels list only the pages the reader may read (decision 2026-10-29, a
   language's pages were fetched. A multilingual site needs a scan per language to see all of it.
 - **The sitemap comparison resolves rather than fetches**, so it cannot see a redirect inside the
   sitemap's own entries.
-- **Structured data is generated, never injected.** Deliberate, but it means somebody has to place
-  the snippet in a template for it to reach a visitor.
+- **Structured data is generated, never injected.** The report still computes a snippet from the
+  mapping of the dashboard, and the drawer no longer shows it: its section Structured data shows the
+  JSON-LD blocks that the page outputs.
 - **The robots.txt merge is line-based**, not a full RFC 9309 rewrite. It does not reorder,
   deduplicate or tidy, so a hand-written file comes back recognisable.
 - **The check fetches a page even when robots.txt disallows it**, deliberately. Knowing that a

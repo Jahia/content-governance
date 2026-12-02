@@ -653,22 +653,6 @@
         }
       },
       "schema": {
-        "tab": "Datos estructurados",
-        "none": "No se generaron datos estructurados para esta página.",
-        "headline": "schema.org {{type}}",
-        "complete": "todo lo que necesita tiene una fuente en el modelo de contenido",
-        "incomplete": "{{count}} propiedades obligatorias no tienen fuente",
-        "unmappedTitle": "Este tipo de contenido aún no está asociado",
-        "unmapped": "Nada indica qué es un {{nodeType}} en términos de schema.org, por lo que no se pueden derivar datos estructurados de él.",
-        "unmappedHelp": "Asócielo en la pestaña Datos estructurados del panel Preparación GEO. Aquí no se adivina nada: un tipo es lo que diga la persona que lo definió.",
-        "conflictTitle": "Esto contradiría la página",
-        "conflict": "El valor generado de {{property}} es «{{generated}}», mientras que la página muestra «{{page}}». Unos datos estructurados que contradicen el contenido visible son peores que no tenerlos, así que corrija uno de los dos antes de usarlos.",
-        "missingTitle": "Las propiedades obligatorias no tienen fuente",
-        "missing": "El modelo de contenido no tiene con qué rellenar: {{properties}}. Se omiten en lugar de inventarse, porque un valor que no está en el contenido es un valor que la página no respalda.",
-        "copy": "COPIAR FRAGMENTO",
-        "copied": "COPIADO",
-        "sources": "De dónde procede cada valor",
-        "limits": "Generado a partir del tipo de contenido, no escrito en la página. Péguelo en la plantilla de este tipo para que todos los elementos lo reciban, en lugar de en una sola página. Los valores se leen del contenido publicado en este idioma.",
         "panel": {
           "title": "Datos estructurados a partir del modelo de contenido",
           "intro": "Todas las demás herramientas deducen la salida schema.org de las palabras de una página. El tipo de contenido ya indica qué es el contenido, así que se puede derivar de él, lo que resulta más económico y más preciso. Asocie cada tipo una vez y todos sus elementos podrán emitir un JSON-LD correcto.",
@@ -1630,6 +1614,21 @@
         "lastRun": "{{date}}",
         "lastRunBy": "{{date}}, por {{user}}",
         "failed": "La ejecución falló"
+      },
+      "jsonLd": {
+        "off": "La regla Etiquetas de la página (seo.tags) está desactivada en este sitio, por lo que el panel lateral no lee los bloques JSON-LD de la página.",
+        "rerun": "Esta auditoría se guardó antes de que el panel lateral leyera los bloques JSON-LD. Vuelva a ejecutar la comprobación para verlos.",
+        "noneTitle": "Ningún bloque JSON-LD",
+        "none": "La página no produce ningún bloque <script type=\"application/ld+json\">.",
+        "invalidTitle": "Bloque que no se puede leer",
+        "noType": "Bloque sin @type",
+        "parseError": "El bloque no se puede leer en la línea {{line}}, columna {{column}}: {{message}}. Los motores de búsqueda lo ignoran.",
+        "empty": "El bloque está vacío. Los motores de búsqueda lo ignoran.",
+        "missing": "Al bloque le faltan propiedades que los motores de búsqueda exigen para un resultado enriquecido de su tipo. Añada una propiedad de cada línea:",
+        "copy": "Copiar",
+        "copied": "Copiado",
+        "cut": "El bloque tiene más de 10 000 caracteres: el panel lateral solo muestra su inicio.",
+        "more": "El panel lateral muestra {{shown}} de los {{count}} bloques JSON-LD de la página."
       }
     },
     "compliance": {

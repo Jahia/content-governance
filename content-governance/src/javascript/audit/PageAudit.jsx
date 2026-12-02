@@ -8,12 +8,13 @@ import {VitalsTab} from './tabs/VitalsTab';
 import {ReadabilityTab} from './tabs/ReadabilityTab';
 import {EcodesignTab} from './tabs/EcodesignTab';
 import {SeoTab} from './tabs/SeoTab';
+import {JsonLdTab} from './tabs/JsonLdTab';
 import {LinksTab} from './tabs/LinksTab';
 import {JahiaTab} from './tabs/JahiaTab';
 import {IncompleteStep} from './tabs/IncompleteStep';
 import {NotChecked} from './tabs/NotChecked';
 import {Recommendations} from './tabs/Recommendations';
-import {incompleteIn, notCheckedIn, recommendationsIn, RESULT_OF, viewsIn} from './subdomainResults';
+import {incompleteIn, notCheckedIn, recommendationsIn, viewResultOf, viewsIn} from './subdomainResults';
 import {RuleViews} from '../common/results/RuleViews';
 import styles from './PageAudit.module.css';
 
@@ -200,7 +201,7 @@ PagePreview.propTypes = {
 
 /** The dedicated view of a subdomain of the page check, with the recommendations that show in the subdomain. */
 function DedicatedView({id, results, recommendations, onHighlight}) {
-    const result = results[RESULT_OF[id]];
+    const result = results[viewResultOf(id)];
     if (!result) {
         return null;
     }
@@ -210,6 +211,8 @@ function DedicatedView({id, results, recommendations, onHighlight}) {
             return <AccessibilityTab result={placed}/>;
         case 'seo':
             return <SeoTab result={placed}/>;
+        case 'geo.schema':
+            return <JsonLdTab jsonLd={result.jsonLd} recommendations={recommendations}/>;
         case 'links':
             return <LinksTab result={placed}/>;
         case 'health':
@@ -250,7 +253,7 @@ export function PageSubdomainView({audit, id, subdomainOf}) {
         <>
             {incomplete && <IncompleteStep outcome={incomplete} onRerun={audit.rerun}/>}
             <RuleViews views={viewsIn(results, id, subdomainOf)}/>
-            {RESULT_OF[id] ?
+            {viewResultOf(id) ?
                 <DedicatedView id={id}
                                results={results}
                                recommendations={recommendations}

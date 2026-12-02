@@ -1,7 +1,5 @@
 package org.jahia.community.contentgovernance.page;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jahia.community.contentgovernance.check.CheckServices;
 import org.jahia.community.contentgovernance.check.spi.CheckInput;
 import org.jsoup.nodes.Document;
@@ -46,10 +44,8 @@ public class SeoChecks {
 
     private static final String SHARED = "content-governance:seo";
     private static final String HEAD = "<head>";
-    private static final String LD_JSON = "script[type=application/ld+json]";
     private static final String CONTENT = "content";
     private static final String TITLE_KEY = "title";
-    private static final String COUNT = "count";
     private static final String NAME = "name";
     private static final String DESCRIPTION_KEY = "description";
     private static final String ROBOTS = "robots";
@@ -59,7 +55,6 @@ public class SeoChecks {
     private static final String HREF = "href";
     private static final String OG = "og";
     private static final String JSON_LD = "jsonLd";
-    private static final ObjectMapper JSON = new ObjectMapper();
     /** The label that the preview of Jahia puts before the title of a page in the edit workspace. */
     private static final Pattern PREVIEW_LABEL = Pattern.compile(
             "^(aperçu|preview|vorschau|anteprima|vista previa)\\s*[-–:]\\s*",
@@ -112,11 +107,16 @@ public class SeoChecks {
      * @param language the language of the content, such as {@code en}, or null
      * @return {@code title} and {@code description} as {@code {text, length}}, {@code robots} as
      *     {@code {content, noindex, nofollow}}, {@code canonical}, {@code og} as {@code {title, description,
-     *     image, type}}, {@code twitterCard}, {@code jsonLd} as {@code {count, errors}}, {@code lang} as
+     *     image, type}}, {@code twitterCard}, {@code jsonLd} as {@code {count, errors, blocks}} (see
+     *     {@link JsonLdBlocks#values}), {@code lang} as
      *     {@code {htmlLang, expected}}, {@code hreflang}, {@code totalImages} and {@code imagesWithoutAlt};
      *     null for a tag that the page lacks
      */
     public static Map<String, Object> tagsValues(Document html, String language) {
+        return tagsValues(html, language, JsonLdBlocks.read(html));
+    }
+
+    private static Map<String, Object> tagsValues(Document html, String language, List<JsonLdBlocks.Block> blocks) {
         Map<String, Object> out = new LinkedHashMap<>();
         Map<String, Map<String, Object>> thresholds = values(html);
         out.put(TITLE_KEY, thresholds.get(TITLE));
@@ -135,8 +135,7 @@ public class SeoChecks {
         }
         out.put(OG, og);
         out.put("twitterCard", orNull(meta(html, NAME, "twitter:card")));
-        List<Element> blocks = html.select(LD_JSON);
-        out.put(JSON_LD, Map.of(COUNT, blocks.size(), "errors", invalidBlocks(blocks).size()));
+        out.put(JSON_LD, JsonLdBlocks.values(blocks));
         Element root = html.selectFirst("html");
         Map<String, Object> lang = new LinkedHashMap<>();
         lang.put("htmlLang", root == null ? null : orNull(root.attr("lang").trim().toLowerCase(Locale.ROOT)));
@@ -172,11 +171,12 @@ public class SeoChecks {
         return PREVIEW_LABEL.matcher(html.title().trim()).replaceFirst("");
     }
 
-    // The parts of the tags are the maps that tags() builds
+    // The parts of the tags are the maps that tagsValues() builds
     @SuppressWarnings("unchecked")
     static Family.Found read(CheckInput input) {
         Document html = Family.document(input);
-        Map<String, Object> tags = tagsValues(html, input.language());
+        List<JsonLdBlocks.Block> blocks = JsonLdBlocks.read(html);
+        Map<String, Object> tags = tagsValues(html, input.language(), blocks);
         Family.Found found = new Family.Found().values(TAGS, tags);
         if (!Family.wholePage(input)) {
             return found;
@@ -185,8 +185,8 @@ public class SeoChecks {
                 .values(FOLLOW_LINKS, (Map<String, Object>) tags.get(ROBOTS))
                 .values(CANONICAL, mapOf(HREF, tags.get(CANONICAL_KEY)))
                 .values(OPEN_GRAPH, (Map<String, Object>) tags.get(OG))
-                .values(STRUCTURED_DATA, (Map<String, Object>) tags.get(JSON_LD))
-                .values(STRUCTURED_DATA_VALID, (Map<String, Object>) tags.get(JSON_LD));
+                .values(STRUCTURED_DATA, JsonLdBlocks.summary(blocks))
+                .values(STRUCTURED_DATA_VALID, JsonLdBlocks.summary(blocks));
         String robots = meta(html, NAME, ROBOTS).toLowerCase(Locale.ROOT);
         if (robots.contains(NOINDEX)) {
             found.add(INDEXABLE, robots, null);
@@ -205,34 +205,18 @@ public class SeoChecks {
         if (!missing.isEmpty()) {
             found.add(OPEN_GRAPH, String.join(" ", missing), null);
         }
-        structuredData(html, found);
+        structuredData(blocks, found);
         return found;
     }
 
-    private static void structuredData(Document html, Family.Found found) {
-        List<Element> blocks = html.select(LD_JSON);
-        List<String> invalid = invalidBlocks(blocks);
+    private static void structuredData(List<JsonLdBlocks.Block> blocks, Family.Found found) {
+        List<JsonLdBlocks.Block> invalid = blocks.stream().filter(block -> !block.parses()).toList();
         if (!invalid.isEmpty()) {
-            invalid.forEach(text -> found.add(STRUCTURED_DATA_VALID, text, null));
+            // The start of each block that does not parse, or an empty text for a blank block
+            invalid.forEach(block -> found.add(STRUCTURED_DATA_VALID, Family.cut(block.text().trim(), 160), null));
         } else if (blocks.isEmpty()) {
             found.add(STRUCTURED_DATA, HEAD, null);
         }
-    }
-
-    /** The start of each block of structured data that is not valid JSON, or an empty text for a blank block. */
-    private static List<String> invalidBlocks(List<Element> blocks) {
-        List<String> invalid = new ArrayList<>();
-        for (Element block : blocks) {
-            try {
-                // readTree gives a missing node for a blank text, where a JSON parser fails.
-                if (JSON.readTree(block.data()).isMissingNode()) {
-                    invalid.add("");
-                }
-            } catch (JsonProcessingException e) {
-                invalid.add(Family.cut(block.data().trim(), 160));
-            }
-        }
-        return invalid;
     }
 
     /** The trimmed content of the first meta tag with this attribute, or an empty text. */

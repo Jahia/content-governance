@@ -653,22 +653,6 @@
         }
       },
       "schema": {
-        "tab": "Structured data",
-        "none": "No structured data was generated for this page.",
-        "headline": "schema.org {{type}}",
-        "complete": "everything it needs has a source in the content model",
-        "incomplete": "{{count}} required properties have no source",
-        "unmappedTitle": "This content type is not mapped yet",
-        "unmapped": "Nothing says what a {{nodeType}} is in schema.org terms, so no structured data can be derived from it.",
-        "unmappedHelp": "Map it on the Structured data tab of the GEO readiness dashboard. Nothing guesses here: a type is whatever the person who defined it says it is.",
-        "conflictTitle": "This would contradict the page",
-        "conflict": "The generated {{property}} is \"{{generated}}\" while the page displays \"{{page}}\". Structured data that disagrees with the visible content is worse than none, so fix one of the two before using this.",
-        "missingTitle": "Required properties have no source",
-        "missing": "The content model has nothing to fill: {{properties}}. They are left out rather than invented, because a value that is not in the content is a value the page does not support.",
-        "copy": "COPY SNIPPET",
-        "copied": "COPIED",
-        "sources": "Where each value came from",
-        "limits": "Generated from the content type, not written into the page. Paste it into the template for this type so every item gets it, rather than into one page. Values are read from the published content in this language.",
         "panel": {
           "title": "Structured data from the content model",
           "intro": "Every other tool infers schema.org output from the words on a page. The content type already says what the content is, so it can be derived instead - which is both cheaper and more accurate. Map each type once and every item of it can emit correct JSON-LD.",
@@ -1630,6 +1614,21 @@
         "lastRun": "{{date}}",
         "lastRunBy": "{{date}}, by {{user}}",
         "failed": "The run failed"
+      },
+      "jsonLd": {
+        "off": "The rule Tags of the page (seo.tags) is off on this site, so the drawer does not read the JSON-LD blocks of the page.",
+        "rerun": "This audit was stored before the drawer read the JSON-LD blocks. Run the check again to see them.",
+        "noneTitle": "No JSON-LD block",
+        "none": "The page outputs no <script type=\"application/ld+json\"> block.",
+        "invalidTitle": "Block that does not parse",
+        "noType": "Block with no @type",
+        "parseError": "The block does not parse at line {{line}}, column {{column}}: {{message}}. Search engines ignore it.",
+        "empty": "The block is empty. Search engines ignore it.",
+        "missing": "The block lacks properties that search engines require for a rich result of its type. Add one property of each line:",
+        "copy": "Copy",
+        "copied": "Copied",
+        "cut": "The block has more than 10,000 characters: the drawer shows its start only.",
+        "more": "The drawer shows {{shown}} of the {{count}} JSON-LD blocks of the page."
       }
     },
     "compliance": {
