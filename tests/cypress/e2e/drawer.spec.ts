@@ -86,7 +86,7 @@ describe('Content Governance - drawer', () => {
             cy.get(section('geo')).click();
             cy.get(section('geo')).should('have.attr', 'aria-selected', 'true');
             // SEO sits in the domain geo of the layout, and the drawer shows it there
-            sectionIds('geo').should('deep.eq', ['geo-citations', 'seo', 'geo-score', 'geo-content', 'geo-files', 'geo-schema', 'geo-crawlers']);
+            sectionIds('geo').should('deep.eq', ['geo-citations', 'seo', 'geo-score', 'geo-content', 'geo-files', 'geo-crawlers']);
             cy.get(section('compliance')).click();
             sectionIds('compliance').should('deep.eq', ['readability', 'terms', 'glossary', 'writing']);
         });

@@ -4,7 +4,7 @@ import {useSelector} from 'react-redux';
 import {useGovernanceTranslation} from '../../common/i18n';
 import {useSiteInfo} from '@jahia/data-helper';
 import {Button, Download, Header, LayoutContent, Tab, TabItem} from '@jahia/moonstone';
-import {RobotsControlPanel} from '../tabs/RobotsControlPanel';
+import {RobotsPanel} from '../tabs/RobotsPanel';
 import {LlmsPanel} from '../tabs/LlmsPanel';
 import {VisibilityPanel} from '../tabs/VisibilityPanel';
 import {SiteScorePanel} from '../tabs/SiteScorePanel';
@@ -21,6 +21,8 @@ import {tabOfferedAfter} from '../util/reportStatus';
 import {scanStatus} from '../api/siteScore';
 import {exportCsv, exportJson} from './exportScan';
 import {languageLabel} from '../util/languageFlag';
+import {ContentItemsPanel} from '../tabs/ContentItemsPanel';
+import {useDrawerDisplay} from '../../common/useDrawerDisplay';
 import styles from './GeoDashboard.module.css';
 
 
@@ -34,7 +36,8 @@ import styles from './GeoDashboard.module.css';
  */
 const GROUPS = [
     // The written report shows only while a module writes it and answers this user on the site.
-    {id: 'overview', tabs: ['score', 'report']},
+    // Content items: the jmix:mainResource contents with an address of their own, scored by the same scan
+    {id: 'overview', tabs: ['score', 'items', 'report']},
     {id: 'reach', tabs: ['visibility', 'links', 'vanity']},
     {id: 'usable', tabs: ['schema', 'languages', 'freshness']},
     {id: 'files', tabs: ['sitemap', 'robots', 'llms']},
@@ -120,9 +123,13 @@ export const GeoDashboard = ({isOn}) => {
         }
     }, [siteKey, language, t]);
 
+    // The cfg of the server shows the groups reach, usable and files (org.jahia.community.contentgovernance.drawer.cfg)
+    const {geoReach, geoUsable, geoFiles} = useDrawerDisplay();
     const groups = useMemo(() => GROUPS
         .filter(g => g.id !== 'citations' || isOn('citations'))
-        .map(g => ({...g, tabs: g.tabs.filter(id => id !== 'report' || reportEnabled)})), [isOn, reportEnabled]);
+        .filter(g => ({reach: geoReach, usable: geoUsable, files: geoFiles})[g.id] !== false)
+        .map(g => ({...g, tabs: g.tabs.filter(id => id !== 'report' || reportEnabled)})),
+    [isOn, reportEnabled, geoReach, geoUsable, geoFiles]);
 
     const {siteInfo} = useSiteInfo({
         siteKey,
@@ -225,6 +232,7 @@ export const GeoDashboard = ({isOn}) => {
                     tabIndex={0}
                 >
                     {shownTab === 'score' && <SiteScorePanel path={sitePath} language={language}/>}
+                    {shownTab === 'items' && <ContentItemsPanel path={sitePath} language={language}/>}
                     {shownTab === 'report' && (
                         <ReportPanel
                             path={sitePath}
@@ -240,7 +248,7 @@ export const GeoDashboard = ({isOn}) => {
                     {shownTab === 'vanity' && <VanityPanel path={sitePath} language={language}/>}
                     {shownTab === 'freshness' && <FreshnessPanel path={sitePath} language={language}/>}
                     {shownTab === 'schema' && <SchemaPanel path={sitePath} language={language}/>}
-                    {shownTab === 'robots' && <RobotsControlPanel path={sitePath} language={language}/>}
+                    {shownTab === 'robots' && <RobotsPanel path={sitePath} siteKey={siteKey} language={language}/>}
                     {shownTab === 'llms' && <LlmsPanel path={sitePath} siteKey={siteKey} language={language}/>}
                     {shownTab === 'visibility' && <VisibilityPanel path={sitePath} language={language}/>}
                     {shownTab.startsWith('citations-') && (

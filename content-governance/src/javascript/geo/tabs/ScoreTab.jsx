@@ -16,11 +16,6 @@ import styles from './Tabs.module.css';
 
 const GROUPS = ['access', 'content'];
 
-/** Whether the site's llms.txt lists this page. Not being listed is the author's choice. */
-function llmsKey(llms) {
-    return llms.listed ? 'context.llms.listed' : 'context.llms.notListed';
-}
-
 /**
  * The texts of a GEO check, from the rule it reports, in the editor's interface language: the neutral
  * label of the rule, and for a failed check the title and the advice of its finding. Without the rules
@@ -172,8 +167,7 @@ export const ScoreTab = ({report, path, elsewhere}) => {
             label: t('context.site', {percent: report.context.sitePercent}),
             value: report.context.section ? t('context.section', {section: report.context.section, percent: report.context.sectionPercent}) : null
         },
-        report.links && {key: 'links', label: t('context.links', {nav: report.links.nav, content: report.links.content})},
-        report.context && report.context.llms && {key: 'llms', label: t(llmsKey(report.context.llms))}
+        report.links && {key: 'links', label: t('context.links', {nav: report.links.nav, content: report.links.content})}
     ].filter(Boolean);
 
     return (

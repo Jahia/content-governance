@@ -131,7 +131,7 @@ The button of the panel in view is pressed: it has `aria-pressed="true"` and the
 
 ### The site switch of a panel
 
-The screen jContent > Additional > Rules & domains lists every panel of the registry, with a switch
+The screen jContent > Additional > Content governance > Rules & domains lists every panel of the registry, with a switch
 for each one. The domains of the governance panel follow the switch of the governance panel. A panel
 that the site switched off has no button and is not in the drawer. The layout of the site stores its
 key in its `off` list.

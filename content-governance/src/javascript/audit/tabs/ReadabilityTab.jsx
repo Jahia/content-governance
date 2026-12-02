@@ -32,7 +32,8 @@ function Structure({result, onHighlight}) {
 
 Structure.propTypes = {
     result: PropTypes.object.isRequired,
-    onHighlight: PropTypes.func.isRequired
+    // Absent where the drawer has no page to mark
+    onHighlight: PropTypes.func
 };
 
 /** The statistics that the rule readability.statistics gives, and the headings that readability.headings gives. */
@@ -102,5 +103,6 @@ export function ReadabilityTab({result, onHighlight}) {
 ReadabilityTab.propTypes = {
     result: PropTypes.object.isRequired,
     // Shows an element of the page from its selector (a heading of the outline)
-    onHighlight: PropTypes.func.isRequired
+    // Absent where the drawer has no page to mark
+    onHighlight: PropTypes.func
 };

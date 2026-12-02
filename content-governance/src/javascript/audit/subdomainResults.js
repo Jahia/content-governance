@@ -26,17 +26,11 @@ export const RESULT_OF = {
 export const OTHER = 'other';
 
 /**
- * The subdomains whose view reads the results of another subdomain: the view of `geo.schema` shows the JSON-LD
- * blocks that `seo.tags` reads with the other tags of the page.
- */
-const READS = {'geo.schema': RESULT_OF.seo};
-
-/**
  * @param {string} subdomainId the subdomain
  * @returns {?string} the key in the results that the view of the subdomain reads, or null for a subdomain with no
  *     view of the page check
  */
-export const viewResultOf = subdomainId => RESULT_OF[subdomainId] || READS[subdomainId] || null;
+export const viewResultOf = subdomainId => RESULT_OF[subdomainId] || null;
 
 /** The keys of the results that hold recommendations, in the order of the views. */
 export const RECOMMENDATION_KEYS = [...Object.values(RESULT_OF), OTHER];

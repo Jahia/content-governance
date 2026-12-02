@@ -101,7 +101,7 @@ describe('Content Governance - Page quality audit', () => {
         cy.on('uncaught:exception', error => !(error.message.includes('offsetWidth')
             && String(error.stack).includes('/modules/jcontent/')));
         // The cfg of the server hides them until it shows them; one test hides them again
-        setDrawerDisplay({fixFirst: true, previewButton: true, pageSummary: true});
+        setDrawerDisplay({fixFirst: true, preview: true, previewButton: true, pageSummary: true});
     });
 
     afterEach(() => cy.logout());

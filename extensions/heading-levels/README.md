@@ -34,7 +34,7 @@ reader gets. It skips a heading that CSS hides, and it reads an element with `ro
 | `axe.page-has-heading-one` | yes | The page has no level-one heading. |
 | `axe.p-as-heading` | no | A paragraph looks like a heading through its style only. |
 
-A site administrator switches a rule off in **jContent > Additional > Rules & domains**. Example: a
+A site administrator switches a rule off in **jContent > Additional > Content governance > Rules & domains**. Example: a
 site that keeps the server rules switches off `axe.heading-order`, so a skipped level shows once.
 
 ## Install

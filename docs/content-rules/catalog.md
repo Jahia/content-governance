@@ -1,6 +1,6 @@
 # The catalog of content rules
 
-The checks of Page quality, of GEO readiness and of the editorial frame apply content rules. Each
+The checks of Page quality, of GEO analysis and of the editorial frame apply content rules. Each
 rule is a content node with one id and one value. Example: the rule `seo.title` accepts a title of 30
 to 60 characters. The SEO tab reports a title under this rule, and the GEO score counts it.
 
@@ -25,7 +25,7 @@ properties. jContent shows a label for each property, such as **Check** for `eva
 | `enabled` | On or off by default. A rule that is off reports nothing, on each site whose layout does not place it: the layout of a site wins over this switch. |
 | `fixer` | The role of the person who fixes a finding: `editor`, `developer` or `administrator`. Example: `geo.reachable`, a crawler that gets a 403, names an administrator. |
 | `title` | The title of a finding, one text per language, with one line per plural form, such as `one: {{count}} image has no text alternative` and `other: {{count}} images have no text alternative`. It takes the values `{{count}}` (the findings of the rule), `{{value}}` (what the first finding measured or matched), `{{min}}` and `{{max}}`. |
-| `label` | A neutral name of what the rule checks, one text per language, such as "Title length". GEO readiness shows it on each check. |
+| `label` | A neutral name of what the rule checks, one text per language, such as "Title length". GEO analysis shows it on each check. |
 | `advice` | What to do about a finding, one text per language. For a rule of the check type `AI`, the prompt that the model reads. |
 | `unit`, `minimum`, `maximum` | The limits of a rule of the check `threshold`, in its unit. For a rule of the check type `AI`, `minimum` is the passing score, from 0 to 100. |
 | `kind`, `pattern`, `matchMode`, `replacement`, `ruleLanguage` | The pattern of a rule of the check type `PATTERN`: a forbidden term, a term to replace, a mandatory mention or a style pattern. A term ignores case and accents, a `*` at its end matches the rest of the word, and a `*` at its start lets it end another word. A regular expression ignores case, unless it starts with `(?-i)`. |
@@ -351,7 +351,7 @@ Content-governance ships this layout:
 | Domain | Subdomains, in order |
 |---|---|
 | `quality` Page quality | `health` Jahia health, `links` Links, `accessibility` Accessibility, `vitals` Web Vitals, `ecodesign` Ecodesign |
-| `geo` SEO & GEO | `geo.citations` AI citations, `seo` SEO, `geo.score` Score, `geo.content` Content, `geo.files` Site files, `geo.schema` Structured data, `geo.crawlers` Crawler access |
+| `geo` SEO & GEO | `geo.citations` AI citations, `seo` SEO, `geo.score` Score, `geo.content` Content, `geo.files` Site files, `geo.crawlers` Crawler access |
 | `compliance` Compliance | `readability` Readability, `terms` Terms, `glossary` Glossary, `writing` Writing |
 
 The GEO score counts rules of other subdomains. The subdomain `geo.score` names them in `counts`, for
@@ -436,7 +436,7 @@ the Web Vitals tab and the rule `seo.indexable`.
   item as new.
 - A site with no layout shows the tree as it is.
 
-A site administrator saves the layout in jContent > Additional > Rules & domains. The GraphQL mutation
+A site administrator saves the layout in jContent > Additional > Content governance > Rules & domains. The GraphQL mutation
 `saveSiteLayout(siteKey, layout)` saves the layout of a site, and `resetSiteLayout(siteKey)` removes it.
 Both need the permission `site-admin` on the site. The query `siteLayout(siteKey)` gives the layout that
 a site saved. The field `siteSettings(siteKey)` gives in `disabled` every id that is off on the site:
@@ -536,8 +536,8 @@ A check states the scopes in which it runs:
 | Scope | What the check reads | Who runs it today |
 |---|---|---|
 | `VALUE` | One value that an editor writes. | The GraphQL field `checkText` and `frame.check` of the editorial frame. The Compliance scan runs the rules of the subdomains of the domain `compliance` on each text, but `readability`, whose rules measure a whole page. |
-| `PAGE` | The HTML of a rendered page or content item. | The page check (`HtmlCheck`): the GraphQL field `checkPage`, which the drawer reads, `frame.check` with a path, the tool `audit.accessibility`, `checkText` with the scope `PAGE`, and the SEO checks of GEO readiness on the HTML that a crawler gets. |
-| `SITE` | A whole site: the input names the site and holds no text. | The site rules (`SiteRules`): the site scan of GEO readiness, once per scan, and the button **Run the site rules** of **Additional > Site quality**. The checks `geo.robotsPresent`, `geo.llmsPresent` and `geo.namedInRobots` run in this scope. A rule whose check runs in this scope only is a site rule, and the drawer of a page never shows its findings ([`../site-quality.md`](../site-quality.md)). |
+| `PAGE` | The HTML of a rendered page or content item. | The page check (`HtmlCheck`): the GraphQL field `checkPage`, which the drawer reads, `frame.check` with a path, the tool `audit.accessibility`, `checkText` with the scope `PAGE`, and the SEO checks of GEO analysis on the HTML that a crawler gets. |
+| `SITE` | A whole site: the input names the site and holds no text. | The site rules (`SiteRules`): the site scan of GEO analysis, once per scan, and the button **Run the site rules** of **Additional > Content governance > Site quality**. The checks `geo.robotsPresent`, `geo.llmsPresent` and `geo.namedInRobots` run in this scope. A rule whose check runs in this scope only is a site rule, and the drawer of a page never shows its findings ([`../site-quality.md`](../site-quality.md)). |
 
 A run applies each rule that the site keeps on and whose check is registered for the scope. It gives
 one result per rule, passed or failed. Each finding carries the id of the rule, its severity, and
@@ -665,7 +665,7 @@ nothing. The rules then apply as [Which rules apply to a site](#which-rules-appl
 Example: a node `brand.noClickHere` in `/sites/systemsite/contents` applies to every site, and a node
 `seo.title` of `digitall` changes nothing.
 
-- The Java checks of GEO readiness read the rules of the site through `ContentRules.forSite`. A site
+- The Java checks of GEO analysis read the rules of the site through `ContentRules.forSite`. A site
   scan reads them once, at its start.
 - The checks of Page quality on the server read them through `ContentRules.forPath`, at the start of
   each check. The drawer reads them through the GraphQL field
@@ -680,10 +680,10 @@ Example: a node `brand.noClickHere` in `/sites/systemsite/contents` applies to e
 - A rule with no node, and a site that cannot be read, use the values that the module ships.
 
 Each finding carries the id of its rule: `rule` on a recommendation of Page quality, and `rule` on a
-check of GEO readiness. The site scan of GEO readiness stores the rule of each check in `rules`,
+check of GEO analysis. The site scan of GEO analysis stores the rule of each check in `rules`,
 beside `severities`.
 
-GEO readiness shows three severities. `critical` stays critical. `serious` and `moderate` show as
+GEO analysis shows three severities. `critical` stays critical. `serious` and `moderate` show as
 important. `minor` shows as advisory.
 
 ## What the catalog does not hold

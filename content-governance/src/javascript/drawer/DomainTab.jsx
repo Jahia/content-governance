@@ -63,7 +63,8 @@ export function DomainTab({sections, checks, engines, places, path, requested, c
     const {t: tGeo} = useGovernanceTranslation('geo');
     const {page, geo, compliance} = engines;
     const {isOpen, setOpen} = useOpenSections();
-    const highlight = useMemo(() => ({byLocator: page.highlight, byText: page.highlightText}), [page.highlight, page.highlightText]);
+    const highlight = useMemo(() => (page.canHighlight ? {byLocator: page.highlight, byText: page.highlightText} : null),
+        [page.canHighlight, page.highlight, page.highlightText]);
     const usesCompliance = checks.has(COMPLIANCE) && !complianceUnavailable;
 
     // A "Fix first" link, or a request to open the drawer on a subdomain, opens its section and brings it into

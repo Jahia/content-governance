@@ -473,3 +473,13 @@
     padding-left: 18px;
     font-size: 12px;
 }
+
+/* The JSON-LD blocks, folded under the JSON-LD line of SEO */
+.jsonLdFold {
+    margin: 4px 0 8px;
+    font-size: 12px;
+}
+
+.jsonLdFold > summary {
+    padding: 4px 0 6px;
+}

@@ -5,7 +5,7 @@ const SITEMAP_GROUPS = ['redirects', 'missing', 'unknown', 'staleDate', 'noindex
 const LINK_GROUPS = ['orphans', 'weak'];
 const VANITY_GROUPS = ['unresolvable', 'duplicates', 'canonical'];
 
-const baseName = (siteKey, scan) => `geo-readiness-${siteKey}-${scan.language}-${producedAt(scan).slice(0, 10)}`;
+const baseName = (siteKey, scan) => `geo-analysis-${siteKey}-${scan.language}-${producedAt(scan).slice(0, 10)}`;
 
 /** When the scan finished, else when it started, else now: the export always has a date. */
 const producedAt = scan => scan.run?.finishedAt || scan.run?.startedAt || new Date().toISOString();
@@ -16,6 +16,15 @@ const scoreRows = (scan, t) => {
     const rules = scan.run?.aggregate?.rules || {};
     return (scan.run?.failures || []).flatMap(page => (page.failed || []).map(check => [
         'score', rules[check] || check, t(`score.check.${check}.label`), severities[check], page.title, page.path, '', page.template
+    ]));
+};
+
+/** The content items with findings, with their type in place of a template. */
+const itemRows = (scan, t) => {
+    const severities = scan.run?.aggregate?.severities || {};
+    const rules = scan.run?.aggregate?.rules || {};
+    return (scan.run?.aggregate?.contentItems?.failures || []).flatMap(item => (item.failed || []).map(check => [
+        'items', rules[check] || check, t(`score.check.${check}.label`), severities[check], item.title, item.path, '', item.typeLabel || item.type
     ]));
 };
 
@@ -36,6 +45,7 @@ const freshnessRows = (scan, t) => (scan.freshness?.items || []).filter(r => r.s
  */
 export const scanRows = (scan, t) => [
     ...scoreRows(scan, t),
+    ...itemRows(scan, t),
     ...groupRows('sitemap', scan.sitemap, SITEMAP_GROUPS, key => t(`sitemap.kind.${key}`),
         r => [r.title, r.jcrPath, r.path || r.loc, r.detail]),
     ...groupRows('links', scan.links, LINK_GROUPS, key => t(`links.kind.${key}`),

@@ -158,7 +158,7 @@ that rule off:
 
 | Rule | Tab | Values |
 |---|---|---|
-| `seo.tags` (measure) | SEO, Structured data | The tags of the head and the images: the tag list and the sharing preview. Its `jsonLd` holds the JSON-LD blocks that the section Structured data (`geo.schema`) shows (`JsonLdBlocks`). |
+| `seo.tags` (measure) | SEO | The tags of the head and the images: the tag list and the sharing preview. Its `jsonLd` holds the JSON-LD blocks that SEO folds under its JSON-LD line (`JsonLdBlocks`). |
 | `readability.statistics` (measure) | Readability | The statistics of the main text with the formula of its language (`Readability`), and its paragraphs. |
 | `readability.headings` (measure) | Readability | The outline of the headings, each with a CSS selector of the server render, which the preview resolves to highlight it. |
 | `links.broken` | Links | The links to a page, the internal links resolved in the repository and the broken ones (`missing` or `not_published`). |
@@ -254,7 +254,7 @@ the queries run with the editor's session. Two queries, both `fetchPolicy: 'no-c
   and on the section tabs, where the drawer reads the severities from the findings the section
   reports. A subdomain with no count (its step did not finish, or AI citations without BotRank) shows
   a dash. The count of a domain sums the counts of its subdomains. "Fix first" lists critical and serious findings only (`isSerious`,
-  `drawer/findings.js`) and shows nothing without one. GEO readiness: Score and Crawler access are
+  `drawer/findings.js`) and shows nothing without one. GEO analysis: Score and Crawler access are
   serious, the other subdomains grey.
 - Cache: `localStorage` key `content-governance:audit:{language}:{path}`, entry
   `{schema, timestamp, results}`. `CACHE_SCHEMA` is 6: bump it whenever the shape of `results`
@@ -319,7 +319,7 @@ the queries run with the editor's session. Two queries, both `fetchPolicy: 'no-c
     subdomain `accessibility`, or `terms` when only terms were found. `GovernanceAction` opens the
     drawer of its page on the governance panel, on the domain of that subdomain, with its section open.
 - **Dashboard:** `audit/dashboard/AuditDashboard.jsx`, jContent app `contentGovernancePageQuality`
-  (`jcontent:89`, `jContentAccess`, `SectionGate` on `audit`, lazy).
+  (`jcontent-contentGovernanceGroup:10`, in the **Content governance** group of Additional, `jContentAccess`, `SectionGate` on `audit`, lazy).
   - Moonstone `DataTable`: page, last audit, issues by tab as chips (tabs with issues only), total
     with a trend chip, **Open**.
   - A page with issues can be expanded (`isStructured`, `expandedRows` controlled: rows change once

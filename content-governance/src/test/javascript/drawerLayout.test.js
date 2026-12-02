@@ -27,7 +27,7 @@ const SHIPPED = [
         {id: 'vitals', label: 'Web Vitals'}, {id: 'ecodesign', label: 'Ecodesign'}]},
     {id: 'geo', label: 'SEO & GEO', panel: 'governance', subdomains: [
         {id: 'geo.citations', label: 'AI citations'}, {id: 'seo', label: 'SEO'}, {id: 'geo.score', label: 'Score'},
-        {id: 'geo.content', label: 'Content'}, {id: 'geo.files', label: 'Site files'}, {id: 'geo.schema', label: 'Structured data'},
+        {id: 'geo.content', label: 'Content'}, {id: 'geo.files', label: 'Site files'},
         {id: 'geo.crawlers', label: 'Crawler access'}]},
     {id: 'compliance', label: 'Compliance', panel: 'governance', subdomains: [
         {id: 'readability', label: 'Readability'}, {id: 'terms', label: 'Terms'}, {id: 'glossary', label: 'Glossary'},

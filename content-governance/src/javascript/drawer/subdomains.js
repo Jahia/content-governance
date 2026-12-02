@@ -2,7 +2,7 @@
  * What feeds each subdomain of the drawer. Three checks of the module find what the subdomains show:
  *
  * - the page check (`PAGE`): the check of the server and the checks of the browser on the preview of the page,
- *   whose render also gives the JSON-LD blocks of `geo.schema`;
+ *   whose render also gives the JSON-LD blocks that SEO shows;
  * - the GEO check (`GEO`): the fetches of the public page by each AI crawler, run on demand, and the citations
  *   of the last BotRank sync;
  * - the compliance scan (`COMPLIANCE`): the page and what it shows, against the term rules of the site.
@@ -29,7 +29,6 @@ const VIEWS = {
     'geo.score': GEO,
     'geo.crawlers': GEO,
     'geo.files': GEO,
-    'geo.schema': PAGE,
     'geo.citations': GEO,
     terms: COMPLIANCE,
     glossary: COMPLIANCE

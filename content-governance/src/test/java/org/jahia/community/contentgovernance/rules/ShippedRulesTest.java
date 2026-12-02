@@ -80,7 +80,7 @@ class ShippedRulesTest {
         assertThat(hierarchy.subdomainsOf("quality")).extracting(Domain::id)
                 .containsExactly("health", "links", "accessibility", "vitals", "ecodesign");
         assertThat(hierarchy.subdomainsOf("geo")).extracting(Domain::id)
-                .containsExactly("geo.citations", "seo", "geo.score", "geo.content", "geo.files", "geo.schema", "geo.crawlers");
+                .containsExactly("geo.citations", "seo", "geo.score", "geo.content", "geo.files", "geo.crawlers");
         assertThat(hierarchy.subdomainsOf("compliance")).extracting(Domain::id)
                 .containsExactly("readability", "terms", "glossary", "writing");
         Domain geo = hierarchy.domains().get(1);

@@ -7,7 +7,7 @@ import {ResultBanner} from '../../common/results/ResultBanner';
 
 /**
  * The page's headings as a fact block: one row per heading of the main content, in page order,
- * indented by level, with a button that shows it on the page. A level skipped or a heading with no
+ * indented by level, with a button that shows it on the page where the drawer can show it. A level skipped or a heading with no
  * text is a finding of its rule (html.headingLevelSkipped, html.headingEmpty): a result card, not a
  * mark here. An audit stored before the outline existed has none: it says to re-run.
  */
@@ -35,7 +35,7 @@ export function HeadingOutline({outline, total, onHighlight}) {
                     {' '}{heading.empty ? t('readability.outline.noText') : heading.text}
                 </>
             ),
-            action: (
+            action: onHighlight && (
                 <Button variant="ghost"
                         size="small"
                         icon={<Visibility/>}
@@ -64,5 +64,5 @@ HeadingOutline.propTypes = {
     })),
     // Headings of the main content, which may be more than the outline lists
     total: PropTypes.number,
-    onHighlight: PropTypes.func.isRequired
+    onHighlight: PropTypes.func
 };

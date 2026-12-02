@@ -1,16 +1,17 @@
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {describe, expect, it} from 'vitest';
-import {blockText, JsonLdTab} from '../../javascript/audit/tabs/JsonLdTab.jsx';
+import {blockText, JsonLdBlocks} from '../../javascript/audit/tabs/JsonLdBlocks.jsx';
+import {SeoTab} from '../../javascript/audit/tabs/SeoTab.jsx';
 import {formatAnyOf} from '../../javascript/common/locale.js';
-import {measures, pageStateOf, viewResultOf} from '../../javascript/audit/subdomainResults.js';
-import {PAGE, viewOf} from '../../javascript/drawer/subdomains.js';
+import {viewResultOf} from '../../javascript/audit/subdomainResults.js';
+import {viewOf} from '../../javascript/drawer/subdomains.js';
 import {pageTabOn} from '../../javascript/drawer/GovernancePanel.jsx';
 import styles from '../../javascript/audit/tabs/Tabs.module.css';
 import results from '../../javascript/common/results/Results.module.css';
 
 const h = React.createElement;
-const view = jsonLd => renderToStaticMarkup(h(JsonLdTab, {jsonLd, recommendations: []}));
+const view = jsonLd => renderToStaticMarkup(h(JsonLdBlocks, {jsonLd, isOpen: true}));
 
 /** The Product block of the agency Luxe - Europe of simple-luxe, as seo.tags reads it. */
 const PRODUCT = {
@@ -29,19 +30,48 @@ const BROKEN = {
     missing: []
 };
 
+/** The tags of a page as seo.tags reads them, with its JSON-LD blocks. */
+const seoResult = jsonLd => ({
+    recommendations: [],
+    title: {text: 'Luxe - Europe', length: 13},
+    description: {text: '', length: 0},
+    canonical: null,
+    robots: {noindex: false, content: ''},
+    og: {},
+    twitterCard: null,
+    jsonLd,
+    lang: {htmlLang: 'en', expected: 'en'},
+    hreflang: 0,
+    imagesWithoutAlt: 0,
+    totalImages: 0
+});
+
 describe('the JSON-LD blocks of the page', () => {
-    it('is a view of the page check that reads the tags of seo', () => {
-        expect(viewOf('geo.schema')).toBe(PAGE);
-        expect(viewResultOf('geo.schema')).toBe('seo');
+    it('shows in SEO, with no section of its own', () => {
+        expect(viewOf('geo.schema')).toBeNull();
+        expect(viewResultOf('geo.schema')).toBeNull();
         expect(viewResultOf('seo')).toBe('seo');
-        expect(viewResultOf('writing')).toBeNull();
-        const audit = {seo: {recommendations: [{rule: 'seo.title', severity: 'serious'}]}};
-        expect(measures(audit, 'geo.schema')).toBe(true);
-        expect(measures({}, 'geo.schema')).toBe(false);
-        expect(pageStateOf(audit, 'geo.schema', rule => (rule === 'seo.title' ? 'seo' : undefined)).count).toBe(0);
-        expect(pageTabOn(new Set(['geo.schema']), 'seo')).toBe(true);
+        expect(pageTabOn(new Set(['seo']), 'seo')).toBe(true);
         expect(pageTabOn(new Set(['health']), 'jahia')).toBe(true);
         expect(pageTabOn(new Set(['links']), 'seo')).toBe(false);
+    });
+
+    it('folds the blocks under the JSON-LD line of the tags that pass', () => {
+        const markup = renderToStaticMarkup(h(SeoTab, {result: seoResult({count: 1, errors: 0, blocks: [WEB_PAGE]})}));
+        const passed = markup.slice(markup.indexOf(`<details class="${results.passed}"`));
+
+        expect(passed).toContain('seo.fields.jsonLd');
+        expect(passed).toContain('jsonLd.show');
+        expect(passed).toContain('&quot;name&quot;: &quot;Luxe - Europe&quot;');
+        expect(markup.match(/jsonLd\.show/g)).toHaveLength(1);
+    });
+
+    it('folds the blocks under the cards while a block fails, out of the tags that pass', () => {
+        const markup = renderToStaticMarkup(h(SeoTab, {result: seoResult({count: 1, errors: 1, blocks: [BROKEN]})}));
+
+        expect(markup).toContain('jsonLd.show');
+        expect(markup.match(/jsonLd\.show/g)).toHaveLength(1);
+        expect(markup.indexOf('jsonLd.show')).toBeLessThan(markup.indexOf(`class="${results.passed}"`));
     });
 
     it('formats a block that parses, and keeps the text of one that does not', () => {
@@ -80,9 +110,9 @@ describe('the JSON-LD blocks of the page', () => {
         expect(marked[1]).toContain('&quot;name&quot;: oops');
     });
 
-    it('says when the page has no block, when the rule is off, and when the audit predates the blocks', () => {
-        expect(view({count: 0, errors: 0, blocks: []})).toContain('jsonLd.noneTitle');
-        expect(view(undefined)).toContain('jsonLd.off');
+    it('shows nothing for a page with no block or with the rule off, and asks to run again an audit that predates the blocks', () => {
+        expect(view({count: 0, errors: 0, blocks: []})).toBe('');
+        expect(view(undefined)).toBe('');
         expect(view({count: 1, errors: 0})).toContain('jsonLd.rerun');
         expect(view({count: 12, errors: 0, blocks: [WEB_PAGE]})).toContain('jsonLd.more');
     });

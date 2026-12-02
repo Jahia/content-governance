@@ -3,10 +3,10 @@
     "geo": {
       "fixFirst": "{{tab}}: {{count}} por revisar",
       "action": {
-        "open": "Preparación GEO"
+        "open": "Análisis GEO"
       },
       "drawer": {
-        "title": "Preparación GEO",
+        "title": "Análisis GEO",
         "subtitle": "¿Pueden los rastreadores de IA leer realmente esta página?",
         "close": "Cerrar",
         "run": "Ejecutar comprobación",
@@ -87,26 +87,16 @@
           "sitemaps": "{{count}} sitemap declarado:",
           "sitemaps_plural": "{{count}} sitemaps declarados:",
           "control": {
-            "title": "Controlar los rastreadores de IA",
-            "intro": "Define en robots.txt la postura de cada rastreador para todo el sitio. Los grupos que no ha modificado se conservan exactamente como están, incluidos los comentarios y las líneas Sitemap.",
-            "stance": "Postura",
+            "title": "Rastreadores de IA en robots.txt",
+            "intro": "El robots.txt que publica este sitio, tal como lo sirve el módulo robots, y lo que dice a cada rastreador de IA. Se escribe en la pantalla de ese módulo; esta pestaña lo muestra y comprueba lo que hace el servidor cuando cada rastreador pide la página de inicio.",
             "allow": "Permitir",
             "block": "Bloquear",
-            "loading": "Leyendo robots.txt…",
-            "changes": "Qué cambiaría",
-            "apply": "Aplicar y publicar",
-            "confirm": "Confirmar la sobrescritura",
-            "applied": "Escrito y publicado. Vuelva a ejecutar la comprobación para verlo.",
-            "cannotWrite": "No tiene permiso para modificar la configuración de este sitio.",
-            "noMixin": "Este sitio todavía no tiene robots.txt. Al aplicar se creará uno.",
+            "noMixin": "Este sitio todavía no tiene robots.txt. Escríbalo en Adicional, SEO, Robots.txt y publíquelo.",
             "placeholder": "Lo que está almacenado es el marcador de posición del módulo, no un archivo real.",
-            "error": "No se pudo leer ni escribir robots.txt.",
-            "rule": "Bloquear sustituye las reglas de ese rastreador por un rechazo en todo el sitio. Permitir solo anula un rechazo en todo el sitio: un rastreador con reglas de ruta como Disallow: /docs/ no se modifica, porque simplificarlas supondría perder ese trabajo. Un rastreador que comparte grupo con otros se traslada a su propio grupo para que los demás conserven sus reglas.",
-            "allowed": "Permitido",
+            "error": "No se pudo leer el robots.txt publicado.",
             "errorTitle": "robots.txt",
             "noMixinTitle": "Todavía no hay robots.txt",
             "placeholderTitle": "Solo un marcador de posición",
-            "appliedTitle": "Guardado",
             "checkAccess": "Comprobar lo que hace el servidor",
             "recheckAccess": "Volver a comprobar",
             "checkingAccess": "Obteniendo la página como cada rastreador…",
@@ -147,7 +137,9 @@
             "searchBlocked": "Bloquear un rastreador que elabora respuestas le excluye de las respuestas de ese asistente. Bloquear uno que solo entrena modelos, no. Compruebe que es lo que pretendía: {{names}}.",
             "noAnswer": "sin respuesta",
             "verdictUnreachable": "El servidor no pudo acceder a la página para {{count}} rastreador, por lo que se desconoce cómo lo trata el sitio",
-            "verdictUnreachable_plural": "El servidor no pudo acceder a la página para {{count}} rastreadores, por lo que se desconoce cómo los trata el sitio"
+            "verdictUnreachable_plural": "El servidor no pudo acceder a la página para {{count}} rastreadores, por lo que se desconoce cómo los trata el sitio",
+            "edit": "Editar en Robots.txt",
+            "published": "Archivo publicado"
           },
           "unreachable": "No se pudo obtener robots.txt, por lo que se desconoce lo que permite. Es un problema de conexión, no una conclusión sobre el archivo."
         },
@@ -192,8 +184,20 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt y llms.txt pertenecen a todo el sitio. robots.txt se edita en Adicional, SEO, Preparación GEO; llms.txt en Adicional, SEO, Llms.txt.",
-        "onSiteQuality": "robots.txt y llms.txt pertenecen a todo el sitio: Adicional, Calidad del sitio muestra lo que encontraron las reglas del sitio."
+        "page": {
+          "notInLlmsTitle": "Esta página no está en llms.txt",
+          "notInLlms": "El sitio publica un llms.txt y esta página no figura en él: un asistente de IA que lee el archivo no la conoce. Añádala en Adicional, SEO, Llms.txt.",
+          "notInLlmsFullTitle": "Esta página no está en llms-full.txt",
+          "notInLlmsFull": "El sitio publica un llms-full.txt y esta página no figura en él: un asistente de IA que lee el archivo no recibe su texto. Vuelva a generar el archivo en Adicional, SEO, Llms.txt.",
+          "inLlms": "Incluida en llms.txt",
+          "inLlmsFull": "Incluida en llms-full.txt",
+          "inSection": "En el archivo de la sección {{section}}",
+          "noLlmsFiles": "El sitio no publica llms.txt ni llms-full.txt. El módulo llms los escribe: Adicional, SEO, Llms.txt.",
+          "no": {
+            "llms": "El sitio no publica llms.txt. El módulo llms lo escribe: Adicional, SEO, Llms.txt.",
+            "llmsFull": "El sitio no publica llms-full.txt. El módulo llms lo escribe: Adicional, SEO, Llms.txt."
+          }
+        }
       },
       "score": {
         "tab": "Puntuación",
@@ -306,8 +310,8 @@
         "unchanged": "… {{count}} líneas sin cambios"
       },
       "dashboard": {
-        "navLabel": "Preparación GEO",
-        "title": "Preparación GEO del sitio {{site}} - {{language}}",
+        "navLabel": "Análisis GEO",
+        "title": "Análisis GEO del sitio {{site}} - {{language}}",
         "intro": "robots.txt define la política para los rastreadores de IA y se edita aquí. llms.txt indica qué páginas importan y por qué: se redacta en el módulo llms y aquí se muestra en solo lectura. Ambos pertenecen a todo el sitio, no a una página.",
         "tab": {
           "robots": "robots.txt",
@@ -324,7 +328,8 @@
           "citations-overview": "Resumen",
           "citations-ranking": "Clasificación",
           "citations-pages": "Páginas",
-          "citations-engines": "Motores"
+          "citations-engines": "Motores",
+          "items": "Contenidos"
         },
         "group": {
           "overview": "Resumen",
@@ -690,11 +695,7 @@
       "context": {
         "site": "Este sitio tiene una media del {{percent}} %",
         "section": "la sección {{section}} tiene una media del {{percent}} %",
-        "links": "{{nav}} páginas enlazan aquí desde la navegación, {{content}} desde el contenido de las páginas",
-        "llms": {
-          "listed": "Incluida en llms.txt",
-          "notListed": "No incluida en llms.txt"
-        }
+        "links": "{{nav}} páginas enlazan aquí desde la navegación, {{content}} desde el contenido de las páginas"
       },
       "paging": {
         "rowsPerView": "Filas por vista",
@@ -774,7 +775,7 @@
         "export": {
           "markdown": "Exportar como Markdown",
           "json": "Exportar como JSON",
-          "title": "Informe de preparación GEO de {{site}}",
+          "title": "Informe de análisis GEO de {{site}}",
           "generated": "Redactado el {{date}}",
           "area": "Área",
           "status": "Estado",
@@ -914,7 +915,7 @@
         "mappings": "Direcciones asociadas manualmente",
         "unmap": "Quitar",
         "mappingsNote": "Una asociación se tiene en cuenta a partir de la próxima sincronización.",
-        "switchedOff": "Las citas de IA están desactivadas para este sitio. Vuelva a activar la sección Preparación GEO y su pestaña Citas de IA en la pestaña Funciones; una sincronización diaria que estaba activada se reanudará en su próxima ejecución."
+        "switchedOff": "Las citas de IA están desactivadas para este sitio. Vuelva a activar la sección Análisis GEO y su pestaña Citas de IA en la pestaña Funciones; una sincronización diaria que estaba activada se reanudará en su próxima ejecución."
       },
       "siteCitations": {
         "view": {
@@ -1018,6 +1019,28 @@
         "json": "Exportar JSON",
         "error": "No se pudo leer el último análisis del sitio, por lo que no se exportó nada.",
         "freshnessStale": "Sin actualizar desde hace {{days}} días o más"
+      },
+      "items": {
+        "title": "Contenidos",
+        "intro": "Los contenidos publicados que tienen una dirección propia (jmix:mainResource), como noticias o artículos, puntuados con los controles de una página por el último análisis del sitio. Se cuentan aparte de las páginas: la puntuación del sitio sigue siendo la de sus páginas.",
+        "headline": "{{percent}} % de los controles se cumplen en los contenidos",
+        "counts": "{{scored}} contenidos puntuados, {{critical}} con un hallazgo crítico",
+        "byType": "Por tipo",
+        "count": "{{count}} contenido",
+        "count_plural": "{{count}} contenidos",
+        "withFindings": "Contenidos con hallazgos",
+        "failsOn": "{{count}} contenido no cumple {{check}}",
+        "failsOn_plural": "{{count}} contenidos no cumplen {{check}}",
+        "noScanTitle": "Aún no hay análisis",
+        "noScan": "Ejecute un análisis en la pestaña Puntuación del sitio: puntúa las páginas y los contenidos del sitio.",
+        "olderScanTitle": "Vuelva a analizar",
+        "olderScan": "El último análisis se ejecutó antes de que se puntuaran los contenidos. Ejecute un análisis en la pestaña Puntuación del sitio.",
+        "noneTitle": "Ningún contenido",
+        "none": "El sitio no tiene ningún contenido publicado con una dirección propia.",
+        "truncatedTitle": "No se puntuaron todos los contenidos",
+        "truncated": "El análisis se detuvo en {{items}} contenidos, su límite.",
+        "errorTitle": "Contenidos",
+        "matrixHelp": "Una celda por contenido y control, primero los controles que más fallan."
       }
     },
     "audit": {
@@ -1618,10 +1641,7 @@
         "failed": "La ejecución falló"
       },
       "jsonLd": {
-        "off": "La regla Etiquetas de la página (seo.tags) está desactivada en este sitio, por lo que el panel lateral no lee los bloques JSON-LD de la página.",
         "rerun": "Esta auditoría se guardó antes de que el panel lateral leyera los bloques JSON-LD. Vuelva a ejecutar la comprobación para verlos.",
-        "noneTitle": "Ningún bloque JSON-LD",
-        "none": "La página no produce ningún bloque <script type=\"application/ld+json\">.",
         "invalidTitle": "Bloque que no se puede leer",
         "noType": "Bloque sin @type",
         "parseError": "El bloque no se puede leer en la línea {{line}}, columna {{column}}: {{message}}. Los motores de búsqueda lo ignoran.",
@@ -1630,7 +1650,8 @@
         "copy": "Copiar",
         "copied": "Copiado",
         "cut": "El bloque tiene más de 10 000 caracteres: el panel lateral solo muestra su inicio.",
-        "more": "El panel lateral muestra {{shown}} de los {{count}} bloques JSON-LD de la página."
+        "more": "El panel lateral muestra {{shown}} de los {{count}} bloques JSON-LD de la página.",
+        "show": "Bloques JSON-LD ({{count}})"
       },
       "findings": {
         "missingTag": "La página no tiene la etiqueta {{tag}}",
@@ -1843,7 +1864,8 @@
           }
         }
       },
-      "runAgain": "Volver a ejecutar"
+      "runAgain": "Volver a ejecutar",
+      "navGroup": "Gobernanza de contenidos"
     },
     "publishCheck": {
       "review": "Revisar antes de publicar - problemas de auditoría: {{issues}}, accesibilidad grave: {{serious}}, términos no autorizados: {{terms}}",
@@ -1873,7 +1895,7 @@
       "sections": "Secciones",
       "section": {
         "audit": "Calidad de la página",
-        "geo": "Preparación GEO",
+        "geo": "Análisis GEO",
         "compliance": "Cumplimiento"
       },
       "unavailable": {
@@ -1898,7 +1920,7 @@
       "notEnabled": "Gobernanza de contenidos no está activado en este sitio, o usted no es administrador del sitio. Active el módulo en Configuración del sitio, Módulos.",
       "sectionHelp": {
         "audit": "Accesibilidad, SEO, Web Vitals, legibilidad, ecodiseño, enlaces y controles Jahia de la página, medidos en el navegador.",
-        "geo": "Si los rastreadores de IA pueden leer la página, los archivos del sitio (robots.txt, llms.txt), los datos estructurados y las citas de IA de BotRank. También el panel Preparación GEO en Adicional, SEO.",
+        "geo": "Si los rastreadores de IA pueden leer la página, los archivos del sitio (robots.txt, llms.txt), los datos estructurados y las citas de IA de BotRank. También el panel Análisis GEO en Adicional, SEO.",
         "compliance": "Términos de los glosarios del sitio que la página y lo que muestra no pueden usar, por idioma. También el panel Cumplimiento en Adicional."
       },
       "panelHelp": {
@@ -1913,7 +1935,7 @@
       "defaultsTitle": "Reglas y dominios: valores predeterminados de cada sitio",
       "notEnabled": "Gobernanza de contenidos no está activado en este sitio, o usted no es administrador del sitio. Active el módulo en Configuración del sitio, Módulos.",
       "intro": "Ordene los dominios, los subdominios y las reglas del panel lateral para este sitio, y actívelos o desactívelos. Arrastre un elemento por su asa, o use su menú Mover a. Un dominio es una pestaña principal del panel lateral, y un subdominio es una de sus pestañas.",
-      "defaultsIntro": "El orden y los interruptores de cada sitio que no los cambia. Un administrador del sitio los reorganiza para un sitio en jContent, Adicional, Reglas y dominios.",
+      "defaultsIntro": "El orden y los interruptores de cada sitio que no los cambia. Un administrador del sitio los reorganiza para un sitio en jContent, Adicional, Gobernanza de contenidos, Reglas y dominios.",
       "stateSaved": "Este sitio guardó su propia disposición. Restablezca los valores predeterminados para seguirlos de nuevo.",
       "stateDefaults": "Este sitio sigue los valores predeterminados. Guardar le da su propia disposición.",
       "panelsTitle": "Paneles del panel lateral",
@@ -1965,10 +1987,10 @@
       "summary_plural": "{{count}} reglas del sitio fallan",
       "summaryNone": "Todas las reglas del sitio se cumplen",
       "lastRun": "Última ejecución: {{date}}.",
-      "hint": "Una regla del sitio comprueba todo el sitio, no una página. Ejemplo: el sitio sirve un archivo llms.txt. Sus hallazgos se muestran aquí, y nunca en el panel lateral de una página. El análisis del sitio de Preparación GEO ejecuta las reglas del sitio, y un administrador del sitio puede ejecutarlas aquí.",
+      "hint": "Una regla del sitio comprueba todo el sitio, no una página. Ejemplo: el sitio sirve un archivo llms.txt. Sus hallazgos se muestran aquí, y nunca en el panel lateral de una página. El análisis del sitio del Análisis GEO ejecuta las reglas del sitio, y un administrador del sitio puede ejecutarlas aquí.",
       "notChecked": "La última ejecución no comprobó esta regla. Ejecute de nuevo las reglas del sitio.",
       "emptyTitle": "Ninguna regla del sitio",
-      "empty": "El sitio no tiene ninguna regla del sitio activada. Un administrador del sitio las activa en Adicional, Reglas y dominios.",
+      "empty": "El sitio no tiene ninguna regla del sitio activada. Un administrador del sitio las activa en Adicional, Gobernanza de contenidos, Reglas y dominios.",
       "errorTitle": "No se pudieron leer las reglas del sitio",
       "runErrorTitle": "No se pudieron ejecutar las reglas del sitio",
       "error": "Actualice la página; si persiste, un administrador del servidor puede encontrar la causa en el registro del servidor."

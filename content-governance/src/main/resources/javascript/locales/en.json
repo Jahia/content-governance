@@ -3,10 +3,10 @@
     "geo": {
       "fixFirst": "{{tab}}: {{count}} to review",
       "action": {
-        "open": "GEO readiness"
+        "open": "GEO analysis"
       },
       "drawer": {
-        "title": "GEO readiness",
+        "title": "GEO analysis",
         "subtitle": "Can AI crawlers actually read this page?",
         "close": "Close",
         "run": "Run check",
@@ -87,26 +87,16 @@
           "sitemaps": "{{count}} sitemap declared:",
           "sitemaps_plural": "{{count}} sitemaps declared:",
           "control": {
-            "title": "Control AI crawlers",
-            "intro": "Sets each crawler's site-wide stance in robots.txt. Groups you have not changed are left exactly as they are, comments and Sitemap lines included.",
-            "stance": "Stance",
+            "title": "AI crawlers in robots.txt",
+            "intro": "The robots.txt this site publishes, as the robots module serves it, and what it says to each AI crawler. It is written in that module's own screen; this tab shows it and checks what the server does when each crawler asks for the home page.",
             "allow": "Allow",
             "block": "Block",
-            "loading": "Reading robots.txt…",
-            "changes": "What would change",
-            "apply": "Apply and publish",
-            "confirm": "Confirm overwrite",
-            "applied": "Written and published. Run the check again to see it.",
-            "cannotWrite": "You do not have permission to change this site's settings.",
-            "noMixin": "This site has no robots.txt yet. Applying will create one.",
+            "noMixin": "This site has no robots.txt yet. Write it in Additional, SEO, Robots.txt, then publish.",
             "placeholder": "What is stored is the module's placeholder, not a real file.",
-            "error": "robots.txt could not be read or written.",
-            "rule": "Blocking replaces that crawler's rules with a site-wide refusal. Allowing only undoes a site-wide refusal: a crawler with path rules such as Disallow: /docs/ is left alone, because flattening that would throw away work. A crawler sharing a group with others is moved into its own group so the others keep their rules.",
-            "allowed": "Allowed",
+            "error": "The published robots.txt could not be read.",
             "errorTitle": "robots.txt",
             "noMixinTitle": "No robots.txt yet",
             "placeholderTitle": "Placeholder only",
-            "appliedTitle": "Saved",
             "checkAccess": "Check what the server does",
             "recheckAccess": "Check again",
             "checkingAccess": "Fetching as each crawler…",
@@ -147,7 +137,9 @@
             "searchBlocked": "Blocking a crawler that builds answers removes you from that assistant's replies. Blocking one that only trains models does not. Check this is what you meant: {{names}}.",
             "noAnswer": "no answer",
             "verdictUnreachable": "The server could not reach the page for {{count}} crawler, so what the site does with it is unknown",
-            "verdictUnreachable_plural": "The server could not reach the page for {{count}} crawlers, so what the site does with them is unknown"
+            "verdictUnreachable_plural": "The server could not reach the page for {{count}} crawlers, so what the site does with them is unknown",
+            "edit": "Edit in Robots.txt",
+            "published": "Published file"
           },
           "unreachable": "robots.txt could not be fetched, so what it allows is unknown. This is a connection problem, not a finding about the file."
         },
@@ -192,8 +184,20 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt and llms.txt belong to the whole site. robots.txt is edited under Additional, SEO, GEO readiness; llms.txt under Additional, SEO, Llms.txt.",
-        "onSiteQuality": "robots.txt and llms.txt belong to the whole site: Additional, Site quality shows what the site rules found."
+        "page": {
+          "notInLlmsTitle": "This page is not in llms.txt",
+          "notInLlms": "The site publishes an llms.txt and this page is not in it, so an AI assistant reading the file does not know about it. Add it in Additional, SEO, Llms.txt.",
+          "notInLlmsFullTitle": "This page is not in llms-full.txt",
+          "notInLlmsFull": "The site publishes an llms-full.txt and this page is not in it, so an AI assistant reading the file does not get its text. Generate the file again in Additional, SEO, Llms.txt.",
+          "inLlms": "Listed in llms.txt",
+          "inLlmsFull": "Listed in llms-full.txt",
+          "inSection": "In the file of the section {{section}}",
+          "noLlmsFiles": "The site publishes no llms.txt and no llms-full.txt. The llms module writes them: Additional, SEO, Llms.txt.",
+          "no": {
+            "llms": "The site publishes no llms.txt. The llms module writes it: Additional, SEO, Llms.txt.",
+            "llmsFull": "The site publishes no llms-full.txt. The llms module writes it: Additional, SEO, Llms.txt."
+          }
+        }
       },
       "score": {
         "tab": "Score",
@@ -306,8 +310,8 @@
         "unchanged": "… {{count}} unchanged lines"
       },
       "dashboard": {
-        "navLabel": "GEO readiness",
-        "title": "GEO readiness for site {{site}} - {{language}}",
+        "navLabel": "GEO analysis",
+        "title": "GEO analysis for site {{site}} - {{language}}",
         "intro": "robots.txt states the policy for AI crawlers and is edited here. llms.txt says which pages matter and why: it is written in the llms module and shown here read only. Both belong to the whole site, not to a page.",
         "tab": {
           "robots": "robots.txt",
@@ -324,7 +328,8 @@
           "citations-overview": "Overview",
           "citations-ranking": "Ranking",
           "citations-pages": "Pages",
-          "citations-engines": "Engines"
+          "citations-engines": "Engines",
+          "items": "Content items"
         },
         "group": {
           "overview": "Overview",
@@ -690,11 +695,7 @@
       "context": {
         "site": "This site averages {{percent}}%",
         "section": "the {{section}} section averages {{percent}}%",
-        "links": "{{nav}} pages link here from navigation, {{content}} from page content",
-        "llms": {
-          "listed": "Listed in llms.txt",
-          "notListed": "Not listed in llms.txt"
-        }
+        "links": "{{nav}} pages link here from navigation, {{content}} from page content"
       },
       "paging": {
         "rowsPerView": "Rows per view",
@@ -774,7 +775,7 @@
         "export": {
           "markdown": "Export as Markdown",
           "json": "Export as JSON",
-          "title": "GEO readiness report for {{site}}",
+          "title": "GEO analysis report for {{site}}",
           "generated": "Written {{date}}",
           "area": "Area",
           "status": "Status",
@@ -914,7 +915,7 @@
         "mappings": "Addresses matched by hand",
         "unmap": "Remove",
         "mappingsNote": "A mapping counts from the next sync.",
-        "switchedOff": "AI citations are switched off for this site. Switch the GEO readiness section and its AI citations tab back on in the Features tab; a daily sync that was on picks up again at its next run."
+        "switchedOff": "AI citations are switched off for this site. Switch the GEO analysis section and its AI citations tab back on in the Features tab; a daily sync that was on picks up again at its next run."
       },
       "siteCitations": {
         "view": {
@@ -1018,6 +1019,28 @@
         "json": "Export JSON",
         "error": "The last site scan could not be read, so nothing was exported.",
         "freshnessStale": "Not updated for {{days}} days or more"
+      },
+      "items": {
+        "title": "Content items",
+        "intro": "The published contents that have an address of their own (jmix:mainResource), such as news items or articles, scored with the checks of a page by the last site scan. They are kept apart from the pages: the site score stays the score of its pages.",
+        "headline": "{{percent}} % of the checks pass on the content items",
+        "counts": "{{scored}} items scored, {{critical}} with a critical finding",
+        "byType": "By type",
+        "count": "{{count}} item",
+        "count_plural": "{{count}} items",
+        "withFindings": "Items with findings",
+        "failsOn": "{{count}} item fails {{check}}",
+        "failsOn_plural": "{{count}} items fail {{check}}",
+        "noScanTitle": "No scan yet",
+        "noScan": "Run a scan in the Site score tab: it scores the pages and the content items of the site.",
+        "olderScanTitle": "Scan again",
+        "olderScan": "The last scan ran before the content items were scored. Run a scan in the Site score tab.",
+        "noneTitle": "No content item",
+        "none": "The site has no published content item with an address of its own.",
+        "truncatedTitle": "Not every item was scored",
+        "truncated": "The scan stopped at {{items}} content items, its limit.",
+        "errorTitle": "Content items",
+        "matrixHelp": "One cell per content item and check, the most failed checks first."
       }
     },
     "audit": {
@@ -1618,10 +1641,7 @@
         "failed": "The run failed"
       },
       "jsonLd": {
-        "off": "The rule Tags of the page (seo.tags) is off on this site, so the drawer does not read the JSON-LD blocks of the page.",
         "rerun": "This audit was stored before the drawer read the JSON-LD blocks. Run the check again to see them.",
-        "noneTitle": "No JSON-LD block",
-        "none": "The page outputs no <script type=\"application/ld+json\"> block.",
         "invalidTitle": "Block that does not parse",
         "noType": "Block with no @type",
         "parseError": "The block does not parse at line {{line}}, column {{column}}: {{message}}. Search engines ignore it.",
@@ -1630,7 +1650,8 @@
         "copy": "Copy",
         "copied": "Copied",
         "cut": "The block has more than 10,000 characters: the drawer shows its start only.",
-        "more": "The drawer shows {{shown}} of the {{count}} JSON-LD blocks of the page."
+        "more": "The drawer shows {{shown}} of the {{count}} JSON-LD blocks of the page.",
+        "show": "JSON-LD blocks ({{count}})"
       },
       "findings": {
         "missingTag": "The page has no {{tag}} tag",
@@ -1843,7 +1864,8 @@
           }
         }
       },
-      "runAgain": "Run again"
+      "runAgain": "Run again",
+      "navGroup": "Content governance"
     },
     "publishCheck": {
       "review": "Review before publishing - audit issues: {{issues}}, serious accessibility: {{serious}}, forbidden terms: {{terms}}",
@@ -1873,7 +1895,7 @@
       "sections": "Sections",
       "section": {
         "audit": "Page quality",
-        "geo": "GEO readiness",
+        "geo": "GEO analysis",
         "compliance": "Compliance"
       },
       "unavailable": {
@@ -1898,7 +1920,7 @@
       "notEnabled": "Content Governance is not enabled on this site, or you are not a site administrator. Enable the module in Site Settings, Modules.",
       "sectionHelp": {
         "audit": "Accessibility, SEO, Web Vitals, readability, eco-design, links and Jahia checks of the page, measured in the browser.",
-        "geo": "Whether AI crawlers can read the page, the site files (robots.txt, llms.txt), structured data and AI citations from BotRank. Also the GEO readiness dashboard under Additional, SEO.",
+        "geo": "Whether AI crawlers can read the page, the site files (robots.txt, llms.txt), structured data and AI citations from BotRank. Also the GEO analysis dashboard under Additional, SEO.",
         "compliance": "Terms from the site glossaries that the page and what it shows may not use, per language. Also the Compliance dashboard under Additional."
       },
       "panelHelp": {
@@ -1913,7 +1935,7 @@
       "defaultsTitle": "Rules & domains: defaults of every site",
       "notEnabled": "Content Governance is not enabled on this site, or you are not a site administrator. Enable the module in Site Settings, Modules.",
       "intro": "Order the domains, the subdomains and the rules of the drawer for this site, and switch them on or off. Drag an item by its handle, or use its Move to menu. A domain is a main tab of the drawer, and a subdomain is one of its tabs.",
-      "defaultsIntro": "The order and the switches of every site that does not change them. A site administrator rearranges them for one site in jContent, Additional, Rules & domains.",
+      "defaultsIntro": "The order and the switches of every site that does not change them. A site administrator rearranges them for one site in jContent, Additional, Content governance, Rules & domains.",
       "stateSaved": "This site saved its own layout. Reset to defaults to follow the defaults again.",
       "stateDefaults": "This site follows the defaults. A save gives it its own layout.",
       "panelsTitle": "Drawer panels",
@@ -1965,10 +1987,10 @@
       "summary_plural": "{{count}} site rules fail",
       "summaryNone": "Every site rule passes",
       "lastRun": "Last run {{date}}.",
-      "hint": "A site rule checks the whole site, not one page. Example: the site serves an llms.txt file. Its findings show here, and never in the panel of a page. The site scan of GEO readiness runs the site rules, and a site administrator can run them here.",
+      "hint": "A site rule checks the whole site, not one page. Example: the site serves an llms.txt file. Its findings show here, and never in the panel of a page. The site scan of GEO analysis runs the site rules, and a site administrator can run them here.",
       "notChecked": "The last run did not check this rule. Run the site rules again.",
       "emptyTitle": "No site rule",
-      "empty": "The site keeps no site rule on. A site administrator switches them on in Additional, Rules & domains.",
+      "empty": "The site keeps no site rule on. A site administrator switches them on in Additional, Content governance, Rules & domains.",
       "errorTitle": "The site rules could not be read",
       "runErrorTitle": "The site rules could not run",
       "error": "Refresh the page; if it persists, a server administrator can find the cause in the server log."

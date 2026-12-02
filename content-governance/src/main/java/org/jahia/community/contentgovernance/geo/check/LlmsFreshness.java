@@ -36,14 +36,7 @@ public final class LlmsFreshness {
 
     private static final int MAX_REPORTED = 100;
 
-    /**
-     * One key name, two shapes, which is worth naming once rather than four
-     * times. check() writes it as a COUNT of the pages llms.txt lists;
-     * listingFor() writes it as a BOOLEAN saying whether one page is among them.
-     * Different objects, read by different callers - but a reader that confuses
-     * them gets a silent wrong answer, which is exactly what happened to this
-     * class's "stale" and "outdated" in GeoReport.
-     */
+    /** The count of the pages llms.txt lists. */
     private static final String LISTED = "listed";
 
     private static final String PRESENT = "present";
@@ -77,8 +70,7 @@ public final class LlmsFreshness {
         out.put(LISTED, listed.size());
         JSONArray stale = staleOf(listed, published, sitePath);
 
-        // The listed paths themselves, so the drawer can answer "is this page in
-        // llms.txt" definitively rather than inferring it from the findings.
+        // The listed paths themselves, for the report of the scan.
         //
         // Capped like stale is: the file is written by hand and may list thousands of paths.
         out.put("listedPaths", new JSONArray(capped(listed.keySet())));
@@ -120,24 +112,6 @@ public final class LlmsFreshness {
         r.put(TITLE, title);
         r.put("why", PublishedMap.movedFrom(published, sitePath, path) != null ? "addressChanged" : "gone");
         return r;
-    }
-
-    /**
-     * Whether one page is listed in the served llms.txt: {listed}, or null when there is no file.
-     * A page that is not listed is the author's choice, so nothing more is said about it.
-     */
-    public static JSONObject listingFor(JSONObject report, String path) {
-        if (report == null || !report.optBoolean(PRESENT, false) || path == null) {
-            return null;
-        }
-        boolean listed = false;
-        JSONArray paths = report.optJSONArray("listedPaths");
-        for (int i = 0; paths != null && i < paths.length() && !listed; i++) {
-            listed = path.equals(paths.optString(i));
-        }
-        JSONObject out = new JSONObject();
-        out.put(LISTED, listed);
-        return out;
     }
 
     /**

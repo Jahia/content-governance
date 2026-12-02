@@ -37,6 +37,18 @@ describe('pageFindingsOf', () => {
         ]);
     });
 
+    it('finds a page that the published llms.txt or llms-full.txt does not list, and nothing when a file is not published', () => {
+        const listed = {served: true, listed: true};
+        const missing = {served: true, listed: false};
+        const none = {served: false, listed: false};
+        const files = llmsFiles => pageFindingsOf({published: true, llmsFiles}).map(finding => finding.id);
+
+        expect(files({llms: missing, llmsFull: missing})).toEqual(['notInLlms', 'notInLlmsFull']);
+        expect(files({llms: listed, llmsFull: missing})).toEqual(['notInLlmsFull']);
+        expect(files({llms: none, llmsFull: none})).toEqual([]);
+        expect(pageFindingsOf({published: true, llmsFiles: {llms: missing}})[0]).toEqual({id: 'notInLlms', place: 'geo.files', level: 'moderate'});
+    });
+
     it('finds nothing without a report', () => {
         expect(pageFindingsOf(null)).toEqual([]);
     });

@@ -1,7 +1,7 @@
 # The checks
 
-Eighteen checks, in three groups, behind the **Score** tab of the GEO readiness section of the
-drawer and the **Site score** tab of the GEO readiness dashboard. This is the reference; the module
+Eighteen checks, in three groups, behind the **Score** tab of the GEO analysis section of the
+drawer and the **Site score** tab of the GEO analysis dashboard. This is the reference; the module
 itself shows the same text in the interface, in English, French, German and Spanish.
 
 Each check applies one rule of the [catalog of content rules](../content-rules/catalog.md), and
@@ -65,7 +65,7 @@ Nothing below matters if these fail.
 
 *Fails when:* No AI crawler named anywhere in robots.txt.
 
-This rule is a site rule. It runs once per site, and **Additional > Site quality** shows its finding,
+This rule is a site rule. It runs once per site, and **Additional > Content governance > Site quality** shows its finding,
 never the drawer of a page ([`../site-quality.md`](../site-quality.md)).
 
 ### `guestReadable` · A visitor with no account can read it
@@ -81,7 +81,7 @@ Read from the initial HTML, before any JavaScript runs.
 
 The checks `title`, `singleH1`, `metaDescription`, `canonical`, `langDeclared`, `structuredData` and
 `imageAlt` are rules of the page check service, `HtmlCheck`, which the drawer and `frame.check` call
-too. GEO readiness runs these rules on the HTML of the control, the page as the first agent got it,
+too. GEO analysis runs these rules on the HTML of the control, the page as the first agent got it,
 and a check fails when the service finds the page breaks its rule. So a page gets the same verdict
 here as in the SEO tab of Page quality, under the same rule id, and a limit that an administrator changes
 in the system site applies to both. The value beside the verdict is what the fetch read, such as the length of the title.
@@ -177,7 +177,7 @@ A page that no agent got fails these checks, except `imageAlt`: it has no image 
 ## Site-level files
 
 The same answer for every page on the site. These two rules and `namedInRobots` are site rules: they
-run once per site, and **Additional > Site quality** shows their findings. The score of a page leaves
+run once per site, and **Additional > Content governance > Site quality** shows their findings. The score of a page leaves
 them out ([`../site-quality.md`](../site-quality.md)).
 
 ### `robotsPresent` · robots.txt is served
@@ -386,8 +386,8 @@ ends up disagreeing with the page it describes.
 rendered, allowing for the suffix a template adds, so "Fees" and "Fees | Example Site" agree while
 "Fees" and "Our pricing" do not.
 
-Nothing is injected. The drawer does not show this snippet: its section **Structured data** shows
-the JSON-LD blocks that the page outputs.
+Nothing is injected. The drawer does not show this snippet: its **SEO** section shows the JSON-LD
+blocks that the page outputs.
 
 
 ## The written report

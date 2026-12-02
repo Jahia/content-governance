@@ -3,7 +3,7 @@
 The Compliance section of the drawer answers for one page. The dashboard answers for the whole site:
 which terms are used, how often, and where.
 
-Open it in jContent under **Additional > Compliance**. The page is titled **Site compliance**. It
+Open it in jContent under **Additional > Content governance > Compliance**. The page is titled **Site compliance**. It
 scans the site in the language selected in jContent's language switcher; switch language (or site)
 and it scans again in that language. The scan runs when the page opens.
 
@@ -11,7 +11,7 @@ Who sees it:
 
 - the entry is listed for people with access to jContent on the site (`jContentAccess`), on sites
   that enable the Content Governance module;
-- when a site administrator switched the Compliance domain off in **jContent > Additional > Rules & domains**, the entry stays listed but shows **Switched off for this site** instead of the
+- when a site administrator switched the Compliance domain off in **jContent > Additional > Content governance > Rules & domains**, the entry stays listed but shows **Switched off for this site** instead of the
   report, and the server refuses the scan.
 
 ## The summary card

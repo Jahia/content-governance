@@ -23,6 +23,9 @@ const LOCALES = {
     es: () => import('../main/resources/javascript/locales/es.json')
 };
 
+// The key of the group of the module in jContent's Additional accordion, which its entries target
+const GROUP = 'contentGovernanceGroup';
+
 const named = (load, name) => lazy(() => load().then(module => ({default: module[name]})));
 const GeoDashboard = named(() => import('./geo/dashboard/GeoDashboard'), 'GeoDashboard');
 const ComplianceDashboardRoute = named(() => import('./compliance/dashboard/ComplianceDashboard'), 'ComplianceDashboardRoute');
@@ -153,12 +156,22 @@ function register() {
         requireModuleInstalledOnSite: MODULE,
         render: () => <GeoDashboardRoute/>
     });
+    // The group of the reports and of the rules of the module in jContent's Additional accordion: it opens to
+    // Page quality, Site quality, Compliance and Rules & domains, each with its own permission and, like the
+    // entries of the SEO group, no icon of its own.
+    registry.add('adminRoute', GROUP, {
+        targets: ['jcontent:89'],
+        label: `${NS}:common.navGroup`,
+        icon: buttonIcon,
+        isSelectable: false,
+        requiredPermission: 'jContentAccess',
+        requireModuleInstalledOnSite: MODULE
+    });
     // The Page quality report lists the audits editors ran from the drawer, for whoever may open
     // jContent on the site, like the compliance report beside it.
     registry.add('adminRoute', 'contentGovernancePageQuality', {
-        targets: ['jcontent:89'],
+        targets: [`jcontent-${GROUP}:10`],
         label: `${NS}:audit.dashboard.navLabel`,
-        icon: buttonIcon,
         isSelectable: true,
         requiredPermission: 'jContentAccess',
         requireModuleInstalledOnSite: MODULE,
@@ -168,18 +181,16 @@ function register() {
     // drawer of a page never shows. Beside Page quality, for whoever may open jContent on the site; a site
     // administrator runs the site rules there.
     registry.add('adminRoute', 'contentGovernanceSiteQuality', {
-        targets: ['jcontent:89.5'],
+        targets: [`jcontent-${GROUP}:20`],
         label: `${NS}:site.navLabel`,
-        icon: buttonIcon,
         isSelectable: true,
         requiredPermission: 'jContentAccess',
         requireModuleInstalledOnSite: MODULE,
         render: () => <SiteQualityRoute/>
     });
     registry.add('adminRoute', 'contentGovernanceCompliance', {
-        targets: ['jcontent:90'],
+        targets: [`jcontent-${GROUP}:30`],
         label: `${NS}:compliance.dashboard.navLabel`,
-        icon: buttonIcon,
         isSelectable: true,
         requiredPermission: 'jContentAccess',
         requireModuleInstalledOnSite: MODULE,
@@ -189,9 +200,8 @@ function register() {
     // How the site arranges the domains, the subdomains and the rules of the drawer, and which ones and which
     // panels it switches off: site administrators only, beside the other site reports of Additional.
     registry.add('adminRoute', 'contentGovernanceRules', {
-        targets: ['jcontent:91'],
+        targets: [`jcontent-${GROUP}:40`],
         label: `${NS}:rulesScreen.navLabel`,
-        icon: buttonIcon,
         isSelectable: true,
         requiredPermission: 'site-admin',
         requireModuleInstalledOnSite: MODULE,

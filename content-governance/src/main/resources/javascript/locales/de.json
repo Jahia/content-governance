@@ -3,10 +3,10 @@
     "geo": {
       "fixFirst": "{{tab}}: {{count}} zu prüfen",
       "action": {
-        "open": "GEO-Bereitschaft"
+        "open": "GEO-Analyse"
       },
       "drawer": {
-        "title": "GEO-Bereitschaft",
+        "title": "GEO-Analyse",
         "subtitle": "Können KI-Crawler diese Seite tatsächlich lesen?",
         "close": "Schließen",
         "run": "Prüfung starten",
@@ -87,26 +87,16 @@
           "sitemaps": "{{count}} Sitemap deklariert:",
           "sitemaps_plural": "{{count}} Sitemaps deklariert:",
           "control": {
-            "title": "KI-Crawler steuern",
-            "intro": "Legt in robots.txt fest, wie jeder Crawler auf der gesamten Website behandelt wird. Gruppen, die Sie nicht geändert haben, bleiben unverändert, einschließlich Kommentaren und Sitemap-Zeilen.",
-            "stance": "Einstellung",
+            "title": "KI-Crawler in robots.txt",
+            "intro": "Die robots.txt, die diese Website veröffentlicht, wie das Modul robots sie ausliefert, und was sie jedem KI-Crawler sagt. Sie wird im eigenen Bildschirm dieses Moduls geschrieben; dieser Tab zeigt sie und prüft, was der Server tut, wenn jeder Crawler die Startseite abruft.",
             "allow": "Erlauben",
             "block": "Blockieren",
-            "loading": "robots.txt wird gelesen…",
-            "changes": "Was sich ändern würde",
-            "apply": "Anwenden und veröffentlichen",
-            "confirm": "Überschreiben bestätigen",
-            "applied": "Geschrieben und veröffentlicht. Führen Sie die Prüfung erneut aus, um das Ergebnis zu sehen.",
-            "cannotWrite": "Sie haben keine Berechtigung, die Einstellungen dieser Website zu ändern.",
-            "noMixin": "Diese Website hat noch keine robots.txt. Beim Anwenden wird eine erstellt.",
+            "noMixin": "Diese Website hat noch keine robots.txt. Schreiben Sie sie unter Zusätzlich, SEO, Robots.txt und veröffentlichen Sie sie.",
             "placeholder": "Gespeichert ist der Platzhalter des Moduls, keine echte Datei.",
-            "error": "robots.txt konnte nicht gelesen oder geschrieben werden.",
-            "rule": "Beim Blockieren werden die Regeln dieses Crawlers durch eine websiteweite Sperre ersetzt. Beim Erlauben wird nur eine websiteweite Sperre aufgehoben: Ein Crawler mit Pfadregeln wie Disallow: /docs/ bleibt unverändert, da ein Zusammenfassen diese Arbeit verwerfen würde. Ein Crawler, der sich eine Gruppe mit anderen teilt, wird in eine eigene Gruppe verschoben, damit die anderen ihre Regeln behalten.",
-            "allowed": "Erlaubt",
+            "error": "Die veröffentlichte robots.txt konnte nicht gelesen werden.",
             "errorTitle": "robots.txt",
             "noMixinTitle": "Noch keine robots.txt",
             "placeholderTitle": "Nur Platzhalter",
-            "appliedTitle": "Gespeichert",
             "checkAccess": "Verhalten des Servers prüfen",
             "recheckAccess": "Erneut prüfen",
             "checkingAccess": "Abruf als jeder Crawler…",
@@ -147,7 +137,9 @@
             "searchBlocked": "Wenn Sie einen Crawler blockieren, der Antworten erstellt, verschwinden Sie aus den Antworten dieses Assistenten. Bei einem Crawler, der nur Modelle trainiert, ist das nicht der Fall. Prüfen Sie, ob Sie das so beabsichtigt haben: {{names}}.",
             "noAnswer": "keine Antwort",
             "verdictUnreachable": "Der Server konnte die Seite für {{count}} Crawler nicht erreichen, daher ist unbekannt, wie die Website ihn behandelt",
-            "verdictUnreachable_plural": "Der Server konnte die Seite für {{count}} Crawler nicht erreichen, daher ist unbekannt, wie die Website sie behandelt"
+            "verdictUnreachable_plural": "Der Server konnte die Seite für {{count}} Crawler nicht erreichen, daher ist unbekannt, wie die Website sie behandelt",
+            "edit": "In Robots.txt bearbeiten",
+            "published": "Veröffentlichte Datei"
           },
           "unreachable": "robots.txt konnte nicht abgerufen werden, daher ist unbekannt, was sie erlaubt. Dies ist ein Verbindungsproblem, kein Befund zur Datei."
         },
@@ -192,8 +184,20 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt und llms.txt gelten für die gesamte Website. robots.txt wird unter Zusätzlich, SEO, GEO-Bereitschaft bearbeitet, llms.txt unter Zusätzlich, SEO, Llms.txt.",
-        "onSiteQuality": "robots.txt und llms.txt gelten für die gesamte Website: Zusätzlich, Website-Qualität zeigt, was die Website-Regeln gefunden haben."
+        "page": {
+          "notInLlmsTitle": "Diese Seite ist nicht in llms.txt",
+          "notInLlms": "Die Website veröffentlicht eine llms.txt, und diese Seite steht nicht darin: Ein KI-Assistent, der die Datei liest, kennt sie nicht. Fügen Sie sie unter Zusätzlich, SEO, Llms.txt hinzu.",
+          "notInLlmsFullTitle": "Diese Seite ist nicht in llms-full.txt",
+          "notInLlmsFull": "Die Website veröffentlicht eine llms-full.txt, und diese Seite steht nicht darin: Ein KI-Assistent, der die Datei liest, erhält ihren Text nicht. Erzeugen Sie die Datei erneut unter Zusätzlich, SEO, Llms.txt.",
+          "inLlms": "In llms.txt aufgeführt",
+          "inLlmsFull": "In llms-full.txt aufgeführt",
+          "inSection": "In der Datei des Bereichs {{section}}",
+          "noLlmsFiles": "Die Website veröffentlicht weder llms.txt noch llms-full.txt. Das Modul llms schreibt sie: Zusätzlich, SEO, Llms.txt.",
+          "no": {
+            "llms": "Die Website veröffentlicht keine llms.txt. Das Modul llms schreibt sie: Zusätzlich, SEO, Llms.txt.",
+            "llmsFull": "Die Website veröffentlicht keine llms-full.txt. Das Modul llms schreibt sie: Zusätzlich, SEO, Llms.txt."
+          }
+        }
       },
       "score": {
         "tab": "Score",
@@ -306,8 +310,8 @@
         "unchanged": "… {{count}} unveränderte Zeilen"
       },
       "dashboard": {
-        "navLabel": "GEO-Bereitschaft",
-        "title": "GEO-Bereitschaft für die Website {{site}} - {{language}}",
+        "navLabel": "GEO-Analyse",
+        "title": "GEO-Analyse für die Website {{site}} - {{language}}",
         "intro": "robots.txt legt die Richtlinie für KI-Crawler fest und wird hier bearbeitet. llms.txt gibt an, welche Seiten wichtig sind und warum: Sie wird im llms-Modul erstellt und hier schreibgeschützt angezeigt. Beide gelten für die gesamte Website, nicht für eine einzelne Seite.",
         "tab": {
           "robots": "robots.txt",
@@ -324,7 +328,8 @@
           "citations-overview": "Übersicht",
           "citations-ranking": "Ranking",
           "citations-pages": "Seiten",
-          "citations-engines": "Engines"
+          "citations-engines": "Engines",
+          "items": "Inhalte"
         },
         "group": {
           "overview": "Übersicht",
@@ -690,11 +695,7 @@
       "context": {
         "site": "Diese Website erreicht durchschnittlich {{percent}} %",
         "section": "der Bereich {{section}} erreicht durchschnittlich {{percent}} %",
-        "links": "{{nav}} Seiten verlinken hierher aus der Navigation, {{content}} aus Seiteninhalten",
-        "llms": {
-          "listed": "In llms.txt aufgeführt",
-          "notListed": "Nicht in llms.txt aufgeführt"
-        }
+        "links": "{{nav}} Seiten verlinken hierher aus der Navigation, {{content}} aus Seiteninhalten"
       },
       "paging": {
         "rowsPerView": "Zeilen pro Ansicht",
@@ -774,7 +775,7 @@
         "export": {
           "markdown": "Als Markdown exportieren",
           "json": "Als JSON exportieren",
-          "title": "Bericht zur GEO-Bereitschaft für {{site}}",
+          "title": "Bericht zur GEO-Analyse für {{site}}",
           "generated": "Erstellt: {{date}}",
           "area": "Bereich",
           "status": "Status",
@@ -914,7 +915,7 @@
         "mappings": "Manuell zugeordnete Adressen",
         "unmap": "Entfernen",
         "mappingsNote": "Eine Zuordnung zählt ab der nächsten Synchronisierung.",
-        "switchedOff": "KI-Zitate sind für diese Website deaktiviert. Aktivieren Sie den Bereich GEO-Bereitschaft und seine Registerkarte „KI-Zitate“ wieder in der Registerkarte „Funktionen“; eine zuvor aktivierte tägliche Synchronisierung läuft beim nächsten Termin wieder an."
+        "switchedOff": "KI-Zitate sind für diese Website deaktiviert. Aktivieren Sie den Bereich GEO-Analyse und seine Registerkarte „KI-Zitate“ wieder in der Registerkarte „Funktionen“; eine zuvor aktivierte tägliche Synchronisierung läuft beim nächsten Termin wieder an."
       },
       "siteCitations": {
         "view": {
@@ -1018,6 +1019,28 @@
         "json": "JSON exportieren",
         "error": "Der letzte Website-Scan konnte nicht gelesen werden, daher wurde nichts exportiert.",
         "freshnessStale": "Seit {{days}} Tagen oder länger nicht aktualisiert"
+      },
+      "items": {
+        "title": "Inhalte",
+        "intro": "Die veröffentlichten Inhalte mit einer eigenen Adresse (jmix:mainResource), etwa Meldungen oder Artikel, vom letzten Website-Scan mit den Prüfungen einer Seite bewertet. Sie werden getrennt von den Seiten gezählt: Der Website-Score bleibt der Score ihrer Seiten.",
+        "headline": "{{percent}} % der Prüfungen bestehen bei den Inhalten",
+        "counts": "{{scored}} Inhalte bewertet, {{critical}} mit einem kritischen Befund",
+        "byType": "Nach Typ",
+        "count": "{{count}} Inhalt",
+        "count_plural": "{{count}} Inhalte",
+        "withFindings": "Inhalte mit Befunden",
+        "failsOn": "{{count}} Inhalt besteht {{check}} nicht",
+        "failsOn_plural": "{{count}} Inhalte bestehen {{check}} nicht",
+        "noScanTitle": "Noch kein Scan",
+        "noScan": "Starten Sie einen Scan auf der Registerkarte Website-Score: Er bewertet die Seiten und die Inhalte der Website.",
+        "olderScanTitle": "Erneut scannen",
+        "olderScan": "Der letzte Scan lief, bevor Inhalte bewertet wurden. Starten Sie einen Scan auf der Registerkarte Website-Score.",
+        "noneTitle": "Kein Inhalt",
+        "none": "Die Website hat keinen veröffentlichten Inhalt mit eigener Adresse.",
+        "truncatedTitle": "Nicht alle Inhalte wurden bewertet",
+        "truncated": "Der Scan hat bei {{items}} Inhalten, seiner Grenze, angehalten.",
+        "errorTitle": "Inhalte",
+        "matrixHelp": "Eine Zelle pro Inhalt und Prüfung, die am häufigsten nicht bestandenen Prüfungen zuerst."
       }
     },
     "audit": {
@@ -1618,10 +1641,7 @@
         "failed": "Die Ausführung ist fehlgeschlagen"
       },
       "jsonLd": {
-        "off": "Die Regel Tags der Seite (seo.tags) ist auf dieser Website ausgeschaltet, daher liest die Seitenleiste die JSON-LD-Blöcke der Seite nicht.",
         "rerun": "Dieses Audit wurde gespeichert, bevor die Seitenleiste die JSON-LD-Blöcke las. Führen Sie die Prüfung erneut aus, um sie zu sehen.",
-        "noneTitle": "Kein JSON-LD-Block",
-        "none": "Die Seite gibt keinen Block <script type=\"application/ld+json\"> aus.",
         "invalidTitle": "Nicht lesbarer Block",
         "noType": "Block ohne @type",
         "parseError": "Der Block ist in Zeile {{line}}, Spalte {{column}} nicht lesbar: {{message}}. Suchmaschinen ignorieren ihn.",
@@ -1630,7 +1650,8 @@
         "copy": "Kopieren",
         "copied": "Kopiert",
         "cut": "Der Block hat mehr als 10.000 Zeichen: Die Seitenleiste zeigt nur seinen Anfang.",
-        "more": "Die Seitenleiste zeigt {{shown}} der {{count}} JSON-LD-Blöcke der Seite."
+        "more": "Die Seitenleiste zeigt {{shown}} der {{count}} JSON-LD-Blöcke der Seite.",
+        "show": "JSON-LD-Blöcke ({{count}})"
       },
       "findings": {
         "missingTag": "Die Seite hat kein Tag {{tag}}",
@@ -1843,7 +1864,8 @@
           }
         }
       },
-      "runAgain": "Erneut ausführen"
+      "runAgain": "Erneut ausführen",
+      "navGroup": "Content-Governance"
     },
     "publishCheck": {
       "review": "Vor dem Veröffentlichen prüfen - Audit-Probleme: {{issues}}, schwerwiegende Barrierefreiheitsprobleme: {{serious}}, unzulässige Begriffe: {{terms}}",
@@ -1873,7 +1895,7 @@
       "sections": "Bereiche",
       "section": {
         "audit": "Seitenqualität",
-        "geo": "GEO-Bereitschaft",
+        "geo": "GEO-Analyse",
         "compliance": "Compliance"
       },
       "unavailable": {
@@ -1898,7 +1920,7 @@
       "notEnabled": "Content-Governance ist auf dieser Website nicht aktiviert, oder Sie sind kein Website-Administrator. Aktivieren Sie das Modul in den Website-Einstellungen unter Module.",
       "sectionHelp": {
         "audit": "Barrierefreiheit, SEO, Web Vitals, Lesbarkeit, Ökodesign, Links und Jahia-Prüfungen der Seite, im Browser gemessen.",
-        "geo": "Ob KI-Crawler die Seite lesen können, die Website-Dateien (robots.txt, llms.txt), strukturierte Daten und KI-Zitate aus BotRank. Außerdem das Dashboard GEO-Bereitschaft unter Zusätzlich, SEO.",
+        "geo": "Ob KI-Crawler die Seite lesen können, die Website-Dateien (robots.txt, llms.txt), strukturierte Daten und KI-Zitate aus BotRank. Außerdem das Dashboard GEO-Analyse unter Zusätzlich, SEO.",
         "compliance": "Begriffe aus den Glossaren der Website, die die Seite und das, was sie anzeigt, nicht verwenden dürfen, je Sprache. Außerdem das Compliance-Dashboard unter Zusätzlich."
       },
       "panelHelp": {
@@ -1913,7 +1935,7 @@
       "defaultsTitle": "Regeln und Bereiche: Standard jeder Website",
       "notEnabled": "Content-Governance ist auf dieser Website nicht aktiviert, oder Sie sind kein Website-Administrator. Aktivieren Sie das Modul in den Website-Einstellungen unter Module.",
       "intro": "Ordnen Sie die Bereiche, Unterbereiche und Regeln der Seitenleiste für diese Website, und schalten Sie sie ein oder aus. Ziehen Sie ein Element an seinem Griff, oder nutzen Sie sein Menü Verschieben nach. Ein Bereich ist eine Hauptregisterkarte der Seitenleiste, ein Unterbereich eine ihrer Registerkarten.",
-      "defaultsIntro": "Die Reihenfolge und die Schalter jeder Website, die sie nicht ändert. Ein Website-Administrator ordnet sie für eine Website in jContent, Weitere, Regeln und Bereiche neu.",
+      "defaultsIntro": "Die Reihenfolge und die Schalter jeder Website, die sie nicht ändert. Ein Website-Administrator ordnet sie für eine Website in jContent, Weitere, Content-Governance, Regeln und Bereiche neu.",
       "stateSaved": "Diese Website hat ihr eigenes Layout gespeichert. Setzen Sie auf den Standard zurück, um ihm wieder zu folgen.",
       "stateDefaults": "Diese Website folgt dem Standard. Ein Speichern gibt ihr ein eigenes Layout.",
       "panelsTitle": "Panels der Seitenleiste",
@@ -1965,10 +1987,10 @@
       "summary_plural": "{{count}} Website-Regeln schlagen fehl",
       "summaryNone": "Alle Website-Regeln sind erfüllt",
       "lastRun": "Letzte Ausführung: {{date}}.",
-      "hint": "Eine Website-Regel prüft die gesamte Website, nicht eine Seite. Beispiel: Die Website liefert eine llms.txt-Datei aus. Ihre Befunde erscheinen hier und nie im Panel einer Seite. Der Website-Scan der GEO-Bereitschaft führt die Website-Regeln aus, und ein Website-Administrator kann sie hier ausführen.",
+      "hint": "Eine Website-Regel prüft die gesamte Website, nicht eine Seite. Beispiel: Die Website liefert eine llms.txt-Datei aus. Ihre Befunde erscheinen hier und nie im Panel einer Seite. Der Website-Scan der GEO-Analyse führt die Website-Regeln aus, und ein Website-Administrator kann sie hier ausführen.",
       "notChecked": "Die letzte Ausführung hat diese Regel nicht geprüft. Führen Sie die Website-Regeln erneut aus.",
       "emptyTitle": "Keine Website-Regel",
-      "empty": "Die Website hat keine Website-Regel aktiviert. Ein Website-Administrator aktiviert sie unter Zusätzlich, Regeln und Bereiche.",
+      "empty": "Die Website hat keine Website-Regel aktiviert. Ein Website-Administrator aktiviert sie unter Zusätzlich, Content-Governance, Regeln und Bereiche.",
       "errorTitle": "Die Website-Regeln konnten nicht gelesen werden",
       "runErrorTitle": "Die Website-Regeln konnten nicht ausgeführt werden",
       "error": "Aktualisieren Sie die Seite; tritt der Fehler weiterhin auf, findet ein Server-Administrator die Ursache im Serverprotokoll."

@@ -76,6 +76,12 @@ public final class SiteScorer {
     private static final String RULES = "rules";
     /** The HTTP status of the one fetch a site scan makes per page. */
     private static final String STATUS = "status";
+    /** The keys of a scored page or content item, written by the scan and read when it is folded. */
+    private static final String TITLE = "title";
+    private static final String TYPE = "type";
+    private static final String TYPE_LABEL = "typeLabel";
+    private static final String SCORE = "score";
+    private static final String FAILED = "failed";
 
     // "critical" is NOT hoisted, though it appears twice and reads as
     // duplicated. The severity VALUE compared in summarise and the output KEY
@@ -165,6 +171,11 @@ public final class SiteScorer {
         private final Map<String, String> ruleIds = new LinkedHashMap<>();
         private final Map<String, int[]> bySection = new LinkedHashMap<>();
         private final TemplateRollup.Accumulator byTemplate = new TemplateRollup.Accumulator();
+        /** The content items, scored like pages and kept apart from them: the score of the site stays its pages'. */
+        private final ContentItemRollup.Accumulator contentItems = new ContentItemRollup.Accumulator();
+        /** Their links and canonicals are not the site's pages': the reports of the pages never read them. */
+        private final LinkGraph.Accumulator itemLinks = new LinkGraph.Accumulator();
+        private final Map<String, String> itemCanonicals = new LinkedHashMap<>();
 
         private int scored;
         private int totalPassed;
@@ -182,11 +193,12 @@ public final class SiteScorer {
 
         JSONObject execute() throws RepositoryException {
             List<String> paths = publishedPaths();
+            List<String> itemPaths = publishedItems();
 
             // Claim the run before any of the work below. Refused means someone
             // else is already scanning this site and language, and the two runs
             // would otherwise interleave their writes to the same stored state.
-            if (!ScanStore.tryBeginRun(sitePath, language, paths.size())) {
+            if (!ScanStore.tryBeginRun(sitePath, language, (long) paths.size() + itemPaths.size())) {
                 throw new ScanInProgressException(sitePath, language);
             }
 
@@ -194,11 +206,14 @@ public final class SiteScorer {
             rules = rulesOf(siteFiles);
             runSiteRules();
 
-            walk(paths);
+            walk(paths, 0, true);
+            contentItems.found(itemPaths.size(), itemPaths.size() >= opts.maxPages);
+            walk(itemPaths, paths.size(), false);
             JSONObject aggregate = aggregate(paths.size());
+            aggregate.put("contentItems", contentItems.toJson());
             storeSiteReports(paths);
 
-            ScanStore.progress(sitePath, language, paths.size());
+            ScanStore.progress(sitePath, language, (long) paths.size() + itemPaths.size());
             ScanStore.finishRun(sitePath, language, aggregate, failures);
             return aggregate;
         }
@@ -233,14 +248,33 @@ public final class SiteScorer {
         }
 
         /**
-         * One fetch per page. A page that cannot be scored is logged and skipped:
-         * a single bad row must not cost the other fifty thousand.
+         * Every published content item under the scope ({@code jmix:mainResource}, such as a news item), which has an
+         * address of its own and is scored like a page.
          */
-        private void walk(List<String> paths) throws RepositoryException {
+        private List<String> publishedItems() throws RepositoryException {
+            String root = opts.scope == null || opts.scope.trim().isEmpty() ? sitePath : opts.scope.trim();
+            return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "live",
+                    Locales.of(language),
+                    (JCRCallback<List<String>>) session -> publishedOfType(session, "jmix:mainResource", root, opts.maxPages));
+        }
+
+        /**
+         * One fetch per page or content item. One that cannot be scored is logged and skipped:
+         * a single bad row must not cost the other fifty thousand.
+         *
+         * @param paths the pages, or the content items
+         * @param done  how many were walked before these, for the progress of the run
+         * @param pages true for the pages, false for the content items
+         */
+        private void walk(List<String> paths, int done, boolean pages) throws RepositoryException {
             for (int i = 0; i < paths.size(); i++) {
                 String path = paths.get(i);
                 try {
-                    fold(path, scorePage(path));
+                    if (pages) {
+                        fold(path, scorePage(path, links, canonicals));
+                    } else {
+                        foldItem(path, scorePage(path, itemLinks, itemCanonicals));
+                    }
                 } catch (Exception e) {
                     logger.debug("scoring failed for {}", path, e);
                 }
@@ -251,9 +285,22 @@ public final class SiteScorer {
                 // still for no reason the user could see. Progress is how far
                 // through the list we are, not how many pages scored.
                 if ((i + 1) % PROGRESS_EVERY == 0) {
-                    ScanStore.progress(sitePath, language, i + 1L);
+                    ScanStore.progress(sitePath, language, done + i + 1L);
                 }
             }
+        }
+
+        /** One content item folded into its own totals. Null means it is not published. */
+        private void foldItem(String path, JSONObject one) {
+            if (one == null) {
+                return;
+            }
+            JSONObject item = new JSONObject();
+            item.put("path", path);
+            item.put(TITLE, one.optString(TITLE, ""));
+            item.put(TYPE, one.optString(TYPE, ""));
+            item.put(TYPE_LABEL, one.optString(TYPE_LABEL, ""));
+            contentItems.add(item, one.getJSONObject(SCORE), one.getJSONArray(FAILED));
         }
 
         /** One page folded into the running totals. Null means it is not published. */
@@ -265,7 +312,7 @@ public final class SiteScorer {
                 unreadable++;
             }
 
-            JSONObject score = one.getJSONObject("score");
+            JSONObject score = one.getJSONObject(SCORE);
             scored++;
             int passed = score.optInt(PASSED, 0);
             int total = score.optInt(TOTAL, 0);
@@ -280,7 +327,7 @@ public final class SiteScorer {
             agg[1] += passed;
             agg[2] += total;
 
-            JSONArray failed = one.getJSONArray("failed");
+            JSONArray failed = one.getJSONArray(FAILED);
             byTemplate.add(one.optString("template", ""), failed);
             recordSeverities(one);
             for (int f = 0; f < failed.length(); f++) {
@@ -317,12 +364,12 @@ public final class SiteScorer {
             }
             JSONObject row = new JSONObject();
             row.put("path", path);
-            row.put("title", one.optString("title", ""));
+            row.put(TITLE, one.optString(TITLE, ""));
             row.put("template", one.optString("template", ""));
             row.put(PASSED, score.optInt(PASSED, 0));
             row.put(TOTAL, score.optInt(TOTAL, 0));
             row.put("critical", score.optInt(CRITICAL_FAILED, 0));
-            row.put("failed", failed);
+            row.put(FAILED, failed);
             failures.put(row);
         }
 
@@ -491,7 +538,8 @@ public final class SiteScorer {
 
         /** One page: is it readable, what does its HTML contain, what does that score. */
 
-        private JSONObject scorePage(String path) throws RepositoryException {
+        private JSONObject scorePage(String path, LinkGraph.Accumulator graph, Map<String, String> canonicalsOf)
+                throws RepositoryException {
             JSONObject visibility = GuestVisibility.forPage(path, language);
             if (!visibility.optBoolean("published", false)) {
                 return null;
@@ -506,8 +554,8 @@ public final class SiteScorer {
             String url = resolveUrl(path, language, opts, out);
 
             String[] body = new String[1];
-            JSONObject agent = fetch(url, visibility, siteBase, opts, links, html -> body[0] = html);
-            recordCanonical(url, agent, canonicals);
+            JSONObject agent = fetch(url, visibility, siteBase, opts, graph, html -> body[0] = html);
+            recordCanonical(url, agent, canonicalsOf);
 
             JSONObject report = drawerReport(url, agent, visibility, siteFiles, rules);
             addPageFindings(report, path, body[0]);
@@ -541,8 +589,10 @@ public final class SiteScorer {
             return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "live",
                     Locales.of(language), (JCRCallback<String>) session -> {
                         JCRNodeWrapper n = session.getNode(path);
-                        out.put("title", title(n));
+                        out.put(TITLE, title(n));
                         out.put("template", template(n));
+                        out.put(TYPE, n.getPrimaryNodeTypeName());
+                        out.put(TYPE_LABEL, n.getPrimaryNodeType().getLabel(Locales.of(language)));
                         try {
                             return PublicUrls.forNode(n, opts.publicBaseUrl);
                         } catch (Exception e) {
@@ -659,8 +709,8 @@ public final class SiteScorer {
             trimmed.put(PASSED, passed);
             trimmed.put(TOTAL, total);
             trimmed.put(CRITICAL_FAILED, critical);
-            out.put("score", trimmed);
-            out.put("failed", failed);
+            out.put(SCORE, trimmed);
+            out.put(FAILED, failed);
             out.put("severities", severities);
             out.put(RULES, ruleIds);
             return out;
@@ -668,12 +718,17 @@ public final class SiteScorer {
 
         private static List<String> publishedPages(JCRSessionWrapper session, String root, int limit)
                 throws RepositoryException {
+            return publishedOfType(session, "jnt:page", root, limit);
+        }
+
+        private static List<String> publishedOfType(JCRSessionWrapper session, String type, String root, int limit)
+                throws RepositoryException {
             List<String> out = new ArrayList<>();
             // issamenode as well as isdescendantnode: a scope an editor typed
             // usually names a page, and isdescendantnode alone excludes that page.
             // Scoping to /sites/x/home would otherwise skip home itself.
             String escaped = root.replace("'", "''");
-            String sql = "select * from [jnt:page] as p where isdescendantnode(p, '"
+            String sql = "select * from [" + type + "] as p where isdescendantnode(p, '"
                     + escaped + "') or issamenode(p, '" + escaped + "')";
             Query q = session.getWorkspace().getQueryManager().createQuery(sql, Query.JCR_SQL2);
             q.setLimit(limit);
