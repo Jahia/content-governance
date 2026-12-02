@@ -2,6 +2,7 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import {useGovernanceTranslation} from '../../common/i18n';
 import {FactBlock} from '../../common/results/FactBlock';
+import results from '../../common/results/Results.module.css';
 import {Recommendations} from './Recommendations';
 
 // A broken link names a path of the repository, which its address ends with (/cms/render/default/en/sites/...
@@ -15,6 +16,15 @@ const selectorFor = path => {
 export function LinksTab({result}) {
     const {t} = useGovernanceTranslation('audit');
     const locatorOf = (rec, item) => (rec.rule === 'links.broken' ? selectorFor(item.text) : null);
+    // A broken link gives its reason as a code (missing, not_published), which the occurrence words for the editor.
+    // The finding keeps the code: the fixers and Copy for a developer receive the occurrence as the check gives it.
+    const brokenLink = item => (
+        <>
+            <code className={results.code}>{item.text}</code>
+            {item.context && <span className={results.muted}> {t(`links.reasons.${item.context}`, item.context)}</span>}
+        </>
+    );
+    const contentOf = rec => (rec.rule === 'links.broken' ? brokenLink : undefined);
     const internal = [
         result.checked !== null && result.checked !== undefined && t('links.checked', {count: result.checked}),
         result.skipped > 0 && t('links.skipped', {count: result.skipped})
@@ -22,7 +32,7 @@ export function LinksTab({result}) {
 
     return (
         <div>
-            <Recommendations items={result.recommendations} ns="links" tab="links" locatorOf={locatorOf}/>
+            <Recommendations items={result.recommendations} ns="links" tab="links" locatorOf={locatorOf} contentOf={contentOf}/>
             {result.total !== undefined && (
                 <FactBlock title={t('links.summary')}
                            rows={[

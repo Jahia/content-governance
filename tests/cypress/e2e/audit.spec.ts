@@ -384,8 +384,9 @@ describe('Content Governance - Page quality audit', () => {
         openSection('links', 90000);
         cy.get(DRAWER).contains(`by ${admin.username}`, {timeout: 30000}).should('exist');
         cy.get(DRAWER).contains('links.mixedContent').should('exist');
-        // The link to the unpublished home page: an occurrence of the card of its rule
+        // The link to the unpublished home page: an occurrence of the card of its rule, with why it is broken
         cy.get(sectionPanel('links')).contains('code', /^links\.broken$/).should('exist');
+        cy.get(sectionPanel('links')).contains('Not published').should('exist');
 
         gqlOk(asRoot(), PAGE_AUDITS, {path: home}).then(data => {
             const run = data.contentGovernance.pageAudits[0];

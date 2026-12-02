@@ -13,13 +13,14 @@ import styles from './Tabs.module.css';
  * modules that apply to it (`contentGovernanceFixer`) and the actions that "Fixed by" picks. The section may say
  * where an occurrence sits on the page (`locatorOf`) or which words it quotes (`quoteOf`), for Highlight.
  */
-function RuleCard({rec, text, id, tab, locatorOf, quoteOf}) {
+function RuleCard({rec, text, id, tab, locatorOf, quoteOf, contentOf}) {
     const finding = useMemo(() => ({rule: rec.rule, severity: rec.severity, title: text.title, detail: text.detail, items: rec.items || []}),
         [rec, text.title, text.detail]);
     return (
         <FindingCard finding={finding}
                      findingKey={auditFindingKey(rec.bucket || tab, id)}
                      level={levelOf(rec.severity)}
+                     contentOf={contentOf ? contentOf(rec) : undefined}
                      locatorOf={locatorOf ? item => locatorOf(rec, item) : undefined}
                      quoteOf={quoteOf ? item => quoteOf(rec, item) : undefined}/>
     );
@@ -31,7 +32,8 @@ RuleCard.propTypes = {
     id: PropTypes.string.isRequired,
     tab: PropTypes.string.isRequired,
     locatorOf: PropTypes.func,
-    quoteOf: PropTypes.func
+    quoteOf: PropTypes.func,
+    contentOf: PropTypes.func
 };
 
 /**
@@ -43,7 +45,7 @@ RuleCard.propTypes = {
  * its finding key and the namespace of its old text from that key: the section of its subdomain may be the
  * view of other results.
  */
-export function Recommendations({items, ns, tab, title, isQuietWhenEmpty, locatorOf, quoteOf}) {
+export function Recommendations({items, ns, tab, title, isQuietWhenEmpty, locatorOf, quoteOf, contentOf}) {
     const {t} = useGovernanceTranslation('audit');
     // Another check found something in the section: "Nothing to improve" would contradict it
     const sectionHasFindings = useContext(SectionFindingsContext);
@@ -57,7 +59,7 @@ export function Recommendations({items, ns, tab, title, isQuietWhenEmpty, locato
             {items.map(rec => {
                 const text = recommendationText(rec, rec.bucket ? NS_OF[rec.bucket] : ns, t);
                 const id = recommendationId(rec);
-                return <RuleCard key={id} rec={rec} text={text} id={id} tab={tab} locatorOf={locatorOf} quoteOf={quoteOf}/>;
+                return <RuleCard key={id} rec={rec} text={text} id={id} tab={tab} locatorOf={locatorOf} quoteOf={quoteOf} contentOf={contentOf}/>;
             })}
         </div>
     );
@@ -75,5 +77,8 @@ Recommendations.propTypes = {
     // (rec, item) => the CSS selector of an item with no locator, such as the link of a broken path
     locatorOf: PropTypes.func,
     // (rec, item) => the words of the page that an item quotes, such as a raw key, for Highlight
-    quoteOf: PropTypes.func
+    quoteOf: PropTypes.func,
+    // (rec) => (item) => what an item of the rule shows, for a rule whose items the section words itself, such as the
+    // reason of a broken link; undefined shows the text and the context of each item as the check gives them
+    contentOf: PropTypes.func
 };
