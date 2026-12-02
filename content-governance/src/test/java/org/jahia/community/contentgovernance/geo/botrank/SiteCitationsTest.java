@@ -154,4 +154,41 @@ class SiteCitationsTest {
         // Not an ISO 8601 duration: dropped rather than shown.
         assertThat(engines.getJSONObject(2).isNull("refreshInterval")).isTrue();
     }
+
+    @Test
+    void theRankingKeepsItsRowsAndEveryReadThatFailsIsCountedWithoutCostingTheOthers() {
+        BotRankClient flaky = new BotRankClient("https://api.example/v1", "brk_x", (uri, key, project) -> {
+            String path = uri.getPath();
+            if (path.contains("/sites/c.net/")) {
+                return new BotRankClient.Response(500, "{}");
+            }
+            if (path.endsWith("/citation-total")) {
+                return new BotRankClient.Response(200, "{\"domain\":\"a.com\",\"citationCount\":40}");
+            }
+            if (path.endsWith("/ranking")) {
+                return new BotRankClient.Response(200, "{\"ranking\":[{\"domain\":\"rival.com\",\"isRequestedSite\":false,"
+                        + "\"rank\":1,\"rankVariation\":-1,\"shareOfCitations\":0.3,\"shareOfCitationsVariation\":null},"
+                        + "\"not a row\",{\"domain\":\"a.com\",\"isRequestedSite\":true,\"rank\":2}]}");
+            }
+            return new BotRankClient.Response(503, "down");
+        });
+
+        JSONObject s = SiteCitations.read(new SiteCitations.Reads(flaky, "p", START, END), Arrays.asList("a.com", "c.net"),
+                RECENT, url -> null);
+
+        JSONArray ranking = s.getJSONArray("domains").getJSONObject(0).getJSONArray("ranking");
+        assertThat(ranking.length()).isEqualTo(2);
+        JSONObject rival = ranking.getJSONObject(0);
+        assertThat(rival.getString("domain")).isEqualTo("rival.com");
+        assertThat(rival.getBoolean("requested")).isFalse();
+        assertThat(rival.getInt("rankVariation")).isEqualTo(-1);
+        assertThat(rival.getDouble("share")).isEqualTo(0.3);
+        assertThat(rival.isNull("shareVariation")).isTrue();
+        assertThat(ranking.getJSONObject(1).getBoolean("requested")).isTrue();
+        // c.net's total, a.com's share history, the visibility score and the project: four reads failed.
+        assertThat(s.getInt("failures")).isEqualTo(4);
+        assertThat(s.isNull("visibility")).isTrue();
+        assertThat(s.getJSONArray("engines").length()).isZero();
+        assertThat(s.getJSONArray("domains").length()).as("a domain that could not be read is left out").isEqualTo(1);
+    }
 }

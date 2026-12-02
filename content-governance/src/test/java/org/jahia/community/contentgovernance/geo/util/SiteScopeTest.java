@@ -115,4 +115,21 @@ class SiteScopeTest {
         assertThat(SiteScope.keyOf("/sites/acme")).isEqualTo("acme");
         assertThat(SiteScope.keyOf("/sites/my-site_2")).isEqualTo("my-site_2");
     }
+
+    /**
+     * Whether a resolved scope is inside the site. {@code require} and {@code requireWithin} open the caller's
+     * session through {@code JCRSessionFactory}, which cannot be mocked on the unit-test classpath.
+     */
+    @Nested
+    class Within {
+
+        @Test
+        void isWithinComparesWholeSegments() {
+            assertThat(SiteScope.isWithin("/sites/acme", "/sites/acme")).isTrue();
+            assertThat(SiteScope.isWithin("/sites/acme", "/sites/acme/home")).isTrue();
+            assertThat(SiteScope.isWithin("/sites/acme", "/sites/acmeX")).isFalse();
+            assertThat(SiteScope.isWithin(null, "/sites/acme")).isFalse();
+            assertThat(SiteScope.isWithin("/sites/acme", null)).isFalse();
+        }
+    }
 }
