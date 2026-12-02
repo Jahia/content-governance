@@ -550,9 +550,25 @@ class CheckRegistryTest {
         }
     }
 
+    /** An AI rule whose module states that every audit runs it. */
     private static ContentRule aiRule(String id, String advice) {
         return RuleValues.toRule(Map.of(RuleValues.RULE_ID, id, RuleValues.CHECK_TYPE, "AI", RuleValues.ADVICE, advice,
-                RuleValues.SUBDOMAIN, "writing"));
+                RuleValues.SUBDOMAIN, "writing", RuleValues.TRIGGER, ContentRule.AUTO));
+    }
+
+    @Test
+    @DisplayName("an AI rule that states no trigger runs on demand, and a rule of another kind runs in every audit")
+    void trigger_followsTheKindOfARuleThatStatesNone() {
+        ContentRule tone = RuleValues.toRule(Map.of(RuleValues.RULE_ID, "acme.tone", RuleValues.CHECK_TYPE, "AI"));
+        ContentRule synergy = RuleValues.toRule(Map.of(RuleValues.RULE_ID, "brand.synergy",
+                RuleValues.CHECK_TYPE, "PATTERN"));
+        ContentRule title = RuleValues.toRule(Map.of(RuleValues.RULE_ID, "seo.title", RuleValues.CHECK_TYPE, "CODE",
+                RuleValues.EVALUATOR, "threshold"));
+
+        assertThat(tone.manualTrigger()).isTrue();
+        assertThat(aiRule("acme.returns", "30-day returns").manualTrigger()).isFalse();
+        assertThat(synergy.manualTrigger()).isFalse();
+        assertThat(title.manualTrigger()).isFalse();
     }
 
     @Test

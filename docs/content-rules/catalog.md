@@ -27,15 +27,15 @@ properties. jContent shows a label for each property, such as **Check** for `eva
 | `title` | The title of a finding, one text per language, with one line per plural form, such as `one: {{count}} image has no text alternative` and `other: {{count}} images have no text alternative`. It takes the values `{{count}}` (the findings of the rule), `{{value}}` (what the first finding measured or matched), `{{min}}` and `{{max}}`. |
 | `label` | A neutral name of what the rule checks, one text per language, such as "Title length". GEO readiness shows it on each check. |
 | `advice` | What to do about a finding, one text per language. For a rule of the check type `AI`, the prompt that the model reads. |
-| `unit`, `minimum`, `maximum` | The limits of a rule of the check `threshold`, in its unit. For a rule of the check type `AI`, `minimum` is the passing score, from 0 to 100. |
+| `unit`, `minimum`, `maximum` | The limits of a rule of the check `threshold`, in its unit, on the mixin `ccsmix:codeLimits`. For a rule of the check type `AI`, `minimum` is the passing score, from 0 to 100. |
 | `kind`, `pattern`, `matchMode`, `replacement`, `ruleLanguage` | The pattern of a rule of the check type `PATTERN`: a forbidden term, a term to replace, a mandatory mention or a style pattern. A term ignores case and accents, a `*` at its end matches the rest of the word, and a `*` at its start lets it end another word. A regular expression ignores case, unless it starts with `(?-i)`. |
 | `patternForms`, `replacementForms` | The other forms of the term and of the replacement, such as the plurals "access tokens" and "jetons d'accès". |
 | `patternLanguage` | For a glossary term to translate, the language of the term, such as `en` for "access token" in a rule of `fr`. `frame.check` on a translation then reports a missing replacement. |
 | `wrongExamples`, `rightExamples`, `owner`, `decidedOn`, `validFrom`, `validUntil` | The examples, the decision and the dates of a writing rule. |
 | `runtime` | Where the check of the rule runs: `browser` for a check that the drawer runs on the preview of the page, else `server`. Empty: `server`. The server never runs a rule of the browser, never blocks a publication on it, and shows it as active. |
-| `trigger` | When the rule runs. With `manual`, the rule runs only when an editor clicks Run in the section of its subdomain. Use it for a rule that calls a model. Empty: `auto`, in every audit. [Rules that run on demand](#rules-that-run-on-demand) states the run. |
-| `view` | How the drawer shows the result of the rule: `card`, `fact` or `score`. Empty: `card`. [How the drawer shows a result](#how-the-drawer-shows-a-result) states each view. |
-| `valueLabels` | The label of each value of the result, one text per language, such as `words: Words`. A view `fact` or `score` shows it beside each value. |
+| `trigger` | When the rule runs. With `manual`, the rule runs only when an editor clicks Run in the section of its subdomain. Use it for a rule that calls a model. Empty: `manual` for a rule of the check type `AI`, else `auto`, in every audit. The form of a rule has no field for it. [Rules that run on demand](#rules-that-run-on-demand) states the run. |
+| `view` | How the drawer shows the result of a rule of the check type `AI` or `CODE`: `card`, `fact` or `score`. Empty: `card`. [How the drawer shows a result](#how-the-drawer-shows-a-result) states each view. |
+| `valueLabels` | The label of each value of the result of a rule of the check type `AI` or `CODE`, one text per language, such as `words: Words`. A view `fact` or `score` shows it beside each value. An AI rule holds it on the mixin `ccsmix:scoreLabels`. |
 | `retired` | Set by the module on a rule that an administrator changed and that its module no longer ships. |
 
 | Check type | The rule stores | What checks the rule |
@@ -69,19 +69,40 @@ mixin, and the other properties are on every rule:
 | Check type | Mixin | Fields | Example |
 |---|---|---|---|
 | `PATTERN` | `ccsmix:patternCheck` | `kind`, `pattern`, `matchMode`, `replacement`, `ruleLanguage`, `patternForms`, `replacementForms`, `patternLanguage`, `wrongExamples`, `rightExamples`, `owner`, `decidedOn`, `validFrom` and `validUntil` | A term rule, such as `brand.seamless`. |
-| `AI` | `ccsmix:aiCheck` | `minimum`, the passing score | `ai.voice`, whose advice is the prompt. |
-| `CODE` | `ccsmix:codeCheck` | `evaluator`, `unit`, `minimum` and `maximum` | `seo.title`, of the check `threshold`. |
-
-In jContent, the form of a rule shows the fields of its check type only. Each mixin is a
-`jmix:dynamicFieldset`, and the value of **Check type** adds its mixin to the rule. Example: a site
-picks **AI** for the rule `acme.tone`, and the form shows **Passing score** and no pattern.
+| `AI` | `ccsmix:aiCheck`, and `ccsmix:scoreLabels` for `valueLabels` | `minimum`, the passing score, `view` and `valueLabels` | `ai.voice`, whose advice is the prompt. |
+| `CODE` | `ccsmix:codeCheck`, and `ccsmix:codeLimits` for `unit`, `minimum` and `maximum` | `evaluator`, `view`, `valueLabels`, `unit`, `minimum` and `maximum` | `seo.title`, of the check `threshold`. |
 
 A module that writes a rule node with the API sets `checkType` and adds the mixin of the check type.
-It adds the mixin first, because the repository refuses a field whose mixin the node lacks.
+It adds the mixin first, because the repository refuses a field whose mixin the node lacks. It adds
+`ccsmix:codeLimits` before a limit of a code rule, and `ccsmix:scoreLabels` before the value labels of
+an AI rule. The seeder does the same for the rules of a module.
 
 Version 2.0.0 moved `evaluator` to the mixin of the check type `CODE`. When the module starts on the
 processing server, it removes the evaluator that an older version wrote on each rule of the check type
-`PATTERN` or `AI`, such as `pattern` or `aiReview`, in the edit and the live workspace.
+`PATTERN` or `AI`, such as `pattern` or `aiReview`, in the edit and the live workspace. Version 2.0.0
+also moved `unit`, `minimum` and `maximum` of a code rule to `ccsmix:codeLimits`, and `view` and
+`valueLabels` off `ccs:contentRule`. At the same start, each rule node that holds a limit or value labels
+takes the mixin that declares them, and its values show again.
+
+### The form of a rule
+
+In jContent, the form of a rule shows the fields of its check type only. Each check type is a
+`jmix:dynamicFieldset`, and the value of **Check type** adds its mixin to a new rule. Every rule shows
+**Name**, **On**, **Severity**, **Blocking**, **Fixed by**, **Advice**, **Finding title** and **Sites**.
+**Rule** and **Check type** turn read-only once the rule exists.
+
+| Check type | The form adds | Example |
+|---|---|---|
+| `CODE` | **Check**, read-only. **Unit**, **Minimum** and **Maximum**, only on a rule that has a limit. | The form of `axe.image-alt` shows no limit, and the form of `seo.title` shows its unit and its limits. |
+| `AI` | **Passing score** and **Shown as**. **Advice** takes the label **Prompt**. **Value labels** shows only when **Shown as** is **Scores**. | The form of `ai.voice` shows its prompt and its passing score. |
+
+The form hides the fields whose value code sets: **Runs in** (`runtime`), **Runs** (`trigger`),
+**Imported from** (`source`), **No longer shipped** (`retired`), and **Shown as** and **Value labels**
+of a code rule. **Subdomain** shows only on a rule outside the tree. A rule of the tree holds the mark
+`ccsmix:treeRule`, which the module adds when it writes the rule and when it starts.
+
+The forms under `META-INF/jahia-content-editor-forms/forms` make these changes. Each one applies to a
+rule that holds its mixin, so the form of a new rule keeps **Rule** and **Check type** editable.
 
 ## Where the rules live
 

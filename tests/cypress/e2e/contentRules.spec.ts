@@ -97,8 +97,9 @@ describe('Content Governance - content rules', () => {
                 const node = data.jcr.nodeByPath;
                 const values = Object.fromEntries(node.properties.map((p: {name: string; value: string}) => [p.name, p.value]));
                 expect(values).to.deep.eq({evaluator: 'threshold', checkType: 'CODE', minimum: '30.0', maximum: '60.0'});
-                expect(node.mixinTypes.map((m: {name: string}) => m.name), 'the mixin of the check type holds the limits')
-                    .to.include('ccsmix:codeCheck');
+                expect(node.mixinTypes.map((m: {name: string}) => m.name),
+                    'the mixin of the check type, the mixin of the limits, and the mark of a rule of the tree')
+                    .to.include.members(['ccsmix:codeCheck', 'ccsmix:codeLimits', 'ccsmix:treeRule']);
                 expect(node.subdomain, 'the parent node gives the subdomain').to.eq(null);
                 expect(node.parent.primaryNodeType.name).to.eq('ccs:contentSubdomain');
                 expect(node.parent.subdomainId.value).to.eq('seo');

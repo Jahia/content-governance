@@ -20,9 +20,10 @@ import java.util.TreeMap;
 /**
  * Reads and writes the {@link RuleValues} of a {@value ContentRules#TYPE} node. The session of the node
  * has the English locale, so that the internationalized advice is its English value. A key of a
- * {@link CheckType} is on the mixin of that kind, so a write puts the mixin of the check type of the values
- * on the node first. A rule node under a subdomain node of the tree takes its subdomain from that parent, so the
- * read gives the subdomain of the parent and the write leaves the property out.
+ * {@link CheckType} is on the mixin of that kind or of one of its {@link RuleGroup}s, so a write puts the mixin of
+ * the check type of the values on the node first, then the mixin of each group that the values use. A rule node under
+ * a subdomain node of the tree takes its subdomain from that parent, so the read gives the subdomain of the parent,
+ * the write leaves the property out, and the node holds the mark {@value #TREE_RULE}.
  */
 final class RuleNodes {
 
@@ -30,6 +31,8 @@ final class RuleNodes {
     static final String SEED_DIGEST = "seedDigest";
     /** Set on a rule that an administrator changed and that its module no longer ships. */
     static final String RETIRED = "retired";
+    /** The mark of a rule node of the tree, whose form hides the field subdomain. */
+    static final String TREE_RULE = "ccsmix:treeRule";
 
     private RuleNodes() {
     }
@@ -148,14 +151,23 @@ final class RuleNodes {
     /**
      * Writes the values on the node. With {@code exact}, a property that the values do not have is
      * removed, so that the node holds exactly the values; without it, the node keeps it. The check type of the
-     * values goes first, with its mixin, which declares the keys of its kind.
+     * values goes first, with its mixin, which declares the keys of its kind, then the mixin of each group that the
+     * values use. With {@code exact}, the mixin of a group that the values do not use goes, with its values.
      */
     static void write(JCRNodeWrapper node, Map<String, Object> values, boolean exact) throws RepositoryException {
         CheckType type = CheckType.of(values.get(RuleValues.CHECK_TYPE));
         if (type != null) {
             mixIn(node, type);
+            for (RuleGroup group : RuleGroup.of(type)) {
+                if (group.in(values)) {
+                    addMixin(node, group.mixin());
+                } else if (exact) {
+                    removeMixin(node, group.mixin());
+                }
+            }
         }
         boolean inTree = parentSubdomain(node) != null;
+        mark(node, inTree);
         for (String key : RuleValues.KEYS) {
             if (inTree && RuleValues.SUBDOMAIN.equals(key)) {
                 continue;
@@ -191,6 +203,10 @@ final class RuleNodes {
             // The translations of a shipped rule stay in its file: the rule reads them from there.
             if (RuleValues.KEYS.contains(key) && !present.containsKey(key) && CheckType.holds(type, key)
                     && !RuleValues.SUBDOMAIN.equals(key)) {
+                RuleGroup group = RuleGroup.of(type, key);
+                if (group != null) {
+                    addMixin(node, group.mixin());
+                }
                 set(node, key, entry.getValue());
                 wrote = true;
             }
@@ -199,25 +215,56 @@ final class RuleNodes {
     }
 
     /**
-     * Puts the mixin of a check type on the node, and takes the mixin of each other check type off first: AI and
-     * CODE both declare {@code minimum}, and the repository refuses a node that holds two declarations of one name.
-     * The mixin that goes off takes its values with it.
+     * Puts the mixin of a check type on the node, and takes the mixins of each other check type off first, with the
+     * mixins of its groups: AI and CODE both declare {@code minimum}, and the repository refuses a node that holds two
+     * declarations of one name. The mixin that goes off takes its values with it.
      *
      * @return true when the mixins of the node changed
      */
     static boolean mixIn(JCRNodeWrapper node, CheckType type) throws RepositoryException {
         boolean changed = false;
         for (CheckType other : CheckType.values()) {
-            if (other != type && node.isNodeType(other.mixin())) {
-                node.removeMixin(other.mixin());
-                changed = true;
+            if (other == type) {
+                continue;
             }
+            for (RuleGroup group : RuleGroup.of(other)) {
+                changed |= removeMixin(node, group.mixin());
+            }
+            changed |= removeMixin(node, other.mixin());
         }
-        if (!node.isNodeType(type.mixin())) {
-            node.addMixin(type.mixin());
-            changed = true;
+        return addMixin(node, type.mixin()) || changed;
+    }
+
+    /**
+     * Puts the mark {@value #TREE_RULE} on a rule node of the tree, and takes it off a rule node elsewhere, such as a
+     * node that an administrator moved out of the tree.
+     *
+     * @return true when the mixins of the node changed
+     */
+    static boolean markPlace(JCRNodeWrapper node) throws RepositoryException {
+        return mark(node, parentSubdomain(node) != null);
+    }
+
+    private static boolean mark(JCRNodeWrapper node, boolean inTree) throws RepositoryException {
+        return inTree ? addMixin(node, TREE_RULE) : removeMixin(node, TREE_RULE);
+    }
+
+    /** @return true when the node did not hold the mixin */
+    private static boolean addMixin(JCRNodeWrapper node, String mixin) throws RepositoryException {
+        if (node.isNodeType(mixin)) {
+            return false;
         }
-        return changed;
+        node.addMixin(mixin);
+        return true;
+    }
+
+    /** @return true when the node held the mixin */
+    private static boolean removeMixin(JCRNodeWrapper node, String mixin) throws RepositoryException {
+        if (!node.isNodeType(mixin)) {
+            return false;
+        }
+        node.removeMixin(mixin);
+        return true;
     }
 
     private static void set(JCRNodeWrapper node, String key, Object value) throws RepositoryException {

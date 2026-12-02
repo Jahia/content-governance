@@ -24,12 +24,13 @@ import java.util.Map;
  * <ul>
  *   <li>The check type comes from the evaluator, as {@link CheckType#ofEvaluator} states. The node of the repository
  *       holds it: since version 2.0.0, only the mixin of the check type CODE declares it.</li>
- *   <li>The node takes the mixin of its check type, which declares its keys again.</li>
+ *   <li>The node takes the mixin of its check type and of each {@link RuleGroup} whose values it holds, which
+ *       declare its keys again.</li>
  *   <li>A node that nobody changed keeps a fingerprint of nobody changed it, so that the seeder gives it the new
  *       shipped values.</li>
  * </ul>
- * <p>Example: the node of {@code seo.title}, of the evaluator {@code threshold}, takes the check type CODE and the
- * mixin {@code ccsmix:codeCheck}, which shows its unit and its limits again.</p>
+ * <p>Example: the node of {@code seo.title}, of the evaluator {@code threshold}, takes the check type CODE, the
+ * mixin {@code ccsmix:codeCheck} and the mixin {@code ccsmix:codeLimits}, which shows its unit and its limits again.</p>
  */
 final class LegacyCheckTypes {
 
@@ -80,7 +81,8 @@ final class LegacyCheckTypes {
                 ? real.getProperty(RuleValues.EVALUATOR).getString() : null;
         CheckType type = CheckType.ofEvaluator(evaluator);
         RuleNodes.mixIn(node, type);
-        // The mixin declares the keys of the kind again, so the node reads as its version before, evaluator included.
+        LegacyRuleGroups.addGroups(node, type);
+        // The mixins declare the keys of the kind again, so the node reads as its version before, evaluator included.
         Map<String, Object> values = RuleNodes.read(node);
         if (evaluator != null) {
             values.put(RuleValues.EVALUATOR, evaluator);

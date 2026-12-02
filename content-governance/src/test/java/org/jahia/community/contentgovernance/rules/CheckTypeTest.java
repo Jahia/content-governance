@@ -56,11 +56,17 @@ class CheckTypeTest {
     }
 
     @Test
-    @DisplayName("the mixin of each check type declares its keys, and the rule type declares none of them")
+    @DisplayName("the mixin of each check type and the mixins of its groups declare its keys, and the rule type declares none of them")
     void definitions_holdTheKeysOfEachTypeOnItsMixin() throws IOException {
         String cnd = definitions();
         for (CheckType type : CheckType.values()) {
-            assertThat(propertiesOf(cnd, type.mixin())).as(type.mixin()).containsExactlyElementsOf(type.keys());
+            Set<String> declared = new LinkedHashSet<>(propertiesOf(cnd, type.mixin()));
+            for (RuleGroup group : RuleGroup.of(type)) {
+                assertThat(propertiesOf(cnd, group.mixin())).as(group.mixin()).containsExactlyElementsOf(group.keys());
+                assertThat(declared).as(group.mixin()).doesNotContainAnyElementsOf(group.keys());
+                declared.addAll(group.keys());
+            }
+            assertThat(declared).as(type.mixin()).containsExactlyInAnyOrderElementsOf(type.keys());
             assertThat(cnd).contains("[" + type.mixin() + "] > jmix:dynamicFieldset mixin\n extends = " + ContentRules.TYPE);
         }
         Set<String> rule = propertiesOf(cnd, ContentRules.TYPE);
@@ -82,6 +88,32 @@ class CheckTypeTest {
             values.add(choice.getValue().getString() + " " + choice.getProperties().get(CheckTypesInitializer.ADD_MIXIN));
         }
         assertThat(values).containsExactly("PATTERN ccsmix:patternCheck", "AI ccsmix:aiCheck", "CODE ccsmix:codeCheck");
+    }
+
+    @Test
+    @DisplayName("the choicelist of the view adds the mixin of the score labels to the choice score only")
+    void viewInitializer_addsTheScoreLabelsToScoresOnly() throws RepositoryException {
+        List<ChoiceListValue> choices = new RuleViewsInitializer().getChoiceListValues(null, null, null, null, Map.of());
+
+        List<String> values = new ArrayList<>();
+        for (ChoiceListValue choice : choices) {
+            Map<String, Object> properties = choice.getProperties();
+            values.add(choice.getValue().getString() + " "
+                    + (properties == null ? null : properties.get(CheckTypesInitializer.ADD_MIXIN)));
+        }
+        assertThat(values).containsExactly("card null", "fact null", "score ccsmix:scoreLabels");
+    }
+
+    @Test
+    @DisplayName("a group belongs to one check type, and the mixin of the check type declares a key of no group")
+    void group_ofTypeAndKey() {
+        assertThat(RuleGroup.of(CheckType.CODE, RuleValues.MINIMUM)).isEqualTo(RuleGroup.LIMITS);
+        assertThat(RuleGroup.of(CheckType.AI, RuleValues.MINIMUM)).isNull();
+        assertThat(RuleGroup.of(CheckType.AI, RuleValues.VALUE_LABELS)).isEqualTo(RuleGroup.SCORE_LABELS);
+        assertThat(RuleGroup.of(CheckType.CODE, RuleValues.VALUE_LABELS)).isNull();
+        assertThat(RuleGroup.of(CheckType.PATTERN)).isEmpty();
+        assertThat(RuleGroup.LIMITS.in(Map.of(RuleValues.UNIT, "characters"))).isTrue();
+        assertThat(RuleGroup.LIMITS.in(Map.of(RuleValues.EVALUATOR, "axe"))).isFalse();
     }
 
     private static String definitions() throws IOException {

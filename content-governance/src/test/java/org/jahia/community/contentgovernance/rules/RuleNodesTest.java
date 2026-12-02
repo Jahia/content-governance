@@ -45,6 +45,56 @@ class RuleNodesTest {
     }
 
     @Test
+    @DisplayName("a write puts the mixin of the limits on a code rule that has a limit, and an exact write takes it off a code rule that has none")
+    void write_putsTheMixinOfEachGroupThatTheValuesUse() throws RepositoryException {
+        JCRNodeWrapper title = ruleNode(Map.of());
+
+        RuleNodes.write(title, TITLE, true);
+
+        InOrder order = inOrder(title);
+        order.verify(title).addMixin(RuleGroup.LIMITS.mixin());
+        order.verify(title).setProperty(RuleValues.MINIMUM, 30.0);
+
+        JCRNodeWrapper imageAlt = ruleNode(Map.of());
+        when(imageAlt.isNodeType(CheckType.CODE.mixin())).thenReturn(true);
+        when(imageAlt.isNodeType(RuleGroup.LIMITS.mixin())).thenReturn(true);
+
+        RuleNodes.write(imageAlt, Map.of(RuleValues.RULE_ID, "axe.image-alt", RuleValues.CHECK_TYPE, "CODE",
+                RuleValues.EVALUATOR, "axe"), true);
+
+        verify(imageAlt).removeMixin(RuleGroup.LIMITS.mixin());
+        verify(imageAlt, never()).addMixin(anyString());
+    }
+
+    @Test
+    @DisplayName("a node that becomes an AI rule loses the mixins of the code rule, its limits included, before it takes its own")
+    void mixIn_takesTheGroupsOfAnotherTypeOff() throws RepositoryException {
+        JCRNodeWrapper node = ruleNode(Map.of());
+        when(node.isNodeType(CheckType.CODE.mixin())).thenReturn(true);
+        when(node.isNodeType(RuleGroup.LIMITS.mixin())).thenReturn(true);
+
+        assertThat(RuleNodes.mixIn(node, CheckType.AI)).isTrue();
+
+        InOrder order = inOrder(node);
+        order.verify(node).removeMixin(RuleGroup.LIMITS.mixin());
+        order.verify(node).removeMixin(CheckType.CODE.mixin());
+        order.verify(node).addMixin(CheckType.AI.mixin());
+    }
+
+    @Test
+    @DisplayName("a fill puts the mixin of the score labels on an AI rule before it writes its labels")
+    void fillMissing_putsTheMixinOfTheGroupOfAKey() throws RepositoryException {
+        JCRNodeWrapper node = ruleNode(Map.of(RuleValues.RULE_ID, "ai.voice", RuleValues.CHECK_TYPE, "AI"));
+
+        RuleNodes.fillMissing(node, Map.of(RuleValues.RULE_ID, "ai.voice", RuleValues.CHECK_TYPE, "AI",
+                RuleValues.VALUE_LABELS, "voice: Voice score"));
+
+        InOrder order = inOrder(node);
+        order.verify(node).addMixin(RuleGroup.SCORE_LABELS.mixin());
+        order.verify(node).setProperty(RuleValues.VALUE_LABELS, "voice: Voice score");
+    }
+
+    @Test
     @DisplayName("a node that holds the mixin of its check type keeps it")
     void mixIn_keepsTheMixinThatTheNodeHolds() throws RepositoryException {
         JCRNodeWrapper node = ruleNode(Map.of());
@@ -84,7 +134,7 @@ class RuleNodesTest {
     }
 
     @Test
-    @DisplayName("a rule node of the tree takes the subdomain of its parent node, and a write leaves the property out")
+    @DisplayName("a rule node of the tree takes the subdomain of its parent node, and a write leaves the property out and marks the node")
     void treeNode_takesTheSubdomainOfItsParent() throws RepositoryException {
         JCRNodeWrapper node = ruleNode(Map.of(RuleValues.RULE_ID, "seo.title", RuleValues.SUBDOMAIN, "stale"));
         JCRNodeWrapper seo = mock(JCRNodeWrapper.class);
@@ -102,6 +152,18 @@ class RuleNodesTest {
         moved.put(RuleValues.SUBDOMAIN, "accessibility");
         RuleNodes.write(node, moved, true);
         verify(node, never()).setProperty(eq(RuleValues.SUBDOMAIN), anyString());
+        verify(node).addMixin(RuleNodes.TREE_RULE);
+    }
+
+    @Test
+    @DisplayName("a rule node that an administrator moved out of the tree loses the mark of the tree")
+    void markPlace_takesTheMarkOffANodeOutsideTheTree() throws RepositoryException {
+        JCRNodeWrapper node = ruleNode(Map.of(RuleValues.RULE_ID, "brand.tone"));
+        when(node.isNodeType(RuleNodes.TREE_RULE)).thenReturn(true);
+
+        assertThat(RuleNodes.markPlace(node)).isTrue();
+
+        verify(node).removeMixin(RuleNodes.TREE_RULE);
     }
 
     @Test

@@ -1,0 +1,27 @@
+{
+  "nodeType": "ccsmix:patternCheck",
+  "condition": {
+    "nodeType": "ccsmix:patternCheck"
+  },
+  "priority": 2.0,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "ccs:contentRule",
+          "fields": [
+            {
+              "name": "ruleId",
+              "readOnly": true
+            },
+            {
+              "name": "checkType",
+              "readOnly": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
