@@ -84,8 +84,11 @@ public record ContentRule(String id, String subdomain, String evaluator, String 
      */
     public CheckType checkType() {
         CheckType type = CheckType.of(values.get(RuleValues.CHECK_TYPE));
+        if (type != null) {
+            return type;
+        }
         Object written = values.get(RuleValues.EVALUATOR);
-        return type != null ? type : CheckType.ofEvaluator(written == null ? null : written.toString());
+        return CheckType.ofEvaluator(written == null ? null : written.toString());
     }
 
     /**

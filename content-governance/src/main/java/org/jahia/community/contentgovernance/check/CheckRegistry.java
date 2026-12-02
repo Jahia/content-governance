@@ -9,6 +9,7 @@ import org.jahia.community.contentgovernance.check.spi.ContentCheck;
 import org.jahia.community.contentgovernance.check.spi.ContentCheck.Scope;
 import org.jahia.community.contentgovernance.check.spi.Finding;
 import org.jahia.community.contentgovernance.check.spi.RuleSetCheck;
+import org.jahia.community.contentgovernance.rules.CheckType;
 import org.jahia.community.contentgovernance.rules.ContentRule;
 import org.jahia.community.contentgovernance.rules.ContentRules;
 import org.osgi.service.component.annotations.Component;
@@ -26,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * What checks each rule of a site, and the run of these rules. The check type of a rule decides what checks it:
@@ -36,8 +38,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *       names.</li>
  * </ul>
  *
- * <p>Thread safety: the list of checks is copy-on-write and the AI engine is volatile, so a run reads them while a
- * bundle starts or stops.</p>
+ * <p>Thread safety: the list of checks is copy-on-write and the AI engine is an atomic reference, so a run reads them
+ * while a bundle starts or stops.</p>
  */
 @Component(service = CheckRegistry.class, immediate = true)
 public class CheckRegistry {
@@ -50,7 +52,7 @@ public class CheckRegistry {
 
     private final List<Registered> checks = new CopyOnWriteArrayList<>();
     private final PatternEngine patterns = new PatternEngine();
-    private volatile AiRuleEngine aiEngine;
+    private final AtomicReference<AiRuleEngine> aiEngine = new AtomicReference<>();
 
     private record Registered(String id, ContentCheck check) {
     }
@@ -111,14 +113,12 @@ public class CheckRegistry {
     @Reference(service = AiRuleEngine.class, cardinality = ReferenceCardinality.OPTIONAL,
             policy = ReferencePolicy.DYNAMIC, policyOption = ReferencePolicyOption.GREEDY)
     protected void bindAiEngine(AiRuleEngine engine) {
-        aiEngine = engine;
+        aiEngine.set(engine);
     }
 
     protected void unbindAiEngine(AiRuleEngine engine) {
         // A greedy reference binds the new engine before it unbinds the old one.
-        if (aiEngine == engine) {
-            aiEngine = null;
-        }
+        aiEngine.compareAndSet(engine, null);
     }
 
     /**
@@ -146,7 +146,7 @@ public class CheckRegistry {
         }
         return switch (rule.checkType()) {
             case PATTERN -> active;
-            case AI -> aiEngine != null ? active : new Status(false, null, AiRuleEngine.PROVIDER, null);
+            case AI -> aiEngine.get() != null ? active : new Status(false, null, AiRuleEngine.PROVIDER, null);
             case CODE -> has(rule.evaluator()) ? active : new Status(false, rule.evaluator(), null, null);
         };
     }
@@ -223,7 +223,7 @@ public class CheckRegistry {
      * a subdomain of the site, it does not run in the browser or on demand, and what checks it runs in that scope
      */
     public boolean runs(ContentRule rule, Scope scope) {
-        return applies(rule, scope, false, aiEngine);
+        return applies(rule, scope, false, aiEngine.get());
     }
 
     /**
@@ -261,41 +261,49 @@ public class CheckRegistry {
      */
     private List<Ran> apply(ContentRules rules, CheckInput input, Set<String> skipped, Set<String> ruleIds,
                             boolean manual) {
-        AiRuleEngine engine = aiEngine;
-        List<ContentRule> applied = new ArrayList<>();
-        List<ContentRule> patternRules = new ArrayList<>();
-        List<ContentRule> aiRules = new ArrayList<>();
-        List<Running> running = new ArrayList<>();
-        for (ContentRule rule : rules.all()) {
-            boolean wanted = (rule.evaluator() == null || !skipped.contains(rule.evaluator()))
-                    && (ruleIds == null || ruleIds.contains(rule.id()));
-            if (!wanted || !applies(rule, input.scope(), manual, engine)) {
-                continue;
-            }
-            applied.add(rule);
-            switch (rule.checkType()) {
-                case PATTERN -> patternRules.add(rule);
-                case AI -> aiRules.add(rule);
-                case CODE -> running.add(new Running(rule, find(rule.evaluator())));
-            }
-        }
+        AiRuleEngine engine = aiEngine.get();
+        List<ContentRule> applied = rules.all().stream()
+                .filter(rule -> wanted(rule, skipped, ruleIds) && applies(rule, input.scope(), manual, engine)).toList();
+        List<Running> running = ofType(applied, CheckType.CODE).stream()
+                .map(rule -> new Running(rule, find(rule.evaluator()))).toList();
         Map<String, CheckResult> byRule = new HashMap<>(together(input, running));
-        byRule.putAll(patternResults(input, patternRules));
-        byRule.putAll(aiResults(engine, input, aiRules));
+        byRule.putAll(patternResults(input, ofType(applied, CheckType.PATTERN)));
+        byRule.putAll(aiResults(engine, input, ofType(applied, CheckType.AI)));
         Map<String, Running> codeRules = new HashMap<>();
         running.forEach(one -> codeRules.put(one.rule().id(), one));
         List<Ran> out = new ArrayList<>();
         for (ContentRule rule : applied) {
-            Running one = codeRules.get(rule.id());
-            CheckResult result = one != null && !(one.registered().check() instanceof RuleSetCheck)
-                    ? alone(input, one) : byRule.get(rule.id());
-            Ran ran = result == null ? null : kept(rule, one != null ? one.registered().id() : rule.checkType().name(),
-                    result, input);
+            Ran ran = ran(input, rule, codeRules.get(rule.id()), byRule);
             if (ran != null) {
                 out.add(ran);
             }
         }
         return out;
+    }
+
+    /** True when the caller wants the rule: its check is not one that the caller skips, and {@code ruleIds} holds it. */
+    private static boolean wanted(ContentRule rule, Set<String> skipped, Set<String> ruleIds) {
+        return (rule.evaluator() == null || !skipped.contains(rule.evaluator()))
+                && (ruleIds == null || ruleIds.contains(rule.id()));
+    }
+
+    private static List<ContentRule> ofType(List<ContentRule> rules, CheckType type) {
+        return rules.stream().filter(rule -> rule.checkType() == type).toList();
+    }
+
+    /**
+     * The result of one rule of the run, as the registry keeps it, or null when it has none.
+     *
+     * @param one    the code rule with its check, or null for a pattern or an AI rule
+     * @param byRule the results of the engines and of each {@link RuleSetCheck}, by the id of their rule
+     */
+    private static Ran ran(CheckInput input, ContentRule rule, Running one, Map<String, CheckResult> byRule) {
+        if (one == null) {
+            CheckResult result = byRule.get(rule.id());
+            return result == null ? null : kept(rule, rule.checkType().name(), result, input);
+        }
+        CheckResult result = one.registered().check() instanceof RuleSetCheck ? byRule.get(rule.id()) : alone(input, one);
+        return result == null ? null : kept(rule, one.registered().id(), result, input);
     }
 
     /** A code rule that a run applies, with its check. */
