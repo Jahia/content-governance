@@ -391,7 +391,14 @@ class GeoServletTest {
     @Nested
     class TheRateLimit {
 
+        /** The clock of the servlet, which a test moves instead of sleeping */
+        private long time = 1_000_000L;
+
         private final GeoServlet servlet = new GeoServlet() {
+            @Override
+            protected long now() {
+                return time;
+            }
         };
 
         @Test
@@ -425,10 +432,11 @@ class GeoServletTest {
         }
 
         @Test
-        void callsOlderThanTheWindowNoLongerCount() throws InterruptedException {
+        void callsOlderThanTheWindowNoLongerCount() {
             assertThat(servlet.rateLimitOk("/users/jane", 200, 1)).isTrue();
+            time += 200;
             assertThat(servlet.rateLimitOk("/users/jane", 200, 1)).isFalse();
-            Thread.sleep(250);
+            time += 1;
 
             assertThat(servlet.rateLimitOk("/users/jane", 200, 1)).isTrue();
         }

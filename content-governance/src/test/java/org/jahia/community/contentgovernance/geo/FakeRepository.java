@@ -106,13 +106,12 @@ public final class FakeRepository implements AutoCloseable {
      * load outside Jahia ({@code JCRUserNode}); every other method of GuestVisibility stays real.
      */
     public FakeRepository withGuestSessions() {
-        MockedStatic<GuestVisibility> guest = mockStatic(GuestVisibility.class, CALLS_REAL_METHODS);
+        MockedStatic<GuestVisibility> guest = kept(mockStatic(GuestVisibility.class, CALLS_REAL_METHODS));
         guest.when(() -> GuestVisibility.inGuestSession(any(), any())).thenAnswer(inv -> {
             Locale locale = Locales.of(inv.getArgument(0));
             sessions.add(LIVE + "/" + locale + "/guest");
             return inv.<GuestVisibility.GuestCallback<?>>getArgument(1).run(new View(LIVE, true, locale).session);
         });
-        statics.add(guest);
         return this;
     }
 
@@ -122,13 +121,18 @@ public final class FakeRepository implements AutoCloseable {
      * Jahia.
      */
     public FakeRepository withPublicUrls() {
-        MockedStatic<PublicUrls> urls = mockStatic(PublicUrls.class, CALLS_REAL_METHODS);
+        MockedStatic<PublicUrls> urls = kept(mockStatic(PublicUrls.class, CALLS_REAL_METHODS));
         urls.when(() -> PublicUrls.forNode(any(JCRNodeWrapper.class), nullable(String.class)))
                 .thenAnswer(inv -> address(inv.getArgument(0), inv.getArgument(1)));
         urls.when(() -> PublicUrls.forNode(any(JCRNodeWrapper.class), nullable(String.class), anyBoolean()))
                 .thenAnswer(inv -> address(inv.getArgument(0), inv.getArgument(1)));
-        statics.add(urls);
         return this;
+    }
+
+    /** A static mock that {@link #close()} closes, in the reverse order of the mocks. */
+    private <T> MockedStatic<T> kept(MockedStatic<T> mock) {
+        statics.add(mock);
+        return mock;
     }
 
     private static String address(JCRNodeWrapper node, String base) {
