@@ -68,6 +68,9 @@ public class ScanSiteChecks {
     private static final String WHY = "why";
     private static final String LANGUAGE = "language";
     private static final String DETAIL = "detail";
+    private static final String STATUS = "status";
+    private static final String COVERAGE = "coverage";
+    private static final String MISSING = "missing";
 
     private final CheckServices services = new CheckServices();
 
@@ -226,16 +229,16 @@ public class ScanSiteChecks {
         /** What the sitemap gets wrong, or the one finding of a site that serves no sitemap. */
         private static List<Finding> sitemap(Rule rule, JSONObject sitemap) {
             if (!sitemap.optBoolean("present", false)) {
-                String status = sitemap.isNull("status") ? sitemap.optString("error", "") : String.valueOf(sitemap.opt("status"));
+                String status = sitemap.isNull(STATUS) ? sitemap.optString("error", "") : String.valueOf(sitemap.opt(STATUS));
                 String problem = switch (sitemap.optString("reason", "none")) {
                     case "notSitemap" -> "sitemapNotXml";
                     case "unreachable" -> "sitemapUnreachable";
                     default -> "noSitemap";
                 };
-                return List.of(finding(rule, status, sitemap.optString("url"), problem, Map.of("status", status)));
+                return List.of(finding(rule, status, sitemap.optString("url"), problem, Map.of(STATUS, status)));
             }
             List<Finding> out = new ArrayList<>();
-            out.addAll(rows(sitemap.optJSONArray("missing"), row -> page(rule, row, "notInSitemap", Map.of())));
+            out.addAll(rows(sitemap.optJSONArray(MISSING), row -> page(rule, row, "notInSitemap", Map.of())));
             out.addAll(rows(sitemap.optJSONArray("redirects"), row -> page(rule, row, "sitemapRedirect", Map.of())));
             out.addAll(rows(sitemap.optJSONArray("unknown"), row ->
                     finding(rule, row.optString(PATH), row.optString(PATH), "unknownInSitemap", Map.of(PATH, row.optString(PATH)))));
@@ -260,10 +263,10 @@ public class ScanSiteChecks {
         private Optional<List<Finding>> uncovered(CheckInput input, Rule rule) {
             double minimum = rule.minimum() != null ? rule.minimum() : FULL_COVERAGE;
             return Optional.ofNullable(input.siteKey()).map(languages).map(measured -> rows(measured.optJSONArray("rows"),
-                    row -> row.optInt("coverage", 0) < minimum
+                    row -> row.optInt(COVERAGE, 0) < minimum
                             ? finding(rule, row.optString(LANGUAGE), null, "languageCoverage", Map.of(
-                                    LANGUAGE, row.optString(LANGUAGE), "coverage", row.optInt("coverage", 0),
-                                    "missing", row.optInt("missing", 0)))
+                                    LANGUAGE, row.optString(LANGUAGE), COVERAGE, row.optInt(COVERAGE, 0),
+                                    MISSING, row.optInt(MISSING, 0)))
                             : null));
         }
 

@@ -20,8 +20,8 @@ const failedChecks = (failures, agg, t) => Object.entries(failures.reduce((acc, 
     .map(([id, count]) => ({
         id,
         count,
-        label: [t(`score.check.${id}.label`), (agg.rules || {})[id]].filter(Boolean).join(' · '),
-        severity: (agg.severities || {})[id] || 'advisory'
+        label: [t(`score.check.${id}.label`), agg.rules?.[id]].filter(Boolean).join(' · '),
+        severity: agg.severities?.[id] || 'advisory'
     }));
 
 /** The score of the site and its movement since the scan before. */

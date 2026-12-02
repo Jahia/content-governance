@@ -12,11 +12,14 @@ const baseName = (siteKey, run) => `site-quality-${siteKey}-${(run?.ranAt || new
  * @returns {Array<Array<string>>} the rows, in the order of CSV_COLUMNS
  */
 export const siteRuleRows = sections => sections.flatMap(domain => domain.subdomains.flatMap(subdomain =>
-    subdomain.failed.flatMap(card => {
-        const row = item => [domain.label, subdomain.label, card.rule, card.severity, card.title,
-            item?.text || '', item?.values?.problem || '', item?.context || ''];
-        return card.items.length > 0 ? card.items.map(row) : [row(null)];
-    })));
+    subdomain.failed.flatMap(card => cardRows(domain.label, subdomain.label, card))));
+
+/** The rows of one failed card: one per finding, or one with no finding. */
+function cardRows(domain, subdomain, card) {
+    const row = item => [domain, subdomain, card.rule, card.severity, card.title,
+        item?.text || '', item?.values?.problem || '', item?.context || ''];
+    return card.items.length > 0 ? card.items.map(row) : [row(null)];
+}
 
 export const exportSiteRulesCsv = (siteKey, run, sections) =>
     downloadCsv(CSV_COLUMNS, siteRuleRows(sections), `${baseName(siteKey, run)}.csv`);
