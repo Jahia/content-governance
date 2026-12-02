@@ -29,6 +29,18 @@
               "readOnly": true
             }
           ]
+        },
+        {
+          "name": "ccsmix:patternForms",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternExamples",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternDecision",
+          "hide": true
         }
       ]
     }

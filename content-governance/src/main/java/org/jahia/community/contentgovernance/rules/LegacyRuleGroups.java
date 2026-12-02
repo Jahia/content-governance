@@ -74,7 +74,7 @@ final class LegacyRuleGroups {
     /** @return true when the mixins of the node changed */
     static boolean convert(JCRNodeWrapper node) throws RepositoryException {
         CheckType type = CheckType.of(RuleNodes.text(node, RuleValues.CHECK_TYPE));
-        boolean changed = type != null && addGroups(node, type);
+        boolean changed = type != null && restoreGroups(node, type);
         return RuleNodes.markPlace(node) || changed;
     }
 
@@ -84,7 +84,7 @@ final class LegacyRuleGroups {
      *
      * @return true when the node took a mixin
      */
-    static boolean addGroups(JCRNodeWrapper node, CheckType type) throws RepositoryException {
+    static boolean restoreGroups(JCRNodeWrapper node, CheckType type) throws RepositoryException {
         Node real = node.getRealNode();
         boolean changed = false;
         for (RuleGroup group : RuleGroup.of(type)) {

@@ -376,6 +376,7 @@ final class LegacyTerms {
         }
         node.setPrimaryType(ContentRules.TYPE);
         node.addMixin(CheckType.PATTERN.mixin());
+        RuleNodes.addGroups(node, CheckType.PATTERN, conversion.values().keySet());
         for (Map.Entry<String, Object> entry : conversion.values().entrySet()) {
             Object value = entry.getValue();
             if (value instanceof Boolean flag) {

@@ -68,21 +68,24 @@ mixin, and the other properties are on every rule:
 
 | Check type | Mixin | Fields | Example |
 |---|---|---|---|
-| `PATTERN` | `ccsmix:patternCheck` | `kind`, `pattern`, `matchMode`, `replacement`, `ruleLanguage`, `patternForms`, `replacementForms`, `patternLanguage`, `wrongExamples`, `rightExamples`, `owner`, `decidedOn`, `validFrom` and `validUntil` | A term rule, such as `brand.seamless`. |
+| `PATTERN` | `ccsmix:patternCheck`; `ccsmix:patternReplacement` for `replacement` and `replacementForms`; `ccsmix:patternForms` for `patternForms`; `ccsmix:patternExamples` for `wrongExamples` and `rightExamples`; `ccsmix:patternDecision` for `owner`, `decidedOn`, `validFrom` and `validUntil` | `kind`, `pattern`, `matchMode`, `ruleLanguage`, `patternLanguage`, and the fields of its groups | A term rule, such as `brand.seamless`. |
 | `AI` | `ccsmix:aiCheck`, and `ccsmix:scoreLabels` for `valueLabels` | `minimum`, the passing score, `view` and `valueLabels` | `ai.voice`, whose advice is the prompt. |
 | `CODE` | `ccsmix:codeCheck`, and `ccsmix:codeLimits` for `unit`, `minimum` and `maximum` | `evaluator`, `view`, `valueLabels`, `unit`, `minimum` and `maximum` | `seo.title`, of the check `threshold`. |
 
 A module that writes a rule node with the API sets `checkType` and adds the mixin of the check type.
-It adds the mixin first, because the repository refuses a field whose mixin the node lacks. It adds
-`ccsmix:codeLimits` before a limit of a code rule, and `ccsmix:scoreLabels` before the value labels of
-an AI rule. The seeder does the same for the rules of a module.
+It adds the mixin first, because the repository refuses a field whose mixin the node lacks. It adds the
+mixin of a group before a field of the group: `ccsmix:codeLimits` before a limit of a code rule,
+`ccsmix:scoreLabels` before the value labels of an AI rule, and the mixin of a group of a pattern rule,
+such as `ccsmix:patternReplacement` before a replacement. The seeder does the same for the rules of a
+module.
 
 Version 2.0.0 moved `evaluator` to the mixin of the check type `CODE`. When the module starts on the
 processing server, it removes the evaluator that an older version wrote on each rule of the check type
 `PATTERN` or `AI`, such as `pattern` or `aiReview`, in the edit and the live workspace. Version 2.0.0
-also moved `unit`, `minimum` and `maximum` of a code rule to `ccsmix:codeLimits`, and `view` and
-`valueLabels` off `ccs:contentRule`. At the same start, each rule node that holds a limit or value labels
-takes the mixin that declares them, and its values show again.
+also moved `unit`, `minimum` and `maximum` of a code rule to `ccsmix:codeLimits`, the replacement, the
+other forms, the examples and the decision of a pattern rule to the mixins of their groups, and `view` and
+`valueLabels` off `ccs:contentRule`. At the same start, each rule node that holds a field of a group takes
+the mixin of the group, and its values show again.
 
 ### The form of a rule
 
@@ -94,6 +97,7 @@ In jContent, the form of a rule shows the fields of its check type only. Each ch
 | Check type | The form adds | Example |
 |---|---|---|
 | `CODE` | **Check**, read-only. **Unit**, **Minimum** and **Maximum**, only on a rule that has a limit. | The form of `axe.image-alt` shows no limit, and the form of `seo.title` shows its unit and its limits. |
+| `PATTERN` | **What to find**, **Term**, **Match** and **Language**. **Replacement** and **Other forms of the replacement** show only for a term to replace. Three switches, off by default, show **Other forms**, **Examples** and **Decision record**. | The form of a forbidden term shows its term and three switches. |
 | `AI` | **Passing score** and **Shown as**. **Advice** takes the label **Prompt**. **Value labels** shows only when **Shown as** is **Scores**. | The form of `ai.voice` shows its prompt and its passing score. |
 
 The form hides the fields whose value code sets: **Runs in** (`runtime`), **Runs** (`trigger`),
@@ -101,8 +105,11 @@ The form hides the fields whose value code sets: **Runs in** (`runtime`), **Runs
 of a code rule. **Subdomain** shows only on a rule outside the tree. A rule of the tree holds the mark
 `ccsmix:treeRule`, which the module adds when it writes the rule and when it starts.
 
-The forms under `META-INF/jahia-content-editor-forms/forms` make these changes. Each one applies to a
-rule that holds its mixin, so the form of a new rule keeps **Rule** and **Check type** editable.
+The forms under `META-INF/jahia-content-editor-forms/forms` make these changes. jContent applies them only on a
+site that installs the module, so the module installs itself on the system site, which holds the tree. Each one applies to a
+rule that holds its mixin, so the form of a new rule keeps **Rule** and **Check type** editable. The forms of
+the check types AI and CODE hide the switches of the pattern groups. A group of a pattern rule is a plain mixin
+that extends `ccs:contentRule`, because jContent shows no switch for a `jmix:dynamicFieldset`.
 
 ## Where the rules live
 

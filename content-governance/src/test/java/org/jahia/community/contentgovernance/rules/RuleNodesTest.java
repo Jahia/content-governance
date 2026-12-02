@@ -10,6 +10,7 @@ import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -92,6 +93,20 @@ class RuleNodesTest {
         InOrder order = inOrder(node);
         order.verify(node).addMixin(RuleGroup.SCORE_LABELS.mixin());
         order.verify(node).setProperty(RuleValues.VALUE_LABELS, "voice: Voice score");
+    }
+
+    @Test
+    @DisplayName("a converted term takes the mixin of each group of a pattern rule whose field it holds, and of no other group")
+    void addGroups_addsTheMixinOfEachGroupInUse() throws RepositoryException {
+        Node node = mock(Node.class);
+
+        RuleNodes.addGroups(node, CheckType.PATTERN, List.of(RuleValues.PATTERN, RuleValues.REPLACEMENT,
+                RuleValues.PATTERN_FORMS));
+
+        verify(node).addMixin(RuleGroup.REPLACEMENT.mixin());
+        verify(node).addMixin(RuleGroup.FORMS.mixin());
+        verify(node, never()).addMixin(RuleGroup.EXAMPLES.mixin());
+        verify(node, never()).addMixin(RuleGroup.DECISION.mixin());
     }
 
     @Test

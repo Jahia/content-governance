@@ -25,6 +25,18 @@
               "descriptionKey": "ccs_contentRule.advice.prompt.ui.tooltip"
             }
           ]
+        },
+        {
+          "name": "ccsmix:patternForms",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternExamples",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternDecision",
+          "hide": true
         }
       ]
     }

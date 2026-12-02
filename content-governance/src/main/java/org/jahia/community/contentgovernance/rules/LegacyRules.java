@@ -188,6 +188,7 @@ final class LegacyRules {
         Map<String, Object> kept = setAside(node, CheckType.PATTERN.keys());
         node.setPrimaryType(ContentRules.TYPE);
         node.addMixin(CheckType.PATTERN.mixin());
+        RuleNodes.addGroups(node, CheckType.PATTERN, kept.keySet());
         putBack(node, kept);
         write(node, ruleOf(id, kind, severity));
         moveJustifications(node, plainJustification);

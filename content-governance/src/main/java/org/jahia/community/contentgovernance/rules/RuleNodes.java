@@ -10,6 +10,7 @@ import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collection;
 import java.util.GregorianCalendar;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -233,6 +234,19 @@ final class RuleNodes {
             changed |= removeMixin(node, other.mixin());
         }
         return addMixin(node, type.mixin()) || changed;
+    }
+
+    /**
+     * Adds to a node of the repository the mixin of each group of a check type that holds one of the keys, before a
+     * conversion writes them. Example: a writing rule of the editorial frame with a replacement takes
+     * {@code ccsmix:patternReplacement}.
+     */
+    static void addGroups(Node node, CheckType type, Collection<String> keys) throws RepositoryException {
+        for (RuleGroup group : RuleGroup.of(type)) {
+            if (group.keys().stream().anyMatch(keys::contains) && !node.isNodeType(group.mixin())) {
+                node.addMixin(group.mixin());
+            }
+        }
     }
 
     /**

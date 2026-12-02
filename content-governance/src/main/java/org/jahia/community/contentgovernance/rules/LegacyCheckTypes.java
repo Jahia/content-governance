@@ -81,7 +81,7 @@ final class LegacyCheckTypes {
                 ? real.getProperty(RuleValues.EVALUATOR).getString() : null;
         CheckType type = CheckType.ofEvaluator(evaluator);
         RuleNodes.mixIn(node, type);
-        LegacyRuleGroups.addGroups(node, type);
+        LegacyRuleGroups.restoreGroups(node, type);
         // The mixins declare the keys of the kind again, so the node reads as its version before, evaluator included.
         Map<String, Object> values = RuleNodes.read(node);
         if (evaluator != null) {

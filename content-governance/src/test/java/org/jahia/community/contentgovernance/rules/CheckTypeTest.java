@@ -105,13 +105,30 @@ class CheckTypeTest {
     }
 
     @Test
+    @DisplayName("the choicelist of the kind of a pattern rule adds the mixin of the replacement to the choice replace only")
+    void patternKindsInitializer_addsTheReplacementToReplaceOnly() throws RepositoryException {
+        List<ChoiceListValue> choices = new PatternKindsInitializer().getChoiceListValues(null, null, null, null, Map.of());
+
+        List<String> values = new ArrayList<>();
+        for (ChoiceListValue choice : choices) {
+            Map<String, Object> properties = choice.getProperties();
+            values.add(choice.getValue().getString() + " "
+                    + (properties == null ? null : properties.get(CheckTypesInitializer.ADD_MIXIN)));
+        }
+        assertThat(values).containsExactly("forbidden null", "replace ccsmix:patternReplacement", "mandatory null",
+                "style null");
+    }
+
+    @Test
     @DisplayName("a group belongs to one check type, and the mixin of the check type declares a key of no group")
     void group_ofTypeAndKey() {
         assertThat(RuleGroup.of(CheckType.CODE, RuleValues.MINIMUM)).isEqualTo(RuleGroup.LIMITS);
         assertThat(RuleGroup.of(CheckType.AI, RuleValues.MINIMUM)).isNull();
         assertThat(RuleGroup.of(CheckType.AI, RuleValues.VALUE_LABELS)).isEqualTo(RuleGroup.SCORE_LABELS);
         assertThat(RuleGroup.of(CheckType.CODE, RuleValues.VALUE_LABELS)).isNull();
-        assertThat(RuleGroup.of(CheckType.PATTERN)).isEmpty();
+        assertThat(RuleGroup.of(CheckType.PATTERN)).containsExactly(RuleGroup.REPLACEMENT, RuleGroup.FORMS,
+                RuleGroup.EXAMPLES, RuleGroup.DECISION);
+        assertThat(RuleGroup.of(CheckType.PATTERN, RuleValues.PATTERN)).isNull();
         assertThat(RuleGroup.LIMITS.in(Map.of(RuleValues.UNIT, "characters"))).isTrue();
         assertThat(RuleGroup.LIMITS.in(Map.of(RuleValues.EVALUATOR, "axe"))).isFalse();
     }
