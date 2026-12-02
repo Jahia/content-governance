@@ -94,18 +94,6 @@
         {
           "findings": [],
           "passed": true,
-          "ruleId": "health.unpublishedChanges",
-          "values": {
-            "<json>": {
-              "pageStatus": "published",
-              "scanned": 13,
-              "unpublished": []
-            }
-          }
-        },
-        {
-          "findings": [],
-          "passed": true,
           "ruleId": "html.buttonNameMissing",
           "values": {
             "<json>": {}
@@ -509,7 +497,7 @@
                 "en",
                 "fr"
               ],
-              "scanned": 13,
+              "scanned": 15,
               "untranslated": [
                 {
                   "missing": [
@@ -585,6 +573,54 @@
               "internal": 28,
               "skipped": 2,
               "total": 29
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "not_published",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.unpublishedChanges",
+              "severity": "serious",
+              "text": "/sites/digitall/home/investors/events/landing",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "not_published",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.unpublishedChanges",
+              "severity": "serious",
+              "text": "/sites/digitall/home/investors/events/relatedPeople",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 15,
+              "unpublished": [
+                {
+                  "path": "/sites/digitall/home/investors/events/landing",
+                  "status": "not_published",
+                  "type": "jnt:contentList"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/events/relatedPeople",
+                  "status": "not_published",
+                  "type": "jnt:contentList"
+                }
+              ]
             }
           }
         },

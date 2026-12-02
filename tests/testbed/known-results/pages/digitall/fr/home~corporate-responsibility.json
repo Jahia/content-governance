@@ -94,18 +94,6 @@
         {
           "findings": [],
           "passed": true,
-          "ruleId": "health.unpublishedChanges",
-          "values": {
-            "<json>": {
-              "pageStatus": "published",
-              "scanned": 9,
-              "unpublished": []
-            }
-          }
-        },
-        {
-          "findings": [],
-          "passed": true,
           "ruleId": "html.buttonNameMissing",
           "values": {
             "<json>": {}
@@ -618,7 +606,7 @@
                 "en",
                 "fr"
               ],
-              "scanned": 9,
+              "scanned": 10,
               "untranslated": [
                 {
                   "missing": [
@@ -626,6 +614,37 @@
                   ],
                   "path": "/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-5",
                   "type": "jdnt:parallaxSliderItem"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "not_published",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.unpublishedChanges",
+              "severity": "serious",
+              "text": "/sites/digitall/home/corporate-responsibility/area-main",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 10,
+              "unpublished": [
+                {
+                  "path": "/sites/digitall/home/corporate-responsibility/area-main",
+                  "status": "not_published",
+                  "type": "jnt:contentList"
                 }
               ]
             }

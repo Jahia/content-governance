@@ -57,6 +57,10 @@ function normalize(value, key) {
     if (value && typeof value === 'object') {
         return Object.fromEntries(Object.keys(value).sort().map(k => [k, normalize(value[k], k)]));
     }
+    // The drawer numbers the runs of its preview (?pageAuditRun=1), which the HTML that axe-core quotes keeps
+    if (typeof value === 'string' && value.includes('pageAuditRun=')) {
+        value = value.replace(/pageAuditRun=\d+/g, 'pageAuditRun=n');
+    }
     // GraphQL gives some values as JSON in a string (values of a result): read them, so they sort and diff too
     if (typeof value === 'string' && /^[[{]/.test(value)) {
         try {
@@ -215,10 +219,49 @@ const PAGE_AUDITS = `query ($path: String!, $language: String!) { contentGoverna
 
 /**
  * The results of the checks of the browser in the last audit that the drawer stored for a page
- * (../cypress/testbed/drawer.testbed.ts). The Web Vitals are timings of the editor's browser, never the same
- * twice; the results of the server are in pages/ already.
+ * (../cypress/testbed/drawer.testbed.ts): axe-core and ecodesign. The Web Vitals are timings of the editor's
+ * browser, never the same twice; the results of the server are in pages/ already.
  */
-const BROWSER_TABS = ['a11y', 'ecodesign'];
+
+/**
+ * The criteria of ecodesign that read the markup of the page. The others (page weight, requests, fonts, formats
+ * and sizes of the images, third parties, heavy assets) count what the browser loaded, which its cache and
+ * the timing of lazy loading change from one audit to the next; lazy loading counts the images of a carousel
+ * that the page renders at that moment (the newsroom of Digitall).
+ */
+const MARKUP_CRITERIA = new Set(['ecodesign.domSize', 'ecodesign.imageDimensions', 'ecodesign.autoplay']);
+
+/**
+ * The HTML that axe-core quotes, without its inline styles: a script of the page animates some of them (the
+ * parallax of Digitall). A style ends at a quote that ends the attribute, not at the quotes of a url("...").
+ */
+const STYLE = / style="(?:[^"]|"(?!\s|>|\/>|$))*(?:"(?=\s|>|\/>|$)|$)/g;
+
+function withoutStyles(value, key) {
+    if (key === 'html' && typeof value === 'string') {
+        return value.replace(STYLE, '');
+    }
+    if (Array.isArray(value)) {
+        return value.map(item => withoutStyles(item));
+    }
+    if (value && typeof value === 'object') {
+        return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, withoutStyles(v, k)]));
+    }
+    return value;
+}
+
+/** The part of the results of the browser that two audits of the same page give the same. */
+function browserResults(results) {
+    const ecodesign = results.ecodesign;
+    const kept = {
+        a11y: results.a11y ?? null,
+        ecodesign: ecodesign ? {
+            criteria: (ecodesign.criteria || []).filter(criterion => MARKUP_CRITERIA.has(criterion.key)),
+            recommendations: (ecodesign.recommendations || []).filter(rec => MARKUP_CRITERIA.has(rec.key))
+        } : null
+    };
+    return withoutStyles(kept);
+}
 
 async function drawerAudit(path, language) {
     const audits = await gql(PAGE_AUDITS, {path, language});
@@ -226,8 +269,7 @@ async function drawerAudit(path, language) {
     if (!last) {
         return {error: 'no audit stored: run ../cypress/testbed/drawer.testbed.ts first'};
     }
-    const results = JSON.parse(last.results);
-    return Object.fromEntries(BROWSER_TABS.map(tab => [tab, results[tab] ?? null]));
+    return browserResults(JSON.parse(last.results));
 }
 
 /** The sites and the language of the pages that the drawer audits, as drawer.testbed.ts audits them. */
@@ -369,6 +411,22 @@ async function provision() {
         const added = await gql(ADD_TERMS, {parent: `/sites/${site.key}/contents`, children});
         if (added?.errors) {
             throw new Error(`The terms of ${site.key} were refused: ${added.errors.join('; ')}`);
+        }
+    }
+    // Page Builder writes the areas that a page lacks the first time it shows the page (Digitall's investors
+    // pages): render each page once in edit mode, so that they exist before a result is recorded, whether or
+    // not an editor or drawer.testbed.ts opens the page later
+    for (const site of SITES) {
+        const home = `/sites/${site.key}/home`;
+        const found = await gql(PAGES, {path: home});
+        const pages = [home, ...(found?.jcr?.nodeByPath?.descendants?.nodes || []).map(node => node.path)];
+        for (const language of site.languages) {
+            for (const path of pages) {
+                const res = await fetch(`${BASE}/cms/editframe/default/${language}${path}.html?redirect=false`, {headers: {Authorization: AUTH}});
+                if (!res.ok) {
+                    throw new Error(`The edit frame of ${path} in ${language} answered ${res.status}`);
+                }
+            }
         }
     }
     console.log('The testbed is ready: node testbed.mjs verify');

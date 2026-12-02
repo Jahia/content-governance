@@ -86,7 +86,7 @@
                 "en",
                 "fr"
               ],
-              "scanned": 2,
+              "scanned": 3,
               "untranslated": []
             }
           }
@@ -105,18 +105,6 @@
           "ruleId": "health.rawI18nKeys",
           "values": {
             "<json>": {}
-          }
-        },
-        {
-          "findings": [],
-          "passed": true,
-          "ruleId": "health.unpublishedChanges",
-          "values": {
-            "<json>": {
-              "pageStatus": "published",
-              "scanned": 2,
-              "unpublished": []
-            }
           }
         },
         {
@@ -460,6 +448,37 @@
             "<json>": {
               "length": 8,
               "text": "Contacts"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "not_published",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.unpublishedChanges",
+              "severity": "serious",
+              "text": "/sites/digitall/home/investors/contacts/landing",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 3,
+              "unpublished": [
+                {
+                  "path": "/sites/digitall/home/investors/contacts/landing",
+                  "status": "not_published",
+                  "type": "jnt:contentList"
+                }
+              ]
             }
           }
         },

@@ -1,0 +1,366 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 27,
+    "recommendations": [
+      {
+        "detail": "Give each element of the page an id that no other element has.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+            "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+          }
+        ],
+        "key": "html.duplicateId",
+        "label": "Unique ids",
+        "params": {
+          "count": 1,
+          "value": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+        },
+        "rule": "html.duplicateId",
+        "severity": "minor",
+        "title": "1 id is used twice"
+      },
+      {
+        "detail": "Give every form field a label element, or an aria-label attribute.",
+        "items": [
+          {
+            "locator": "#searchTerm",
+            "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+          }
+        ],
+        "key": "html.formLabelMissing",
+        "label": "Labels of form fields",
+        "params": {
+          "count": 1,
+          "value": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+        },
+        "rule": "html.formLabelMissing",
+        "severity": "critical",
+        "title": "1 form field has no label"
+      },
+      {
+        "detail": "Give every link a text, a label, or an image with a text alternative.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+            "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+          }
+        ],
+        "key": "html.linkNameMissing",
+        "label": "Names of links",
+        "params": {
+          "count": 1,
+          "value": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+        },
+        "rule": "html.linkNameMissing",
+        "severity": "serious",
+        "title": "1 link has no name"
+      },
+      {
+        "detail": "Give the page one h1 heading that names its main subject.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-3 > div.facets > h4",
+            "text": "<h4></h4>",
+            "values": {
+              "scope": "page",
+              "wcag": "1.3.1"
+            }
+          }
+        ],
+        "key": "html.headingH1Missing",
+        "label": "A main heading",
+        "params": {
+          "count": 1,
+          "value": "<h4></h4>"
+        },
+        "rule": "html.headingH1Missing",
+        "severity": "moderate",
+        "title": "The page has no H1 heading"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 18,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 7,
+        "violations": 4
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure all page content is contained by landmarks",
+        "help": "All page content should be contained by landmarks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+        "id": "region",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"><img src=\"/modules/dx-base-demo-templates/img/poweredByJahia.png\" alt=\"Powered by Jahia\"></a>",
+            "target": "a[href$=\"www.jahia.com\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"calendar fc fc-ltr\" id=\"calendarnode:/modules/dx-base-demo-templates/4.0.0/templates/base/events/pagecontent/area/area-side/calendar\">",
+            "target": "#calendarnode:/modules/dx-base-demo-templates/4.0.0/templates/base/events/pagecontent/area/area-side/calendar"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-6\">\n                                <p>\n                                                2026 © All Rights Reserved.<a href=\"#\">Privacy Policy</a> | <a href=\"#\">Terms of Service</a>\n                                        </p>\n                                    </div>",
+            "target": ".col-md-6:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"eventsBody\">",
+            "target": ".eventsListItem:nth-child(3) > .eventsBody"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"facets\">",
+            "target": ".facets"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"topbar-toggler\"><span class=\"user-box hidden-sm hidden-md hidden-lg\"> <i class=\"fa fa-user\"></i>&nbsp;|&nbsp;<i class=\"fa fa-globe\"></i>&nbsp;<i class=\"fa fa-caret-up\"></i></span>\n                        </div>",
+            "target": ".topbar-toggler"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<h2><a href=\"/cms/render/default/en/sites/digitall/home/investors/events/Events/2016-annual-media-woot-awards.html\">2016 Annual Media Woot Awards</a></h2>",
+            "target": ".eventsListItem:nth-child(4) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > h2"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<h2><a href=\"/cms/render/default/en/sites/digitall/home/investors/events/Events/annual-media-woot-awards-2.html\">2015 Annual Media Woot Awards</a></h2>",
+            "target": ".eventsListItem:nth-child(1) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > h2"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<h2><a href=\"/cms/render/default/en/sites/digitall/home/investors/events/Events/ceos-of-the-digital-roundtable.html\">CEOs of The Digital Roundtable</a></h2>",
+            "target": ".eventsListItem:nth-child(2) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > h2"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<li><i class=\"fa  fa-map-marker\"></i>&nbsp;Beverly Hills Hotel</li>",
+            "target": ".eventsListItem:nth-child(1) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(2) > li:nth-child(3)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<li><i class=\"fa  fa-map-marker\"></i>&nbsp;Beverly Hills Hotel</li>",
+            "target": ".eventsListItem:nth-child(4) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(2) > li:nth-child(3)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<li><i class=\"fa  fa-map-marker\"></i>&nbsp;Elara Hilton Las Vegas</li>",
+            "target": ".eventsListItem:nth-child(2) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(2) > li:nth-child(3)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<li>January 27, 2016</li>",
+            "target": ".eventsListItem:nth-child(2) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(2) > li:nth-child(2)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<li>October 10, 2015&nbsp;-&nbsp;October 10, 2016</li>",
+            "target": ".eventsListItem:nth-child(1) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(2) > li:nth-child(2)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<li>October 8, 2016&nbsp;-&nbsp;October 10, 2016</li>",
+            "target": ".eventsListItem:nth-child(4) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(2) > li:nth-child(2)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<p>A dynamic ‘meeting of the minds’ of the CEOs of our top companies, including Daniel Taber (CoMovie Central), Bill Taylor (Organi-Food Network) and Jul...</p>",
+            "target": ".eventsListItem:nth-child(2) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<p>Our very own Daniel Taber, CEO of CoMovie Central, has been invited to host the Annual Media Woot Awards for the second year in a row, which showcases...</p>",
+            "target": ".eventsListItem:nth-child(4) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<p>Our very own Daniel Taber, CEO of CoMovie Central, has been invited to host the Annual Media Woot Awards, which showcases the leading providers of qua...</p>",
+            "target": ".eventsListItem:nth-child(1) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<ul class=\"list-inline\">\n    <li><i class=\"fa   fa-users\"></i>&nbsp;Host:</li>\n    </ul>",
+            "target": ".eventsListItem:nth-child(1) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(4)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<ul class=\"list-inline\">\n    <li><i class=\"fa   fa-users\"></i>&nbsp;Host:</li>\n    </ul>",
+            "target": ".eventsListItem:nth-child(4) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(4)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<ul class=\"list-inline\">\n    <li><i class=\"fa   fa-users\"></i>&nbsp;Roundtable:</li>\n    </ul>",
+            "target": ".eventsListItem:nth-child(2) > .eventsBody > .shadow-wrapper > .tag-box.tag-box-v2.box-shadow > .list-inline:nth-child(4)"
+          }
+        ],
+        "rule": "axe.region",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 21
+      },
+      {
+        "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+        "help": "Page should contain a level-one heading",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI",
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Page must have a level-one heading",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.page-has-heading-one",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      },
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.89 between the foreground and shadow color (foreground color: #7a7a7a, text-shadow color: #f4f4f4, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"fc-button fc-button-today fc-state-default fc-corner-left fc-corner-right fc-state-disabled\" unselectable=\"on\">today</span>",
+            "target": ".fc-button-today"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Privacy Policy</a>",
+            "target": "p > a[href=\"#\"]:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Terms of Service</a>",
+            "target": "a[href=\"#\"]:nth-child(2)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 3
+      },
+      {
+        "description": "Ensure the document has a main landmark",
+        "help": "Document should have one main landmark",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Document does not have a main landmark",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.landmark-one-main",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      },
+      {
+        "description": "Ensure the order of headings is semantically correct",
+        "help": "Heading levels should only increase by one",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+        "id": "heading-order",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Heading order invalid",
+            "html": "<h4>Select one or more filters</h4>",
+            "target": "h4"
+          }
+        ],
+        "rule": "axe.heading-order",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "2"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "552"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#logo > a > img",
+            "text": "logo1-default.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div:nth-of-type(n) > div > div > div:nth-of-type(n) > a > img",
+            "text": "poweredByJahia.png"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 2,
+          "display": "2",
+          "family": "contents",
+          "value": "logo1-default.png"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "2 images have no width and height"
+      }
+    ]
+  }
+}

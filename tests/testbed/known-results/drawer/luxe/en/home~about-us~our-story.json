@@ -1,0 +1,163 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 32,
+    "recommendations": [
+      {
+        "detail": "Put each heading at most one level below the heading before it, such as an h3 after an h2.",
+        "items": [
+          {
+            "locator": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+            "text": "<h3></h3>",
+            "values": {
+              "scope": "item",
+              "wcag": "1.3.1"
+            }
+          }
+        ],
+        "key": "html.headingLevelSkipped",
+        "label": "Order of heading levels",
+        "params": {
+          "count": 1,
+          "value": "<h3></h3>"
+        },
+        "rule": "html.headingLevelSkipped",
+        "severity": "moderate",
+        "title": "1 heading skips a level"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 17,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 13,
+        "violations": 1
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #84849f, background color: #1b1a4e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a target=\"\" href=\"/cms/render/default/en/sites/luxe/legal/fees.html\" title=\"Luxe Properties fee schedule: maximum applicable fees for residential and commercial sales, leases and rental management, VAT included.\"> Fees</a>",
+            "target": "a[target=\"\"]:nth-child(8)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #84849f, background color: #1b1a4e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a target=\"\" href=\"/cms/render/default/en/sites/luxe/legal/legal-terms.html\">Legal terms</a>",
+            "target": "a[target=\"\"]:nth-child(2)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #84849f, background color: #1b1a4e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a target=\"\" href=\"/cms/render/default/en/sites/luxe/legal/privacy-policy.html\">Privacy policy</a>",
+            "target": "a[target=\"\"]:nth-child(5)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 3
+      },
+      {
+        "description": "Ensure the order of headings is semantically correct",
+        "help": "Heading levels should only increase by one",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+        "id": "heading-order",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Heading order invalid",
+            "html": "<h3>📍 1963 — Founded in Paris</h3>",
+            "target": "h3:nth-child(3)"
+          }
+        ],
+        "rule": "axe.heading-order",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "4"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "184"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "pam-Di1lGnu0.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "penny-Ccfq_2AI.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "robin-BxQj19Rl.webp"
+          },
+          {
+            "locator": "nav > div > a > img",
+            "text": "logo-luxe.svg"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 4,
+          "display": "4",
+          "family": "contents",
+          "value": "logo-luxe.svg"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "4 images have no width and height"
+      }
+    ]
+  }
+}

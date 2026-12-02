@@ -1,0 +1,322 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 21,
+    "recommendations": [
+      {
+        "detail": "Give each element of the page an id that no other element has.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+            "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+          }
+        ],
+        "key": "html.duplicateId",
+        "label": "Unique ids",
+        "params": {
+          "count": 1,
+          "value": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+        },
+        "rule": "html.duplicateId",
+        "severity": "minor",
+        "title": "1 id is used twice"
+      },
+      {
+        "detail": "Give every form field a label element, or an aria-label attribute.",
+        "items": [
+          {
+            "locator": "#searchTerm",
+            "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+          }
+        ],
+        "key": "html.formLabelMissing",
+        "label": "Labels of form fields",
+        "params": {
+          "count": 1,
+          "value": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+        },
+        "rule": "html.formLabelMissing",
+        "severity": "critical",
+        "title": "1 form field has no label"
+      },
+      {
+        "detail": "Give every link a text, a label, or an image with a text alternative.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+            "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+          }
+        ],
+        "key": "html.linkNameMissing",
+        "label": "Names of links",
+        "params": {
+          "count": 1,
+          "value": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+        },
+        "rule": "html.linkNameMissing",
+        "severity": "serious",
+        "title": "1 link has no name"
+      },
+      {
+        "detail": "Give the page one h1 heading that names its main subject.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+            "text": "<h4></h4>",
+            "values": {
+              "scope": "page",
+              "wcag": "1.3.1"
+            }
+          }
+        ],
+        "key": "html.headingH1Missing",
+        "label": "A main heading",
+        "params": {
+          "count": 1,
+          "value": "<h4></h4>"
+        },
+        "rule": "html.headingH1Missing",
+        "severity": "moderate",
+        "title": "The page has no H1 heading"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 14,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 1,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 6,
+        "violations": 3
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure all page content is contained by landmarks",
+        "help": "All page content should be contained by landmarks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+        "id": "region",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"><img src=\"/modules/dx-base-demo-templates/img/poweredByJahia.png\" alt=\"Powered by Jahia\"></a>",
+            "target": "a[href$=\"www.jahia.com\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-6\">\n                                <p>\n                                                2026 © All Rights Reserved.<a href=\"#\">Privacy Policy</a> | <a href=\"#\">Terms of Service</a>\n                                        </p>\n                                    </div>",
+            "target": ".col-md-6:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"container margin-top-20\">",
+            "target": ".margin-top-20"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"topbar-toggler\"><span class=\"user-box hidden-sm hidden-md hidden-lg\"> <i class=\"fa fa-user\"></i>&nbsp;|&nbsp;<i class=\"fa fa-globe\"></i>&nbsp;<i class=\"fa fa-caret-up\"></i></span>\n                        </div>",
+            "target": ".topbar-toggler"
+          }
+        ],
+        "rule": "axe.region",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 4
+      },
+      {
+        "description": "Ensure that the page, or at least one of its frames contains a level-one heading",
+        "help": "Page should contain a level-one heading",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/page-has-heading-one?application=axeAPI",
+        "id": "page-has-heading-one",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Page must have a level-one heading",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.page-has-heading-one",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      },
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/2014-annual-report.pressdetail.html\">2014 Annual Report</a>",
+            "target": "h4:nth-child(29) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/acme-space-ltd-merges-with-digit.pressdetail.html\">Acme Space Ltd Merges With Digitall</a>",
+            "target": "h4:nth-child(14) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/baumquist-named-as-cfo.pressdetail.html\">Baumquist Named As CFO</a>",
+            "target": "h4:nth-child(41) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/digitall-collaborating-with-co-m.pressdetail.html\">Digitall Collaborating With Co-Movie Central For Docu-Film</a>",
+            "target": "h4:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/digitall-gains-new-comptroller.pressdetail.html\">Digitall Gains New Comptroller</a>",
+            "target": "h4:nth-child(44) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/high-earnings-expand-philanthrop.pressdetail.html\">High Earnings Expand Philanthropy Program</a>",
+            "target": "h4:nth-child(4) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/organi-food-network-expands-part.pressdetail.html\">Organi-Food Network Expands Partnerships</a>",
+            "target": "h4:nth-child(7) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/q2-2015-earnings-release-1.pressdetail.html\">Q1 2015 Earnings Release</a>",
+            "target": "h4:nth-child(25) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/q2-2015-earnings-release.pressdetail.html\">Q2 2015 Earnings Release</a>",
+            "target": "h4:nth-child(21) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/q3-2014-earnings-release.pressdetail.html\">Q3 2014 Earnings Release</a>",
+            "target": "h4:nth-child(37) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/q3-2015-earnings-release-2.pressdetail.html\">Q3 2015 Earnings Release</a>",
+            "target": "h4:nth-child(17) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/q4-2014-earnings-release.pressdetail.html\">Q4 2014 Earnings Release</a>",
+            "target": "h4:nth-child(33) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 13.5pt (18px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/investors/press-releases-entry/area-main/q4-2015-earnings-release-1.pressdetail.html\">Q4 2015 Earnings Release</a>",
+            "target": "h4:nth-child(10) > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Privacy Policy</a>",
+            "target": "p > a[href=\"#\"]:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Terms of Service</a>",
+            "target": "a[href=\"#\"]:nth-child(2)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 15
+      },
+      {
+        "description": "Ensure the document has a main landmark",
+        "help": "Document should have one main landmark",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Document does not have a main landmark",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.landmark-one-main",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "2"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "285"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#logo > a > img",
+            "text": "logo1-default.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div:nth-of-type(n) > div > div > div:nth-of-type(n) > a > img",
+            "text": "poweredByJahia.png"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 2,
+          "display": "2",
+          "family": "contents",
+          "value": "logo1-default.png"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "2 images have no width and height"
+      }
+    ]
+  }
+}

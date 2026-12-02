@@ -31,12 +31,31 @@ and commit the files with the change, so that its review shows what editors will
 | `site-rules/<site>` | The rules that run once per site | GraphQL `runSiteRules`, the Site quality screen |
 | `geo/<site>-<language>-<action>` | The reads of GEO readiness: sitemap, languages, schema, guest visibility | The servlet `geo/site-scan`, with a browser session and the token of the CSRF guard, as the dashboard calls it |
 
-It leaves out what runs in the editor's browser (axe-core, Web Vitals, ecodesign), which the Cypress suite
-checks, and the GEO site scan (`runScan`), which fetches every published page over HTTP.
+It leaves out the GEO site scan (`runScan`), which fetches every published page over HTTP. The checks that run
+in the editor's browser are recorded apart, on request (below).
 
 The sites: Digitall 3.0.0 (English, French, German) and Luxe 1.1.0 (English, French), at the versions of
 `provisioning-testbed.yml`. `setup` adds a folder of term rules to each site, superlatives that their text
-uses (`leading`, `unique`, `exclusive`...), so that the compliance scan finds something.
+uses (`leading`, `unique`, `exclusive`...), so that the compliance scan finds something. It then shows each
+page once in edit mode: Page Builder writes the areas that a page lacks the first time it shows it, unpublished
+content that the check of Jahia health reports, so they exist before a result is recorded.
+
+## The checks of the browser
+
+axe-core and ecodesign run in the drawer, in the editor's browser. `../cypress/testbed/drawer.testbed.ts` opens
+the drawer on every page of both sites in English, as an editor does, and the drawer stores each audit; the
+option `--drawer` then records or compares them in `drawer/<site>/en/<page>` (about 3 minutes):
+
+```bash
+cd .. && SKIP_DEPLOY=1 ./local.run.sh --config specPattern='cypress/testbed/**/*.testbed.ts' --spec cypress/testbed/drawer.testbed.ts
+cd testbed && node testbed.mjs verify --drawer
+```
+
+The nightly suite leaves this spec out (its `specPattern`). It keeps what two audits of the same page give
+the same: the results of axe-core, with no inline style in the HTML they quote (a script animates the
+parallax of Digitall), and the criteria of ecodesign that read the markup (size of the markup, dimensions of
+the images, autoplay). The Web Vitals and the criteria that count what the browser loaded (weight, requests,
+fonts, image formats and sizes, third parties, lazy loading) change with its cache and its timing.
 
 ## What it ignores
 
