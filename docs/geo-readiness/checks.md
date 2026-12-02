@@ -387,8 +387,8 @@ ends up disagreeing with the page it describes.
 rendered, allowing for the suffix a template adds, so "Fees" and "Fees | Example Site" agree while
 "Fees" and "Our pricing" do not.
 
-Nothing is injected. The drawer shows the snippet for the page in front of you and a person places
-it, ideally in the template for that type rather than on one page.
+Nothing is injected. The drawer does not show this snippet: its section **Structured data** shows
+the JSON-LD blocks that the page outputs.
 
 
 ## The written report

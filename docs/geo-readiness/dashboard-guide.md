@@ -170,8 +170,8 @@ hours, the panel suggests `LocalBusiness` with a **Use LocalBusiness** button th
 mapping; **SAVE MAPPING** keeps it. **Deliberately none** marks a type that should not produce
 structured data, so it stops being reported as unmapped.
 
-Nothing is written into your pages. The drawer shows the finished snippet for somebody to place,
-normally in a template.
+Nothing is written into your pages. The section **Structured data** of the drawer shows the JSON-LD
+blocks that the page outputs, and no snippet generated from this mapping.
 
 ### Languages
 

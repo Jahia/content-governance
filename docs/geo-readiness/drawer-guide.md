@@ -187,21 +187,21 @@ is turned away, that is a conversation to have, not a change to your page.
 small block of hidden text that says, in a standard vocabulary, "this is an article, published on
 this date, written by this person". Crawlers rely on it heavily.
 
-**What you see.** One of three things.
+**What you see.** One card per JSON-LD block that the page outputs, whatever writes it: a template,
+or a module such as Open Graph & schema.org metadata. The section reads the same render as the SEO
+section, so it works on a page that is not published, without **Run check**.
 
-- *"This content type is not mapped yet."* Nobody has said what kind of thing this type of content
-  represents. That is a one-off setup job on the dashboard's **Structured data** tab, not a
-  per-page one.
-- A type and a verdict, such as *schema.org Article* with either "everything it needs has a source
-  in the content model" or "N required properties have no source". Missing ones are listed, with
-  where each value that was found came from.
-- *"This would contradict the page."* The strongest signal of the section: the data would say something
-  the page contradicts. Wrong structured data is worse than none, so this is said loudly.
+- The title of the card is the `@type` of the block, such as *Product*. The card shows the block as
+  formatted JSON, with a **Copy** button.
+- A block that lacks a property that search engines require for its type lists it. Example: a
+  *Product* with none of `offers`, `review` or `aggregateRating` gets no product rich result from
+  Google.
+- A block that does not parse shows its text with numbered lines, the line of the error marked, and
+  the error.
+- A page with no block says so.
 
-**What to do.** The section shows the finished snippet with a **COPY SNIPPET** button. Nothing is ever
-written into your page automatically: somebody places it, usually once in a template rather than
-page by page. If properties are missing, the usual fix is to fill in the matching fields on the
-content itself.
+**What to do.** The section never writes anything into your page. Fill in the content that feeds a
+missing property, or ask a developer to fix the template or the mapping that writes the block.
 
 ## Section 5 - AI citations
 

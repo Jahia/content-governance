@@ -30,8 +30,7 @@ export const publishedReport = geo => (geo.report && geo.report.published ? geo.
 const VIEW_COUNTS = {
     'geo.score': report => ({count: report.score ? report.score.criticalFailed : 0, serious: true}),
     'geo.crawlers': report => ({count: report.blockedCount || 0, serious: true}),
-    'geo.files': report => ({count: filesIssueCount(report), serious: false}),
-    'geo.schema': report => ({count: report.schema && report.schema.mapped && !report.schema.valid ? 1 : 0, serious: false})
+    'geo.files': report => ({count: filesIssueCount(report), serious: false})
 };
 
 /**
