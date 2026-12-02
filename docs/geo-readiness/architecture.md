@@ -71,12 +71,13 @@ in GEO Readiness). Front end under `src/javascript/geo/`.
 |---|---|
 | `AiCrawlers` | The one list of crawlers: name, user agent, robots token, and whether it answers questions or trains models. Both the fetcher and the robots checker read it, so they cannot drift apart. |
 | `PageFetch` | One fetch, and everything readable from the HTML that comes back. Shared by both surfaces so a "fetch" means the same thing in each. |
-| `GeoScore` | The 18 checks (plus `fetched` when a fetch got no answer), over a report. The site scan builds a report shaped like the drawer's and runs this, so one page can never score differently in two places. |
+| `GeoScore` | The 15 checks (plus `fetched` when a fetch got no answer), over a report. The site rules (`robotsPresent`, `llmsPresent`, `namedInRobots`) are not among them. The site scan builds a report shaped like the drawer's and runs this, so one page can never score differently in two places. |
 | `RobotsRules` | A robots.txt parser: longest match wins, `Allow` beats `Disallow` on a tie, `*` and `$` honoured, consecutive `User-agent` lines share a group. |
 | `RobotsEditor` | Merges allow/block decisions into an existing file without disturbing anything it was not asked about. |
 | `SiteFilesChecker` | Fetches and describes `robots.txt`, `llms.txt` and `llms-full.txt`. |
+| `GeoSiteChecks` | The checks of the site rules `geo.robotsPresent`, `geo.llmsPresent` and `geo.namedInRobots`, in the scope `SITE`: once per site, on what `SiteFilesChecker` found. [`../site-quality.md`](../site-quality.md) states the site rules. |
 | `GuestVisibility` | Which published pages a visitor with no account cannot read, and why. |
-| `SiteScorer` | The site walk: list, fetch once, score, aggregate. |
+| `SiteScorer` | The site walk: list, fetch once, score, aggregate. It runs the site rules once per scan, on the files of the site that it fetched. |
 | `TemplateRollup` | Groups findings by template and decides which are the template's fault. |
 | `PublishedMap` | Everything a guest can reach, keyed by public path, across every site language. Shared, because getting it wrong is not visible in the results. |
 | `LinkGraph` | Inbound links per page, read from rendered HTML and topped up with repository references. Navigation counted apart from content. |
@@ -101,7 +102,7 @@ check, crawler list, public base URL. It has no AI key, because the module calls
 | Path | Role |
 |---|---|
 | `useGeoCheck.js`, `GeoParts.jsx`, `geoState.js` | The GEO check of the drawer. `GeoParts.jsx` draws the **Run check** button, the banners above the sections, and the views of the subdomains `geo.score`, `geo.crawlers`, `geo.files` and `geo.citations`. The view of `geo.schema` is a view of the page check (`audit/tabs/JsonLdTab.jsx`): the JSON-LD blocks that the render outputs. A subdomain with no GEO view, such as `geo.content`, lists the checks of the score that failed on its rules. The last result is cached in the browser's local storage per page and language. **AI citations** loads on its own and says so while the site has no BotRank binding. |
-| `tabs/` | One component per drawer tab (`ScoreTab`, `CrawlerTab`, `SiteFilesTab`, `CitationsTab`) and per dashboard panel (`SiteScorePanel`, `ReportPanel`, `VisibilityPanel`, `LinksPanel`, `VanityPanel`, `SchemaPanel`, `LanguagesPanel`, `FreshnessPanel`, `SitemapPanel`, `RobotsControlPanel`, `LlmsPanel`, `SiteCitationsPanel`), plus `CronBuilder` and `DiffView`. |
+| `tabs/` | One component per drawer tab (`ScoreTab`, `CrawlerTab`, `CitationsTab`) and per dashboard panel (`SiteScorePanel`, `ReportPanel`, `VisibilityPanel`, `LinksPanel`, `VanityPanel`, `SchemaPanel`, `LanguagesPanel`, `FreshnessPanel`, `SitemapPanel`, `RobotsControlPanel`, `LlmsPanel`, `SiteCitationsPanel`), plus `CronBuilder` and `DiffView`. |
 | `dashboard/GeoDashboard.jsx` | The Additional > SEO screen: five groups of tabs (overview, reach, usable, files, AI citations), one panel per tab. The **Report** tab shows while the report status is `enabled`, and when the status call failed for another reason than a 403, so that the tab can offer a retry ([The GEO report writer](#the-geo-report-writer)). The AI citations group shows only while `geo.citations` is on. |
 | `dashboard/exportScan.js` | **Export CSV** / **Export JSON** of the header: reads the stored scan (`scanStatus`) at click time and builds both files in the browser, one CSV row per finding. The cell quoting and download helpers are shared with the Compliance dashboard (`common/exportFile.js`). |
 | `dashboard/Layout.jsx` | The one layout every dashboard panel uses: `Panel`, `PanelHeader` (title and intro, `Meta` pills for dates), `Card` per section, `Figures`/`Figure` for key numbers with a tone, `Ring` and `Hero` for the figure a panel leads with, `Actions`, `Note`, `Source`. A panel places no Separator and no heading Typography of its own. |

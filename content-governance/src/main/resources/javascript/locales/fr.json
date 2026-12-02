@@ -192,7 +192,8 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt et llms.txt concernent tout le site. robots.txt se modifie dans Additionnel, SEO, Préparation GEO ; llms.txt dans Additionnel, SEO, Llms.txt."
+        "editedInSettings": "robots.txt et llms.txt concernent tout le site. robots.txt se modifie dans Additionnel, SEO, Préparation GEO ; llms.txt dans Additionnel, SEO, Llms.txt.",
+        "onSiteQuality": "robots.txt et llms.txt concernent tout le site : Additionnel, Qualité du site montre ce que les règles du site ont trouvé."
       },
       "score": {
         "tab": "Score",
@@ -1952,6 +1953,25 @@
       "saved": "Les contributeurs voient le changement à la prochaine ouverture du panneau.",
       "resetDoneTitle": "Rétabli",
       "resetDone": "Le site suit à nouveau les valeurs par défaut."
+    },
+    "site": {
+      "navLabel": "Qualité du site",
+      "title": "Qualité du site",
+      "run": "Lancer les règles du site",
+      "running": "En cours…",
+      "refresh": "Actualiser",
+      "neverRun": "Les règles du site n'ont pas encore été lancées",
+      "summary": "{{count}} règle du site échoue",
+      "summary_plural": "{{count}} règles du site échouent",
+      "summaryNone": "Toutes les règles du site passent",
+      "lastRun": "Dernier passage : {{date}}.",
+      "hint": "Une règle du site vérifie le site entier, pas une page. Exemple : le site sert un fichier llms.txt. Ses constats s'affichent ici, et jamais dans le panneau d'une page. Le scan du site de Préparation GEO lance les règles du site, et un administrateur du site peut les lancer ici.",
+      "notChecked": "Le dernier passage n'a pas vérifié cette règle. Relancez les règles du site.",
+      "emptyTitle": "Aucune règle du site",
+      "empty": "Le site n'active aucune règle du site. Un administrateur du site les active dans Additionnel, Règles et domaines.",
+      "errorTitle": "Les règles du site n'ont pas pu être lues",
+      "runErrorTitle": "Les règles du site n'ont pas pu être lancées",
+      "error": "Actualisez la page ; si cela persiste, un administrateur du serveur trouvera la cause dans le journal du serveur."
     }
   }
 }

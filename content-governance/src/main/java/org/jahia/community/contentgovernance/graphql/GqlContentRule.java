@@ -24,9 +24,10 @@ public class GqlContentRule {
     private final String language;
     private final boolean isNew;
     private final boolean switchedOn;
+    private final boolean siteRule;
 
     GqlContentRule(ContentRule rule, CheckRegistry.Status status, boolean blocking) {
-        this(rule, status, blocking, null, false, rule.enabled());
+        this(rule, status, blocking, null, false, rule.enabled(), false);
     }
 
     /**
@@ -34,15 +35,17 @@ public class GqlContentRule {
      *                   for English
      * @param isNew      true when the site saved a layout that names the rule neither in an array nor in off
      * @param switchedOn the switch of the rule itself on the site ({@link ContentRules#switchedOn})
+     * @param siteRule   true for a site rule, whose check runs once per site ({@link CheckRegistry#siteRule})
      */
     GqlContentRule(ContentRule rule, CheckRegistry.Status status, boolean blocking, String language, boolean isNew,
-                   boolean switchedOn) {
+                   boolean switchedOn, boolean siteRule) {
         this.rule = rule;
         this.status = status;
         this.blocking = blocking;
         this.language = language;
         this.isNew = isNew;
         this.switchedOn = switchedOn;
+        this.siteRule = siteRule;
     }
 
     /** One plural form of the title of a finding. */
@@ -178,6 +181,14 @@ public class GqlContentRule {
     @GraphQLDescription("True when a finding of the rule stops the publication of the content. A rule that the browser checks never blocks")
     public boolean isBlocking() {
         return blocking;
+    }
+
+    @GraphQLField
+    @GraphQLNonNull
+    @GraphQLDescription("True for a site rule, whose check judges the whole site, such as geo.llmsPresent: it runs once per "
+            + "site, and its findings show on the Site quality screen, never in the drawer of a page")
+    public boolean isSiteRule() {
+        return siteRule;
     }
 
     @GraphQLField

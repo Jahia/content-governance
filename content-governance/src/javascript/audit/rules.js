@@ -25,6 +25,7 @@ export const CONTENT_RULES = gql`
                 minimum
                 maximum
                 trigger
+                siteRule
                 view
                 valueLabels {
                     key

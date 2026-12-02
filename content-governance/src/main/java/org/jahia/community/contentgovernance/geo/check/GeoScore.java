@@ -30,6 +30,9 @@ import java.util.Set;
  * {@link #PAGE_FINDINGS}: such a check passes when the service found nothing under its rule, as the
  * drawer and {@code frame.check} report it. The value beside the verdict is what the fetch read.
  *
+ * The rules of the files of the site, such as robots.txt and llms.txt, are absent: the same answer
+ * on every page is no fact about the page. {@link GeoSiteChecks} checks them once per site.
+ *
  * One rule is deliberately absent: being disallowed in robots.txt is NOT a
  * failure. Refusing a crawler is a legitimate decision. What IS reported is a
  * disagreement between the policy and what the server actually does, because
@@ -58,7 +61,6 @@ public final class GeoScore {
 
     private static final String ACCESS = "access";
     private static final String CONTENT = "content";
-    private static final String FILES = "files";
 
     private static final String GUEST_READABLE = "guestReadable";
     private static final String TITLE = "title";
@@ -78,7 +80,6 @@ public final class GeoScore {
         Facts facts = Facts.of(report);
         access(checks, facts);
         content(checks, facts);
-        files(checks, facts);
         return tally(checks.out);
     }
 
@@ -154,8 +155,6 @@ public final class GeoScore {
         /** The first agent that answered 200 with html, or null when none did. */
         private final JSONObject control;
         private final int controlWords;
-        private final JSONObject robots;
-        private final JSONObject llms;
         private final JSONObject visibility;
         private final int blocked;
         private final int unreachable;
@@ -168,9 +167,6 @@ public final class GeoScore {
             this.agents = report.optJSONArray("agents");
             this.control = controlHtml(agents);
             this.controlWords = report.optInt("controlWords", 0);
-            JSONObject siteFiles = report.optJSONObject("siteFiles");
-            this.robots = siteFiles == null ? null : siteFiles.optJSONObject("robots");
-            this.llms = siteFiles == null ? null : siteFiles.optJSONObject("llms");
             this.visibility = report.optJSONObject("visibility");
             this.blocked = report.optInt("blockedCount", 0);
             this.unreachable = report.optInt("unreachableCount", 0);
@@ -244,9 +240,6 @@ public final class GeoScore {
         boolean redirect = f.has("metaRefresh");
         checks.add("noClientRedirect", ACCESS, "geo.noClientRedirect", !redirect,
                 redirect ? f.text("metaRefresh") : null);
-
-        int named = f.robots == null ? 0 : f.robots.optInt("namedAiBotCount", 0);
-        checks.add("namedInRobots", ACCESS, "geo.namedInRobots", named > 0, named);
 
         // GEO-19. A page a guest cannot read is unreadable to every crawler for
         // good, whatever the fetch returned: some servers answer a gated page
@@ -323,13 +316,6 @@ public final class GeoScore {
             }
         }
         return thin;
-    }
-
-    private static void files(Checks checks, Facts f) {
-        checks.add("robotsPresent", FILES, "geo.robotsPresent",
-                f.robots != null && f.robots.optBoolean("present", false), null);
-        checks.add("llmsPresent", FILES, "geo.llmsPresent",
-                f.llms != null && f.llms.optBoolean("present", false), null);
     }
 
     /** The counts the dashboard and the drawer both quote. */

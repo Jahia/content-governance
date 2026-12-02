@@ -14,6 +14,7 @@ import org.jahia.community.contentgovernance.rules.ContentDomains;
 import org.jahia.community.contentgovernance.rules.SiteLayout;
 import org.jahia.community.contentgovernance.rules.TreeLayout;
 import org.jahia.community.contentgovernance.settings.SiteFeatures;
+import org.jahia.community.contentgovernance.site.SiteRules;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
 import org.jahia.modules.graphql.provider.dxm.osgi.annotations.GraphQLOsgiService;
 import org.jahia.services.content.JCRSessionFactory;
@@ -24,6 +25,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.inject.Inject;
 import javax.jcr.RepositoryException;
+import java.util.Map;
 
 /**
  * Layout and audit mutations. Authorised here, on the server: the route of a screen only hides itself from users
@@ -49,6 +51,39 @@ public class GqlContentGovernanceMutation {
     @Inject
     @GraphQLOsgiService
     private HtmlCheck pages;
+
+    // graphql-java-annotations injects OSGi services into fields only (@GraphQLOsgiService)
+    @SuppressWarnings("java:S6813")
+    @Inject
+    @GraphQLOsgiService
+    private SiteRules siteRules;
+
+    /**
+     * Runs the site rules of a site now, as the site scan does, and stores the run as the last of the site. Example: the
+     * check of {@code geo.llmsPresent} fetches {@code /llms.txt} at the address of the site. A site administrator only,
+     * since a run fetches the files of the site.
+     *
+     * @param siteKey key of the site
+     * @return the run
+     */
+    @GraphQLField
+    @GraphQLName("runSiteRules")
+    @GraphQLNonNull
+    @GraphQLDescription("Runs the site rules of a site, such as geo.llmsPresent, and stores the run as the last of the site")
+    public GqlSiteRuleRun runSiteRules(
+            @GraphQLName("siteKey") @GraphQLNonNull @GraphQLDescription("Key of the site") String siteKey) {
+        JCRSiteNode site = SiteAccess.site(siteKey);
+        if (ContentDomains.SYSTEM_SITE_KEY.equals(siteKey) || !site.hasPermission(SiteFeatures.SETTINGS_PERMISSION)
+                || !SiteFeatures.moduleEnabled(site)) {
+            throw new DataFetchingException(SiteAccess.DENIED);
+        }
+        try {
+            return new GqlSiteRuleRun(siteRules.run(siteKey, Map.of()));
+        } catch (RepositoryException e) {
+            logger.warn("could not run the site rules of {}: {}", siteKey, e.toString());
+            throw new DataFetchingException("The site rules could not be run");
+        }
+    }
 
     /**
      * Saves how a site arranges the domains, the subdomains and the rules of the system site. The write goes

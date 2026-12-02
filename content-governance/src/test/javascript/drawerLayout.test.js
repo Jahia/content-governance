@@ -101,6 +101,15 @@ describe('the layout of the site', () => {
         expect(places.rulesIn('seo').map(rule => rule.id)).toEqual(['seo.title']);
         expect(places.rulesIn('nowhere')).toEqual([]);
     });
+
+    it('leaves a site rule out of the drawer of a page: the Site quality screen shows it', () => {
+        const withSiteRule = rulePlaces([...RULES,
+            {id: 'geo.llmsPresent', subdomain: 'geo.files', evaluator: 'geo.llmsPresent', enabled: true, siteRule: true},
+            {id: 'geo.namedInRobots', subdomain: 'geo.crawlers', evaluator: 'geo.namedInRobots', enabled: true, siteRule: true}]);
+        expect(withSiteRule.rulesIn('geo.files')).toEqual([]);
+        expect(withSiteRule.rulesIn('geo.crawlers')).toEqual([]);
+        expect(withSiteRule.rulesIn('links').map(rule => rule.id)).toEqual(['seo.canonical', 'links.broken']);
+    });
 });
 
 describe('what feeds a subdomain', () => {
@@ -151,6 +160,9 @@ describe('the findings of the GEO check and the compliance scan by subdomain', (
         expect(geoStateOf({report}, 'geo.score', new Set())).toEqual({count: 1, serious: true, unavailable: false});
         expect(geoStateOf({report}, 'geo.crawlers', new Set()).count).toBe(2);
         expect(geoStateOf({report: null}, 'geo.score', new Set()).count).toBeNull();
+        // The files of the site are site rules: Site files counts the page missing from the sitemap only
+        const noFiles = {...report, siteFiles: {robots: {present: false}, llms: {present: false}}, sitemap: {missing: true}};
+        expect(geoStateOf({report: noFiles}, 'geo.files', new Set())).toEqual({count: 1, serious: false, unavailable: false});
         expect(geoStateOf({report: {...report, published: false}}, 'geo.files', new Set()).count).toBeNull();
         expect(geoStateOf({citationsState: 'notConfigured'}, 'geo.citations', new Set())).toEqual({count: null, serious: false, unavailable: true});
     });

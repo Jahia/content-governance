@@ -18,6 +18,8 @@ import java.util.regex.Pattern;
 final class SiteAccess {
 
     static final String DENIED = "Permission denied";
+    /** The permission on the site that opening jContent there requires, as the screens of Additional ask. */
+    static final String CONTENT_PERMISSION = "jContentAccess";
     private static final Pattern SITE_KEY = Pattern.compile("^[A-Za-z0-9_-]{1,64}$");
 
     private SiteAccess() {

@@ -65,7 +65,8 @@ Nothing below matters if these fail.
 
 *Fails when:* No AI crawler named anywhere in robots.txt.
 
-*Shown in the interface as:* “No AI crawler is named. They fall to the wildcard group, so you have no explicit policy for them.”
+This rule is a site rule. It runs once per site, and **Additional > Site quality** shows its finding,
+never the drawer of a page ([`../site-quality.md`](../site-quality.md)).
 
 ### `guestReadable` · A visitor with no account can read it
 
@@ -175,24 +176,22 @@ A page that no agent got fails these checks, except `imageAlt`: it has no image 
 
 ## Site-level files
 
-The same answer for every page on the site.
+The same answer for every page on the site. These two rules and `namedInRobots` are site rules: they
+run once per site, and **Additional > Site quality** shows their findings. The score of a page leaves
+them out ([`../site-quality.md`](../site-quality.md)).
 
 ### `robotsPresent` · robots.txt is served
 
 **Important.** No file means everything is allowed by default, which is a decision nobody took.
 
-*Shown in the interface as:* “No robots.txt. Everything is allowed by default, which is a decision you did not get to make.”
-
 ### `llmsPresent` · llms.txt is served
 
 **Advisory.** It is the one file that tells an assistant which pages matter and why.
 
-*Shown in the interface as:* “No llms.txt. It is the one file that tells an assistant which pages matter and why.”
-
 
 ## The sitemap comparison
 
-Not one of the eighteen, and on its own tab rather than inside the score. It answers a different
+Not one of the fifteen, and on its own tab rather than inside the score. It answers a different
 kind of question - not "is this page readable" but "does the map we hand crawlers match the site we
 actually publish" - nothing in it is a check a page passes, and none of it moves the percentage.
 It refreshes on its own too: resolution costs no requests, so it never needs to wait for a walk of
@@ -246,7 +245,7 @@ piece of work, not a bug fix.
 
 ## Pages nothing links to
 
-Also not one of the eighteen, and also its own tab. A crawler can report what it found; it cannot
+Also not one of the fifteen, and also its own tab. A crawler can report what it found; it cannot
 report what it missed, because it never knew the page existed. The repository knows what is
 published, so the gap between that and what the site links to is knowable.
 
@@ -424,7 +423,7 @@ on the site. Nothing leaves the server then. The contract of a writer is in
 Three facts that live on the dashboard but are about one page, because a score with no reference
 point is not information:
 
-- the site average and the page's own **section** average, so "16 of 18" can be read
+- the site average and the page's own **section** average, so "13 of 15" can be read
 - how many pages link here, from navigation and from content separately
 - whether the page is listed in **llms.txt**
 
@@ -439,7 +438,8 @@ permission the dashboard itself requires. Without it the check still runs and sa
 
 Everything in **Is what arrives usable** is read from the HTML of a single fetch, so it costs
 nothing extra once the page has been fetched. `guestReadable` is a repository question and needs no
-fetch at all. The two site files are fetched once per site, not once per page.
+fetch at all. The two site files are fetched once per scan, not once per page, and the site rules run
+on that fetch.
 
 That is why a site-wide scan is one request per page: the expensive part is the request, and
 almost every check rides along on it.

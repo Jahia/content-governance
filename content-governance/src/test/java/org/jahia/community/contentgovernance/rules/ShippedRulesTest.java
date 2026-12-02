@@ -58,9 +58,11 @@ class ShippedRulesTest {
         List<String> counts = RuleValues.strings(own.subdomains().get("geo.score").values(), DomainValues.COUNTS);
         assertThat(counts).as("the page rules and the geo rules that GeoScore counts")
                 .containsAll(GeoScore.PAGE_RULES)
-                .contains("geo.fetched", "geo.reachable", "geo.robotsPresent", "geo.namedInRobots", "geo.policyMatchesReality",
+                .contains("geo.fetched", "geo.reachable", "geo.policyMatchesReality",
                         "geo.guestReadable", "geo.sameContentForCrawlers", "geo.noClientRedirect", "geo.contentInInitialHtml",
-                        "geo.headingOutline", "geo.dateModified", "geo.llmsPresent");
+                        "geo.headingOutline", "geo.dateModified")
+                .as("the site rules, which the score of a page leaves out")
+                .doesNotContain("geo.robotsPresent", "geo.namedInRobots", "geo.llmsPresent");
         assertThat(counts.stream().filter(id -> !own.rules().containsKey(id)))
                 .as("the rules of the H1, which content-governance-heading-levels ships")
                 .containsExactlyInAnyOrder("html.headingH1Missing", "html.headingH1Multiple");

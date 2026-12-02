@@ -192,7 +192,8 @@
         "llmsFull": {
           "label": "llms-full.txt"
         },
-        "editedInSettings": "robots.txt and llms.txt belong to the whole site. robots.txt is edited under Additional, SEO, GEO readiness; llms.txt under Additional, SEO, Llms.txt."
+        "editedInSettings": "robots.txt and llms.txt belong to the whole site. robots.txt is edited under Additional, SEO, GEO readiness; llms.txt under Additional, SEO, Llms.txt.",
+        "onSiteQuality": "robots.txt and llms.txt belong to the whole site: Additional, Site quality shows what the site rules found."
       },
       "score": {
         "tab": "Score",
@@ -1952,6 +1953,25 @@
       "saved": "Editors see the change the next time they open the drawer.",
       "resetDoneTitle": "Reset",
       "resetDone": "The site follows the defaults again."
+    },
+    "site": {
+      "navLabel": "Site quality",
+      "title": "Site quality",
+      "run": "Run the site rules",
+      "running": "Running…",
+      "refresh": "Refresh",
+      "neverRun": "The site rules have not run yet",
+      "summary": "{{count}} site rule fails",
+      "summary_plural": "{{count}} site rules fail",
+      "summaryNone": "Every site rule passes",
+      "lastRun": "Last run {{date}}.",
+      "hint": "A site rule checks the whole site, not one page. Example: the site serves an llms.txt file. Its findings show here, and never in the panel of a page. The site scan of GEO readiness runs the site rules, and a site administrator can run them here.",
+      "notChecked": "The last run did not check this rule. Run the site rules again.",
+      "emptyTitle": "No site rule",
+      "empty": "The site keeps no site rule on. A site administrator switches them on in Additional, Rules & domains.",
+      "errorTitle": "The site rules could not be read",
+      "runErrorTitle": "The site rules could not run",
+      "error": "Refresh the page; if it persists, a server administrator can find the cause in the server log."
     }
   }
 }

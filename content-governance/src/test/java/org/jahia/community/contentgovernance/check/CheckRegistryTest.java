@@ -8,6 +8,7 @@ import org.jahia.community.contentgovernance.check.spi.Finding;
 import org.jahia.community.contentgovernance.check.spi.Rule;
 import org.jahia.community.contentgovernance.check.spi.RuleSetCheck;
 import org.jahia.community.contentgovernance.geo.check.GeoChecks;
+import org.jahia.community.contentgovernance.geo.check.GeoSiteChecks;
 import org.jahia.community.contentgovernance.html.rules.HtmlRule;
 import org.jahia.community.contentgovernance.page.HealthChecks;
 import org.jahia.community.contentgovernance.page.LinkChecks;
@@ -118,6 +119,36 @@ class CheckRegistryTest {
                 .containsExactly(new Finding("acme.erpPrice", "critical", "12.50 EUR", null));
         assertThat(registry.run(rules, CheckInput.page(PAGE, "en", "Only 12.50 EUR"), Set.of()))
                 .as("a check of the scope VALUE does not run on a page").isEmpty();
+    }
+
+    @Test
+    @DisplayName("a site rule is a code rule whose check runs in the scope SITE only, and a site run applies the site rules only")
+    void siteRules_runOnTheSiteOnly() {
+        ContentCheck llms = new ContentCheck() {
+            @Override
+            public Set<Scope> scopes() {
+                return Set.of(Scope.SITE);
+            }
+
+            @Override
+            public List<Finding> check(CheckInput input, Rule rule) {
+                return List.of(Finding.of(rule, "404", "https://www.acme.com/llms.txt"));
+            }
+        };
+        CheckRegistry registry = new CheckRegistry();
+        registry.bindCheck(llms, id("geo.llmsPresent"));
+        registry.bindCheck(PRICE, id("acme.erpPrice"));
+        registry.bindCheck(new ThresholdCheck(), id(ContentRule.THRESHOLD));
+        ContentRules rules = withRule("acme.erpPrice", "acme.erpPrice");
+
+        assertThat(registry.siteRule(rules.get("geo.llmsPresent"))).isTrue();
+        assertThat(registry.siteRule(rules.get("acme.erpPrice"))).as("a check of the scope VALUE").isFalse();
+        assertThat(registry.siteRule(rules.get("seo.title"))).as("threshold runs in every scope").isFalse();
+        assertThat(registry.siteRule(rules.get("geo.robotsPresent"))).as("no module registers its check").isFalse();
+        assertThat(registry.siteResults(rules, CheckInput.site("digitall"))).extracting(CheckResult::ruleId, CheckResult::passed)
+                .containsExactly(tuple("geo.llmsPresent", false));
+        assertThat(registry.results(rules, CheckInput.page(PAGE, "en", "<p>Only 12.50 EUR</p>")))
+                .as("a site rule never runs on a page").extracting(CheckResult::ruleId).doesNotContain("geo.llmsPresent");
     }
 
     @Test
@@ -454,6 +485,7 @@ class CheckRegistryTest {
     void everyShippedRule_hasACheckOfThisModule() {
         Set<String> registered = new HashSet<>(List.of(ContentRule.THRESHOLD, ContentRule.PRESENCE));
         registered.addAll(GeoChecks.IDS);
+        registered.addAll(GeoSiteChecks.IDS);
         registered.addAll(SeoChecks.IDS);
         registered.addAll(ReadabilityChecks.IDS);
         registered.addAll(LinkChecks.IDS);

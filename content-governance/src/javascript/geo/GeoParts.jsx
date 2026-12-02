@@ -4,7 +4,6 @@ import {Button, Reload, Typography} from '@jahia/moonstone';
 import {useDateFormat, useGovernanceTranslation} from '../common/i18n';
 import {ScoreTab, FailedChecks} from './tabs/ScoreTab';
 import {CrawlerTab} from './tabs/CrawlerTab';
-import {SiteFilesTab} from './tabs/SiteFilesTab';
 import {CitationsTab} from './tabs/CitationsTab';
 import {fetchErrorHint} from './util/fetchError';
 import {openableUrl} from '../common/url';
@@ -144,8 +143,9 @@ GeoPageFindings.propTypes = {
 
 /**
  * The view of a GEO subdomain: the score, the crawler access, the site files or the citations. A view of the
- * report says to run the check while the page has no report of a published page. The structured data of
- * `geo.schema` is a view of the page check (audit/tabs/JsonLdTab.jsx).
+ * report says to run the check while the page has no report of a published page. The site files show what concerns
+ * the page only, such as a page missing from the sitemap: robots.txt and llms.txt are site rules, which the Site
+ * quality screen shows. The structured data of `geo.schema` is a view of the page check (audit/tabs/JsonLdTab.jsx).
  */
 export function GeoSubdomainView({geo, id, path, elsewhere}) {
     const {t} = useGovernanceTranslation('geo');
@@ -172,7 +172,7 @@ export function GeoSubdomainView({geo, id, path, elsewhere}) {
             return (
                 <>
                     <GeoPageFindings report={report} id={id}/>
-                    <SiteFilesTab report={report}/>
+                    <ResultBanner variant="info">{t('files.onSiteQuality')}</ResultBanner>
                 </>
             );
         default:

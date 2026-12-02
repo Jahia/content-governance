@@ -91,15 +91,17 @@ a BotRank connection it reads *Not configured*, and opening it says how to conne
 is a count of checks that passed, not a mark out of a hundred, so you can disagree with one line
 rather than with a number you cannot see inside.
 
-**What you see.** A headline such as *16 of 18 checks passed*, red if anything critical failed,
-amber if something important did, green if all is well. Then context, then the checks in three
+**What you see.** A headline such as *13 of 15 checks passed*, red if anything critical failed,
+amber if something important did, green if all is well. Then context, then the checks in two
 groups.
 
 | Group | Asks |
 |---|---|
 | Can a crawler reach it | Can they get the page at all, does robots.txt agree with what the server does, can a visitor with no account read it |
 | Is what arrives usable | Is there real text before JavaScript, one clear heading, a title of sensible length, a description, a language, a date, alt text on images |
-| Site-level files | Are `robots.txt` and `llms.txt` being served at all |
+
+Whether the site serves `robots.txt` and `llms.txt` is no check of the page: **Additional > Site
+quality** shows it ([`../site-quality.md`](../site-quality.md)).
 
 **Reading a failed check.** Each failed line tells you what to do about it and carries a severity:
 *Critical* means an AI crawler cannot read the page properly; *Important* means it can, but less
@@ -157,31 +159,12 @@ than the browser did.
 
 ## Section 3 - Site files
 
-**What it answers.** "What do the two files that speak for the whole site currently say?" These
-belong to the site, not to your page, so this section is the same whichever page you opened it from.
+**What it answers.** "Does the sitemap of the site list this page?" The section shows the findings of
+the sitemap about this page, such as a page that the sitemap does not list.
 
-**robots.txt.** The file that tells crawlers where they may go. A headline says how many AI
-crawlers it *names* and how many of them cannot fetch this page, then a table with one row per
-crawler.
-
-| Column | Means |
-|---|---|
-| Declared | **By name** - the file mentions this crawler specifically. **Wildcard** - it is only covered by the catch-all rule. |
-| For this page | **Allowed** or **Disallowed**: what the file actually permits for this crawler on this page. |
-| Matching rule | The exact line that decided it, so you can see why. |
-
-When the server could not fetch a file at all, the section says so and names the error (connection
-refused, timeout, certificate, unknown host) rather than reporting the file as missing: a missing
-`robots.txt` would mean every crawler is allowed, which nobody checked.
-
-**llms.txt.** A newer, simpler file: a plain summary of the site for AI tools. If it exists you see
-its title, whether it has a summary line, and how many sections and links it contains. If the
-server returns a web page instead of the file, that is called out, because a crawler asking for the
-file gets something it cannot use.
-
-**What to do.** Nothing here is edited here. Both files are managed on the site dashboard under
-**Additional > SEO > GEO readiness**, and changing them affects every page. If a crawler you want
-is turned away, that is a conversation to have, not a change to your page.
+**robots.txt and llms.txt.** These two files belong to the whole site, so the drawer of a page does not
+show them. Their rules are site rules, and **Additional > Site quality** shows what they found
+([`../site-quality.md`](../site-quality.md)). A line in the section says so.
 
 ## Section 4 - Structured data
 

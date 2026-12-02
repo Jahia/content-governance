@@ -10,6 +10,7 @@ import org.jahia.community.contentgovernance.geo.check.ScanInProgressException;
 import org.jahia.community.contentgovernance.geo.check.ScanStore;
 import org.jahia.community.contentgovernance.geo.check.SiteScorer;
 import org.jahia.community.contentgovernance.html.HtmlCheck;
+import org.jahia.community.contentgovernance.site.SiteRules;
 import org.jahia.community.contentgovernance.geo.check.SitemapCheck;
 import org.jahia.community.contentgovernance.geo.scheduler.ScanScheduler;
 import org.jahia.community.contentgovernance.geo.scheduler.SiteScanJob;
@@ -85,11 +86,15 @@ public class SiteScanServlet extends GeoServlet {
     private final transient GeoReadinessConfigService config;
     /** The page check service, which checks the SEO rules of each page. */
     private final transient HtmlCheck pages;
+    /** The site rules, which a scan runs once on the files of the site. */
+    private final transient SiteRules siteRules;
 
     @Activate
-    public SiteScanServlet(@Reference GeoReadinessConfigService config, @Reference HtmlCheck pages) {
+    public SiteScanServlet(@Reference GeoReadinessConfigService config, @Reference HtmlCheck pages,
+                           @Reference SiteRules siteRules) {
         this.config = config;
         this.pages = pages;
+        this.siteRules = siteRules;
     }
 
     @Override
@@ -323,6 +328,7 @@ public class SiteScanServlet extends GeoServlet {
             throws Exception {
         SiteScorer.Options opts = new SiteScorer.Options();
         opts.setPages(pages);
+        opts.setSiteRules(siteRules);
         opts.fetchTimeoutMs = config.getFetchTimeoutMs();
         opts.maxBodyBytes = config.getMaxBodyBytes();
         // A manual run has a request, so the base url is known exactly rather

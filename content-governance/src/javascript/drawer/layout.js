@@ -29,6 +29,7 @@ export const DRAWER_LAYOUT = gql`
                 enabled
                 runtime
                 trigger
+                siteRule
             }
         }
     }
@@ -63,7 +64,8 @@ export const governanceDomains = domains => (domains || [])
 
 /**
  * Where each rule of the site sits: its subdomain on the site, its check type and its evaluator. A rule that the site
- * switches off is left out: it gives no finding.
+ * switches off is left out: it gives no finding. A site rule (`siteRule`), such as `geo.llmsPresent`, is left out too:
+ * it runs once per site, and the Site quality screen shows its findings, never the drawer of a page.
  *
  * @param {Array<{id: string, subdomain: ?string, checkType: string, evaluator: ?string, enabled: boolean}>} [rules] what
  *     `contentRules` gives
@@ -76,7 +78,7 @@ export const governanceDomains = domains => (domains || [])
  *     subdomain, such as `seo.title` in SEO rather than in the GEO score
  */
 export function rulePlaces(rules, domains) {
-    const on = (rules || []).filter(rule => rule.enabled !== false && rule.subdomain);
+    const on = (rules || []).filter(rule => rule.enabled !== false && rule.subdomain && !rule.siteRule);
     const bySubdomain = new Map();
     on.forEach(rule => bySubdomain.set(rule.subdomain, [...(bySubdomain.get(rule.subdomain) || []), rule]));
     const byId = new Map((rules || []).filter(rule => rule.subdomain).map(rule => [rule.id, rule.subdomain]));
