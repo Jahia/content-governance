@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.geo.check;
 
+import org.jahia.community.contentgovernance.geo.LocalSite;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.DisplayName;
@@ -8,6 +9,9 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -935,6 +939,86 @@ class PageFetchTest {
             }
             JSONObject o = PageFetch.analyse(sb.toString());
             assertThat(o.getJSONArray("hreflang").length()).isEqualTo(20);
+        }
+    }
+
+    /**
+     * One fetch as one crawler, against a site served locally: what the crawler got, and the body handed on to
+     * the link graph and the page checks of a site scan.
+     */
+    @Nested
+    @DisplayName("probe fetches a page as one crawler")
+    class Probe {
+
+        @Test
+        @DisplayName("a page that answers is analysed and its body handed on")
+        void aPageThatAnswersIsAnalysed() throws Exception {
+            String page = "<html lang=\"fr\"><head><title>Offre</title><meta name=\"robots\" content=\" noindex, follow \">"
+                    + "<script type=\"application/ld+json\">{\"@type\":[\"Product\",\"Offer\",3]}</script></head>"
+                    + "<body><h1>Offre</h1><p>Un texte.</p></body></html>";
+            try (LocalSite site = new LocalSite()) {
+                site.serve("/offer.html", 200, "text/html", page);
+                List<String> sunk = new ArrayList<>();
+
+                JSONObject r = PageFetch.probe(site.base() + "/offer.html", site.base(), "GPTBot", "GPTBot/1.0", 3000,
+                        100_000, sunk::add);
+
+                assertThat(r.getString("name")).isEqualTo("GPTBot");
+                assertThat(r.getInt("status")).isEqualTo(200);
+                assertThat(r.getInt("bytes")).isEqualTo(page.length());
+                assertThat(r.has("ms")).isTrue();
+                assertThat(r.has("location")).isFalse();
+                JSONObject html = r.getJSONObject("html");
+                assertThat(html.getString("title")).isEqualTo("Offre");
+                assertThat(html.getString("metaRobots")).isEqualTo("noindex, follow");
+                assertThat(html.getString("lang")).isEqualTo("fr");
+                // Only strings declare a type.
+                assertThat(html.getJSONArray("jsonLdTypes").toList()).containsExactlyInAnyOrder("Product", "Offer");
+                assertThat(sunk).containsExactly(page);
+            }
+        }
+
+        @Test
+        @DisplayName("a redirect is not followed and says where it goes")
+        void aRedirectIsNotFollowed() throws Exception {
+            try (LocalSite site = new LocalSite()) {
+                site.serve("/old.html", 301, null, "");
+
+                JSONObject r = PageFetch.probe(site.base() + "/old.html", site.base(), "ClaudeBot", "ClaudeBot", 3000, 1000);
+
+                assertThat(r.getInt("status")).isEqualTo(301);
+                assertThat(r.getInt("bytes")).isZero();
+                assertThat(r.has("html")).as("no body, nothing to analyse").isFalse();
+            }
+        }
+
+        @Test
+        @DisplayName("a refusal is read from the error stream, and a large body is cut")
+        void aRefusalIsReadAndALargeBodyCut() throws Exception {
+            try (LocalSite site = new LocalSite()) {
+                site.serve("/denied.html", 403, "text/html", "<html><body>Forbidden</body></html>");
+                site.serve("/big.html", 200, "text/html", "<p>" + "word ".repeat(10_000) + "</p>");
+
+                JSONObject denied = PageFetch.probe(site.base() + "/denied.html", site.base(), "GPTBot", "GPTBot", 3000, 1000);
+                JSONObject big = PageFetch.probe(site.base() + "/big.html", site.base(), "GPTBot", "GPTBot", 3000, 1000);
+
+                assertThat(denied.getInt("status")).isEqualTo(403);
+                assertThat(denied.getJSONObject("html").getInt("words")).isEqualTo(1);
+                assertThat(big.getInt("bytes")).isBetween(1000, 1000 + 8192);
+            }
+        }
+
+        @Test
+        @DisplayName("a page outside the site is never fetched and reads as no answer")
+        void aPageOutsideTheSiteIsNotFetched() throws Exception {
+            try (LocalSite site = new LocalSite()) {
+                JSONObject r = PageFetch.probe("http://127.0.0.2:1/x.html", site.base(), "GPTBot", "GPTBot", 3000, 1000);
+
+                assertThat(r.isNull("status")).isTrue();
+                assertThat(r.getInt("bytes")).isZero();
+                assertThat(r.getString("error")).isEqualTo("IOException");
+                assertThat(site.requested()).isEmpty();
+            }
         }
     }
 }

@@ -267,6 +267,11 @@ public abstract class GeoServlet extends HttpServlet {
         return null;
     }
 
+    /** The time of the rate limit, in milliseconds: a test moves it rather than waits for it. */
+    protected long now() {
+        return System.currentTimeMillis();
+    }
+
     /**
      * A sliding window per user, with the policy passed in because the endpoints
      * do not share one: the AI report is metered far more tightly than a scan
@@ -280,7 +285,7 @@ public abstract class GeoServlet extends HttpServlet {
      * applies its own, which is where the one that had it keeps it.
      */
     protected boolean rateLimitOk(String userKey, long windowMs, int maxCalls) {
-        long now = System.currentTimeMillis();
+        long now = now();
         Deque<Long> w = callWindows.computeIfAbsent(userKey, k -> new ArrayDeque<>());
         synchronized (w) {
             while (!w.isEmpty() && now - w.peekFirst() > windowMs) {

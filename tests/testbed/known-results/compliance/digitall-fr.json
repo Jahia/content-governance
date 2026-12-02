@@ -1,0 +1,137 @@
+{
+  "complianceScan": {
+    "scanSite": {
+      "glossaries": [
+        {
+          "path": "/sites/digitall/contents/testbed-terms",
+          "termCount": 3,
+          "title": "testbed-terms",
+          "uuid": "node:/sites/digitall/contents/testbed-terms"
+        }
+      ],
+      "language": "fr",
+      "locations": [
+        {
+          "issueCount": 1,
+          "issues": [
+            {
+              "after": " FUTUR, AUJOURD'HUI.\" - Julie Hegebottom, CEO",
+              "alternative": null,
+              "before": "\"REPOSER SUR LA TECHNOLOGIE GARANTIE UN ",
+              "folder": "/sites/digitall/contents/testbed-terms",
+              "glossaryPath": "/sites/digitall/contents/testbed-terms",
+              "matchedText": "MEILLEUR",
+              "nodeName": "\"REPOSER SUR LA TECHNOLOGIE GARANTIE UN MEILLEUR FUTUR, AUJOURD'HUI.\" - Julie Hegebottom, CEO",
+              "nodePath": "/sites/digitall/home/about/area-main/rich-text-1",
+              "nodeType": "Rich text",
+              "nodeUuid": "node:/sites/digitall/home/about/area-main/rich-text-1",
+              "propertyLabel": "Text",
+              "propertyName": "text",
+              "reason": "Say what makes it so instead.",
+              "ruleId": "testbed.meilleur-fr",
+              "severity": "moderate",
+              "term": "meilleur*"
+            }
+          ],
+          "kind": "PAGE",
+          "name": "A propos",
+          "path": "/sites/digitall/home/about",
+          "typeLabel": "Page",
+          "uuid": "node:/sites/digitall/home/about"
+        },
+        {
+          "issueCount": 3,
+          "issues": [
+            {
+              "after": " endroit. Digitall est un membre de “Healthy Planet…",
+              "alternative": null,
+              "before": "…nous impliquons dans des initiatives qui font du monde un ",
+              "folder": "/sites/digitall/contents/testbed-terms",
+              "glossaryPath": "/sites/digitall/contents/testbed-terms",
+              "matchedText": "meilleur",
+              "nodeName": "Les gens sont au cœur de tout ce que nous faisons. Par conséquent, nous nous impliquons dans des initiatives qui font du monde un meilleur endroit. Digitall est un membre de “Healthy Planet Advocate\" et développe des logement écologiques pour des communautés locales, de plus Digitall participe a Food For Change, Clean Air Now ainsi que initiatives Healthy Families. L'avenir est entre nos mains à partir de maintenant. Que nous soyons d'accord ou non, la technologie EST l'économie. Nos vies dépendent quotidiennement de diverses technologies. Les générations qui nous ont précédés, avec quelques exceptions notables comme Galileo ou Nikola Tesla, n’auraient pas pu prévoir le rôle de la technologie dans la vie quotidienne. De même, nous ne voyons aujourd'hui seulement qu’une petite partie du potentiel de ce qui sera la «nouvelle normalité» de demain. Affuter la fine pointe de la haute technologie dans tous les secteurs nous donne un avantage sans précédent dans la vie d’aujourd'hui et de demain. Trop souvent, le prix de la technologie est une plus grande empreinte carbone, épuisant les ressources naturelles et en laissant les éléments les plus fondamentaux de l'humanité derrière. Quand les gens à la fin de la vie sont interrogés sur ce qui compte, la réponse est inévitablement l'amour, la famille, les relations et la bonne santé. L'air pur, l'eau douce, les maisons et les familles en bonne santé - ce sont les éléments essentiels du bien vivre. Nous à Digitall nous engageons à vous aider à aller dans ce sens..",
+              "nodePath": "/sites/digitall/home/area-main/area/area/area-1/area-1-main/global-network-rich-text-p2",
+              "nodeType": "Rich text",
+              "nodeUuid": "node:/sites/digitall/home/area-main/area/area/area-1/area-1-main/global-network-rich-text-p2",
+              "propertyLabel": "Text",
+              "propertyName": "text",
+              "reason": "Say what makes it so instead.",
+              "ruleId": "testbed.meilleur-fr",
+              "severity": "moderate",
+              "term": "meilleur*"
+            },
+            {
+              "after": " idées, comportements, données et demandes de nos clients.",
+              "alternative": null,
+              "before": "…Nos employés imaginent et délivrent à partir des les ",
+              "folder": "/sites/digitall/contents/testbed-terms",
+              "glossaryPath": "/sites/digitall/contents/testbed-terms",
+              "matchedText": "meilleurs",
+              "nodeName": "Nos Sociétés",
+              "nodePath": "/sites/digitall/home/area-main/highlights/our-companies",
+              "nodeType": "Highlight",
+              "nodeUuid": "node:/sites/digitall/home/area-main/highlights/our-companies",
+              "propertyLabel": "Description",
+              "propertyName": "description",
+              "reason": "Say what makes it so instead.",
+              "ruleId": "testbed.meilleur-fr",
+              "severity": "moderate",
+              "term": "meilleur*"
+            },
+            {
+              "after": " sur l'état actuel de notre société. Afin de répondre à plus…",
+              "alternative": null,
+              "before": "Le réseau global de Digitall apporte une perspective ",
+              "folder": "/sites/digitall/contents/testbed-terms",
+              "glossaryPath": "/sites/digitall/contents/testbed-terms",
+              "matchedText": "unique",
+              "nodeName": "Le réseau global de Digitall apporte une perspective unique sur l'état actuel de notre société. Afin de répondre à plus de clients sur nos marchés, il est vital de reposer sur la technologie pour accroitre la puissance des personne et réduire l'attente des clients. Toute société qui ne suit pas la vélocité du marché sera bloquée. D'autant que l'Economie est aujourd'hui basée sur des relations équitable. Digitall est fière de ses valeur d'intégrité de respect et de loyauté dans la mise en oeuvre de sa croissance. Les relations d'affaires reposent avant toutes choses sur les personnes. Nous avons conscience que nos clients sont des individus qui souhaitent que nous résolvions leurs problèmes ou répondions à un besoin - et nous sommes là pour les aider à ce moment précis. Et nous pouvons vous aider à faire de même.",
+              "nodePath": "/sites/digitall/home/area-main/area-1/area-1-side/global-presence-rich-text",
+              "nodeType": "Rich text",
+              "nodeUuid": "node:/sites/digitall/home/area-main/area-1/area-1-side/global-presence-rich-text",
+              "propertyLabel": "Text",
+              "propertyName": "text",
+              "reason": "Say what makes it so instead.",
+              "ruleId": "testbed.unique-fr",
+              "severity": "moderate",
+              "term": "unique*"
+            }
+          ],
+          "kind": "PAGE",
+          "name": "Accueil",
+          "path": "/sites/digitall/home",
+          "typeLabel": "Page",
+          "uuid": "node:/sites/digitall/home"
+        }
+      ],
+      "scannedContents": 179,
+      "scannedPages": 15,
+      "siteKey": "digitall",
+      "skippedLocations": 0,
+      "status": "ISSUES",
+      "terms": [
+        {
+          "alternative": null,
+          "folder": "/sites/digitall/contents/testbed-terms",
+          "glossaryPath": "/sites/digitall/contents/testbed-terms",
+          "locations": 1,
+          "reason": "Say what makes it so instead.",
+          "ruleId": "testbed.unique-fr",
+          "term": "unique*",
+          "uses": 1
+        },
+        {
+          "alternative": null,
+          "folder": "/sites/digitall/contents/testbed-terms",
+          "glossaryPath": "/sites/digitall/contents/testbed-terms",
+          "locations": 2,
+          "reason": "Say what makes it so instead.",
+          "ruleId": "testbed.meilleur-fr",
+          "term": "meilleur*",
+          "uses": 3
+        }
+      ],
+      "truncated": false
+    }
+  }
+}

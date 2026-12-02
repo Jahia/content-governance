@@ -29,6 +29,9 @@
         <!-- The roots that the shared Sonar action scanned when the repository held one module. -->
         <sonar.sources>src,package.json,pom.xml</sonar.sources>
         <sonar.tests>src/test</sonar.tests>
+        <!-- The coverage of the front-end unit tests (yarn test:coverage, vitest.config.mjs). The Java
+             coverage is at the default path of JaCoCo, which Sonar reads without a property. -->
+        <sonar.javascript.lcov.reportPaths>target/js-coverage/lcov.info</sonar.javascript.lcov.reportPaths>
         <!-- The key of the Sonar project at the root is also groupId:artifactId of this module, and a module that shares the root key loops the scanner. -->
         <sonar.moduleKey>org.jahia.community:content-governance-core</sonar.moduleKey>
     </properties>
@@ -225,12 +228,107 @@
             <version>2.6</version>
             <scope>test</scope>
         </dependency>
+        <!-- Types that Jahia's classes name, which Mockito loads when it instruments them. jahia-impl is declared
+             with no dependency of its own, and Jahia provides these at run time:
+             - JCRSessionFactory names a Spring validator, whose signatures name javax.validation types;
+             - SettingsBean names a commons-collections 3 type and a type of Jahia's deployers;
+             - SchedulerService names a Spring type of Quartz (spring-context-support);
+             - JCRUserNode names a Guava type;
+             - BackgroundJob, the parent of SiteScanJob, makes its id generator with commons-id and commons-discovery;
+             - QueryResultWrapper names the facets of Solr (Jahia's own build), which the count of the pages of a
+               site (siteAudits) reads;
+             - DataFetchingEnvironment names the data loaders of graphql-java, whose dependencies the declaration of
+               graphql-java excludes. -->
+        <dependency>
+            <groupId>javax.validation</groupId>
+            <artifactId>validation-api</artifactId>
+            <version>1.1.0.Final</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.jahia.configuration</groupId>
+            <artifactId>deployers</artifactId>
+            <version>6.14.0</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>commons-collections</groupId>
+            <artifactId>commons-collections</artifactId>
+            <version>3.2.2</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-context-support</artifactId>
+            <version>3.2.18.RELEASE_OSGI</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>commons-id</groupId>
+            <artifactId>commons-id</artifactId>
+            <version>0.1-dev</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>commons-discovery</groupId>
+            <artifactId>commons-discovery</artifactId>
+            <version>0.4</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.google.guava</groupId>
+            <artifactId>guava</artifactId>
+            <version>32.1.0-jre</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.solr</groupId>
+            <artifactId>solr-solrj</artifactId>
+            <version>3.6.2-jahia1</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
+        <dependency>
+            <groupId>com.graphql-java</groupId>
+            <artifactId>java-dataloader</artifactId>
+            <version>3.2.1</version>
+            <scope>test</scope>
+            <exclusions>
+                <exclusion>
+                    <groupId>*</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <!-- Mockito 5 (inline mock maker by default) for the GEO classes that reach the repository
              through JCRTemplate.getInstance() and JCRSessionFactory.getInstance(): mockStatic. -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
-            <version>5.11.0</version>
+            <version>5.24.0</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -348,8 +446,9 @@
                         <id>install node and yarn</id>
                         <phase>generate-resources</phase>
                         <goals><goal>install-node-and-yarn</goal></goals>
+                        <!-- The Node of mise.toml (node 22): jsdom, which the front-end tests use, needs 22.22.2 or later. -->
                         <configuration>
-                            <nodeVersion>v22.21.0</nodeVersion>
+                            <nodeVersion>v22.22.2</nodeVersion>
                             <yarnVersion>v1.22.22</yarnVersion>
                         </configuration>
                     </execution>
@@ -371,7 +470,7 @@
                         <phase>test</phase>
                         <goals><goal>yarn</goal></goals>
                         <configuration>
-                            <arguments>test</arguments>
+                            <arguments>test:coverage</arguments>
                             <skip>${skipTests}</skip>
                         </configuration>
                     </execution>

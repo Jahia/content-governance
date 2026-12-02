@@ -46,7 +46,9 @@ describe('Content Governance - content rules', () => {
 
     const rules = (): Cypress.Chainable<Rule[]> => gqlOk(asRoot(), RULES, {siteKey})
         .then(data => data.contentGovernance.contentRules as Rule[]);
-    const rule = (id: string): Cypress.Chainable<Rule | undefined> => rules().then(list => list.find(item => item.id === id));
+    const rule = (id: string): Cypress.Chainable<Rule | undefined> =>
+        // cy.wrap: a callback that returns undefined would yield the list again
+        rules().then(list => cy.wrap(list.find(item => item.id === id)));
     const domains = (includeOff = false): Cypress.Chainable<Domain[]> => gqlOk(asRoot(), DOMAINS, {siteKey, includeOff})
         .then(data => data.contentGovernance.contentDomains as Domain[]);
     const setSites = (path: string, sites: string[]): void => {
@@ -262,14 +264,14 @@ describe('Content Governance - content rules', () => {
             primaryNodeType: "ccs:contentRule", properties: [{name: "ruleId", value: "acme.tone"}]) { uuid } } }`)
             .then(body => {
                 expect(body.errors, 'the duplicate is refused').to.have.length.greaterThan(0);
-                expect(body.errors[0].message).to.contain('The rule acme.tone already exists');
+                expect(body.errors?.[0].message).to.contain('The rule acme.tone already exists');
             });
 
         gql(asRoot(), `mutation { jcr { addNode(parentPathOrId: "${customFolder}", name: "title",
             primaryNodeType: "ccs:contentRule", properties: [{name: "ruleId", value: "seo.title"}]) { uuid } } }`)
             .then(body => {
                 expect(body.errors, 'a rule of the system site is refused in a site').to.have.length.greaterThan(0);
-                expect(body.errors[0].message).to.contain('The rule seo.title is a rule of the system site');
+                expect(body.errors?.[0].message).to.contain('The rule seo.title is a rule of the system site');
             });
     });
 });

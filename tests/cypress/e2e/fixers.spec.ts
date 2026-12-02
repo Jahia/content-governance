@@ -210,7 +210,8 @@ describe('Content Governance - fixers', () => {
     it('puts the other fixer in the ⋮ of the card, where it runs on every occurrence', () => {
         openCard();
         openOccurrences();
-        card().find('[data-fixer="cgTestFixOther"]').should('not.exist');
+        // The ⋮ keeps its actions in the page, hidden until it opens (MoreActions.jsx)
+        card().find('[data-fixer="cgTestFixOther"]').should('not.be.visible');
         card().find('button[aria-label="More actions"]').click();
         card().find('[data-fixer="cgTestFixOther"]').should('be.visible').click();
 

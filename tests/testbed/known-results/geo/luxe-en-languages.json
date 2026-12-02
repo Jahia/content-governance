@@ -1,0 +1,30 @@
+{
+  "body": {
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "measured": 0,
+    "rows": [
+      {
+        "coverage": 100,
+        "language": "en",
+        "missing": 0,
+        "published": 190,
+        "scored": false,
+        "translated": 190
+      },
+      {
+        "coverage": 100,
+        "language": "fr",
+        "missing": 0,
+        "published": 190,
+        "scored": false,
+        "translated": 190
+      }
+    ],
+    "total": 190,
+    "unmeasured": 2
+  },
+  "status": 200
+}

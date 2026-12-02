@@ -1,0 +1,785 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/digitall/home/demo-roles-and-users",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "de",
+                "en",
+                "fr"
+              ],
+              "scanned": 4,
+              "untranslated": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 4,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 12,
+              "external": 1,
+              "internal": 22,
+              "skipped": 2,
+              "total": 23
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "standard",
+              "formula": "Kandel-Moles",
+              "score": 62
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 2,
+              "headingSkips": 0,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.breadcrumbs-v1 > div.container > h1",
+                  "text": "Rôles et utilisateurs de la démo"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h2",
+                  "text": "Comment utiliser cette démonstration ?"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 15
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 13.7,
+              "avgSyllablesPerWord": 1.78,
+              "avgWordsPerParagraph": 15,
+              "band": "standard",
+              "characters": null,
+              "empty": false,
+              "formula": "Kandel-Moles",
+              "gradeLevel": null,
+              "lang": "fr",
+              "longSentenceWords": 25,
+              "longSentences": 4,
+              "paragraphs": 2,
+              "readingMinutes": 1,
+              "scale": "flesch",
+              "score": 62,
+              "scored": true,
+              "sentences": 20,
+              "spaced": true,
+              "words": 273
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/fr/sites/digitall/home/demo-roles-and-users.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/fr/sites/digitall/home/demo-roles-and-users.html",
+              "description": {
+                "length": 0,
+                "text": ""
+              },
+              "hreflang": 4,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "fr",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": null,
+                "type": null,
+                "url": null
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 32,
+                "text": "Rôles et utilisateurs de la démo"
+              },
+              "totalImages": 2,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 32,
+              "text": "Rôles et utilisateurs de la démo"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home/demo-roles-and-users",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": ""
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "anne / password : \" l'Editeur en chef \" du site qui peut accéder aux modes \"Edition\" et \"Contribution\", et qui de ce fait peut créer et modifier du contenu ainsi que la structure du site, des pages sur l'ensemble du site dont il peut également personnaliser l'accès.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "48",
+              "values": {
+                "<json>": {
+                  "sentence": "anne / password : \" l'Editeur en chef \" du site qui peut accéder aux modes \"Edition\" et \"Contribution\", et qui de ce fait peut créer et modifier du contenu ainsi que la structure du site, des pages sur l'ensemble du site dont il peut également personnaliser l'accès.",
+                  "words": 48
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "jane / password : une \" contributrice\" au site accédant à une interface simple et efficace de création de contenu dans les sections qui lui sont autorisées.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "27",
+              "values": {
+                "<json>": {
+                  "sentence": "jane / password : une \" contributrice\" au site accédant à une interface simple et efficace de création de contenu dans les sections qui lui sont autorisées.",
+                  "words": 27
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "mathias / password : un \" éditeur\" du site accédant à l'interface de gestion avancée \"Edit Mode\" diposant de fonctionnalités riche d'organisation et de personnalisation des contenus et du site.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "30",
+              "values": {
+                "<json>": {
+                  "sentence": "mathias / password : un \" éditeur\" du site accédant à l'interface de gestion avancée \"Edit Mode\" diposant de fonctionnalités riche d'organisation et de personnalisation des contenus et du site.",
+                  "words": 30
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "root / root (si vous utilisez le package de démonstration, sinon le mot de passe du root est celui qui a été créé lors de l'utilisation de l'outil d'installation Jahia) : le super administrateur du serveur Jahia avec accès à l'interface d'administration complète du serveur et au Jahia Studio si ce dernier a été activé lors de l'installation et la configuration de votre instance Jahia",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "65",
+              "values": {
+                "<json>": {
+                  "sentence": "root / root (si vous utilisez le package de démonstration, sinon le mot de passe du root est celui qui a été créé lors de l'utilisation de l'outil d'installation Jahia) : le super administrateur du serveur Jahia avec accès à l'interface d'administration complète du serveur et au Jahia Studio si ce dernier a été activé lors de l'installation et la configuration de votre instance Jahia",
+                  "words": 65
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 65
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#searchTerm",
+              "property": null,
+              "ruleId": "html.formLabelMissing",
+              "severity": "critical",
+              "text": "<input onblur=\"if(this.value=='')this.value='Effectuez une recherche...';\" onfocus=\"if(this.value=='Effectuez une recherche...')this.value='';\" name=\"src_terms[…",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.mixedContent",
+              "severity": "serious",
+              "text": "http://www.jahia.com",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+              "property": null,
+              "ruleId": "html.duplicateId",
+              "severity": "minor",
+              "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html",
+              "property": null,
+              "ruleId": "html.pageLanguageMismatch",
+              "severity": "serious",
+              "text": "<html lang=\"en\"></html>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.thinContent",
+              "severity": "minor",
+              "text": "273",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 273
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:title tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:title"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:type tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:type"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:url tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:url"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": null,
+              "type": null,
+              "url": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

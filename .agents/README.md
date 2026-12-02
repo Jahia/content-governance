@@ -80,7 +80,7 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
 - Translations: one namespace, keys prefixed per part (`common`, `drawer`, `settings`, `audit`,
   `geo`, `compliance`), read through `useGovernanceTranslation(prefix)`, never `useTranslation`
   directly. `en.json`, `fr.json`, `de.json` and `es.json` keep the same keys and placeholders
-  (`src/test/javascript/locales.test.js` fails otherwise), and `init.js` lists each file in `LOCALES`;
+  (`src/test/javascript/locales.test.js` fails otherwise), and `init.jsx` lists each file in `LOCALES`;
   a new key goes in all four in the same change. German and Spanish were machine-drafted (2026-10-31)
   and await a native review; jContent's own German labels (`Zusätzlich`, `Inhalts-Ordner`, `Live`)
   are reused where a text names a jContent menu, and the drawer is `Panel` in German.
@@ -150,9 +150,9 @@ content-governance-heading-levels (its `README.md`). `tests/`, `docs/`, `.github
   one gets no score, never another language's; a language written without spaces gets no word count.
   A scale that reads the other way round (LIX) sets `scale` and is judged by `band`, never by
   comparing the raw score with Flesch thresholds.
-- **jContent's start loads the button and one language only** (2026-10-31): `init.js` imports the
+- **jContent's start loads the button and one language only** (2026-10-31): `init.jsx` imports the
   registration code, `GovernanceAction` and `SectionGate`; a new screen, dashboard or drawer section
-  is loaded with `React.lazy` (`named()` in `init.js`, `loadDrawer` in `GovernanceAction`), and a new
+  is loaded with `React.lazy` (`named()` in `init.jsx`, `loadDrawer` in `GovernanceAction`), and a new
   language file goes in `LOCALES`. The drawer spec fails when jContent loads 200 kB or more of the
   module where the button does not show.
 - **No audit step can hold the drawer** (2026-10-31): a Page quality step that waits on the network
@@ -209,9 +209,21 @@ overwrites it. A server administrator creates the BotRank files, and the module 
   before this check existed (#30, #31, #49, #63). The pull request CI runs it (`Static Analysis`). A rule
   is added when the gate reports one this file lacks; a rule is switched off on a line only with the
   reason beside it (`-- ...`). Keys of a list come from `common/keys.js` (`withKeys`), never the index.
-- The Cypress suite in `tests/` (README, "Build") against the local Jahia: settings, compliance scan,
-  CSRF guard, drawer, Page quality audit (axe-core, readability per language). Not run by the pull request
-  CI; it runs nightly on `main` (`nightly.yml`, README "Build"), so check the last nightly before a release.
+- Coverage: the same build writes `target/site/jacoco/` (Java, per module) and
+  `content-governance/target/js-coverage/` (Vitest; `yarn test:coverage` alone), each with an
+  `index.html`. A refactor reads them to know what its tests reach before it moves code.
+- The Cypress suite in `tests/` (README, "Build") against a running Jahia: settings, compliance scan,
+  CSRF guard, drawer, Page quality audit (axe-core, readability per language). `tests/local.run.sh`
+  deploys what the nightly deploys and runs it (`--spec` for one file). Not run by the pull request
+  CI, which type-checks it only; it runs nightly on `main` (`nightly.yml`).
+- **The testbed** (`tests/testbed/`, 2026-12-02): what the module answers on Digitall and Luxe (the page
+  check of every page and language, the compliance scan, the site rules, the GEO reads, the rules of each
+  site) is recorded in `known-results/`. `node testbed.mjs verify` after `setup` on the local Jahia: a
+  refactor leaves every file the same; a change that means to change the results records them again
+  (`record`) and commits the files with it.
+- **A change of what the drawer shows runs the specs that open it** (`audit`, `pageQuality`, `fixers`,
+  `drawer*`) before it merges, and updates them in the same pull request (2026-12-02): `main` stayed
+  red for eight nights after #174, #175 and #213 changed the cards, the sections and the ⋮ menu.
 - Deploy, enable on a site, open a page: the drawer shows the switched-on sections; switch a tab off
   in Site Settings > Content governance and reopen the drawer; the GEO servlet answers 403 and the
   compliance query refuses once their section is off.

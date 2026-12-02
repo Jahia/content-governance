@@ -1,0 +1,862 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/digitall/home/about",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 14,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 11,
+              "external": 1,
+              "internal": 22,
+              "skipped": 2,
+              "total": 23
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "standard",
+              "formula": "Flesch",
+              "score": 51
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 5,
+              "headingSkips": 0,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.breadcrumbs-v1 > div.container > h1",
+                  "text": "About"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid > div.row > div.col-md-4 > div.headline > h2",
+                  "text": "Vision"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid > div.row > div.col-md-8 > div.headline:nth-child(n) > h2",
+                  "text": "Facts"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid > div.row > div.col-md-8 > div.headline:nth-child(n) > h2",
+                  "text": "Our Heritage"
+                },
+                {
+                  "level": 2,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid > div.row > div.col-md-8 > div.headline:nth-child(n) > h2",
+                  "text": "Our Story"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 29
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 15.6,
+              "avgSyllablesPerWord": 1.65,
+              "avgWordsPerParagraph": 29,
+              "band": "standard",
+              "characters": null,
+              "empty": false,
+              "formula": "Flesch",
+              "gradeLevel": 10,
+              "lang": "en",
+              "longSentenceWords": 25,
+              "longSentences": 5,
+              "paragraphs": 3,
+              "readingMinutes": 3,
+              "scale": "flesch",
+              "score": 51,
+              "scored": true,
+              "sentences": 34,
+              "spaced": true,
+              "words": 532
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 532
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/en/sites/digitall/home/about.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/en/sites/digitall/home/about.html",
+              "description": {
+                "length": 0,
+                "text": ""
+              },
+              "hreflang": 4,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "en",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": null,
+                "type": null,
+                "url": null
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 5,
+                "text": "About"
+              },
+              "totalImages": 3,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home/about",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": ""
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home/about",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "5",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 5,
+              "text": "About"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "By designing technology to provide frictionless, eco-friendly living, people have more energy to do what really matters for their quality of life and our environment retains more natural resources for the health of our planet.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "35",
+              "values": {
+                "<json>": {
+                  "sentence": "By designing technology to provide frictionless, eco-friendly living, people have more energy to do what really matters for their quality of life and our environment retains more natural resources for the health of our planet.",
+                  "words": 35
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "D igitall came to be in 2005 as a result of committed individuals with resources who decided to pool their efforts to make the world better by forming, and then expanding, a holding company to make key decisions from a larger perspective.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "42",
+              "values": {
+                "<json>": {
+                  "sentence": "D igitall came to be in 2005 as a result of committed individuals with resources who decided to pool their efforts to make the world better by forming, and then expanding, a holding company to make key decisions from a larger perspective.",
+                  "words": 42
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "Maybe we need to get out a little more but we give our all every day and know it is making a bigger difference than we can ever know.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "29",
+              "values": {
+                "<json>": {
+                  "sentence": "Maybe we need to get out a little more but we give our all every day and know it is making a bigger difference than we can ever know.",
+                  "words": 29
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "We also hold a diverse group of companies across numerous disciplines that are using digital technology to innovate their industries, including clean manufacturing, next-generation fuels, healthcare innovations, invention prototyping and dry cleaning.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "32",
+              "values": {
+                "<json>": {
+                  "sentence": "We also hold a diverse group of companies across numerous disciplines that are using digital technology to innovate their industries, including clean manufacturing, next-generation fuels, healthcare innovations, invention prototyping and dry cleaning.",
+                  "words": 32
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "We at Digitall recognize what got us here today - persistence, intelligence and an open willingness to explore new technologies - and we like exploring how to leverage that for people to live better lives.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "35",
+              "values": {
+                "<json>": {
+                  "sentence": "We at Digitall recognize what got us here today - persistence, intelligence and an open willingness to explore new technologies - and we like exploring how to leverage that for people to live better lives.",
+                  "words": 35
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 42
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "de, fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/about/landing/banner",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "de",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/about/area-main/area/area-side/vision",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "fr",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/digitall/home/about/area-main/area/area-main/rich-text-1",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "de",
+                "en",
+                "fr"
+              ],
+              "scanned": 14,
+              "untranslated": [
+                {
+                  "missing": [
+                    "de",
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/about/landing/banner",
+                  "type": "jnt:banner"
+                },
+                {
+                  "missing": [
+                    "de"
+                  ],
+                  "path": "/sites/digitall/home/about/area-main/area/area-side/vision",
+                  "type": "jdnt:headline"
+                },
+                {
+                  "missing": [
+                    "fr"
+                  ],
+                  "path": "/sites/digitall/home/about/area-main/area/area-main/rich-text-1",
+                  "type": "jnt:bigText"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#searchTerm",
+              "property": null,
+              "ruleId": "html.formLabelMissing",
+              "severity": "critical",
+              "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.mixedContent",
+              "severity": "serious",
+              "text": "http://www.jahia.com",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+              "property": null,
+              "ruleId": "html.duplicateId",
+              "severity": "minor",
+              "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:title tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:title"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:type tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:type"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:url tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:url"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": null,
+              "type": null,
+              "url": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

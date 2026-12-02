@@ -108,4 +108,51 @@ class BotRankClientTest {
                     assertThat(e.getMessage()).doesNotContain("brk_secret");
                 });
     }
+
+    @Test
+    void freshnessSaysWhetherBotRankIsStillCollectingAnswers() throws Exception {
+        BotRankClient c = client(ok("{\"latestCountedAnswerAt\":\"2026-12-01T04:00:00Z\",\"refreshing\":true}"),
+                ok("{\"latestCountedAnswerAt\":null}"));
+
+        BotRankClient.Freshness collecting = c.freshness("2188");
+        BotRankClient.Freshness none = c.freshness("2188");
+
+        assertThat(sent.get(0).getPath()).isEqualTo("/public/v1/ai-visibility/data-freshness");
+        assertThat(sent.get(0).getQuery()).isNull();
+        assertThat(projectsSent).containsOnly("2188");
+        assertThat(collecting.latestCountedAnswerAt).isEqualTo("2026-12-01T04:00:00Z");
+        assertThat(collecting.refreshing).isTrue();
+        assertThat(none.latestCountedAnswerAt).isNull();
+        assertThat(none.refreshing).as("absent is not collecting").isFalse();
+    }
+
+    @Test
+    void anAnswerThatIsNotJsonIsUnreadableNotAFailureOfTheSite() {
+        BotRankClient c = client(ok("<html>maintenance</html>"));
+
+        assertThatThrownBy(() -> c.freshness("1"))
+                .isInstanceOfSatisfying(BotRankException.class, e -> {
+                    assertThat(e.type()).isEqualTo(BotRankException.UNREACHABLE);
+                    assertThat(e.status()).isEqualTo(200);
+                    assertThat(e.getMessage()).isEqualTo("BotRank sent an unreadable answer");
+                    assertThat(e.isTransient()).isTrue();
+                });
+    }
+
+    @Test
+    void anInterruptedCallKeepsTheInterruptAndIsTransient() {
+        BotRankClient c = new BotRankClient("https://api.example/v1", "brk_secret", (u, k, p) -> {
+            throw new InterruptedException("stop");
+        });
+        try {
+            assertThatThrownBy(() -> c.freshness("1"))
+                    .isInstanceOfSatisfying(BotRankException.class, e -> {
+                        assertThat(e.getMessage()).isEqualTo("BotRank call interrupted");
+                        assertThat(e.isTransient()).isTrue();
+                    });
+            assertThat(Thread.currentThread().isInterrupted()).isTrue();
+        } finally {
+            Thread.interrupted();
+        }
+    }
 }

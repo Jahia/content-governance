@@ -1,10 +1,12 @@
-import {deleteUser} from '@jahia/cypress';
+import {deleteUser, disableModule, enableModule} from '@jahia/cypress';
 import {
     FramePageFinding, TestUser, addPageText, asRoot, createTestSite, createTestUser, deleteTestSite, framePageCheck, gqlOk,
     setDrawerDisplay, subdomainSection
 } from '../support/cg';
 
 const BUTTON = 'Content governance';
+/** The module of the rules of the headings, which a site installs to get them. */
+const HEADING_LEVELS = 'content-governance-heading-levels';
 const DRAWER = 'dialog[aria-labelledby="content-governance-drawer-title"]';
 
 /**
@@ -222,8 +224,9 @@ describe('Content Governance - Page quality audit', () => {
     it('hides the preview beside Page Builder and highlights a finding in the page under edit, else in the preview', () => {
         const LINK = '<div id="cg-a11y-fixture"><a href="#cg-report" aria-label="Open the annual report">Download</a></div>';
         const marked = (el: HTMLElement) => expect(el.style.outline, 'marked').to.contain('3px');
-        const ruleDetails = (rule: string) => cy.get(DRAWER).contains('a', new RegExp(`^${rule}$`)).closest('details')
-            .then($details => {
+        // The id of an axe-core rule links its help in the advice of its card; its occurrences fold below
+        const ruleDetails = (rule: string) => cy.get(DRAWER).contains('a', new RegExp(`^${rule}$`)).closest('article')
+            .find('details').then($details => {
                 ($details[0] as HTMLDetailsElement).open = true;
             });
         cy.intercept('GET', `**/cms/render/default/en/sites/${siteKey}/home.html?pageAuditRun=*`, req => {
@@ -244,6 +247,8 @@ describe('Content Governance - Page quality audit', () => {
         cy.contains('button', BUTTON).click();
         cy.get(DRAWER).contains('button', 'Show preview').should('exist');
         freshAudit();
+        // Every section starts closed
+        openSection('accessibility', 90000);
         cy.get(DRAWER).contains('a', /^image-alt$/, {timeout: 90000}).should('exist');
         cy.get(DRAWER).contains('button', 'Show preview').should('exist');
 
@@ -275,30 +280,37 @@ describe('Content Governance - Page quality audit', () => {
     });
 
     // The Readability tab counted skipped levels without saying which heading skips: the outline lists
-    // every heading of the main content, and what is wrong with it. The server reads the headings, and
-    // the drawer shows one in its preview.
+    // every heading of the main content by level, and a level skipped or a heading without text is a card
+    // of its rule in Accessibility. The rules of the headings ship in content-governance-heading-levels,
+    // and a site sees the rules of the modules it installs (ContentDomains.modulesOf). The server reads
+    // the headings, and the drawer shows one in its preview.
     it('lists the headings as an outline, with the level a heading skips and a heading without text', () => {
-        const outline = `${DRAWER} ol[aria-label="Heading outline"]`;
+        enableModule(HEADING_LEVELS, siteKey);
+        const outlineRow = (text: string) => cy.get(DRAWER).contains('h4', 'Heading outline').next('ul')
+            .contains('li', text);
         addPageText(home, 'cg-outline', {en: '<h2>Outline section</h2><h4>Outline detail</h4><h3></h3>'});
         cy.login(admin.username, admin.password);
         cy.visit(`/jahia/jcontent/${siteKey}/en/pages/home`);
         cy.contains('button', BUTTON, {timeout: 30000}).click();
         freshAudit();
         openSection('readability', 90000);
-        cy.contains(`${outline} li`, 'Outline section', {timeout: 30000})
-            .should('contain.text', 'H2').and('not.contain.text', 'Skips');
-        cy.contains(`${outline} li`, 'Outline detail')
-            .should('contain.text', 'H4').and('contain.text', 'Skips from H2 to H4');
-        cy.contains(`${outline} li`, '(no text)').should('contain.text', 'H3').and('contain.text', 'Empty');
-        cy.get(DRAWER).contains('li', 'Skipped heading levels').find('strong')
-            .should($count => expect(Number($count.text())).to.be.greaterThan(0));
+        outlineRow('Outline section').should('contain.text', 'H2');
+        outlineRow('Outline detail').should('contain.text', 'H4');
+        outlineRow('(no text)').should('contain.text', 'H3');
+        cy.get(DRAWER).contains('li', 'Skipped heading levels')
+            .should($row => expect(Number($row.text().replace(/\D/g, ''))).to.be.greaterThan(0));
 
         // The selector that the server gives finds the heading in the preview, and Page Builder shows the
         // page beside the drawer: the heading is marked there
-        cy.contains(`${outline} li`, 'Outline detail').find('button').click();
+        outlineRow('Outline detail').find('button').click();
         cy.get('iframe[data-sel-role="page-builder-frame-active"]').its('0.contentDocument.body')
             .find('h4:contains("Outline detail")')
             .should($heading => expect($heading[0].style.outline, 'marked').to.contain('3px'));
+
+        openSection('accessibility');
+        cy.get(sectionPanel('accessibility')).contains(/\d+ headings? skips? a level/).should('exist');
+        cy.get(sectionPanel('accessibility')).contains(/\d+ headings? (is|are) empty/).should('exist');
+        disableModule(HEADING_LEVELS, siteKey);
     });
 
     READABILITY.forEach(({lang, expect, text}, index) => {
@@ -372,7 +384,8 @@ describe('Content Governance - Page quality audit', () => {
         openSection('links', 90000);
         cy.get(DRAWER).contains(`by ${admin.username}`, {timeout: 30000}).should('exist');
         cy.get(DRAWER).contains('links.mixedContent').should('exist');
-        cy.get(DRAWER).contains('Not published').should('exist');
+        // The link to the unpublished home page: an occurrence of the card of its rule
+        cy.get(sectionPanel('links')).contains('code', /^links\.broken$/).should('exist');
 
         gqlOk(asRoot(), PAGE_AUDITS, {path: home}).then(data => {
             const run = data.contentGovernance.pageAudits[0];

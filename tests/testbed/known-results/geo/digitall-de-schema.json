@@ -1,0 +1,100 @@
+{
+  "body": {
+    "completeItems": 40,
+    "language": "de",
+    "mappedItems": 40,
+    "schemaMap": null,
+    "total": 59,
+    "types": [
+      {
+        "complete": true,
+        "count": 13,
+        "mapped": true,
+        "missing": [],
+        "muted": false,
+        "nodeType": "jnt:person",
+        "recommendedMissing": [
+          "jobTitle"
+        ],
+        "schemaType": "Person"
+      },
+      {
+        "complete": true,
+        "count": 14,
+        "mapped": true,
+        "missing": [],
+        "muted": false,
+        "nodeType": "jnt:page",
+        "recommendedMissing": [],
+        "schemaType": "WebPage"
+      },
+      {
+        "complete": true,
+        "count": 4,
+        "mapped": true,
+        "missing": [],
+        "muted": false,
+        "nodeType": "jnt:event",
+        "recommendedMissing": [
+          "image"
+        ],
+        "schemaType": "Event"
+      },
+      {
+        "complete": true,
+        "count": 9,
+        "mapped": true,
+        "missing": [],
+        "muted": false,
+        "nodeType": "jnt:news",
+        "recommendedMissing": [
+          "author"
+        ],
+        "schemaType": "NewsArticle"
+      },
+      {
+        "count": 13,
+        "mapped": false,
+        "muted": false,
+        "nodeType": "jnt:press"
+      },
+      {
+        "count": 6,
+        "mapped": false,
+        "muted": false,
+        "nodeType": "jdnt:company"
+      }
+    ],
+    "vocabulary": {
+      "builtIn": {
+        "jnt:blogPost": "BlogPosting",
+        "jnt:event": "Event",
+        "jnt:file": "MediaObject",
+        "jnt:news": "NewsArticle",
+        "jnt:page": "WebPage",
+        "jnt:person": "Person"
+      },
+      "types": [
+        "WebPage",
+        "Article",
+        "BlogPosting",
+        "NewsArticle",
+        "Product",
+        "Event",
+        "Organization",
+        "LocalBusiness",
+        "Person",
+        "Place",
+        "Service",
+        "Offer",
+        "FAQPage",
+        "Recipe",
+        "Course",
+        "JobPosting",
+        "VideoObject",
+        "ImageObject"
+      ]
+    }
+  },
+  "status": 200
+}

@@ -8,25 +8,153 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.jahia.community.contentgovernance.check.spi.Finding;
 import org.jahia.community.contentgovernance.html.HtmlCheck;
 import org.jahia.community.contentgovernance.html.rules.Scope;
+import org.jahia.community.contentgovernance.settings.SiteFeatures;
 import org.jahia.modules.mcp.spi.tool.ToolContext;
 import org.jahia.modules.mcp.spi.tool.ToolError;
 import org.jahia.modules.mcp.spi.tool.ToolResult;
+import org.jahia.modules.mcp.spi.tool.ToolSafety;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.JCRSessionWrapper;
 import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
+import org.mockito.MockedStatic;
 
+import javax.jcr.RepositoryException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
 class AuditToolsTest {
+
+    private static final String PAGE = "/sites/digitall/home";
+
+    /** A context whose user session is the session given, in the locale that the tool asks for. */
+    private static ToolContext context(JCRSessionWrapper session, List<Locale> locales) throws RepositoryException {
+        ToolContext ctx = mock(ToolContext.class);
+        when(ctx.workspace()).thenReturn("default");
+        when(ctx.audit()).thenReturn((event, details) -> { });
+        when(ctx.withUserSession(any(Locale.class), any())).thenAnswer(call -> {
+            locales.add(call.getArgument(0));
+            return call.<ToolContext.JcrCallback<?>>getArgument(1).doInJcr(session);
+        });
+        return ctx;
+    }
+
+    /** A session in which the site digitall exists, and the user may open jContent on it when {@code access}. */
+    private static JCRSessionWrapper session(boolean access) throws RepositoryException {
+        JCRSessionWrapper session = mock(JCRSessionWrapper.class);
+        JCRNodeWrapper site = mock(JCRNodeWrapper.class);
+        when(session.nodeExists("/sites/digitall")).thenReturn(true);
+        when(session.getNode("/sites/digitall")).thenReturn(site);
+        when(site.hasPermission("jContentAccess")).thenReturn(access);
+        return session;
+    }
+
+    private static JsonNode request(String locale) {
+        return MAPPER.createObjectNode().put("path", PAGE).put("locale", locale);
+    }
+
+    @Test
+    void declaresAReadOnlyAccessibilityTool() {
+        AccessibilityAuditTool tool = new AccessibilityAuditTool(mock(HtmlCheck.class));
+
+        assertEquals("audit.accessibility", tool.name());
+        assertEquals(ToolSafety.READ_ONLY, tool.safety());
+        assertTrue(tool.tags().contains("reads-ugc"));
+        assertEquals("^/sites/", tool.inputSchema().path("properties").path("path").path("pattern").asText());
+        assertTrue(tool.description().contains("Colour contrast"));
+    }
+
+    @Test
+    void readsAPathAndALanguageTrimmed_andRefusesAValueThatIsNoText() throws Exception {
+        AuditTools.Request request = AuditTools.read(input("{\"path\":\" /sites/digitall/home \",\"locale\":\" en \"}"));
+        assertEquals(new AuditTools.Request("/sites/digitall/home", "digitall", "en"), request);
+        assertNull(AuditTools.read(input("{\"path\":42,\"locale\":\"en\"}")));
+        assertNull(AuditTools.read(input("{\"path\":\"/sites/digitall/home\",\"locale\":\"  \"}")));
+        assertNull(AuditTools.read(input("{\"path\":\"/sites/a$b/home\",\"locale\":\"en\"}")));
+        assertNull(AuditTools.read(null));
+    }
+
+    @Test
+    void theAccessibilityCheckNeedsJContentAccess_andTheCheckSwitchedOnForTheSite() throws Exception {
+        HtmlCheck check = mock(HtmlCheck.class);
+        try (MockedStatic<SiteFeatures> features = mockStatic(SiteFeatures.class)) {
+            features.when(() -> SiteFeatures.isEnabled("/sites/digitall", "audit.accessibility")).thenReturn(false);
+
+            ToolResult forbidden = new AccessibilityAuditTool(check).execute(request("en"),
+                    context(session(false), new ArrayList<>()));
+            ToolResult off = new AccessibilityAuditTool(check).execute(request("en"),
+                    context(session(true), new ArrayList<>()));
+
+            assertEquals(ToolError.CODE_NOT_FOUND, forbidden.error().code());
+            assertEquals(ToolError.CODE_UNAVAILABLE, off.error().code());
+            assertTrue(off.error().message().contains("audit.accessibility"));
+            // The site gate is never asked for a user who may not open the site
+            features.verify(() -> SiteFeatures.isEnabled(any(), any()));
+        }
+        verify(check, never()).render(any(), any());
+    }
+
+    @Test
+    void theAccessibilityCheckReportsTheFindingsOfTheRender_inTheLanguageAsked() throws Exception {
+        JCRSessionWrapper session = session(true);
+        HtmlCheck check = mock(HtmlCheck.class);
+        HtmlCheck.Rendered rendered = new HtmlCheck.Rendered(PAGE, "jnt:page", Scope.PAGE, Jsoup.parse(""), Set.of("localhost"),
+                Map.of());
+        when(check.render(session, PAGE)).thenReturn(rendered);
+        when(check.findings(eq(rendered), any(Locale.class))).thenReturn(List.of(
+                new Finding("html.imageAltMissing", "critical", "<img src=\"a.png\">", null)));
+        List<Locale> locales = new ArrayList<>();
+
+        ToolResult result;
+        try (MockedStatic<SiteFeatures> features = mockStatic(SiteFeatures.class)) {
+            features.when(() -> SiteFeatures.isEnabled("/sites/digitall", "audit.accessibility")).thenReturn(true);
+            result = new AccessibilityAuditTool(check).execute(request("de_CH"), context(session, locales));
+        }
+
+        assertTrue(result.isOk());
+        assertEquals(List.of(new Locale("de", "CH")), locales);
+        verify(check).findings(rendered, new Locale("de", "CH"));
+        assertEquals(1, result.payload().path("findingCount").asInt());
+        assertEquals("de_CH", result.payload().path("locale").asText());
+        assertEquals("default", result.payload().path("workspace").asText());
+    }
+
+    @Test
+    void theAccessibilityCheckReportsAFailedRenderAndARepositoryError() throws Exception {
+        JCRSessionWrapper session = session(true);
+        HtmlCheck check = mock(HtmlCheck.class);
+        when(check.render(session, PAGE)).thenReturn(new HtmlCheck.RenderFailed(PAGE, "no template"));
+
+        try (MockedStatic<SiteFeatures> features = mockStatic(SiteFeatures.class)) {
+            features.when(() -> SiteFeatures.isEnabled("/sites/digitall", "audit.accessibility")).thenReturn(true);
+            ToolResult failed = new AccessibilityAuditTool(check).execute(request("en"), context(session, new ArrayList<>()));
+            assertEquals(ToolError.CODE_UNAVAILABLE, failed.error().code());
+            assertTrue(failed.error().message().contains(PAGE));
+
+            when(check.render(session, PAGE)).thenThrow(new RepositoryException("down"));
+            ToolResult broken = new AccessibilityAuditTool(check).execute(request("en"), context(session, new ArrayList<>()));
+            assertEquals(ToolError.CODE_INTERNAL, broken.error().code());
+            assertFalse(broken.isOk());
+        }
+        verify(check, never()).findings(any(HtmlCheck.Rendered.class), any(Locale.class));
+    }
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 

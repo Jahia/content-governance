@@ -1,0 +1,747 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/luxe/home/about-us/our-values",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 4,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 10,
+              "external": 3,
+              "internal": 11,
+              "skipped": 0,
+              "total": 14
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 5,
+              "headingSkips": 1,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "#main > header._header_b7x4m_5._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37 > hgroup._row_1g71k_37._main_t0w3b_1 > h1._title_t0w3b_9._hasDiamond_pv168_40",
+                  "text": "Our values"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "skippedFrom": 1,
+                  "text": "🛡️ Honesty"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🌟 Pursuit of Excellence"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🔍 Transparency"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+                  "text": "🤝 Respect for the Client"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 33
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 12.3,
+              "avgSyllablesPerWord": 1.77,
+              "avgWordsPerParagraph": 33,
+              "band": "difficult",
+              "characters": null,
+              "empty": false,
+              "formula": "Flesch",
+              "gradeLevel": 10.1,
+              "lang": "en",
+              "longSentenceWords": 25,
+              "longSentences": 2,
+              "paragraphs": 7,
+              "readingMinutes": 1,
+              "scale": "flesch",
+              "score": 45,
+              "scored": true,
+              "sentences": 19,
+              "spaced": true,
+              "words": 233
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/en/sites/luxe/home/about-us/our-values.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/en/sites/luxe/home/about-us/our-values.html",
+              "description": {
+                "length": 0,
+                "text": null
+              },
+              "hreflang": 3,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "en",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": "Our values | Demo Site Luxe",
+                "type": "website",
+                "url": "http://localhost/cms/render/default/en/sites/luxe/home/about-us/our-values.html"
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 27,
+                "text": "Our values | Demo Site Luxe"
+              },
+              "totalImages": 4,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home/about-us/our-values",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home/about-us/our-values",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "27",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 27,
+              "text": "Our values | Demo Site Luxe"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "At LUXE PROPERTIES, our success is built on more than just transactions — it is grounded in the human and professional values that guide everything we do.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "27",
+              "values": {
+                "<json>": {
+                  "sentence": "At LUXE PROPERTIES, our success is built on more than just transactions — it is grounded in the human and professional values that guide everything we do.",
+                  "words": 27
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": "LUXE PROPERTIES is more than just an agency: it is a promise of quality, respect, and trust, driven by a passionate team who believes that true luxury begins with strong values.",
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.longSentences",
+              "severity": "minor",
+              "text": "31",
+              "values": {
+                "<json>": {
+                  "sentence": "LUXE PROPERTIES is more than just an agency: it is a promise of quality, respect, and trust, driven by a passionate team who believes that true luxury begins with strong values.",
+                  "words": 31
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 31
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "en",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.missingTranslations",
+              "severity": "serious",
+              "text": "/sites/luxe/home/about-us/our-values/main/section-contenu",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "en",
+                "fr"
+              ],
+              "scanned": 4,
+              "untranslated": [
+                {
+                  "missing": [
+                    "en"
+                  ],
+                  "path": "/sites/luxe/home/about-us/our-values/main/section-contenu",
+                  "type": "luxe:section"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#main > section > div._container_1g71k_14._default_1g71k_4 > h3:nth-child(n)",
+              "property": null,
+              "ruleId": "html.headingLevelSkipped",
+              "severity": "moderate",
+              "text": "<h3></h3>",
+              "values": {
+                "<json>": {
+                  "scope": "item",
+                  "wcag": "1.3.1"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://academy.jahia.com/get-started\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://github.com/Jahia/luxe-jahia-demo/\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._fullTextCapitalize_r8unl_33",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_fullTextCapitalize_r8unl_33\" href=\"https://academy.jahia.com/home\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.flesch",
+              "severity": "moderate",
+              "text": "45",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "difficult",
+              "formula": "Flesch",
+              "score": 45
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.thinContent",
+              "severity": "minor",
+              "text": "233",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 233
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": "Our values | Demo Site Luxe",
+              "type": "website",
+              "url": "http://localhost/cms/render/default/en/sites/luxe/home/about-us/our-values.html"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

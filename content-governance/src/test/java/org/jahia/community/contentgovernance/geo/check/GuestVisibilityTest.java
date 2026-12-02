@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.geo.check;
 
+import org.jahia.community.contentgovernance.geo.FakeRepository;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRPropertyWrapper;
 import org.json.JSONObject;
@@ -192,6 +193,27 @@ class GuestVisibilityTest {
 
             assertThat(o.getString("path")).isEqualTo("/sites/acme/home/page");
             assertThat(o.getString("kind")).isEqualTo(GuestVisibility.EXPIRED);
+        }
+    }
+
+    @Nested
+    @DisplayName("forPage, before any guest session")
+    class ForPage {
+
+        @Test
+        @DisplayName("a page absent from live is not published, read in the locale of the Jahia language")
+        void aPageAbsentFromLiveIsNotPublished() throws Exception {
+            // The guest half needs the guest user, whose class cannot load on the unit-test classpath: only the
+            // answer given before it is pinned here.
+            try (FakeRepository repo = new FakeRepository()) {
+                repo.site("acme", "zh_CN");
+
+                JSONObject out = GuestVisibility.forPage("/sites/acme/home/draft", "zh_CN");
+
+                assertThat(out.getBoolean("published")).isFalse();
+                assertThat(out.keySet()).containsExactly("published");
+                assertThat(repo.sessions()).containsExactly("live/zh_CN");
+            }
         }
     }
 }

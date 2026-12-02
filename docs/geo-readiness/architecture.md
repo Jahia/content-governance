@@ -45,7 +45,7 @@ JavaScript-only page is still caught, by the word-count check.
   a site moves to another domain keeps the result. Each domain with a GEO subdomain shows the
   **Run check** button and the facts of the page (`geo/GeoParts.jsx`). The count of a domain sums the
   counts of its sections.
-- **The dashboard.** `init.js` registers the `siteSettingsSeo/geoReadiness` admin route on
+- **The dashboard.** `init.jsx` registers the `siteSettingsSeo/geoReadiness` admin route on
   `jcontent-siteSettingsSeo` with `requiredPermission: 'publish'` and
   `requireModuleInstalledOnSite`. It renders through `common/SectionGate.jsx`, which shows
   *Switched off for this site* when the site switched the GEO section off.

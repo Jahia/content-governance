@@ -1,0 +1,670 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/luxe/home/sell",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "en",
+                "fr"
+              ],
+              "scanned": 22,
+              "untranslated": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 22,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 11,
+              "external": 3,
+              "internal": 14,
+              "skipped": 0,
+              "total": 17
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "standard",
+              "formula": "Flesch",
+              "score": 58
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 9,
+              "headingSkips": 0,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "#main > section._cover_bbjhv_1 > h1._title_bbjhv_12",
+                  "text": "Sell with us"
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > h2",
+                  "text": "List Your Home with Luxe International"
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > h2",
+                  "text": "Unique properties deserve exceptional realtors"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > div._main_y91a8_1 > h3",
+                  "text": "1"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > div._main_y91a8_1 > h3",
+                  "text": "3"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > div._main_y91a8_1 > h3",
+                  "text": "54"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._center_9aoi6_5 > div._col_1g71k_81:nth-child(n) > h3",
+                  "text": "Sell your property with Luxe international network"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > table > tbody > tr:nth-child(n) > td:nth-child(n) > h3",
+                  "text": "Access to our agencies"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > table > tbody > tr:nth-child(n) > td:nth-child(n) > h3",
+                  "text": "Meet our experts"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 16
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 22
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 9.8,
+              "avgSyllablesPerWord": 1.64,
+              "avgWordsPerParagraph": 16,
+              "band": "standard",
+              "characters": null,
+              "empty": false,
+              "formula": "Flesch",
+              "gradeLevel": 7.6,
+              "lang": "en",
+              "longSentenceWords": 25,
+              "longSentences": 0,
+              "paragraphs": 11,
+              "readingMinutes": 1,
+              "scale": "flesch",
+              "score": 58,
+              "scored": true,
+              "sentences": 22,
+              "spaced": true,
+              "words": 216
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/en/sites/luxe/home/sell.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 158,
+              "text": "Sell your property with Luxe Properties: top-tier agents, in-depth market insight and a global network to make your home stand out and sell at its best value."
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/en/sites/luxe/home/sell.html",
+              "description": {
+                "length": 158,
+                "text": "Sell your property with Luxe Properties: top-tier agents, in-depth market insight and a global network to make your home stand out and sell at its best value."
+              },
+              "hreflang": 3,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "en",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": "Sell your property with Luxe Properties: top-tier agents, in-depth market insight and a global network to make your home stand out and sell at its best value.",
+                "image": null,
+                "title": "Sell | Demo Site Luxe",
+                "type": "website",
+                "url": "http://localhost/cms/render/default/en/sites/luxe/home/sell.html"
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 21,
+                "text": "Sell | Demo Site Luxe"
+              },
+              "totalImages": 7,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home/sell",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "21",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 21,
+              "text": "Sell | Demo Site Luxe"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#main > section:nth-child(n) > div._container_1g71k_14._default_1g71k_4 > table",
+              "property": null,
+              "ruleId": "html.tableHeaderMissing",
+              "severity": "moderate",
+              "text": "<table align=\"center\" border=\"0\" cellpadding=\"1\" cellspacing=\"10\" style=\"width:90%;\"></table>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://academy.jahia.com/get-started\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://github.com/Jahia/luxe-jahia-demo/\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._fullTextCapitalize_r8unl_33",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_fullTextCapitalize_r8unl_33\" href=\"https://academy.jahia.com/home\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.thinContent",
+              "severity": "minor",
+              "text": "216",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 216
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": "Sell your property with Luxe Properties: top-tier agents, in-depth market insight and a global network to make your home stand out and sell at its best value.",
+              "image": null,
+              "title": "Sell | Demo Site Luxe",
+              "type": "website",
+              "url": "http://localhost/cms/render/default/en/sites/luxe/home/sell.html"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

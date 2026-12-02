@@ -1,0 +1,407 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 25,
+    "recommendations": [
+      {
+        "detail": "Give each element of the page an id that no other element has.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+            "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+          }
+        ],
+        "key": "html.duplicateId",
+        "label": "Unique ids",
+        "params": {
+          "count": 1,
+          "value": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+        },
+        "rule": "html.duplicateId",
+        "severity": "minor",
+        "title": "1 id is used twice"
+      },
+      {
+        "detail": "Give every form field a label element, or an aria-label attribute.",
+        "items": [
+          {
+            "locator": "#searchTerm",
+            "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+          }
+        ],
+        "key": "html.formLabelMissing",
+        "label": "Labels of form fields",
+        "params": {
+          "count": 1,
+          "value": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+        },
+        "rule": "html.formLabelMissing",
+        "severity": "critical",
+        "title": "1 form field has no label"
+      },
+      {
+        "detail": "Give every link a text, a label, or an image with a text alternative.",
+        "items": [
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/healthcare > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a.cbp-lightbox",
+            "text": "<a href=\"/files/default/sites/digitall/files/images/companies/allmedical.png\" class=\"cbp-lightbox\" data-title=\"all-Med\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/healthcare > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-med.html\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/media:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a.cbp-lightbox",
+            "text": "<a href=\"/files/default/sites/digitall/files/images/companies/allmovies.png\" class=\"cbp-lightbox\" data-title=\"all-Movies\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/media:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a.cbp-lightbox",
+            "text": "<a href=\"/files/default/sites/digitall/files/images/companies/allnews.png\" class=\"cbp-lightbox\" data-title=\"all-News\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/media:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a.cbp-lightbox",
+            "text": "<a href=\"/files/default/sites/digitall/files/images/companies/allsports.png\" class=\"cbp-lightbox\" data-title=\"all-sports\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/media:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-movies.html\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/media:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-news.html\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/media:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-sports.html\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/retail:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a.cbp-lightbox",
+            "text": "<a href=\"/files/default/sites/digitall/files/images/companies/allorganic.png\" class=\"cbp-lightbox\" data-title=\"all-Organic Foods\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/retail:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a.cbp-lightbox",
+            "text": "<a href=\"/files/default/sites/digitall/files/images/companies/allrealty.png\" class=\"cbp-lightbox\" data-title=\"All-Realty\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/retail:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\"></a>"
+          },
+          {
+            "locator": "#grid-container > div.cbp-item.node:/sites/systemsite/categories/companies/retail:nth-child(n) > div.cbp-caption.margin-bottom-20 > div.cbp-caption-activeWrap > div.cbp-l-caption-alignCenter > div.cbp-l-caption-body > ul.link-captions.no-bottom-space > li:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-realty.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+            "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+          }
+        ],
+        "key": "html.linkNameMissing",
+        "label": "Names of links",
+        "params": {
+          "count": 13,
+          "value": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+        },
+        "rule": "html.linkNameMissing",
+        "severity": "serious",
+        "title": "13 links have no name"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 15,
+        "violations": 1
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 8,
+        "violations": 2
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure all page content is contained by landmarks",
+        "help": "All page content should be contained by landmarks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+        "id": "region",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"><img src=\"/modules/dx-base-demo-templates/img/poweredByJahia.png\" alt=\"Powered by Jahia\"></a>",
+            "target": "a[href$=\"www.jahia.com\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"breadcrumbs-v1\">\n        <div class=\"container\">\n            <span>Making a Difference</span>\n            <h1>Our Companies</h1>\n        </div>\n    </div>",
+            "target": ".breadcrumbs-v1"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-6\">\n                                <p>\n                                                2026 © All Rights Reserved.<a href=\"#\">Privacy Policy</a> | <a href=\"#\">Terms of Service</a>\n                                        </p>\n                                    </div>",
+            "target": ".col-md-6:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"container margin-top-20\">",
+            "target": ".margin-top-20"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"topbar-toggler\"><span class=\"user-box hidden-sm hidden-md hidden-lg\"> <i class=\"fa fa-user\"></i>&nbsp;|&nbsp;<i class=\"fa fa-globe\"></i>&nbsp;<i class=\"fa fa-caret-up\"></i></span>\n                        </div>",
+            "target": ".topbar-toggler"
+          }
+        ],
+        "rule": "axe.region",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 5
+      },
+      {
+        "description": "Ensure links have discernible text",
+        "help": "Links must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=axeAPI",
+        "id": "link-name",
+        "impact": "serious",
+        "level": "A",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-med.html\"><i class=\"rounded-x fa fa-link\"></i></a>",
+            "target": ".node:/sites/systemsite/categories/companies/healthcare > .cbp-item-wrapper > .cbp-caption.margin-bottom-20 > .cbp-caption-activeWrap > .cbp-l-caption-alignCenter > .cbp-l-caption-body > .link-captions.no-bottom-space > li:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-movies.html\"><i class=\"rounded-x fa fa-link\"></i></a>",
+            "target": ".node:/sites/systemsite/categories/companies/media.cbp-item:nth-child(1) > .cbp-item-wrapper > .cbp-caption.margin-bottom-20 > .cbp-caption-activeWrap > .cbp-l-caption-alignCenter > .cbp-l-caption-body > .link-captions.no-bottom-space > li:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-news.html\"><i class=\"rounded-x fa fa-link\"></i></a>",
+            "target": ".node:/sites/systemsite/categories/companies/media.cbp-item:nth-child(4) > .cbp-item-wrapper > .cbp-caption.margin-bottom-20 > .cbp-caption-activeWrap > .cbp-l-caption-alignCenter > .cbp-l-caption-body > .link-captions.no-bottom-space > li:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\"><i class=\"rounded-x fa fa-link\"></i></a>",
+            "target": ".node:/sites/systemsite/categories/companies/retail.cbp-item:nth-child(3) > .cbp-item-wrapper > .cbp-caption.margin-bottom-20 > .cbp-caption-activeWrap > .cbp-l-caption-alignCenter > .cbp-l-caption-body > .link-captions.no-bottom-space > li:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-realty.html\"><i class=\"rounded-x fa fa-link\"></i></a>",
+            "target": ".node:/sites/systemsite/categories/companies/retail.cbp-item:nth-child(6) > .cbp-item-wrapper > .cbp-caption.margin-bottom-20 > .cbp-caption-activeWrap > .cbp-l-caption-alignCenter > .cbp-l-caption-body > .link-captions.no-bottom-space > li:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-sports.html\"><i class=\"rounded-x fa fa-link\"></i></a>",
+            "target": ".node:/sites/systemsite/categories/companies/media.cbp-item:nth-child(2) > .cbp-item-wrapper > .cbp-caption.margin-bottom-20 > .cbp-caption-activeWrap > .cbp-l-caption-alignCenter > .cbp-l-caption-body > .link-captions.no-bottom-space > li:nth-child(1) > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/files/default/sites/digitall/files/images/companies/allmedical.png\" class=\"cbp-lightbox\" data-title=\"all-Med\"><i class=\"rounded-x fa fa-search\"></i></a>",
+            "target": "a[data-title=\"all-Med\"]"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/files/default/sites/digitall/files/images/companies/allmovies.png\" class=\"cbp-lightbox\" data-title=\"all-Movies\"><i class=\"rounded-x fa fa-search\"></i></a>",
+            "target": "a[data-title=\"all-Movies\"]"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/files/default/sites/digitall/files/images/companies/allnews.png\" class=\"cbp-lightbox\" data-title=\"all-News\"><i class=\"rounded-x fa fa-search\"></i></a>",
+            "target": "a[data-title=\"all-News\"]"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/files/default/sites/digitall/files/images/companies/allorganic.png\" class=\"cbp-lightbox\" data-title=\"all-Organic Foods\"><i class=\"rounded-x fa fa-search\"></i></a>",
+            "target": "a[data-title=\"all-Organic Foods\"]"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/files/default/sites/digitall/files/images/companies/allrealty.png\" class=\"cbp-lightbox\" data-title=\"All-Realty\"><i class=\"rounded-x fa fa-search\"></i></a>",
+            "target": "a[data-title=\"All-Realty\"]"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/files/default/sites/digitall/files/images/companies/allsports.png\" class=\"cbp-lightbox\" data-title=\"all-sports\"><i class=\"rounded-x fa fa-search\"></i></a>",
+            "target": "a[data-title=\"all-sports\"]"
+          }
+        ],
+        "rule": "axe.link-name",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 12
+      },
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 1.39 (foreground color: #dadada, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div id=\"filters-container\" class=\"cbp-l-filters-text content-xs\">",
+            "target": "#filters-container"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-med.html\">all-Med</a>",
+            "target": ".node:/sites/systemsite/categories/companies/healthcare > .cbp-item-wrapper > .cbp-title-dark > .cbp-l-grid-agency-title > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-movies.html\">all-Movies</a>",
+            "target": ".node:/sites/systemsite/categories/companies/media.cbp-item:nth-child(1) > .cbp-item-wrapper > .cbp-title-dark > .cbp-l-grid-agency-title > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-news.html\">all-News</a>",
+            "target": ".node:/sites/systemsite/categories/companies/media.cbp-item:nth-child(4) > .cbp-item-wrapper > .cbp-title-dark > .cbp-l-grid-agency-title > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\">all-Organic Foods</a>",
+            "target": ".node:/sites/systemsite/categories/companies/retail.cbp-item:nth-child(3) > .cbp-item-wrapper > .cbp-title-dark > .cbp-l-grid-agency-title > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-realty.html\">All-Realty</a>",
+            "target": ".node:/sites/systemsite/categories/companies/retail.cbp-item:nth-child(6) > .cbp-item-wrapper > .cbp-title-dark > .cbp-l-grid-agency-title > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 11.3pt (15px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-sports.html\">all-sports</a>",
+            "target": ".node:/sites/systemsite/categories/companies/media.cbp-item:nth-child(2) > .cbp-item-wrapper > .cbp-title-dark > .cbp-l-grid-agency-title > a"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div data-filter=\"*\" class=\"cbp-filter-item-active cbp-filter-item\">All</div>",
+            "target": ".cbp-filter-item-active"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Privacy Policy</a>",
+            "target": "p > a[href=\"#\"]:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Terms of Service</a>",
+            "target": "a[href=\"#\"]:nth-child(2)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 10
+      },
+      {
+        "description": "Ensure the document has a main landmark",
+        "help": "Document should have one main landmark",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Document does not have a main landmark",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.landmark-one-main",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "8"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "345"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#grid-container > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "allmedical.png"
+          },
+          {
+            "locator": "#grid-container > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "allmovies.png"
+          },
+          {
+            "locator": "#grid-container > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "allnews.png"
+          },
+          {
+            "locator": "#grid-container > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "allorganic.png"
+          },
+          {
+            "locator": "#grid-container > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "allrealty.png"
+          },
+          {
+            "locator": "#grid-container > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "allsports.png"
+          },
+          {
+            "locator": "#logo > a > img",
+            "text": "logo1-default.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div:nth-of-type(n) > div > div > div:nth-of-type(n) > a > img",
+            "text": "poweredByJahia.png"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 8,
+          "display": "8",
+          "family": "contents",
+          "value": "logo1-default.png"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "8 images have no width and height"
+      }
+    ]
+  }
+}

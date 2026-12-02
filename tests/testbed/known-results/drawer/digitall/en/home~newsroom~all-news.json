@@ -1,0 +1,294 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 26,
+    "recommendations": [
+      {
+        "detail": "Give each element of the page an id that no other element has.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+            "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+          }
+        ],
+        "key": "html.duplicateId",
+        "label": "Unique ids",
+        "params": {
+          "count": 1,
+          "value": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+        },
+        "rule": "html.duplicateId",
+        "severity": "minor",
+        "title": "1 id is used twice"
+      },
+      {
+        "detail": "Give every form field a label element, or an aria-label attribute.",
+        "items": [
+          {
+            "locator": "#searchTerm",
+            "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+          }
+        ],
+        "key": "html.formLabelMissing",
+        "label": "Labels of form fields",
+        "params": {
+          "count": 1,
+          "value": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+        },
+        "rule": "html.formLabelMissing",
+        "severity": "critical",
+        "title": "1 form field has no label"
+      },
+      {
+        "detail": "Give every link a text, a label, or an image with a text alternative.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+            "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+          }
+        ],
+        "key": "html.linkNameMissing",
+        "label": "Names of links",
+        "params": {
+          "count": 1,
+          "value": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+        },
+        "rule": "html.linkNameMissing",
+        "severity": "serious",
+        "title": "1 link has no name"
+      },
+      {
+        "detail": "Write a link text that names the target, such as \"Read the pricing guide\" and not \"click here\".",
+        "items": [
+          {
+            "locator": "#tab-content-node:/sites/digitall/home/newsroom/all-news/area-main/all-news > div.row.margin-bottom-20:nth-child(n) > div.col-sm-7.news-v3 > div.news-v3-in-sm.no-padding > a.btn-u.btn-u-sm",
+            "text": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/all-movies-adds-to-holiday-movie.html\"></a>"
+          },
+          {
+            "locator": "#tab-content-node:/sites/digitall/home/newsroom/all-news/area-main/all-news > div.row.margin-bottom-20:nth-child(n) > div.col-sm-7.news-v3 > div.news-v3-in-sm.no-padding > a.btn-u.btn-u-sm",
+            "text": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/all-organic-foods-network-gains.html\"></a>"
+          },
+          {
+            "locator": "#tab-content-node:/sites/digitall/home/newsroom/all-news/area-main/all-news > div.row.margin-bottom-20:nth-child(n) > div.col-sm-7.news-v3 > div.news-v3-in-sm.no-padding > a.btn-u.btn-u-sm",
+            "text": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/movies-can-determine-your-succes.html\"></a>"
+          }
+        ],
+        "key": "html.linkTextVague",
+        "label": "Link texts that name the target",
+        "params": {
+          "count": 3,
+          "value": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/movies-can-determine-your-succes.html\"></a>"
+        },
+        "rule": "html.linkTextVague",
+        "severity": "minor",
+        "title": "3 link texts do not name their target"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 16,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 8,
+        "violations": 2
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure all page content is contained by landmarks",
+        "help": "All page content should be contained by landmarks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+        "id": "region",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"><img src=\"/modules/dx-base-demo-templates/img/poweredByJahia.png\" alt=\"Powered by Jahia\"></a>",
+            "target": "a[href$=\"www.jahia.com\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"breadcrumbs-v1\">",
+            "target": ".breadcrumbs-v1"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-6\">\n                                <p>\n                                                2026 © All Rights Reserved.<a href=\"#\">Privacy Policy</a> | <a href=\"#\">Terms of Service</a>\n                                        </p>\n                                    </div>",
+            "target": ".col-md-6:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"container margin-top-20\">",
+            "target": ".margin-top-20"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"topbar-toggler\"><span class=\"user-box hidden-sm hidden-md hidden-lg\"> <i class=\"fa fa-user\"></i>&nbsp;|&nbsp;<i class=\"fa fa-globe\"></i>&nbsp;<i class=\"fa fa-caret-up\"></i></span>\n                        </div>",
+            "target": ".topbar-toggler"
+          }
+        ],
+        "rule": "axe.region",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 5
+      },
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"allStoriesTabItem\" view=\"all\" href=\"javascript:void(0)\">\n                        All News</a>",
+            "target": "a[view=\"all\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/all-movies-adds-to-holiday-movie.html\">Read More</a>",
+            "target": ".margin-bottom-20.row:nth-child(3) > .col-sm-7.news-v3 > .news-v3-in-sm.no-padding > .btn-u.btn-u-sm"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/all-organic-foods-network-gains.html\">Read More</a>",
+            "target": ".margin-bottom-20.row:nth-child(2) > .col-sm-7.news-v3 > .news-v3-in-sm.no-padding > .btn-u.btn-u-sm"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn-u btn-u-sm\" href=\"/cms/render/default/en/sites/digitall/home/newsroom/news-entry/article/movies-can-determine-your-succes.html\">Read More</a>",
+            "target": ".margin-bottom-20.row:nth-child(1) > .col-sm-7.news-v3 > .news-v3-in-sm.no-padding > .btn-u.btn-u-sm"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Privacy Policy</a>",
+            "target": "p > a[href=\"#\"]:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Terms of Service</a>",
+            "target": "a[href=\"#\"]:nth-child(2)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.47 (foreground color: #777777, background color: #ffffff, font size: 8.3pt (11.05px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>01 Dec, 2015</small>",
+            "target": ".list-unstyled.blog-latest-posts.margin-bottom-20:nth-child(5) > li > small"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.47 (foreground color: #777777, background color: #ffffff, font size: 8.3pt (11.05px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>06 Jan, 2016&nbsp;In&nbsp;health,movies</small>",
+            "target": ".list-unstyled.blog-latest-posts.margin-bottom-20:nth-child(3) > li > small"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.47 (foreground color: #777777, background color: #ffffff, font size: 8.3pt (11.05px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<small>15 Dec, 2015&nbsp;In&nbsp;food,health</small>",
+            "target": ".list-unstyled.blog-latest-posts.margin-bottom-20:nth-child(4) > li > small"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 9
+      },
+      {
+        "description": "Ensure the document has a main landmark",
+        "help": "Document should have one main landmark",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Document does not have a main landmark",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.landmark-one-main",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "5"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "292"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#logo > a > img",
+            "text": "logo1-default.png"
+          },
+          {
+            "locator": "#tab-content-node:/sites/digitall/home/newsroom/all-news/area-main/all-news > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "foods.jpg"
+          },
+          {
+            "locator": "#tab-content-node:/sites/digitall/home/newsroom/all-news/area-main/all-news > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "holding-hands.jpg"
+          },
+          {
+            "locator": "#tab-content-node:/sites/digitall/home/newsroom/all-news/area-main/all-news > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "x-mas.jpg"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div:nth-of-type(n) > div > div > div:nth-of-type(n) > a > img",
+            "text": "poweredByJahia.png"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 5,
+          "display": "5",
+          "family": "contents",
+          "value": "logo1-default.png"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "5 images have no width and height"
+      }
+    ]
+  }
+}

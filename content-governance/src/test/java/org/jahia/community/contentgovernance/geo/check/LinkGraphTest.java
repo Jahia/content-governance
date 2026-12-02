@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.geo.check;
 
+import org.jahia.community.contentgovernance.geo.FakeRepository;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.jupiter.api.DisplayName;
@@ -585,6 +586,68 @@ class LinkGraphTest {
             JSONObject out = LinkGraph.report(newAcc(), published, LANG, null, false, null);
 
             assertThat(out.getJSONObject("counts").keySet()).containsExactly(SITE + "/jcr-path@" + LANG);
+        }
+    }
+
+    // ------------------------------------------------- references and lookups
+
+    /**
+     * The repository pass: a reference configured on content the scan never rendered counts as a content link;
+     * one inside the node itself, or on a page whose HTML the scan already read, does not count twice.
+     */
+    @Nested
+    @DisplayName("addReferences counts what the HTML pass could not see")
+    class References {
+
+        @Test
+        @DisplayName("a weak reference from an unrendered item is a content link, others are not counted again")
+        void referencesFromUnrenderedSourcesCount() throws Exception {
+            try (FakeRepository repo = new FakeRepository()) {
+                String target = SITE + "/home/offer";
+                String id = repo.live(target, "jnt:page").id();
+                FakeRepository.Ref ref = new FakeRepository.Ref(id, true);
+                repo.live(SITE + "/contents/article", "jnt:article").prop("link", ref);
+                repo.live(SITE + "/contents/teaser", "jnt:teaser").prop("links",
+                        new FakeRepository.Ref[]{ref});
+                // Inside the node itself, and on a page the scan rendered: already said, or not inbound.
+                repo.live(target + "/main/box", "jnt:text").prop("self", ref);
+                repo.live(SITE + "/home/news/area/list", "jnt:list").prop("item", ref);
+                // A hard reference is not a link anybody configured.
+                repo.live(SITE + "/contents/other", "jnt:article")
+                        .prop("strong", new FakeRepository.Ref(id, false));
+                Map<String, PublishedMap.Entry> published = newPublished();
+                addPage(published, "/offer.html", target);
+                addPage(published, "/gone.html", SITE + "/home/gone");
+                LinkGraph.Accumulator acc = newAcc();
+
+                LinkGraph.addReferences(acc, published, "zh_CN", Set.of(SITE + "/home/news"));
+                JSONObject out = LinkGraph.report(acc, published, LANG, null, true, Set.of());
+
+                // Counted under the public path of the node, as the rest of the report names it.
+                assertThat(out.getJSONObject("counts").getJSONObject(target + "@" + LANG).getInt("content")).isEqualTo(2);
+                assertThat(out.getJSONObject("counts").getJSONObject(SITE + "/home/gone@" + LANG).getInt("content")).isZero();
+                // The live session is opened in the locale of the Jahia form of the language.
+                assertThat(repo.sessions()).containsExactly("live/zh_CN");
+            }
+        }
+
+        @Test
+        @DisplayName("no accumulator, no repository pass")
+        void noAccumulatorDoesNothing() {
+            LinkGraph.addReferences(null, newPublished(), LANG, Set.of());
+        }
+
+        @Test
+        @DisplayName("countsFor reads one node in one language, or nothing")
+        void countsForReadsOneNode() {
+            Map<String, PublishedMap.Entry> published = newPublished();
+            addPage(published, "/a.html", SITE + "/a");
+            JSONObject report = LinkGraph.report(newAcc(), published, LANG, null, false, null);
+
+            assertThat(LinkGraph.countsFor(report, SITE + "/a", LANG).getString("path")).isEqualTo("/a.html");
+            assertThat(LinkGraph.countsFor(report, SITE + "/a", "fr")).isNull();
+            assertThat(LinkGraph.countsFor(new JSONObject(), SITE + "/a", LANG)).isNull();
+            assertThat(LinkGraph.countsFor(null, SITE + "/a", LANG)).isNull();
         }
     }
 }

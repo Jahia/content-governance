@@ -1,0 +1,72 @@
+{
+  "contentGovernance": {
+    "runSiteRules": {
+      "ranAt": "<volatile>",
+      "results": [
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "http://localhost:8080/llms.txt",
+              "locator": null,
+              "property": null,
+              "ruleId": "geo.llmsPresent",
+              "severity": "minor",
+              "text": "400",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "geo.llmsPresent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "http://localhost:8080/robots.txt",
+              "locator": null,
+              "property": null,
+              "ruleId": "geo.namedInRobots",
+              "severity": "minor",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "geo.namedInRobots",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "http://localhost:8080/robots.txt",
+              "locator": null,
+              "property": null,
+              "ruleId": "geo.robotsPresent",
+              "severity": "serious",
+              "text": "400",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "geo.robotsPresent",
+          "values": {
+            "<json>": {}
+          }
+        }
+      ]
+    }
+  }
+}

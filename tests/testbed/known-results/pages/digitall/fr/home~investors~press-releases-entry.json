@@ -1,0 +1,1037 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/digitall/home/investors/press-releases-entry",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "de",
+                "en",
+                "fr"
+              ],
+              "scanned": 15,
+              "untranslated": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "easy",
+              "formula": "Kandel-Moles",
+              "score": 82
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 0,
+              "headingCount": 13,
+              "headingSkips": 0,
+              "outline": [
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Acme Space Ltd Merges With Digitall"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Annonce des revenus Q1 2015"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Annonce des revenus Q2 2015"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Annonce des revenus Q3 2014"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Annonce des revenus Q4 2014"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Annonce des revenus Q4 2015"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Annonce des revenus Q4 2015"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Collaboration entre Digitall et Co-Movie Central pour la production d'un film documentaire"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "De bons résultats favorisent les fondations caritatives"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Digitall nommé nouveau contrôleur"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "M. Baumquist nommé nouveau CFO"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Organi-Food Network étend ses partenariats"
+                },
+                {
+                  "level": 4,
+                  "selector": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+                  "text": "Rapport Annuel 2014"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 10
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 12
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 4.3,
+              "avgSyllablesPerWord": 1.63,
+              "avgWordsPerParagraph": 10,
+              "band": "easy",
+              "characters": null,
+              "empty": false,
+              "formula": "Kandel-Moles",
+              "gradeLevel": null,
+              "lang": "fr",
+              "longSentenceWords": 25,
+              "longSentences": 0,
+              "paragraphs": 1,
+              "readingMinutes": 1,
+              "scale": "flesch",
+              "score": 82,
+              "scored": true,
+              "sentences": 36,
+              "spaced": true,
+              "words": 156
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/fr/sites/digitall/home/investors/press-releases-entry.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/fr/sites/digitall/home/investors/press-releases-entry.html",
+              "description": {
+                "length": 0,
+                "text": ""
+              },
+              "hreflang": 4,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "fr",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": null,
+                "image": null,
+                "title": null,
+                "type": null,
+                "url": null
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 15,
+                "text": "Annonces Presse"
+              },
+              "totalImages": 2,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home/investors/press-releases-entry",
+              "context": null,
+              "locator": null,
+              "property": "jcr:description",
+              "ruleId": "seo.metaDescription",
+              "severity": "serious",
+              "text": "0",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 0,
+              "text": ""
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/digitall/home/investors/press-releases-entry",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "15",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 15,
+              "text": "Annonces Presse"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/2014-annual-report.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/acme-space-ltd-merges-with-digit.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/baumquist-named-as-cfo.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/digitall-collaborating-with-co-m.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/digitall-gains-new-comptroller.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/high-earnings-expand-philanthrop.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/organi-food-network-expands-part.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/q2-2015-earnings-release-1.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/q2-2015-earnings-release.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/q3-2014-earnings-release.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/q3-2015-earnings-release-2.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/q4-2014-earnings-release.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": "missing",
+              "locator": null,
+              "property": null,
+              "ruleId": "links.broken",
+              "severity": "critical",
+              "text": "/sites/digitall/home/investors/press-releases-entry/area-main/q4-2015-earnings-release-1.pressdetail",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/2014-annual-report.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/acme-space-ltd-merges-with-digit.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/baumquist-named-as-cfo.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/digitall-collaborating-with-co-m.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/digitall-gains-new-comptroller.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/high-earnings-expand-philanthrop.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/organi-food-network-expands-part.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/q2-2015-earnings-release-1.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/q2-2015-earnings-release.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/q3-2014-earnings-release.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/q3-2015-earnings-release-2.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/q4-2014-earnings-release.pressdetail",
+                  "reason": "missing"
+                },
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/area-main/q4-2015-earnings-release-1.pressdetail",
+                  "reason": "missing"
+                }
+              ],
+              "checked": 25,
+              "external": 1,
+              "internal": 35,
+              "skipped": 2,
+              "total": 36
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": "not_published",
+              "locator": null,
+              "property": null,
+              "ruleId": "health.unpublishedChanges",
+              "severity": "serious",
+              "text": "/sites/digitall/home/investors/press-releases-entry/landing",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 15,
+              "unpublished": [
+                {
+                  "path": "/sites/digitall/home/investors/press-releases-entry/landing",
+                  "status": "not_published",
+                  "type": "jnt:contentList"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "#searchTerm",
+              "property": null,
+              "ruleId": "html.formLabelMissing",
+              "severity": "critical",
+              "text": "<input onblur=\"if(this.value=='')this.value='Effectuez une recherche...';\" onfocus=\"if(this.value=='Effectuez une recherche...')this.value='';\" name=\"src_terms[…",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > h4:nth-child(n)",
+              "property": null,
+              "ruleId": "html.headingH1Missing",
+              "severity": "moderate",
+              "text": "<h4></h4>",
+              "values": {
+                "<json>": {
+                  "scope": "page",
+                  "wcag": "1.3.1"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.footer-v1 > div.copyright > div.container > div.row > div.col-md-6:nth-child(n) > a",
+              "property": null,
+              "ruleId": "links.mixedContent",
+              "severity": "serious",
+              "text": "http://www.jahia.com",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+              "property": null,
+              "ruleId": "html.duplicateId",
+              "severity": "minor",
+              "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+              "property": null,
+              "ruleId": "html.linkNameMissing",
+              "severity": "serious",
+              "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html",
+              "property": null,
+              "ruleId": "html.pageLanguageMismatch",
+              "severity": "serious",
+              "text": "<html lang=\"en\"></html>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "readability.thinContent",
+              "severity": "minor",
+              "text": "156",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 156
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:description tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:description"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:title tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:title"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:type tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:type"
+                }
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:url tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:url"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": null,
+              "image": null,
+              "title": null,
+              "type": null,
+              "url": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

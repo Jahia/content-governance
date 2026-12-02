@@ -1,0 +1,759 @@
+{
+  "contentGovernance": {
+    "checkPage": {
+      "path": "/sites/luxe/home/buy",
+      "results": [
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.contentInInitialHtml",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.dateModified",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.fetched",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.guestReadable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.headingOutline",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.noClientRedirect",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.policyMatchesReality",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.reachable",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "geo.sameContentForCrawlers",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.missingTranslations",
+          "values": {
+            "<json>": {
+              "activeLanguages": [
+                "en",
+                "fr"
+              ],
+              "scanned": 4,
+              "untranslated": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.placeholderText",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.rawI18nKeys",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "health.unpublishedChanges",
+          "values": {
+            "<json>": {
+              "pageStatus": "published",
+              "scanned": 4,
+              "unpublished": []
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.buttonNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.duplicateId",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.formLabelMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.frameTitleMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingEmpty",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Missing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingH1Multiple",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.headingLevelSkipped",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.imageAltMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkNameMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.linkTextVague",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.pageLanguageMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "html.tableHeaderMissing",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.broken",
+          "values": {
+            "<json>": {
+              "broken": [],
+              "checked": 39,
+              "external": 3,
+              "internal": 41,
+              "skipped": 0,
+              "total": 44
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.hardcodedUrls",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "links.mixedContent",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.flesch",
+          "values": {
+            "<json>": {
+              "band": "veryEasy",
+              "formula": "Flesch",
+              "score": 99
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.headings",
+          "values": {
+            "<json>": {
+              "h1Count": 1,
+              "headingCount": 32,
+              "headingSkips": 0,
+              "outline": [
+                {
+                  "level": 1,
+                  "selector": "#main > header._header_b7x4m_5._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37 > hgroup._row_1g71k_37._main_t0w3b_1 > h1._title_t0w3b_9._hasDiamond_pv168_40",
+                  "text": "Explore All Real Estate Listings"
+                },
+                {
+                  "level": 2,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > h2._srOnly_28cw6_1",
+                  "text": "Search results"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "11 room luxury penthouse for sale in Cannes, French Riviera - 131351714"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "12 bedroom luxury House for sale in Grasse, French Riviera - 128007593"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "18 room luxury House for sale in Saint-Tropez, French Riviera - 130921000"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "20 room luxury Hotel for sale in Megève, France - 131322857"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "5 bedroom House in Silicon Valley"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "7 room luxury Villa for sale in Antibes, France - 77537745"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "7 room luxury Villa for sale in Mougins, French Riviera - 131612832"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "7 room luxury Villa for sale in Saint-Jean-Cap-Ferrat, French Riviera - 129317813"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "7 room luxury Villa in Malibu"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "9 room luxury Villa for sale in Saint-Jean-Cap-Ferrat, France - 131547394"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Historic Manor with Modern Comfort – Valentineberg, Connecticut"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Luxury Estate – Kimton, South Carolina"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Luxury Estate with Infinity Pool – Cindyfort, California"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Luxury Estate with Infinity Pool – Sanchezside, California"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Luxury House for sale in Bastille, République, Nation-Alexandre Dumas, France - 131621622"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Luxury Villa for sale in Cannes, France - 129869523"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Luxury Villa for sale in Saint-Paul-de-Vence, French Riviera - 131566312"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Mediterranean Mansion in Exclusive Community – Antonioport, Florida"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Mediterranean Mansion in Exclusive Community – Waltersfort, Florida"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Mediterranean Mansion in Exclusive Community – Wolfborough, Florida"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Modern Architectural Estate with Skyline Views – China"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Palm Springs – Modern Oasis in the Desert"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Palm Springs – Modern Oasis in the Desert"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Penthouse with Skyline Views – Cantuport, New York"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Penthouse with Skyline Views – Elizabethburgh, New York"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Penthouse with Skyline Views – Lake Jesusview, New York"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Penthouse with Skyline Views – Morganhaven, New York"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Spanish mansion – Grimesmouth, Florida"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Stunning Villa for sale in SAnta Monica"
+                },
+                {
+                  "level": 3,
+                  "selector": "#main > section > div._container_1g71k_14._default_1g71k_4 > jsm-island > section > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37._resultsRow_28cw6_10._rowCols_lg_3_1g71k_282._rowCols_md_2_1g71k_236._rowCols_sm_1_1g71k_190 > div._col_1g71k_81._item_1fccg_1._fadeInUp_1fccg_12:nth-child(n) > a._card_ieovk_1._card_pv168_22 > h3",
+                  "text": "Triplex Penthouse with Private Rooftop – Upper East Side, Manhattan"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.lix",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longParagraphs",
+          "values": {
+            "<json>": {
+              "value": 5
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.longSentences",
+          "values": {
+            "<json>": {
+              "value": 12
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.statistics",
+          "values": {
+            "<json>": {
+              "avgSentenceLength": 7,
+              "avgSyllablesPerWord": 1.19,
+              "avgWordsPerParagraph": 5,
+              "band": "veryEasy",
+              "characters": null,
+              "empty": false,
+              "formula": "Flesch",
+              "gradeLevel": 1.2,
+              "lang": "en",
+              "longSentenceWords": 25,
+              "longSentences": 0,
+              "paragraphs": 30,
+              "readingMinutes": 2,
+              "scale": "flesch",
+              "score": 99,
+              "scored": true,
+              "sentences": 65,
+              "spaced": true,
+              "words": 454
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "readability.thinContent",
+          "values": {
+            "<json>": {
+              "value": 454
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.canonical",
+          "values": {
+            "<json>": {
+              "href": "http://localhost/cms/render/default/en/sites/luxe/home/buy.html"
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.duplicateTags",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.followLinks",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.indexable",
+          "values": {
+            "<json>": {
+              "content": null,
+              "nofollow": false,
+              "noindex": false
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metadataMismatch",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.metaDescription",
+          "values": {
+            "<json>": {
+              "length": 155,
+              "text": "Browse our curated selection of luxury properties for sale worldwide — villas, penthouses and apartments in the French Riviera, Paris, New York and beyond."
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.structuredDataValid",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        },
+        {
+          "findings": [],
+          "passed": true,
+          "ruleId": "seo.tags",
+          "values": {
+            "<json>": {
+              "canonical": "http://localhost/cms/render/default/en/sites/luxe/home/buy.html",
+              "description": {
+                "length": 155,
+                "text": "Browse our curated selection of luxury properties for sale worldwide — villas, penthouses and apartments in the French Riviera, Paris, New York and beyond."
+              },
+              "hreflang": 3,
+              "imagesWithoutAlt": 0,
+              "jsonLd": {
+                "blocks": [],
+                "count": 0,
+                "errors": 0
+              },
+              "lang": {
+                "expected": "en",
+                "htmlLang": "en"
+              },
+              "og": {
+                "description": "Browse our curated selection of luxury properties for sale worldwide — villas, penthouses and apartments in the French Riviera, Paris, New York and beyond.",
+                "image": null,
+                "title": "Buy | Demo Site Luxe",
+                "type": "website",
+                "url": "http://localhost/cms/render/default/en/sites/luxe/home/buy.html"
+              },
+              "robots": {
+                "content": null,
+                "nofollow": false,
+                "noindex": false
+              },
+              "title": {
+                "length": 20,
+                "text": "Buy | Demo Site Luxe"
+              },
+              "totalImages": 34,
+              "twitterCard": null
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": "node:/sites/luxe/home/buy",
+              "context": null,
+              "locator": null,
+              "property": "jcr:title",
+              "ruleId": "seo.title",
+              "severity": "serious",
+              "text": "20",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.title",
+          "values": {
+            "<json>": {
+              "length": 20,
+              "text": "Buy | Demo Site Luxe"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://academy.jahia.com/get-started\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._capitalize_r8unl_23._capitalize_1ovvg_314",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_capitalize_r8unl_23 _capitalize_1ovvg_314\" href=\"https://github.com/Jahia/luxe-jahia-demo/\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            },
+            {
+              "contentId": null,
+              "context": null,
+              "locator": "html > body > footer._footer_r8unl_1 > div._container_1g71k_14._default_1g71k_4 > div._row_1g71k_37:nth-child(n) > div._col_1g71k_81._col_4_1g71k_135 > ul._list_r8unl_19._listUnstyled_1ovvg_349 > li:nth-child(n) > a._fullTextCapitalize_r8unl_33",
+              "property": null,
+              "ruleId": "links.blankNoopener",
+              "severity": "minor",
+              "text": "<a class=\"_fullTextCapitalize_r8unl_33\" href=\"https://academy.jahia.com/home\" target=\"_blank\" rel=\"noreferrer\"></a>",
+              "values": {
+                "<json>": {}
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "links.blankNoopener",
+          "values": {
+            "<json>": {}
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.openGraph",
+              "severity": "moderate",
+              "text": "The page has no og:image tag",
+              "values": {
+                "<json>": {
+                  "problem": "missingTag",
+                  "tag": "og:image"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.openGraph",
+          "values": {
+            "<json>": {
+              "description": "Browse our curated selection of luxury properties for sale worldwide — villas, penthouses and apartments in the French Riviera, Paris, New York and beyond.",
+              "image": null,
+              "title": "Buy | Demo Site Luxe",
+              "type": "website",
+              "url": "http://localhost/cms/render/default/en/sites/luxe/home/buy.html"
+            }
+          }
+        },
+        {
+          "findings": [
+            {
+              "contentId": null,
+              "context": null,
+              "locator": null,
+              "property": null,
+              "ruleId": "seo.structuredData",
+              "severity": "moderate",
+              "text": "The page outputs no JSON-LD block",
+              "values": {
+                "<json>": {
+                  "problem": "noJsonLd"
+                }
+              }
+            }
+          ],
+          "passed": false,
+          "ruleId": "seo.structuredData",
+          "values": {
+            "<json>": {
+              "count": 0,
+              "errors": 0
+            }
+          }
+        }
+      ]
+    }
+  }
+}

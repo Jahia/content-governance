@@ -1,0 +1,556 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [
+      {
+        "description": "Ensure <video> elements have captions",
+        "help": "<video> elements must have captions",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/video-caption?application=axeAPI",
+        "id": "video-caption",
+        "impact": "critical",
+        "level": "A",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Check that captions are available for the element",
+            "html": "<video id=\"video-node:/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video_html5_api\" class=\"vjs-tech\" preload=\"auto\" data-setup=\"{\"techOrder\":[\"html5\"]}\" src=\"/files/default/sites/digitall/files/video/Arc%20de%20Triomphe%20in%20Paris.mp4\">",
+            "target": "#video-node:/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video_html5_api"
+          }
+        ],
+        "rule": "axe.video-caption",
+        "severity": "critical",
+        "title": null,
+        "totalNodes": 1
+      }
+    ],
+    "passCount": 30,
+    "recommendations": [
+      {
+        "detail": "Give each element of the page an id that no other element has.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+            "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+          }
+        ],
+        "key": "html.duplicateId",
+        "label": "Unique ids",
+        "params": {
+          "count": 1,
+          "value": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+        },
+        "rule": "html.duplicateId",
+        "severity": "minor",
+        "title": "1 id is used twice"
+      },
+      {
+        "detail": "Give every form field a label element, or an aria-label attribute.",
+        "items": [
+          {
+            "locator": "#searchTerm",
+            "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+          }
+        ],
+        "key": "html.formLabelMissing",
+        "label": "Labels of form fields",
+        "params": {
+          "count": 1,
+          "value": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+        },
+        "rule": "html.formLabelMissing",
+        "severity": "critical",
+        "title": "1 form field has no label"
+      },
+      {
+        "detail": "Give every link a text, a label, or an image with a text alternative.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-med.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-movies.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-news.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-realty.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.owl-carousel-style-v4.margin-bottom-40 > div.owl-slider-v3 > div.item:nth-child(n) > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-sports.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/demo-roles-and-users.html\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+            "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+          }
+        ],
+        "key": "html.linkNameMissing",
+        "label": "Names of links",
+        "params": {
+          "count": 8,
+          "value": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+        },
+        "rule": "html.linkNameMissing",
+        "severity": "serious",
+        "title": "8 links have no name"
+      },
+      {
+        "detail": "Put each heading at most one level below the heading before it, such as an h3 after an h2.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row > div.col-md-4 > h4",
+            "text": "<h4></h4>",
+            "values": {
+              "scope": "item",
+              "wcag": "1.3.1"
+            }
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.container-fluid:nth-child(n) > div.row:nth-child(n) > div.col-md-8 > h3.lead",
+            "text": "<h3 class=\"lead\"></h3>",
+            "values": {
+              "scope": "item",
+              "wcag": "1.3.1"
+            }
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > h4",
+            "text": "<h4></h4>",
+            "values": {
+              "scope": "item",
+              "wcag": "1.3.1"
+            }
+          }
+        ],
+        "key": "html.headingLevelSkipped",
+        "label": "Order of heading levels",
+        "params": {
+          "count": 3,
+          "value": "<h3 class=\"lead\"></h3>"
+        },
+        "rule": "html.headingLevelSkipped",
+        "severity": "moderate",
+        "title": "3 headings skip a level"
+      },
+      {
+        "detail": "Write a link text that names the target, such as \"Read the pricing guide\" and not \"click here\".",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+            "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/corporate-responsibility.html\" alt=\"People First\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+            "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/our-companies.html\" alt=\"Our Companies\"></a>"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.row.margin-bottom-30 > div.col-md-4:nth-child(n) > div.thumbnails.thumbnail-style.thumbnail-kenburn > div.thumbnail-img > a.btn-more.hover-effect",
+            "text": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\" alt=\"Leading by Exam…"
+          },
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.container.margin-top-20 > div.container-fluid > div.row > div.col-md-12 > div.service > div.desc > a",
+            "text": "<a href=\"/cms/render/default/en/sites/digitall/home/demo-roles-and-users.html\" alt=\"How to Use This Demo\"></a>"
+          }
+        ],
+        "key": "html.linkTextVague",
+        "label": "Link texts that name the target",
+        "params": {
+          "count": 4,
+          "value": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/our-companies.html\" alt=\"Our Companies\"></a>"
+        },
+        "rule": "html.linkTextVague",
+        "severity": "minor",
+        "title": "4 link texts do not name their target"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 1,
+        "passes": 19,
+        "violations": 2
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 3,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 8,
+        "violations": 3
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure all page content is contained by landmarks",
+        "help": "All page content should be contained by landmarks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+        "id": "region",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"><img src=\"/modules/dx-base-demo-templates/img/poweredByJahia.png\" alt=\"Powered by Jahia\"></a>",
+            "target": "a[href$=\"www.jahia.com\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-4\">",
+            "target": ".container-fluid:nth-child(6) > .row > .col-md-4"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-6\">\n                                <p>\n                                                2026 © All Rights Reserved.<a href=\"#\">Privacy Policy</a> | <a href=\"#\">Terms of Service</a>\n                                        </p>\n                                    </div>",
+            "target": ".col-md-6:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"container-fluid\">",
+            "target": ".container-fluid:nth-child(4)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"headline\">\n    <h2>Global Presence</h2>\n</div>",
+            "target": ".headline:nth-child(5)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"headline\"><h2>Our Companies</h2></div>",
+            "target": ".headline:nth-child(7)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"ms-slide ms-sl-selected\">",
+            "target": ".ms-sl-selected"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"row margin-bottom-30\">",
+            "target": ".margin-bottom-30"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"row\">",
+            "target": ".container-fluid:nth-child(2) > .row:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"service\">",
+            "target": ".service"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"topbar-toggler\"><span class=\"user-box hidden-sm hidden-md hidden-lg\"> <i class=\"fa fa-user\"></i>&nbsp;|&nbsp;<i class=\"fa fa-globe\"></i>&nbsp;<i class=\"fa fa-caret-up\"></i></span>\n                        </div>",
+            "target": ".topbar-toggler"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<video id=\"video-node:/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video_html5_api\" class=\"vjs-tech\" preload=\"auto\" data-setup=\"{\"techOrder\":[\"html5\"]}\" src=\"/files/default/sites/digitall/files/video/Arc%20de%20Triomphe%20in%20Paris.mp4\">",
+            "target": "#video-node:/sites/digitall/home/area-main/area-1/area-1-main/global-presence-video_html5_api"
+          }
+        ],
+        "rule": "axe.region",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 12
+      },
+      {
+        "description": "Ensure ARIA attributes are not prohibited for an element's role",
+        "help": "Elements must only use permitted ARIA attributes",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr?application=axeAPI",
+        "id": "aria-prohibited-attr",
+        "impact": "serious",
+        "level": "A",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  aria-label attribute cannot be used on \"div\" elements with no valid role attribute.",
+            "html": "<div class=\"vjs-big-play-button\" aria-live=\"polite\" tabindex=\"0\" aria-label=\"play video\"><span aria-hidden=\"true\"></span></div>",
+            "target": ".vjs-big-play-button"
+          }
+        ],
+        "rule": "axe.aria-prohibited-attr",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 1
+      },
+      {
+        "description": "Ensure links have discernible text",
+        "help": "Links must have discernible text",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/link-name?application=axeAPI",
+        "id": "link-name",
+        "impact": "serious",
+        "level": "A",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/demo-roles-and-users.html\"><i class=\"fa fa-info-circle service-icon\"></i></a>",
+            "target": ".service > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-med.html\">\n        <img class=\"img-responsive\" src=\"/files/default/sites/digitall/files/images/companies/allmedical.png\" alt=\"\">\n    </a>",
+            "target": ".owl-item:nth-child(3) > .item > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-movies.html\">\n        <img class=\"img-responsive\" src=\"/files/default/sites/digitall/files/images/companies/allmovies.png\" alt=\"\">\n    </a>",
+            "target": ".owl-item:nth-child(4) > .item > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-news.html\">\n        <img class=\"img-responsive\" src=\"/files/default/sites/digitall/files/images/companies/allnews.png\" alt=\"\">\n    </a>",
+            "target": ".owl-item:nth-child(6) > .item > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\">\n        <img class=\"img-responsive\" src=\"/files/default/sites/digitall/files/images/companies/allorganic.png\" alt=\"\">\n    </a>",
+            "target": ".owl-item:nth-child(5) > .item > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-realty.html\">\n        <img class=\"img-responsive\" src=\"/files/default/sites/digitall/files/images/companies/allrealty.png\" alt=\"\">\n    </a>",
+            "target": ".owl-item:nth-child(2) > .item > a"
+          },
+          {
+            "failureSummary": "Fix all of the following:\n  Element is in tab order and does not have accessible text\n\nFix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-sports.html\">\n        <img class=\"img-responsive\" src=\"/files/default/sites/digitall/files/images/companies/allsports.png\" alt=\"\">\n    </a>",
+            "target": ".owl-item:nth-child(1) > .item > a"
+          }
+        ],
+        "rule": "axe.link-name",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 7
+      },
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn\" data-target=\"#demo\" data-toggle=\"collapse\" type=\"button\">Expand</a>",
+            "target": ".btn"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #e74c3c, background color: #ffffff, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"/cms/render/default/en/sites/digitall/home/demo-roles-and-users.html\" alt=\"How to Use This Demo\">\n                Read More</a>",
+            "target": "a[alt=\"How to Use This Demo\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"eventTabItem\" view=\"upcoming\" href=\"javascript:void(0)\">\n                    Upcoming</a>",
+            "target": "a[view=\"upcoming\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"pressTabItem\" view=\"2026\" href=\"javascript:void(0)\">2026</a>",
+            "target": "a[view=\"2026\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/corporate-responsibility.html\" alt=\"People First\">\n                Read More\n                &nbsp;+</a>",
+            "target": "a[alt=\"People First\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/our-companies.html\" alt=\"Our Companies\">\n                Read More\n                &nbsp;+</a>",
+            "target": "a[alt=\"Our Companies\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.82 (foreground color: #ffffff, background color: #e74c3c, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a class=\"btn-more hover-effect\" href=\"/cms/render/default/en/sites/digitall/home/our-companies/area-main/companies/all-organic-foods.html\" alt=\"Leading by Example\">\n                Read More\n                &nbsp;+</a>",
+            "target": "a[alt=\"Leading by Example\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Privacy Policy</a>",
+            "target": "p > a[href=\"#\"]:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 9.8pt (13px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Terms of Service</a>",
+            "target": "a[href=\"#\"]:nth-child(2)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 9
+      },
+      {
+        "description": "Ensure the document has a main landmark",
+        "help": "Document should have one main landmark",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Document does not have a main landmark",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.landmark-one-main",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      },
+      {
+        "description": "Ensure the order of headings is semantically correct",
+        "help": "Heading levels should only increase by one",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+        "id": "heading-order",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Heading order invalid",
+            "html": "<h3 class=\"lead\">",
+            "target": ".col-md-8 > .lead"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Heading order invalid",
+            "html": "<h4>",
+            "target": ".col-md-4 > h4"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Heading order invalid",
+            "html": "<h4>How to Use This Demo</h4>",
+            "target": ".desc > h4"
+          }
+        ],
+        "rule": "axe.heading-order",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 3
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "15"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "477"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#logo > a > img",
+            "text": "logo1-default.png"
+          },
+          {
+            "locator": "#masterslidernode:/sites/digitall/home/landing/slider > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "looking-forward.jpg"
+          },
+          {
+            "locator": "#masterslidernode:/sites/digitall/home/landing/slider > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "people-office-group-team.jpg"
+          },
+          {
+            "locator": "#masterslidernode:/sites/digitall/home/landing/slider > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "person-hands-woman-smartphone.jpg"
+          },
+          {
+            "locator": "#masterslidernode:/sites/digitall/home/landing/slider > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div:nth-of-type(n) > img",
+            "text": "watching-movies.jpg"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > a > img",
+            "text": "allmedical.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > a > img",
+            "text": "allmovies.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > a > img",
+            "text": "allnews.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > a > img",
+            "text": "allorganic.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > a > img",
+            "text": "allrealty.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > div:nth-of-type(n) > div > a > img",
+            "text": "allsports.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div:nth-of-type(n) > div > div:nth-of-type(n) > div > img",
+            "text": "children-playing.jpg"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div:nth-of-type(n) > div > div:nth-of-type(n) > div > img",
+            "text": "office-buildings.jpg"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div > div > div > div:nth-of-type(n) > div:nth-of-type(n) > div > div:nth-of-type(n) > div > img",
+            "text": "wood-trees-house-branches.jpg"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div:nth-of-type(n) > div > div > div:nth-of-type(n) > a > img",
+            "text": "poweredByJahia.png"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 15,
+          "display": "15",
+          "family": "contents",
+          "value": "logo1-default.png"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "15 images have no width and height"
+      }
+    ]
+  }
+}

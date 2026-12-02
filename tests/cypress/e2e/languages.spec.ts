@@ -4,7 +4,7 @@ import {TestUser, addNodeTree, createTestSite, createTestUser, deleteTestSite, g
 const DRAWER = 'dialog[aria-labelledby="content-governance-drawer-title"]';
 
 /**
- * The module's own screens in the editor's interface language: init.js loads that language's file
+ * The module's own screens in the editor's interface language: init.jsx loads that language's file
  * only, so a language it does not list falls back to English, and one it lists must be complete
  * (locales.test.js checks the keys).
  */

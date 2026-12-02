@@ -1,0 +1,381 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 23,
+    "recommendations": [
+      {
+        "detail": "Give each element of the page an id that no other element has.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.blog-topbar > div.container > div.row > div.col-sm-6.col-xs-6:nth-child(n) > div.topbar-list.topbar-menu > div.hidden-sm.hidden-md.hidden-lg:nth-child(n)",
+            "text": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+          }
+        ],
+        "key": "html.duplicateId",
+        "label": "Unique ids",
+        "params": {
+          "count": 1,
+          "value": "<div id=\"languages\" class=\"hidden-sm hidden-md hidden-lg\"></div>"
+        },
+        "rule": "html.duplicateId",
+        "severity": "minor",
+        "title": "1 id is used twice"
+      },
+      {
+        "detail": "Give every data table a header row of th cells.",
+        "items": [
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-4 > div > table",
+            "text": "<table align=\"left\" border=\"0\" cellpadding=\"10\" cellspacing=\"15\"></table>"
+          },
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-6 > div > table",
+            "text": "<table align=\"left\" border=\"0\" cellpadding=\"10\" cellspacing=\"15\"></table>"
+          }
+        ],
+        "key": "html.tableHeaderMissing",
+        "label": "Headers of data tables",
+        "params": {
+          "count": 2,
+          "value": "<table align=\"left\" border=\"0\" cellpadding=\"10\" cellspacing=\"15\"></table>"
+        },
+        "rule": "html.tableHeaderMissing",
+        "severity": "moderate",
+        "title": "2 data tables have no header row"
+      },
+      {
+        "detail": "Give every form field a label element, or an aria-label attribute.",
+        "items": [
+          {
+            "locator": "#searchTerm",
+            "text": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+          }
+        ],
+        "key": "html.formLabelMissing",
+        "label": "Labels of form fields",
+        "params": {
+          "count": 1,
+          "value": "<input onblur=\"if(this.value=='')this.value='Start Searching ...';\" onfocus=\"if(this.value=='Start Searching ...')this.value='';\" name=\"src_terms[0].term\" id=\"s…"
+        },
+        "rule": "html.formLabelMissing",
+        "severity": "critical",
+        "title": "1 form field has no label"
+      },
+      {
+        "detail": "Give every heading a text, or remove the heading.",
+        "items": [
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-1 > div > h1:nth-child(n)",
+            "text": "<h1 style=\"text-align: center;\"></h1>",
+            "values": {
+              "scope": "item",
+              "wcag": "2.4.6"
+            }
+          },
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-1 > div > h1:nth-child(n)",
+            "text": "<h1 style=\"text-align: center;\"></h1>",
+            "values": {
+              "scope": "item",
+              "wcag": "2.4.6"
+            }
+          },
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-3 > div > h1:nth-child(n)",
+            "text": "<h1 style=\"text-align: center;\"></h1>",
+            "values": {
+              "scope": "item",
+              "wcag": "2.4.6"
+            }
+          },
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-7 > div > h1:nth-child(n)",
+            "text": "<h1 style=\"text-align: center;\"></h1>",
+            "values": {
+              "scope": "item",
+              "wcag": "2.4.6"
+            }
+          }
+        ],
+        "key": "html.headingEmpty",
+        "label": "Text of headings",
+        "params": {
+          "count": 4,
+          "value": "<h1 style=\"text-align: center;\"></h1>"
+        },
+        "rule": "html.headingEmpty",
+        "severity": "minor",
+        "title": "4 headings are empty"
+      },
+      {
+        "detail": "Give every link a text, a label, or an image with a text alternative.",
+        "items": [
+          {
+            "locator": "html > body.header-fixed.header-fixed-space-v2 > div.wrapper > div.header-v8.header-sticky > div.navbar.mega-menu > div.container > div.collapse.navbar-collapse.navbar-responsive-collapse > ul.nav.navbar-nav > li.dropdown:nth-child(n) > a.dropdown-toggle",
+            "text": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+          }
+        ],
+        "key": "html.linkNameMissing",
+        "label": "Names of links",
+        "params": {
+          "count": 1,
+          "value": "<a class=\"dropdown-toggle\" href=\"javascript:void(0)\"></a>"
+        },
+        "rule": "html.linkNameMissing",
+        "severity": "serious",
+        "title": "1 link has no name"
+      },
+      {
+        "detail": "Keep one h1 heading on the page, and make the other headings h2 or lower.",
+        "items": [
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-1 > div > h1:nth-child(n)",
+            "text": "<h1 style=\"text-align: center;\"></h1>",
+            "values": {
+              "scope": "page",
+              "wcag": "1.3.1"
+            }
+          }
+        ],
+        "key": "html.headingH1Multiple",
+        "label": "Exactly one H1",
+        "params": {
+          "count": 1,
+          "value": "<h1 style=\"text-align: center;\"></h1>"
+        },
+        "rule": "html.headingH1Multiple",
+        "severity": "moderate",
+        "title": "The page has more than one H1 heading"
+      },
+      {
+        "detail": "Put each heading at most one level below the heading before it, such as an h3 after an h2.",
+        "items": [
+          {
+            "locator": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-6 > div > h4",
+            "text": "<h4></h4>",
+            "values": {
+              "scope": "item",
+              "wcag": "1.3.1"
+            }
+          }
+        ],
+        "key": "html.headingLevelSkipped",
+        "label": "Order of heading levels",
+        "params": {
+          "count": 1,
+          "value": "<h4></h4>"
+        },
+        "rule": "html.headingLevelSkipped",
+        "severity": "moderate",
+        "title": "1 heading skips a level"
+      }
+    ],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 15,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 6,
+        "violations": 4
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure all page content is contained by landmarks",
+        "help": "All page content should be contained by landmarks",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/region?application=axeAPI",
+        "id": "region",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<a href=\"http://www.jahia.com\" title=\"Powered by Jahia\" target=\"_blank\"><img src=\"/modules/dx-base-demo-templates/img/poweredByJahia.png\" alt=\"Powered by Jahia\"></a>",
+            "target": "a[href$=\"www.jahia.com\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"col-md-6\">\n                                <p>\n                                                2026 © All Rights Reserved.<a href=\"#\">Privacy Policy</a> | <a href=\"#\">Terms of Service</a>\n                                        </p>\n                                    </div>",
+            "target": ".col-md-6:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div class=\"topbar-toggler\"><span class=\"user-box hidden-sm hidden-md hidden-lg\"> <i class=\"fa fa-user\"></i>&nbsp;|&nbsp;<i class=\"fa fa-globe\"></i>&nbsp;<i class=\"fa fa-caret-up\"></i></span>\n                        </div>",
+            "target": ".topbar-toggler"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Some page content is not contained by landmarks",
+            "html": "<div id=\"content-wrapper\">",
+            "target": "#content-wrapper"
+          }
+        ],
+        "rule": "axe.region",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 4
+      },
+      {
+        "description": "Ensure headings have discernible text",
+        "help": "Headings should not be empty",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/empty-heading?application=axeAPI",
+        "id": "empty-heading",
+        "impact": "minor",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<h1>&nbsp;</h1>",
+            "target": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-1 > div > h1:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<h1>&nbsp;</h1>",
+            "target": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-1 > div > h1:nth-child(3)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<h1>&nbsp;</h1>",
+            "target": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-3 > div > h1:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element does not have text that is visible to screen readers\n  aria-label attribute does not exist or is empty\n  aria-labelledby attribute does not exist, references elements that do not exist or references elements that are empty\n  Element has no title attribute",
+            "html": "<h1>&nbsp;</h1>",
+            "target": "#parallaxnode:/sites/digitall/home/corporate-responsibility/landing/parallaxslider/parallax-slider-item-7 > div > h1:nth-child(1)"
+          }
+        ],
+        "rule": "axe.empty-heading",
+        "severity": "minor",
+        "title": null,
+        "totalNodes": 4
+      },
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Privacy Policy</a>",
+            "target": "p > a[href=\"#\"]:nth-child(1)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.16 (foreground color: #e74c3c, background color: #222222, font size: 8.3pt (11px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a href=\"#\">Terms of Service</a>",
+            "target": "a[href=\"#\"]:nth-child(2)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 2
+      },
+      {
+        "description": "Ensure the document has a main landmark",
+        "help": "Document should have one main landmark",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/landmark-one-main?application=axeAPI",
+        "id": "landmark-one-main",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix all of the following:\n  Document does not have a main landmark",
+            "html": "<html lang=\"en\" class=\" js cssanimations csstransitions js no-touch\">",
+            "target": "html"
+          }
+        ],
+        "rule": "axe.landmark-one-main",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      },
+      {
+        "description": "Ensure the order of headings is semantically correct",
+        "help": "Heading levels should only increase by one",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/heading-order?application=axeAPI",
+        "id": "heading-order",
+        "impact": "moderate",
+        "level": "BP",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Heading order invalid",
+            "html": "<h4>Digital is committed in investing for people, for our future and for what is possible in the highest quality of life through technology. Our companies worldwide are focused on three key areas of giving: Food For Change, Healthy Families and Clean Air.</h4>",
+            "target": "h4"
+          }
+        ],
+        "rule": "axe.heading-order",
+        "severity": "moderate",
+        "title": null,
+        "totalNodes": 1
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "2"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "339"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#logo > a > img",
+            "text": "logo1-default.png"
+          },
+          {
+            "locator": "div:nth-of-type(n) > div:nth-of-type(n) > div:nth-of-type(n) > div > div > div:nth-of-type(n) > a > img",
+            "text": "poweredByJahia.png"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 2,
+          "display": "2",
+          "family": "contents",
+          "value": "logo1-default.png"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "2 images have no width and height"
+      }
+    ]
+  }
+}

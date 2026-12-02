@@ -17,6 +17,15 @@ export default defineConfig({
         }
     },
     test: {
-        include: ['src/test/javascript/**/*.test.js']
+        include: ['src/test/javascript/**/*.test.js'],
+        setupFiles: ['src/test/javascript/setup.js'],
+        // `yarn test:coverage`, which the Maven build runs: target/js-coverage/lcov.info for Sonar,
+        // index.html to read locally
+        coverage: {
+            provider: 'v8',
+            include: ['src/javascript/**'],
+            reporter: ['text-summary', 'lcov', 'html'],
+            reportsDirectory: 'target/js-coverage'
+        }
     }
 });

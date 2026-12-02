@@ -1,0 +1,376 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [
+      {
+        "description": "Ensure that elements labelled through their content must have their visible text as part of their accessible name",
+        "help": "Elements must have their visible text as part of their accessible name",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch?application=axeAPI",
+        "id": "label-content-name-mismatch",
+        "impact": "serious",
+        "level": "A",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+            "html": "<button type=\"button\" class=\"_button_t4sy7_22 _iconButton_t4sy7_84\" aria-label=\"Next\">›</button>",
+            "target": "button[aria-label=\"Next\"]"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Unable to determine if the visible text is part of the accessible name",
+            "html": "<button type=\"button\" disabled=\"\" class=\"_button_t4sy7_22 _iconButton_t4sy7_84\" aria-label=\"Previous\">‹</button>",
+            "target": "button[aria-label=\"Previous\"]"
+          }
+        ],
+        "rule": "axe.label-content-name-mismatch",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 2
+      }
+    ],
+    "passCount": 37,
+    "recommendations": [],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 1,
+        "passes": 19,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 16,
+        "violations": 0
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>18,000,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(10) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>19,000,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(9) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>19,500,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(8) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>19,900,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(6) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>19,900,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(7) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>22,000,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(5) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>23,000,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(4) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>28,000,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(3) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>32,230,500€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(2) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>35,000,000€</strong>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(1) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #888888, background color: #ffffff, font size: 11.4pt (15.2px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<li class=\"_placeholder_1oykm_41\"># bedrooms</li>",
+            "target": "._container_1oykm_3:nth-child(3) > ._tags_1oykm_27 > ._placeholder_1oykm_41"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #888888, background color: #ffffff, font size: 11.4pt (15.2px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<li class=\"_placeholder_1oykm_41\">country</li>",
+            "target": "._container_1oykm_3:nth-child(1) > ._tags_1oykm_27 > ._placeholder_1oykm_41"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #888888, background color: #ffffff, font size: 11.4pt (15.2px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<li class=\"_placeholder_1oykm_41\">property type</li>",
+            "target": "._container_1oykm_3:nth-child(2) > ._tags_1oykm_27 > ._placeholder_1oykm_41"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<div class=\"_info_1k8oh_21\">Showing 1 to 30 of 161 results</div>",
+            "target": "._info_1k8oh_21"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 10.5pt (14px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<span class=\"_label_1x7on_7\">Items per page:</span>",
+            "target": "._label_1x7on_7"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>5<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->344<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(8) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>5<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->400<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(10) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>5<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->447<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(2) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>5<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->580<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(3) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>7<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->524<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(5) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>7<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->805<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(9) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>7<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->890<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(6) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>8<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->590<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(7) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>8<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->600<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(4) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>9<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->677<!-- --> m<sup>2</sup></p>",
+            "target": "._item_1fccg_1._fadeInUp_1fccg_12._col_1g71k_81:nth-child(1) > ._card_ieovk_1._card_pv168_22 > p"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 68
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "34"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "489"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "bohdan-stocek-J_pSdNTqncI-unsplash.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Boston-prestige.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "claudia-altamimi-dTV3FTL7x58-unsplash.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "dominik-pajor-mCQ-ykj6tQk-unsplash.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Dubai-Jumab-Emirates_).webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "house-04.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Manalapan-Florida_51_PM.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "marvin-meyer-bfOQSDwEFg4.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "New-York_34_PM).webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "New-York_36_PM.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "oak-motion-7iC0Npl7Hds.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "oak-motion-jjmHXkeU-yo.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-099bc5.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-099bc5.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-1311.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-645-131547394.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-6e3.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-77e49.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-832.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-9c607593.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-a86ad.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-b98806457.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-ba4000.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-dbc9a7.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property-ef163.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property13.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "Property31566312.jpg"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "ricardo-gomez-angel.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "tommao-wang-fxJpT6tPJOA.webp"
+          },
+          {
+            "locator": "#main > section > div > jsm-island > section > div > div:nth-of-type(n) > div:nth-of-type(n) > a > img",
+            "text": "triplex-NYC.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "pam-Di1lGnu0.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "penny-Ccfq_2AI.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "robin-BxQj19Rl.webp"
+          },
+          {
+            "locator": "nav > div > a > img",
+            "text": "logo-luxe.svg"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 34,
+          "display": "34",
+          "family": "contents",
+          "value": "logo-luxe.svg"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "34 images have no width and height"
+      }
+    ]
+  }
+}

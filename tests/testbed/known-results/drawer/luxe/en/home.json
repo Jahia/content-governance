@@ -1,0 +1,190 @@
+{
+  "a11y": {
+    "engine": "axe-core 4.14.1",
+    "incomplete": [],
+    "passCount": 34,
+    "recommendations": [],
+    "rulesRun": 90,
+    "summary": {
+      "A": {
+        "incomplete": 0,
+        "passes": 17,
+        "violations": 0
+      },
+      "AA": {
+        "incomplete": 0,
+        "passes": 2,
+        "violations": 1
+      },
+      "AAA": {
+        "incomplete": 0,
+        "passes": 0,
+        "violations": 0
+      },
+      "BP": {
+        "incomplete": 0,
+        "passes": 15,
+        "violations": 0
+      }
+    },
+    "violations": [
+      {
+        "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+        "help": "Elements must meet minimum color contrast ratio thresholds",
+        "helpUrl": "https://dequeuniversity.com/rules/axe/4.14/color-contrast?application=axeAPI",
+        "id": "color-contrast",
+        "impact": "serious",
+        "level": "AA",
+        "nodes": [
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>1,460,000€</strong>",
+            "target": "._col_1g71k_81:nth-child(1) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>2,620,000€</strong>",
+            "target": "._col_1g71k_81:nth-child(2) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 13.5pt (18px), font weight: bold). Expected contrast ratio of 4.5:1",
+            "html": "<strong>3,600,000€</strong>",
+            "target": "._col_1g71k_81:nth-child(3) > ._card_ieovk_1._card_pv168_22 > strong"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>Countries</p>",
+            "target": "._col_1g71k_81:nth-child(3) > ._main_y91a8_1 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>Experts</p>",
+            "target": "._col_1g71k_81:nth-child(2) > ._main_y91a8_1 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #c29b40, background color: #ffffff, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>Offices</p>",
+            "target": "._col_1g71k_81:nth-child(1) > ._main_y91a8_1 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 2.6 (foreground color: #ffffff, background color: #c29b40, font size: 15.0pt (20px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<button type=\"submit\" class=\"_searchButton_1oujf_33\">search</button>",
+            "target": "._searchButton_1oujf_33"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #888888, background color: #ffffff, font size: 11.4pt (15.2px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<li class=\"_placeholder_1oykm_41\"># bedrooms</li>",
+            "target": "._container_1oykm_3:nth-child(3) > ._tags_1oykm_27 > ._placeholder_1oykm_41"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #888888, background color: #ffffff, font size: 11.4pt (15.2px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<li class=\"_placeholder_1oykm_41\">country</li>",
+            "target": "._container_1oykm_3:nth-child(1) > ._tags_1oykm_27 > ._placeholder_1oykm_41"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 3.54 (foreground color: #888888, background color: #ffffff, font size: 11.4pt (15.2px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<li class=\"_placeholder_1oykm_41\">property type</li>",
+            "target": "._container_1oykm_3:nth-child(2) > ._tags_1oykm_27 > ._placeholder_1oykm_41"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>3<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->180<!-- --> <!-- -->m<sup>2</sup></p>",
+            "target": "._col_1g71k_81:nth-child(2) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>4<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->250<!-- --> <!-- -->m<sup>2</sup></p>",
+            "target": "._col_1g71k_81:nth-child(3) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.37 (foreground color: #767695, background color: #ffffff, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<p>8<!-- --> <!-- -->bedrooms<!-- --> <span>✦</span> <!-- -->780<!-- --> <!-- -->m<sup>2</sup></p>",
+            "target": "._col_1g71k_81:nth-child(1) > ._card_ieovk_1._card_pv168_22 > p"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #84849f, background color: #1b1a4e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a target=\"\" href=\"/cms/render/default/en/sites/luxe/legal/fees.html\" title=\"Luxe Properties fee schedule: maximum applicable fees for residential and commercial sales, leases and rental management, VAT included.\"> Fees</a>",
+            "target": "a[target=\"\"]:nth-child(8)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #84849f, background color: #1b1a4e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a target=\"\" href=\"/cms/render/default/en/sites/luxe/legal/legal-terms.html\">Legal terms</a>",
+            "target": "a[target=\"\"]:nth-child(2)"
+          },
+          {
+            "failureSummary": "Fix any of the following:\n  Element has insufficient color contrast of 4.43 (foreground color: #84849f, background color: #1b1a4e, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1",
+            "html": "<a target=\"\" href=\"/cms/render/default/en/sites/luxe/legal/privacy-policy.html\">Privacy policy</a>",
+            "target": "a[target=\"\"]:nth-child(5)"
+          }
+        ],
+        "rule": "axe.color-contrast",
+        "severity": "serious",
+        "title": null,
+        "totalNodes": 16
+      }
+    ]
+  },
+  "ecodesign": {
+    "criteria": [
+      {
+        "family": "contents",
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "ok": false,
+        "value": "5"
+      },
+      {
+        "family": "frontend",
+        "key": "ecodesign.domSize",
+        "label": "Size of the markup",
+        "ok": true,
+        "value": "279"
+      },
+      {
+        "family": "ux",
+        "key": "ecodesign.autoplay",
+        "label": "No autoplay",
+        "ok": true,
+        "value": "0"
+      }
+    ],
+    "recommendations": [
+      {
+        "detail": "Give each image its width and height, so that the page does not move while it loads.",
+        "items": [
+          {
+            "locator": "#main > section:nth-of-type(n) > div > div > div > div:nth-of-type(n) > a > img",
+            "text": "house-17.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "pam-Di1lGnu0.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "penny-Ccfq_2AI.webp"
+          },
+          {
+            "locator": "footer > div > div:nth-of-type(n) > div:nth-of-type(n) > jsm-island > dialog > div > div > div > div:nth-of-type(n) > div > div:nth-of-type(n) > img",
+            "text": "robin-BxQj19Rl.webp"
+          },
+          {
+            "locator": "nav > div > a > img",
+            "text": "logo-luxe.svg"
+          }
+        ],
+        "key": "ecodesign.imageDimensions",
+        "label": "Image dimensions",
+        "params": {
+          "count": 5,
+          "display": "5",
+          "family": "contents",
+          "value": "logo-luxe.svg"
+        },
+        "rule": "ecodesign.imageDimensions",
+        "severity": "moderate",
+        "title": "5 images have no width and height"
+      }
+    ]
+  }
+}
