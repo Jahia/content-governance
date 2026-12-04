@@ -1,0 +1,57 @@
+# The modules and the demo sites of the development Jahia. dev/jahia.sh provision posts it, with luxe.zip
+# attached. Every version is pinned, so that every developer gets the same content.
+
+# app-shell 4 and jContent 3.8, the baseline of content-governance 2. Jahia 8.2.2.9 ships app-shell 3.3.0
+# and jContent 3.6.2.
+- installBundle:
+    - 'mvn:org.jahia.modules/app-shell/4.0.0'
+  autoStart: true
+  uninstallPreviousVersion: true
+- installBundle:
+    - 'mvn:org.jahia.modules/jcontent/3.8.2'
+  autoStart: true
+  uninstallPreviousVersion: true
+
+# The MCP server, the latest release of the store: agents read and write the rules through it.
+- installBundle:
+    - 'mvn:org.jahia.modules/mcp-server/0.5.0'
+  autoStart: true
+  uninstallPreviousVersion: true
+
+# Digitall 3.0.0 and the modules it uses.
+- installBundle:
+    - 'mvn:org.jahia.modules/bookmarks/3.1.0'
+    - 'mvn:org.jahia.modules/bootstrap3-core/4.3.0'
+    - 'mvn:org.jahia.modules/bootstrap3-components/4.3.0'
+    - 'mvn:org.jahia.modules/calendar/3.2.0'
+    - 'mvn:org.jahia.modules/digitall/3.0.0'
+    - 'mvn:org.jahia.modules/dx-base-demo-components/3.0.0'
+    - 'mvn:org.jahia.modules/dx-base-demo-core/2.6.0'
+    - 'mvn:org.jahia.modules/dx-base-demo-templates/4.0.0'
+    - 'mvn:org.jahia.modules/event/4.0.1'
+    - 'mvn:org.jahia.modules/font-awesome/6.1.5'
+    - 'mvn:org.jahia.modules/location/3.2.0'
+    - 'mvn:org.jahia.modules/news/3.4.0'
+    - 'mvn:org.jahia.modules/person/3.2.0'
+    - 'mvn:org.jahia.modules/press/3.1.0'
+    - 'mvn:org.jahia.modules/rating/3.3.0'
+    - 'mvn:org.jahia.modules/topstories/3.0.0'
+    - 'mvn:org.jahia.modules/legacy-default-components/1.0.0'
+    - 'mvn:org.jahia.modules/skins/8.2.0'
+    - 'mvn:org.jahia.modules/default-skins/8.2.0'
+    - 'mvn:org.jahia.modules/grid/8.1.0'
+    - 'mvn:org.jahia.modules/tabularList/8.2.0'
+  autoStart: true
+  uninstallPreviousVersion: true
+
+- import: "jar:mvn:org.jahia.modules/digitall/3.0.0/zip/import!/users.zip"
+- importSite: "jar:mvn:org.jahia.modules/digitall/3.0.0/zip/import!/Digitall.zip"
+
+# Luxe 1.1.0, a JavaScript module, on the engine that the image ships (1.2.0).
+- installBundle:
+    - 'js:https://devtools.jahia.com/nexus/content/groups/public/org/jahia/modules/javascript/luxe-jahia-demo/1.1.0/luxe-jahia-demo-1.1.0.tgz'
+  autoStart: true
+  uninstallPreviousVersion: true
+# luxe-prepackaged-website holds the export one zip deeper, which an address cannot reach: the script
+# extracts it and attaches it.
+- importSite: "luxe.zip"
