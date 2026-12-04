@@ -11,6 +11,10 @@ If this permission model proves too coarse, for example when a site team must ow
 site admins should not manage, we will read rules from the system site and from each site's content
 folders, and merge the two sets. That is not part of the prototype.
 
+The editorial frame follows the same model. The team asked whether sites need their own glossary and
+target audience, and so whether the frame should be managed apart from the rules. It should not: the frame
+starts global, and site-specific frames come with the same future merge of global and site content.
+
 ## The original
 
 v1 seeds rules into `/sites/systemsite/contents/content-governance/<domain>/<subdomain>/`. A site also adds

@@ -6,9 +6,9 @@ why we changed it. A decision that is only partly settled says what is still ope
 | # | Decision | Status |
 |---|---|---|
 | [001](001-prototype-first.md) | Build a prototype in four parts before the product | Accepted |
-| [002](002-target-platform.md) | Jahia 8.2.4, app-shell 4, jContent 3.8.2+, no compatibility with v1 | Accepted |
+| [002](002-target-platform.md) | Jahia 8.2.2, app-shell 4, jContent 3.8.2+, no compatibility with v1 | Accepted, revised |
 | [003](003-rule-node-type-is-its-runner.md) | The node type of a rule selects its runner | Accepted |
-| [004](004-rules-live-in-the-system-site.md) | Rules live in the system site only | Accepted, may be revisited |
+| [004](004-rules-live-in-the-system-site.md) | Rules, and the editorial frame, live in the system site only | Accepted, may be revisited |
 | [005](005-the-tree-is-the-layout.md) | The folder tree of the rules is the domain structure | Accepted |
 | [006](006-upgrades-only-add-rules.md) | An upgrade adds new rules and never changes existing ones | Principle accepted, details open |
 | [007](007-findings-trace-back-to-content.md) | Findings trace back to a node, a property or a DOM element | Direction accepted, part 4 |

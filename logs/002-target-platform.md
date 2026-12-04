@@ -1,22 +1,28 @@
-# 002 — Jahia 8.2.4, app-shell 4, jContent 3.8.2+, no compatibility with v1
+# 002 — Jahia 8.2.2, app-shell 4, jContent 3.8.2+, no compatibility with v1
 
-**Status:** accepted (2026-12-04)
+**Status:** accepted (2026-12-04), revised the same day after the team's review
 
 ## Decision
 
-Content governance 2 targets Jahia 8.2.4, app-shell 4 and jContent 3.8.2 or later. Customers on an older
-Jahia stay on v1. The repository holds a reproducible development environment: Docker Compose and a
-Jahia provisioning script, with the Digitall and Luxe demo sites.
+Content governance 2 runs on Jahia 8.2.2.x and later, with app-shell 4 and jContent 3.8.2 or later. Both
+modules work on Jahia 8.2.2.x. A customer who cannot install them stays on v1. The repository holds a
+reproducible development environment: Docker Compose and a Jahia provisioning script, with the Digitall
+and Luxe demo sites.
 
-Jahia 8.2.4 has no release image yet (Docker Hub stops at 8.2.3.7). The development environment runs
-the `ghcr.io/jahia/jahia-ee-dev:8-SNAPSHOT` build of 8.2.4.0-SNAPSHOT, pinned by digest, on MariaDB. That
-image ships jContent 3.9.1-SNAPSHOT, so the provisioning installs jContent 3.8.2, the lowest version we
-support. `dev/jahia.sh` states the commands.
+The development environment runs the lowest version we support: `jahia/jahia-ee:8.2.2.9`, pinned by digest,
+on MariaDB. That image ships app-shell 3.3.0 and jContent 3.6.2, so the provisioning installs app-shell
+4.0.0, then jContent 3.8.2. `dev/jahia.sh` states the commands.
 
 Version 2.0.0 of the same module, `content-governance`, is a breaking change with no migration code. A
 customer moves their custom rules this way: an agent extracts them through the MCP server, the customer
 upgrades, then the agent pushes the rules back through the MCP server. We test that upgrade path, even
 though an agent makes it non-deterministic.
+
+## Revision
+
+The first version of this decision targeted Jahia 8.2.4, which has no release image yet. The team pushed
+back: customers need content governance 2 on 8.2.2.x. The baseline is now the Jahia version of v1, and
+the change is in the modules: app-shell 4 and jContent 3.8.
 
 ## The original
 
@@ -26,4 +32,6 @@ pre-2.0.0 folder cleanup).
 
 ## Why
 
-A clean break removes the migration code and lets the design use the current platform.
+A clean break removes the migration code, and app-shell 4 with jContent 3.8 lets the front end start on
+its target stack ([014](014-front-end-stack.md)). Keeping Jahia 8.2.2 keeps every v1 customer able to
+upgrade.
