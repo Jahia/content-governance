@@ -1,0 +1,28 @@
+# 014 — The front-end stack
+
+**Status:** accepted (2026-12-04)
+
+## Decision
+
+The front end starts on the Jahia front-end baseline that the team approved on 2026-12-03
+([Jahia/cortex#2361](https://github.com/Jahia/cortex/pull/2361), skill `jahia-frontend-baseline`):
+
+| Item | Target | Setup |
+|---|---|---|
+| Types | TypeScript, `strict: true` | Every file is `.ts` or `.tsx`, with no `propTypes` |
+| GraphQL | gql.tada | Introspect `/modules/graphql` of the local Jahia into a committed `schema.graphql`. In `tsconfig.json`, set the plugin `gql.tada/ts-plugin` with one unnamed schema and `tadaOutputLocation: ./src/javascript/graphql-env.d.ts`. Run `gql.tada generate-output` before `tsc`. Queries use `graphql()` from `gql.tada`, fragments use `readFragment`, and data is typed with `FragmentOf` or `ResultOf`. |
+| Unit tests | Vitest | A test checks a behaviour, not the code it duplicates |
+| Styles | CSS modules | `*.module.css`, imported as an object |
+| UI library | Moonstone, `@jahia/moonstone` | No `@material-ui/*`, `@jahia/design-system-kit`, `@jahia/react-material` or GWT |
+| Build | Vite, `@jahia/vite-federation-plugin` | Ready for app-shell 5 |
+| Formatter | dprint | `dprint.json` extends `https://raw.githubusercontent.com/Jahia/jahia-dev/v1.0.0/dprint.json@f81ea3ed58ed5236d50d9a3a9fdb63d3df822a043bf2c22109b9f680199db0c3`. The checksum is required. Java goes through `palantir-java-format` on the `PATH`. |
+| Linter | oxlint | `oxlint.config.ts` at the root loads `oxlintrc.json` of Jahia/jahia-dev at `v1.0.0` by URL (see its README, "Linting with oxlint"). oxlint has no `import/no-unresolved`, so `tsc` and the build catch unresolved imports. |
+
+## The original
+
+JavaScript and JSX with webpack and Module Federation, ESLint, Vitest, CSS modules, and `graphql-tag`
+queries.
+
+## Why
+
+A new module starts on the target stack instead of migrating to it later.

@@ -1,0 +1,25 @@
+# 004 — Rules live in the system site only
+
+**Status:** accepted (2026-12-04), may be revisited
+
+## Decision
+
+Rules live in content folders of the system site. A rule applies to the sites its `sites` property names.
+Teams control who changes which rules with JCR permissions on the folders.
+
+If this permission model proves too coarse, for example when a site team must own rules that the system
+site admins should not manage, we will read rules from the system site and from each site's content
+folders, and merge the two sets. That is not part of the prototype.
+
+## The original
+
+v1 seeds rules into `/sites/systemsite/contents/content-governance/<domain>/<subdomain>/`. A site also adds
+its own rules anywhere under its `contents` (such as `contents/content-governance/ai-assistant/rules`).
+Those rules name their subdomain in a property, because they are outside the tree. A site rule cannot reuse
+the id of a system-site rule.
+
+## Why
+
+One location keeps the prototype simple and makes the tree the only source of placement
+([005](005-the-tree-is-the-layout.md)). The merge stays possible later because rules already carry a
+`sites` property.
