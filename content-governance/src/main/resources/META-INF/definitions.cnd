@@ -125,6 +125,12 @@
  - minimum (double)
  - maximum (double)
 
+// Declares the evaluator that a snapshot build before 1.12.0 wrote on every rule, for the time it takes to remove
+// it: Jackrabbit refuses to remove a property that no type of the node declares. The module adds it to a pattern or
+// AI rule that still holds an evaluator, removes the value and removes the mixin when it starts. No node keeps it.
+[ccsmix:legacyEvaluator] mixin
+ - evaluator (string) hidden nofulltext
+
 // The folder of the rules of one module, contents/content-insights/<module>/rules, before version 2.0.0. The
 // module removes the rules that it seeded there when it starts.
 [ccs:contentRuleFolder] > jnt:contentFolder

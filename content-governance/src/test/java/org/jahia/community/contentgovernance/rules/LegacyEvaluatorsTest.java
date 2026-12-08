@@ -3,16 +3,20 @@ package org.jahia.community.contentgovernance.rules;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.mockito.InOrder;
 
 import javax.jcr.Node;
 import javax.jcr.Property;
 import javax.jcr.RepositoryException;
+import javax.jcr.nodetype.ConstraintViolationException;
+import javax.jcr.nodetype.PropertyDefinition;
 import java.util.HashMap;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
@@ -63,6 +67,40 @@ class LegacyEvaluatorsTest {
         assertThat(LegacyEvaluators.convert(bare)).isFalse();
 
         verify(threshold, never()).remove();
+    }
+
+    @Test
+    @DisplayName("an evaluator that no type of the node declares is removed under the declaring mixin, which goes too")
+    void convert_declaresAnUndeclaredEvaluatorForTheRemoval() throws RepositoryException {
+        Property evaluator = mock(Property.class);
+        when(evaluator.getDefinition()).thenThrow(new ConstraintViolationException(
+                "no matching property definition found for {}evaluator"));
+        JCRNodeWrapper node = ruleNode(Map.of(RuleValues.RULE_ID, "brand.synergy", RuleValues.CHECK_TYPE, "PATTERN"),
+                null, "pattern", evaluator);
+        Node real = node.getRealNode();
+
+        assertThat(LegacyEvaluators.convert(node)).isTrue();
+
+        InOrder order = inOrder(real, evaluator);
+        order.verify(real).addMixin(LegacyEvaluators.DECLARING_MIXIN);
+        order.verify(evaluator).remove();
+        order.verify(real).removeMixin(LegacyEvaluators.DECLARING_MIXIN);
+    }
+
+    @Test
+    @DisplayName("an evaluator that a type of the node still declares is removed without the declaring mixin")
+    void convert_removesADeclaredEvaluatorWithoutTheMixin() throws RepositoryException {
+        Property evaluator = mock(Property.class);
+        when(evaluator.getDefinition()).thenReturn(mock(PropertyDefinition.class));
+        JCRNodeWrapper node = ruleNode(Map.of(RuleValues.RULE_ID, "brand.synergy", RuleValues.CHECK_TYPE, "AI"),
+                null, "aiReview", evaluator);
+        Node real = node.getRealNode();
+
+        assertThat(LegacyEvaluators.convert(node)).isTrue();
+
+        verify(evaluator).remove();
+        verify(real, never()).addMixin(anyString());
+        verify(real, never()).removeMixin(anyString());
     }
 
     /**
