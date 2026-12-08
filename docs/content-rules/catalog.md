@@ -328,7 +328,10 @@ Version 2.0.0 also moves `evaluator` from `ccs:contentRule` to the mixin of the 
 code rule names a check. Right after it gives each rule a check type, content-governance removes the
 evaluator of each rule of the check type `PATTERN` or `AI`, in the edit and the live workspace.
 Example: `ai.voice` loses `aiReview`. A rule that nobody changed keeps a fingerprint that says so, and
-the seeder then gives it the new shipped values.
+the seeder then gives it the new shipped values. Once the new definition is installed, no type of such
+a rule declares `evaluator`, and Jackrabbit refuses to remove it ("no matching property definition
+found"). So the rule takes the hidden mixin `ccsmix:legacyEvaluator`, which declares `evaluator` only,
+for the removal, and loses it in the same save. No rule keeps the mixin.
 
 No release before 2.0.0 holds the type `ccs:contentRule`, so a 1.x instance needs nothing. An
 instance that runs a 2.0.0 snapshot refuses the new definition, which removes the properties
