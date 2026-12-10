@@ -40,6 +40,43 @@ final class Fixtures {
         return new MapSubject(id, "en", types, properties);
     }
 
+    /** Text fields that name the same properties on every subject. */
+    static TextFields fields(List<String> richText, List<String> multiLine) {
+        return fields(richText, multiLine, List.of());
+    }
+
+    static TextFields fields(List<String> richText, List<String> multiLine, List<String> singleLine) {
+        return new TextFields() {
+            @Override
+            public List<String> richText(Subject subject) {
+                return richText;
+            }
+
+            @Override
+            public List<String> multiLine(Subject subject) {
+                return multiLine;
+            }
+
+            @Override
+            public List<String> singleLine(Subject subject) {
+                return singleLine;
+            }
+
+            @Override
+            public String title(Subject subject) {
+                return titleOf(subject);
+            }
+        };
+    }
+
+    /** The title of a subject as {@code TextFields.DEFINITIONS} reads it, with {@code title} as the primary item. */
+    static String titleOf(Subject subject) {
+        if (subject.isNodeType(TextFields.MIX_TITLE)) {
+            return TextFields.JCR_TITLE;
+        }
+        return subject.values("title").isEmpty() ? null : "title";
+    }
+
     static Issue foreignIssue(String ruleUuid, String checkId, Map<String, String> locator, Map<String, String> data) {
         return new Issue(ruleUuid, checkId, new Target("page", null, null, locator), data);
     }

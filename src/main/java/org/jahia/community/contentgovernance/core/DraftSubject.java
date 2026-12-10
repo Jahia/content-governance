@@ -9,14 +9,20 @@ import javax.jcr.RepositoryException;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
-record DraftSubject(Subject saved, String language, Predicate<String> addedTypes,
-        Map<String, List<String>> draftValues) implements Subject {
+record DraftSubject(Subject saved, String language, String primaryType, List<String> mixins,
+        Predicate<String> addedTypes, Map<String, List<String>> draftValues) implements Subject {
+
+    static final String PRIMARY_TYPE = "jcr:primaryType";
+    static final String MIXIN_TYPES = "jcr:mixinTypes";
 
     DraftSubject {
+        mixins = List.copyOf(mixins);
         draftValues = Map.copyOf(draftValues);
     }
 
@@ -32,8 +38,8 @@ record DraftSubject(Subject saved, String language, Predicate<String> addedTypes
             types.add(registry.getNodeType(name));
         }
         Predicate<String> addedTypes = type -> types.stream().anyMatch(t -> t.isNodeType(type));
-        return new DraftSubject(saved == null ? null : new NodeSubject(saved, language), language, addedTypes,
-                draftValues);
+        return new DraftSubject(saved == null ? null : new NodeSubject(saved, language), language,
+                saved == null ? nodeType : null, List.copyOf(mixins), addedTypes, draftValues);
     }
 
     @Override
@@ -51,6 +57,15 @@ record DraftSubject(Subject saved, String language, Predicate<String> addedTypes
         if (draftValues.containsKey(name)) {
             return draftValues.get(name);
         }
-        return saved == null ? List.of() : saved.values(name);
+        if (PRIMARY_TYPE.equals(name) && primaryType != null) {
+            return List.of(primaryType);
+        }
+        List<String> savedValues = saved == null ? List.of() : saved.values(name);
+        if (MIXIN_TYPES.equals(name) && !mixins.isEmpty()) {
+            Set<String> all = new LinkedHashSet<>(savedValues);
+            all.addAll(mixins);
+            return List.copyOf(all);
+        }
+        return savedValues;
     }
 }

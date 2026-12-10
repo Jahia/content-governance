@@ -1,13 +1,34 @@
-import { Button, Close, Loader, Typography } from "@jahia/moonstone";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Banner, Button, Checkbox, Close, Loader, Typography } from "@jahia/moonstone";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
-import { groupIssues } from "../issues/groupIssues.ts";
-import { IssueGroups } from "../issues/IssueGroups.tsx";
-import type { Client, SiteIssues } from "../issues/loadIssues.ts";
-import { auditMainResource } from "./auditMainResource.ts";
-import { loadMainResource } from "./loadMainResource.ts";
+import { LastAudit, Notice, type NoticeProps, StateChip } from "../issues/AuditSummary.tsx";
+import { checkTree, defaultTab, domainTabs } from "../issues/domains.ts";
+import { countSeverities, groupByContent } from "../issues/groupIssues.ts";
+import {
+  CheckTree,
+  ContentGroups,
+  contentKey,
+  DomainTabs,
+  type IssueActions,
+  SeverityCounts,
+  treeKeys,
+  ViewSwitch,
+} from "../issues/IssueList.tsx";
+import { ruleLabel } from "../issues/labels.ts";
+import type { Client } from "../issues/loadIssues.ts";
+import { toStamps } from "../issues/model.ts";
+import { useExpansion } from "../issues/useExpansion.ts";
+import { useStoredView } from "../issues/useStoredView.ts";
+import { type AuditPhase, auditMainResource } from "./auditMainResource.ts";
+import { editFrameDocument, highlight } from "./highlight.ts";
+import { loadMainResource, type MainResourceIssues } from "./loadMainResource.ts";
 import styles from "./Panel.module.css";
+import { RUNNING_QUERY } from "./panel.gql.ts";
+import { ResizeHandle, useStoredWidth } from "./ResizeHandle.tsx";
+import { useDock } from "./useDock.ts";
+
+const POLL_INTERVAL = 2000;
 
 type Props = {
   client: Client;
@@ -17,17 +38,24 @@ type Props = {
   onClose: () => void;
 };
 
-type Result = { request: string; error?: string; data?: SiteIssues };
+type Result = { request: string; error?: string; data?: MainResourceIssues };
 
 export default function Panel({ client, siteKey, path, language, onClose }: Props) {
   const { t, i18n } = useTranslation(NAMESPACE);
   const interfaceLanguage = i18n.language;
+  const panel = useRef<HTMLElement>(null);
+  const [width, setWidth] = useStoredWidth();
+  useDock(panel, width);
   const [reads, setReads] = useState(0);
   const request = `${interfaceLanguage}/${reads}`;
   const [result, setResult] = useState<Result>();
-  const [auditing, setAuditing] = useState(false);
-  const [notice, setNotice] = useState<string>();
+  const [phase, setPhase] = useState<AuditPhase>();
+  const [notice, setNotice] = useState<NoticeProps>();
+  const [view, setView] = useStoredView();
+  const [showEmpty, setShowEmpty] = useState(false);
+  const [tabKey, setTabKey] = useState<string>();
   const stop = useRef<AbortController | null>(null);
+  const reload = useCallback(() => setReads((count) => count + 1), []);
 
   useEffect(() => {
     const done = (outcome: Omit<Result, "request">) => setResult({ request, ...outcome });
@@ -39,65 +67,217 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
 
   useEffect(() => () => stop.current?.abort(), []);
 
+  const state = result?.request === request ? result : undefined;
+  const data = state?.data ?? result?.data;
+  const auditing = phase !== undefined;
+  const runningElsewhere = auditing ? [] : (data?.row.stamps.running ?? []);
+
+  // An audit that another tab or contributor started: read the row until it stored its issues.
+  useEffect(() => {
+    if (runningElsewhere.length === 0) {
+      return;
+    }
+    const timer = setInterval(() => {
+      client
+        .query({ query: RUNNING_QUERY, variables: { path, language }, fetchPolicy: "network-only" })
+        .then(({ data: row }) => {
+          if (toStamps(row.contentGovernance.mainResource).running.length === 0) {
+            reload();
+          }
+        })
+        .catch(() => {});
+    }, POLL_INTERVAL);
+    return () => clearInterval(timer);
+  }, [runningElsewhere.length, client, path, language, reload]);
+
   const audit = () => {
     const controller = new AbortController();
     stop.current = controller;
-    setAuditing(true);
     setNotice(undefined);
-    auditMainResource(client, path, language, controller.signal).then(
-      ({ progress, foreignError }) => {
-        setNotice(
-          foreignError
-            ? t("panel.foreignError", { error: foreignError })
-            : t(progress === "stored" ? "panel.done" : "panel.lost"),
-        );
-        setAuditing(false);
-        setReads((count) => count + 1);
+    setPhase({ step: "starting" });
+    auditMainResource(client, path, language, controller.signal, setPhase).then(
+      ({ progress, foreignError, failedRuleUuids }) => {
+        const failed = failedRuleUuids
+          .map((uuid) => (data ? ruleLabel(data.labels, uuid) : uuid))
+          .join(", ");
+        if (foreignError) {
+          setNotice({ variant: "danger", text: t("panel.foreignError", { error: foreignError }) });
+        } else if (progress !== "stored") {
+          setNotice({ variant: "warning", text: t("panel.lost") });
+        } else if (failed) {
+          setNotice({ variant: "warning", text: t("panel.failedRules", { rules: failed }) });
+        }
+        setPhase(undefined);
+        reload();
       },
       (error: Error) => {
         if (!controller.signal.aborted) {
-          setNotice(t("panel.auditError", { error: error.message }));
-          setAuditing(false);
+          setNotice({ variant: "danger", text: t("panel.auditError", { error: error.message }) });
+          setPhase(undefined);
         }
       },
     );
   };
 
-  const state = result?.request === request ? result : undefined;
-  const data = state?.data ?? result?.data;
-  const groups = useMemo(() => (data ? groupIssues(data.ruleUuids, data.issues) : []), [data]);
+  const actions = useMemo<IssueActions>(
+    () => ({
+      edit: globalThis.CE_API?.edit
+        ? (uuid) =>
+            globalThis.CE_API?.edit({
+              uuid,
+              site: siteKey,
+              lang: language,
+              isFullscreen: false,
+              onClosedCallback: reload,
+            })
+        : undefined,
+      highlight: (target) => {
+        const doc = editFrameDocument(path, language);
+        return doc ? highlight(doc, target) : false;
+      },
+    }),
+    [siteKey, language, path, reload],
+  );
+
+  const ruleUuids = useMemo(() => data?.rules.map((rule) => rule.uuid) ?? [], [data]);
+  // The site rules have their own page: on a page, their checks would read as passing.
+  const rules = useMemo(
+    () => data?.rules.filter((rule) => rule.scope === "MAIN_RESOURCE") ?? [],
+    [data],
+  );
+  const tabs = useMemo(() => (data ? domainTabs(rules, data.row.issues) : []), [data, rules]);
+  const tab = tabs.find((candidate) => candidate.key === tabKey) ?? defaultTab(tabs);
+  const audited = data !== undefined && data.state !== "notAudited";
+  const rows = useMemo(
+    () =>
+      tab
+        ? view === "content"
+          ? { content: groupByContent(ruleUuids, tab.issues) }
+          : { tree: checkTree(tab, { empty: showEmpty && audited }) }
+        : undefined,
+    [tab, ruleUuids, view, showEmpty, audited],
+  );
+  const rowKeys = rows?.content ? rows.content.map(contentKey) : treeKeys(rows?.tree ?? []);
+  // The only row with issues opens, whether or not the checks with no issue show.
+  const topKeys = rows?.content
+    ? rows.content.map(contentKey)
+    : (rows?.tree ?? []).filter((node) => node.major + node.minor > 0).map((node) => node.key);
+  const expansion = useExpansion(new Set(topKeys.length === 1 ? topKeys : []));
+  const allOpen = rowKeys.length > 0 && rowKeys.every(expansion.isOpen);
+  const name = data?.labels.nodes.get(data.row.uuid)?.name;
 
   return (
-    <aside className={styles.panel} aria-labelledby="content-governance-panel-title">
+    <aside ref={panel} className={styles.panel} aria-labelledby="content-governance-panel-title">
+      <ResizeHandle width={width} onResize={setWidth} />
       <div className={styles.header}>
-        <Typography id="content-governance-panel-title" variant="heading" weight="bold">
-          {t("panel.title")}
-        </Typography>
+        <div className={styles.heading}>
+          <Typography id="content-governance-panel-title" variant="heading" weight="bold">
+            {t("panel.title")}
+          </Typography>
+          <div className={styles.subline}>
+            <Typography variant="caption" className={styles.path} title={path}>
+              {name ? `${name} · ${path}` : path}
+            </Typography>
+            {data && <SeverityCounts {...countSeverities(data.row.issues)} />}
+          </div>
+        </div>
         <Button variant="ghost" icon={<Close />} aria-label={t("panel.close")} onClick={onClose} />
       </div>
       <div className={styles.body}>
-        <Typography variant="caption" className={styles.path}>
-          {path}
-        </Typography>
-        <div className={styles.actions}>
-          <Button
-            color="accent"
-            label={t("panel.audit")}
-            isLoading={auditing}
-            isDisabled={auditing}
-            onClick={audit}
-          />
-          {auditing && <Typography>{t("panel.running")}</Typography>}
+        <div className={styles.toolbar}>
+          <div className={styles.actions}>
+            <Button
+              color={data?.state === "relevant" ? "default" : "accent"}
+              label={t(data?.state === "notAudited" ? "panel.audit" : "panel.auditAgain")}
+              isLoading={auditing}
+              isDisabled={auditing}
+              onClick={audit}
+            />
+            {data && data.state !== "relevant" && <StateChip state={data.state} />}
+            {data && <LastAudit stamps={data.row.stamps} />}
+          </div>
+          {data && data.row.issues.length > 0 && <ViewSwitch view={view} onChange={setView} />}
         </div>
-        {notice && <Typography component="output">{notice}</Typography>}
+        {phase && (
+          <Banner
+            title={t(`panel.phase.${phase.step}`, {
+              count: phase.step === "foreign" ? phase.rules : 0,
+            })}
+            aria-live="polite"
+          >
+            {null}
+          </Banner>
+        )}
+        {notice && <Notice {...notice} />}
+        {runningElsewhere.map((running) => (
+          <div key={running.auditId + running.origin} className={styles.running}>
+            <Loader size="small" />
+            <Typography variant="caption">
+              {t("panel.runningElsewhere", {
+                user: running.user,
+                date: new Date(running.startedAt).toLocaleTimeString(interfaceLanguage),
+              })}
+            </Typography>
+          </div>
+        ))}
         {!data && !result?.error && <Loader size="big" />}
         {state?.error && (
           <Typography className={styles.error}>
             {t("issues.error", { error: state.error })}
           </Typography>
         )}
-        {data && groups.length === 0 && <Typography>{t("panel.none")}</Typography>}
-        {data && <IssueGroups groups={groups} ruleLabels={data.ruleLabels} showPath={false} />}
+        {data && data.row.issues.length === 0 && data.state === "relevant" && (
+          <Typography>{t("panel.none")}</Typography>
+        )}
+        {audited && tabs.length > 0 && (
+          <>
+            <div className={styles.tabs}>
+              <DomainTabs tabs={tabs} selected={tab?.key} onChange={setTabKey} />
+            </div>
+            <div className={styles.options}>
+              {view === "rule" ? (
+                <label className={styles.option}>
+                  <Checkbox
+                    checked={showEmpty}
+                    onChange={(_, __, checked) => setShowEmpty(checked)}
+                  />
+                  <Typography variant="caption">{t("issues.showEmpty")}</Typography>
+                </label>
+              ) : (
+                <span />
+              )}
+              {rowKeys.length > 0 && (
+                <Button
+                  variant="ghost"
+                  size="small"
+                  label={t(allOpen ? "issues.collapseAll" : "issues.expandAll")}
+                  onClick={() => expansion.setAll(rowKeys, !allOpen)}
+                />
+              )}
+            </div>
+            {tab && tab.issues.length === 0 && !rows?.tree?.length && (
+              <Typography>{t("domains.none")}</Typography>
+            )}
+            <div className={styles.rows}>
+              {rows?.content && (
+                <ContentGroups
+                  groups={rows.content}
+                  labels={data.labels}
+                  expansion={expansion}
+                  actions={actions}
+                />
+              )}
+              {rows?.tree && (
+                <CheckTree
+                  nodes={rows.tree}
+                  labels={data.labels}
+                  expansion={expansion}
+                  actions={actions}
+                />
+              )}
+            </div>
+          </>
+        )}
       </div>
     </aside>
   );

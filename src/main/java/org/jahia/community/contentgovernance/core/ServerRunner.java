@@ -17,6 +17,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 final class ServerRunner {
@@ -32,8 +33,10 @@ final class ServerRunner {
             return new AuditOutcome(rules, new StoredAudit(stamp, issues, failedRuleUuids));
         }
 
-        DraftIssues draft(List<Rule> rules) {
-            return new DraftIssues(rules, issues);
+        /** The issues of one node, a new node included, out of the issues of its subjects. */
+        DraftIssues draft(List<Rule> rules, String nodeUuid) {
+            return new DraftIssues(rules,
+                    issues.stream().filter(issue -> Objects.equals(issue.target().nodeUuid(), nodeUuid)).toList());
         }
     }
 

@@ -1,11 +1,13 @@
 <jnt = 'http://www.jahia.org/jahia/nt/1.0'>
 <jmix = 'http://www.jahia.org/jahia/mix/1.0'>
+<mix = 'http://www.jcp.org/jcr/mix/1.0'>
 <contentgovernance = 'http://www.jahia.org/contentgovernance/nt/2.0'>
 <contentgovernancemix = 'http://www.jahia.org/contentgovernance/mix/2.0'>
 
-[contentgovernance:rule] > jnt:content, jmix:editorialContent, jmix:droppableContent abstract
- - sites (string) multiple
- - label (string) i18n
+[contentgovernancemix:rules] > jmix:droppableContent mixin
+
+[contentgovernance:rule] > jnt:content, mix:title, jmix:editorialContent, contentgovernancemix:rules abstract
+ - sites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
  - advice (string, textarea) i18n
 
 [contentgovernance:regexpRule] > contentgovernance:rule
@@ -15,22 +17,188 @@
  - pattern (string) mandatory
  - mustMatch (boolean) = false autocreated
 
-[contentgovernance:metaDescriptionLengthRule] > contentgovernance:rule
- - tooShort (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
- - min (long)
- - tooLong (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
- - max (long)
+[contentgovernance:seoMetadataRule] > contentgovernance:rule
+ - titleTooShort (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - titleTooLong (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - descriptionTooShort (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - descriptionTooLong (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - minTitle (long) = 30 autocreated
+ - maxTitle (long) = 60 autocreated
+ - minDescription (long) = 50 autocreated
+ - maxDescription (long) = 160 autocreated
 
 [contentgovernance:sitemapRule] > contentgovernance:rule
  - invalidSitemap (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
 
 [contentgovernance:axeRule] > contentgovernance:rule
- - colorContrast (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
- - documentTitle (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
- - htmlHasLang (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
- - imageAlt (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
- - linkName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - imageAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - linkName (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - areaAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - objectAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - frameTitle (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - videoCaption (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - noAutoplayAudio (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - tdHasHeader (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - emptyHeading (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - headingOrder (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - pAsHeading (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - imageRedundantAlt (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - frameTitleUnique (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - emptyTableHeader (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - thHasDataCells (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - tableFakeCaption (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - tableDuplicateName (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - pageHasHeadingOne (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - fieldLabel (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - selectName (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - buttonName (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - inputButtonName (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - inputImageAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - labelTitleOnly (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - labelContentNameMismatch (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - formFieldMultipleLabels (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - autocompleteValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - summaryName (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - documentTitle (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - htmlHasLang (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - htmlLangValid (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - validLang (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - htmlXmlLangMismatch (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - metaRefresh (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - metaViewport (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - metaViewportLarge (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - colorContrast (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - linkInTextBlock (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - avoidInlineSpacing (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - cssOrientationLock (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - list (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - listitem (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - definitionList (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - dlitem (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - tdHeadersAttr (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - scopeAttrValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - blink (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - marquee (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - serverSideImageMap (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - accesskeys (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaAllowedAttr (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaAllowedRole (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaBrailleEquivalent (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaCommandName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaConditionalAttr (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaDeprecatedRole (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaDialogName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaHiddenBody (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaHiddenFocus (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaInputFieldName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaMeterName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaProgressbarName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaProhibitedAttr (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaRequiredAttr (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaRequiredChildren (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaRequiredParent (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaRoles (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaTabName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaText (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaToggleFieldName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaTooltipName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaTreeitemName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaValidAttrValue (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - ariaValidAttr (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - duplicateIdAria (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - focusOrderSemantics (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - nestedInteractive (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - presentationRoleConflict (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - scrollableRegionFocusable (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - tabindex (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkBannerIsTopLevel (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkContentinfoIsTopLevel (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkMainIsTopLevel (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkNoDuplicateBanner (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkNoDuplicateContentinfo (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkNoDuplicateMain (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkOneMain (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - landmarkUnique (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - region (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - bypass (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - skipLink (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - roleImgAlt (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - svgImgAlt (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - frameTested (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - frameFocusableContent (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - hiddenContent (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
 
-[contentgovernance:pageWeightRule] > contentgovernance:rule
- - tooHeavy (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
- - maxBytes (long) mandatory
+[contentgovernance:richTextRule] > contentgovernance:rule
+ - imageAltMissing (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - linkNameMissing (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - frameTitleMissing (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - tableHeaderMissing (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - headingEmpty (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - headingLevelSkipped (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - linkTextVague (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - duplicateId (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:pageHtmlRule] > contentgovernance:rule
+ - headingH1Multiple (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - pageLanguageMismatch (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+
+[contentgovernance:seoTagsRule] > contentgovernance:rule
+ - indexable (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - followLinks (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - openGraph (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - canonical (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - structuredData (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - structuredDataValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:readabilityRule] > contentgovernance:rule
+ - flesch (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - longParagraphs (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - longSentences (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - thinContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - headingOutline (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - minScore (long) = 50 autocreated
+ - maxParagraphWords (long) = 80 autocreated
+ - maxSentenceWords (long) = 25 autocreated
+ - minWords (long) = 300 autocreated
+ - maxSectionWords (long) = 300 autocreated
+
+[contentgovernance:linksRule] > contentgovernance:rule
+ - broken (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - hardcodedUrls (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - mixedContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - checkExternalLinks (boolean) = true autocreated
+
+[contentgovernance:translationsRule] > contentgovernance:rule
+ - missingTranslations (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+
+[contentgovernance:templateLabelsRule] > contentgovernance:rule
+ - rawI18nKeys (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+
+[contentgovernance:ecodesignRule] > contentgovernance:rule
+ - pageWeight (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - requests (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - oversizedImages (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - autoplay (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - thirdParty (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - imageDimensions (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - lazyLoading (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - domSize (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - heavyAssets (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - webFonts (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - imageFormats (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - maxBytes (long) = 1048576 autocreated
+ - maxRequests (long) = 70 autocreated
+ - maxThirdPartyHosts (long) = 5 autocreated
+ - maxElements (long) = 1500 autocreated
+ - maxAssetBytes (long) = 307200 autocreated
+ - maxFonts (long) = 2 autocreated
+
+[contentgovernance:geoPageRule] > contentgovernance:rule
+ - contentInInitialHtml (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - dateModified (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - minWords (long) = 50 autocreated
+
+[contentgovernance:geoSiteRule] > contentgovernance:rule
+ - robotsPresent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - namedInRobots (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - llmsPresent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated

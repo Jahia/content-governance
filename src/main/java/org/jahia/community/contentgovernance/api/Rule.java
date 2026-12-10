@@ -4,8 +4,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+/**
+ * A rule and its enabled checks. {@code domain} holds the folders from the domain root of its site to the rule, such
+ * as {@code [seo]}, and is empty for a rule outside any domain.
+ */
 public record Rule(String uuid, Inspector inspector, Map<String, Severity> checks, List<String> sites,
-        Map<String, List<String>> properties) {
+        Map<String, List<String>> properties, List<String> domain) {
 
     public Rule {
         Objects.requireNonNull(uuid);
@@ -13,6 +17,12 @@ public record Rule(String uuid, Inspector inspector, Map<String, Severity> check
         checks = Map.copyOf(checks);
         sites = List.copyOf(sites);
         properties = Map.copyOf(properties);
+        domain = List.copyOf(domain);
+    }
+
+    public Rule(String uuid, Inspector inspector, Map<String, Severity> checks, List<String> sites,
+            Map<String, List<String>> properties) {
+        this(uuid, inspector, checks, sites, properties, List.of());
     }
 
     public boolean appliesTo(String siteKey) {

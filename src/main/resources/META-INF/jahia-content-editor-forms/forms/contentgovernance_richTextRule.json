@@ -1,0 +1,48 @@
+{
+  "nodeType": "contentgovernance:richTextRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "imageAltMissing",
+              "rank": 1
+            },
+            {
+              "name": "linkNameMissing",
+              "rank": 2
+            },
+            {
+              "name": "frameTitleMissing",
+              "rank": 3
+            },
+            {
+              "name": "tableHeaderMissing",
+              "rank": 4
+            },
+            {
+              "name": "headingEmpty",
+              "rank": 5
+            },
+            {
+              "name": "headingLevelSkipped",
+              "rank": 6
+            },
+            {
+              "name": "linkTextVague",
+              "rank": 7
+            },
+            {
+              "name": "duplicateId",
+              "rank": 8
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -57,6 +57,11 @@ public class RegexpInspector implements ServerInspector {
     }
 
     @Override
+    public boolean labelsChecksWithRuleTitle() {
+        return true;
+    }
+
+    @Override
     public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
         List<Issue> issues = new ArrayList<>();
         for (Rule rule : rules) {

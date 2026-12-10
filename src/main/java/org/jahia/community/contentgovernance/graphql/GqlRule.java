@@ -13,9 +13,15 @@ import java.util.Map;
 public class GqlRule {
 
     private final Rule rule;
+    private final Domains domains;
 
     GqlRule(Rule rule) {
+        this(rule, null);
+    }
+
+    GqlRule(Rule rule, Domains domains) {
         this.rule = rule;
+        this.domains = domains;
     }
 
     @GraphQLField
@@ -45,7 +51,15 @@ public class GqlRule {
     @GraphQLDescription("The enabled checks of the rule, ordered by id")
     public List<GqlCheck> getChecks() {
         return rule.checks().entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .map(e -> new GqlCheck(e.getKey(), e.getValue())).toList();
+                .map(e -> new GqlCheck(e.getKey(), e.getValue(), rule, domains)).toList();
+    }
+
+    @GraphQLField
+    @GraphQLName("domain")
+    @GraphQLDescription("The domain of the rule, its folder under contents/content-governance; null for a rule"
+            + " outside any domain, and in a foreign audit")
+    public GqlDomain getDomain() {
+        return domains == null || rule.domain().isEmpty() ? null : new GqlDomain(rule.domain(), domains);
     }
 
     @GraphQLField

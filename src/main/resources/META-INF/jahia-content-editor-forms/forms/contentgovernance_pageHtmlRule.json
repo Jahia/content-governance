@@ -1,0 +1,24 @@
+{
+  "nodeType": "contentgovernance:pageHtmlRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "headingH1Multiple",
+              "rank": 1
+            },
+            {
+              "name": "pageLanguageMismatch",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

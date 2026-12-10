@@ -417,7 +417,49 @@ type ContentGovernanceAudit {
 
 type ContentGovernanceCheck {
   id: String!
+
+  """
+  The title of the rule when its inspector labels its checks with it, else the label of the property of the check on the rule type, in the language of the reader, then in English; null when neither exists
+  """
+  label(
+    """The language of the reader; English by default"""
+    interfaceLanguage: String
+  ): String
   severity: String!
+}
+
+"""
+The domain of a rule: the folders from contents/content-governance of its site to the rule
+"""
+type ContentGovernanceDomain {
+  """Each folder of the path, from the first level, the tab of the panel, down to the rule"""
+  levels: [ContentGovernanceDomainLevel]!
+
+  """
+  The path of the domain from contents/content-governance, such as seo or accessibility/forms; a site rule and a system rule with the same path are in the same domain
+  """
+  path: String!
+}
+
+"""One folder of the path of a domain"""
+type ContentGovernanceDomainLevel {
+  name: String!
+
+  """The path of the folder from contents/content-governance"""
+  path: String!
+
+  """
+  The position of the folder among the folders of its parent, in the order of the system site, then of the site; null when the level is not a content folder
+  """
+  rank: Int
+
+  """
+  The jcr:title of the folder in the language of the reader, then in English, then its name; the system site is read first, then the site
+  """
+  title(
+    """The language of the reader; English by default"""
+    interfaceLanguage: String
+  ): String!
 }
 
 type ContentGovernanceEntry {
@@ -570,6 +612,11 @@ type ContentGovernanceQuery {
 type ContentGovernanceRule {
   """The enabled checks of the rule, ordered by id"""
   checks: [ContentGovernanceCheck]!
+
+  """
+  The domain of the rule, its folder under contents/content-governance; null for a rule outside any domain, and in a foreign audit
+  """
+  domain: ContentGovernanceDomain
   nodeType: String!
   properties: [ContentGovernanceEntry]!
   scope: String!

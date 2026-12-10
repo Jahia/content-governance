@@ -1,0 +1,42 @@
+{
+  "nodeType": "contentgovernance:linksRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceSettings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "fields": [
+            {
+              "name": "checkExternalLinks",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "broken",
+              "rank": 1
+            },
+            {
+              "name": "hardcodedUrls",
+              "rank": 2
+            },
+            {
+              "name": "mixedContent",
+              "rank": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

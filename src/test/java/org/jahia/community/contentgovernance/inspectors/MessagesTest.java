@@ -14,15 +14,28 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 class MessagesTest {
 
-    private static final List<Inspector> INSPECTORS = List.of(new RegexpInspector(),
-            new MetaDescriptionLengthInspector(), new SitemapInspector(), new AxeInspector(), new PageWeightInspector());
+    static final List<Inspector> INSPECTORS = List.of(new RegexpInspector(), new SitemapInspector(),
+            new AxeInspector(), new RichTextInspector(), new PageHtmlInspector(), new SeoMetadataInspector(),
+            new SeoTagsInspector(), new ReadabilityInspector(), new LinksInspector(), new TranslationsInspector(),
+            new TemplateLabelsInspector(), new EcodesignInspector(), new GeoPageInspector(), new GeoSiteInspector());
+
+    // The problems of each check that names some: its messages are keyed by the check, then the problem.
+    private static final Map<String, List<String>> PROBLEMS = Map.of(
+            "match", List.of("", RegexpInspector.MISSING),
+            "invalidSitemap", List.of("unreachable", "status", "notSitemap", "noUrl"),
+            "broken", List.of("missing", "notPublished", "status", "unreachable"),
+            "openGraph", List.of("missing", "relativeUrl"),
+            "structuredDataValid", List.of("notParsed", "missingProperties"),
+            "robotsPresent", List.of("noUrl", "status", "unreachable"),
+            "llmsPresent", List.of("noUrl", "status", "unreachable"));
 
     @Test
     void everyCheckHasAnEnglishMessageAndAFrenchOne() {
         for (Inspector inspector : INSPECTORS) {
             for (String checkId : inspector.checkIds()) {
-                for (String problem : problems(inspector)) {
-                    Issue issue = new Issue("rule", checkId, Target.node("node"), Map.of("problem", problem));
+                for (String problem : PROBLEMS.getOrDefault(checkId, List.of(""))) {
+                    Issue issue = new Issue("rule", checkId, Target.node("node"),
+                            problem.isEmpty() ? Map.of() : Map.of("problem", problem));
                     String english = inspector.messages().message(issue, Locale.ENGLISH);
                     String french = inspector.messages().message(issue, Locale.FRENCH);
                     assertFalse(english.equals(checkId) || english.startsWith(checkId + "."),
@@ -32,12 +45,5 @@ class MessagesTest {
                 }
             }
         }
-    }
-
-    private static List<String> problems(Inspector inspector) {
-        if (inspector instanceof SitemapInspector) {
-            return List.of("unreachable", "status", "notSitemap", "noUrl");
-        }
-        return inspector instanceof RegexpInspector ? List.of("", RegexpInspector.MISSING) : List.of("");
     }
 }

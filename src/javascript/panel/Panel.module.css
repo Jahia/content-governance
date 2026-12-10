@@ -6,17 +6,63 @@
   z-index: 1200;
   display: flex;
   flex-direction: column;
-  width: min(440px, 100vw);
+  width: min(560px, 100vw);
   background: var(--color-white, #fff);
-  box-shadow: -4px 0 16px rgb(0 0 0 / 20%);
+  box-shadow: -2px 0 8px rgb(0 0 0 / 15%);
+}
+
+/* The rules of the Moonstone ResizableBox handle, mirrored to the left edge. */
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  width: 3px;
+  color: var(--color-gray);
+  cursor: col-resize;
+  touch-action: none;
+  transition: color 0.2s ease-in;
+}
+
+.handle:hover,
+.handle:active,
+.handle:focus-visible {
+  color: var(--color-accent);
+  outline: none;
+}
+
+.handleIcon {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  margin: auto;
 }
 
 .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--spacing-small);
+  padding: var(--spacing-small) var(--spacing-medium);
+  border-bottom: 1px solid var(--color-gray_light40);
+}
+
+.heading {
   display: flex;
+  flex-direction: column;
+  gap: var(--spacing-nano);
+  min-width: 0;
+}
+
+.subline {
+  display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  padding: var(--spacing-small, 8px) var(--spacing-medium, 16px);
-  border-bottom: 1px solid var(--color-gray_light40, #ddd);
+  gap: var(--spacing-nano) var(--spacing-small);
+  min-width: 0;
 }
 
 .body {
@@ -26,19 +72,63 @@
   gap: var(--spacing-medium, 16px);
   padding: var(--spacing-medium, 16px);
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
-.actions {
+.tabs {
+  position: sticky;
+  top: calc(-1 * var(--spacing-medium));
+  z-index: 1;
+  margin: 0 calc(-1 * var(--spacing-medium));
+  padding: 0 var(--spacing-medium);
+  border-bottom: 1px solid var(--color-gray_light40);
+  background: var(--color-white);
+}
+
+.actions,
+.running {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-small, 8px);
 }
 
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small, 8px);
+}
+
 .path {
+  max-width: 100%;
+  overflow: hidden;
   color: var(--color-gray_dark60, #6b6b6b);
-  overflow-wrap: anywhere;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .error {
   color: var(--color-danger, #c00);
+}
+
+.options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-small);
+  margin-top: calc(-1 * var(--spacing-small));
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-nano);
+  cursor: pointer;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
 }

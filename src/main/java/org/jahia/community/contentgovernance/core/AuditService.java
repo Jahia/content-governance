@@ -173,10 +173,13 @@ public class AuditService {
             Collection<String> mixins, String language, Map<String, List<String>> draftValues)
             throws RepositoryException {
         Subject subject = DraftSubject.of(saved, nodeType, mixins, language, draftValues);
+        List<Subject> subjects = new ArrayList<>(List.of(subject));
+        if (saved != null && JcrUtils.isMainResource(saved)) {
+            NodeSubject.collectChildren(saved, language, subjects);
+        }
         List<Rule> rules = ruleLoader.rulesFor(siteKey);
-        ServerRunner.Run run = ServerRunner.run(rulesOf(rules, ServerInspector.class, Scope.MAIN_RESOURCE),
-                List.of(subject));
-        return run.draft(rules);
+        ServerRunner.Run run = ServerRunner.run(rulesOf(rules, ServerInspector.class, Scope.MAIN_RESOURCE), subjects);
+        return run.draft(rules, subject.nodeUuid());
     }
 
     public MainResourceIssues mainResource(JCRNodeWrapper mainResource, String language) throws RepositoryException {

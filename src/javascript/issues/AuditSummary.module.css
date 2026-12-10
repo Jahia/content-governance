@@ -1,0 +1,16 @@
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-nano, 4px);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-small, 8px);
+}
+
+.note {
+  color: var(--color-gray_dark60, #6b6b6b);
+}

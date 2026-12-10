@@ -20,7 +20,7 @@ class SeverityChoiceListTest {
 
     @Test
     void fallsBackToEnglishThenToTheValue() {
-        assertEquals("Major", SeverityChoiceList.label("major", Locale.GERMAN));
+        assertEquals("Major: must be fixed", SeverityChoiceList.label("major", Locale.GERMAN));
         assertEquals("unknown", SeverityChoiceList.label("unknown", Locale.ENGLISH));
     }
 }

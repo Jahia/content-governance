@@ -31,13 +31,15 @@ class DraftSubjectTest {
 
         @Override
         public List<String> values(String name) {
-            return Map.of("text", List.of("saved"), "title", List.of("kept")).getOrDefault(name, List.of());
+            return Map.of("text", List.of("saved"), "title", List.of("kept"), "jcr:primaryType", List.of("jnt:text"),
+                    "jcr:mixinTypes", List.of("jmix:renderable")).getOrDefault(name, List.of());
         }
     };
 
     @Test
     void readsTheDraftValuesOverTheSavedOnesAndAddsTheDraftTypes() {
-        Subject draft = new DraftSubject(saved, "en", "jmix:tagged"::equals, Map.of("text", List.of("draft")));
+        Subject draft = new DraftSubject(saved, "en", null, List.of("jmix:tagged"), "jmix:tagged"::equals,
+                Map.of("text", List.of("draft")));
 
         assertEquals("node", draft.nodeUuid());
         assertEquals("draft", draft.property("text"));
@@ -45,15 +47,20 @@ class DraftSubjectTest {
         assertTrue(draft.isNodeType("jnt:text"));
         assertTrue(draft.isNodeType("jmix:tagged"));
         assertFalse(draft.isNodeType("jnt:page"));
+        assertEquals(List.of("jnt:text"), draft.values("jcr:primaryType"));
+        assertEquals(List.of("jmix:renderable", "jmix:tagged"), draft.values("jcr:mixinTypes"));
     }
 
     @Test
     void readsOnlyTheDraftOfANewNode() {
-        Subject draft = new DraftSubject(null, "en", "jnt:text"::equals, Map.of("text", List.of("draft")));
+        Subject draft = new DraftSubject(null, "en", "jnt:text", List.of(), "jnt:text"::equals,
+                Map.of("text", List.of("draft")));
 
         assertNull(draft.nodeUuid());
         assertEquals("draft", draft.property("text"));
         assertTrue(draft.values("title").isEmpty());
         assertTrue(draft.isNodeType("jnt:text"));
+        assertEquals(List.of("jnt:text"), draft.values("jcr:primaryType"));
+        assertTrue(draft.values("jcr:mixinTypes").isEmpty());
     }
 }

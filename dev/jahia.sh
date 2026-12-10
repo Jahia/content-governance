@@ -4,6 +4,8 @@
 #   dev/jahia.sh init <license.xml>   writes .env: the license, base64-encoded, and the root password
 #   dev/jahia.sh up                   starts Jahia and MariaDB, and waits until Jahia answers
 #   dev/jahia.sh provision            installs app-shell 4 and jContent 3.8.2, imports Digitall and Luxe (once)
+#   dev/jahia.sh deploy               installs the module that mvn install built, enables it on Digitall and
+#                                     Luxe, and seeds the rules
 #   dev/jahia.sh down                 stops the containers and keeps the data
 #   dev/jahia.sh reset                removes the containers and their data
 set -euo pipefail
@@ -65,6 +67,20 @@ case "${1:-}" in
             "$JAHIA_URL/modules/api/provisioning"
         echo
         echo "Provisioned."
+        ;;
+    deploy)
+        jar="$(ls "$ROOT"/target/content-governance-*.jar 2>/dev/null | grep -v -- '-sources\.jar$' | head -1)"
+        [ -n "$jar" ] || { echo "No module in target/: mvn install first" >&2; exit 1; }
+        wait_for_jahia
+        echo "Deploying $(basename "$jar") ..."
+        password | curl -fsS --max-time 600 -u "root:$(cat)" \
+            -F "script=@$ROOT/dev/deploy.yml;type=text/yaml" \
+            -F "file=@$jar;filename=content-governance.jar" \
+            -F "file=@$ROOT/dev/enable-on-sites.groovy" \
+            "$JAHIA_URL/modules/api/provisioning"
+        echo
+        JAHIA_PASSWORD="$(password)" "$ROOT/dev/seed-rules.sh" "$JAHIA_URL"
+        echo "Deployed."
         ;;
     down)
         compose stop

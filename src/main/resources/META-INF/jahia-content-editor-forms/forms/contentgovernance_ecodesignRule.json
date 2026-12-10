@@ -1,0 +1,94 @@
+{
+  "nodeType": "contentgovernance:ecodesignRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceSettings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "fields": [
+            {
+              "name": "maxBytes",
+              "rank": 1
+            },
+            {
+              "name": "maxRequests",
+              "rank": 2
+            },
+            {
+              "name": "maxThirdPartyHosts",
+              "rank": 3
+            },
+            {
+              "name": "maxElements",
+              "rank": 4
+            },
+            {
+              "name": "maxAssetBytes",
+              "rank": 5
+            },
+            {
+              "name": "maxFonts",
+              "rank": 6
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "pageWeight",
+              "rank": 1
+            },
+            {
+              "name": "requests",
+              "rank": 2
+            },
+            {
+              "name": "oversizedImages",
+              "rank": 3
+            },
+            {
+              "name": "autoplay",
+              "rank": 4
+            },
+            {
+              "name": "thirdParty",
+              "rank": 5
+            },
+            {
+              "name": "imageDimensions",
+              "rank": 6
+            },
+            {
+              "name": "lazyLoading",
+              "rank": 7
+            },
+            {
+              "name": "domSize",
+              "rank": 8
+            },
+            {
+              "name": "heavyAssets",
+              "rank": 9
+            },
+            {
+              "name": "webFonts",
+              "rank": 10
+            },
+            {
+              "name": "imageFormats",
+              "rank": 11
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

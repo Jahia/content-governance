@@ -22,7 +22,27 @@ public class AxeInspector implements ForeignInspector {
     private static final IssueMessages MESSAGES = BundleMessages.of(AxeInspector.class, "messages.axe");
 
     static final String RULE_NODE_TYPE = "contentgovernance:axeRule";
-    static final List<String> CHECKS = List.of("colorContrast", "documentTitle", "htmlHasLang", "imageAlt", "linkName");
+    // The 96 rules of axe-core 4.14 that content governance ships, in camelCase: image-alt is imageAlt.
+    static final List<String> CHECKS = List.of(
+            "imageAlt", "linkName", "areaAlt", "objectAlt", "frameTitle", "videoCaption", "noAutoplayAudio",
+            "tdHasHeader", "emptyHeading", "headingOrder", "pAsHeading", "imageRedundantAlt", "frameTitleUnique",
+            "emptyTableHeader", "thHasDataCells", "tableFakeCaption", "tableDuplicateName", "pageHasHeadingOne",
+            "fieldLabel", "selectName", "buttonName", "inputButtonName", "inputImageAlt", "labelTitleOnly",
+            "labelContentNameMismatch", "formFieldMultipleLabels", "autocompleteValid", "summaryName",
+            "documentTitle", "htmlHasLang", "htmlLangValid", "validLang", "htmlXmlLangMismatch", "metaRefresh",
+            "metaViewport", "metaViewportLarge", "colorContrast", "linkInTextBlock", "avoidInlineSpacing",
+            "cssOrientationLock", "list", "listitem", "definitionList", "dlitem", "tdHeadersAttr", "scopeAttrValid",
+            "blink", "marquee", "serverSideImageMap", "accesskeys", "ariaAllowedAttr", "ariaAllowedRole",
+            "ariaBrailleEquivalent", "ariaCommandName", "ariaConditionalAttr", "ariaDeprecatedRole",
+            "ariaDialogName", "ariaHiddenBody", "ariaHiddenFocus", "ariaInputFieldName", "ariaMeterName",
+            "ariaProgressbarName", "ariaProhibitedAttr", "ariaRequiredAttr", "ariaRequiredChildren",
+            "ariaRequiredParent", "ariaRoles", "ariaTabName", "ariaText", "ariaToggleFieldName", "ariaTooltipName",
+            "ariaTreeitemName", "ariaValidAttrValue", "ariaValidAttr", "duplicateIdAria", "focusOrderSemantics",
+            "nestedInteractive", "presentationRoleConflict", "scrollableRegionFocusable", "tabindex",
+            "landmarkBannerIsTopLevel", "landmarkContentinfoIsTopLevel", "landmarkMainIsTopLevel",
+            "landmarkNoDuplicateBanner", "landmarkNoDuplicateContentinfo", "landmarkNoDuplicateMain",
+            "landmarkOneMain", "landmarkUnique", "region", "bypass", "skipLink", "roleImgAlt", "svgImgAlt",
+            "frameTested", "frameFocusableContent", "hiddenContent");
     static final int MAX_LENGTH = 2000;
 
     @Override

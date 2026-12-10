@@ -1,0 +1,155 @@
+package org.jahia.community.contentgovernance.inspectors;
+
+import org.jahia.community.contentgovernance.api.Inspector;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueMessages;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Scope;
+import org.jahia.community.contentgovernance.api.ServerInspector;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.community.contentgovernance.api.Target;
+import org.osgi.service.component.annotations.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Component(service = Inspector.class)
+public class ReadabilityInspector implements ServerInspector {
+
+    static final String RULE_NODE_TYPE = "contentgovernance:readabilityRule";
+    static final String FLESCH = "flesch";
+    static final String LONG_PARAGRAPHS = "longParagraphs";
+    static final String LONG_SENTENCES = "longSentences";
+    static final String THIN_CONTENT = "thinContent";
+    static final String HEADING_OUTLINE = "headingOutline";
+    static final int MAX_SENTENCE_ISSUES = 50;
+
+    private static final IssueMessages MESSAGES = Common.messages(ReadabilityInspector.class, "messages.readability");
+
+    private final TextFields fields;
+
+    public ReadabilityInspector() {
+        this(TextFields.DEFINITIONS);
+    }
+
+    ReadabilityInspector(TextFields fields) {
+        this.fields = fields;
+    }
+
+    @Override
+    public String ruleNodeType() {
+        return RULE_NODE_TYPE;
+    }
+
+    @Override
+    public Scope scope() {
+        return Scope.MAIN_RESOURCE;
+    }
+
+    @Override
+    public List<String> checkIds() {
+        return List.of(FLESCH, LONG_PARAGRAPHS, LONG_SENTENCES, THIN_CONTENT, HEADING_OUTLINE);
+    }
+
+    @Override
+    public IssueMessages messages() {
+        return MESSAGES;
+    }
+
+    private record Sentence(Target target, String text, int words) {
+    }
+
+    @Override
+    public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+        Subject main = subjects.stream().filter(Common::isMainResource).findFirst().orElse(null);
+        if (main == null) {
+            return List.of();
+        }
+        String language = Common.languageOf(main.language());
+        List<String> texts = new ArrayList<>();
+        List<Sentence> sentences = new ArrayList<>();
+        int paragraphs = 0;
+        int paragraphWords = 0;
+        int h2 = 0;
+        int lineWords = 0;
+        for (Subject subject : subjects) {
+            for (String property : fields.singleLine(subject)) {
+                for (String value : subject.values(property)) {
+                    lineWords += Text.words(value).size();
+                }
+            }
+            List<String> richText = fields.richText(subject);
+            for (String property : richText) {
+                Target target = Target.property(subject.nodeUuid(), property, subject.language());
+                for (String value : subject.values(property)) {
+                    Html.Element html = Html.parse(value);
+                    h2 += html.find("h2").size();
+                    for (Html.Block block : Html.blocks(html)) {
+                        texts.add(block.text());
+                        int words = Text.words(block.text()).size();
+                        if (block.tag().equals("p")) {
+                            paragraphs++;
+                            paragraphWords += words;
+                        }
+                        Text.sentences(block.text()).forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
+                    }
+                }
+            }
+            for (String property : fields.multiLine(subject)) {
+                if (richText.contains(property)) {
+                    continue;
+                }
+                Target target = Target.property(subject.nodeUuid(), property, subject.language());
+                for (String value : subject.values(property)) {
+                    for (String paragraph : value.split("\\R\\s*\\R")) {
+                        List<String> words = Text.words(paragraph);
+                        if (words.isEmpty()) {
+                            continue;
+                        }
+                        texts.add(paragraph);
+                        paragraphs++;
+                        paragraphWords += words.size();
+                        Text.sentences(paragraph).forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
+                    }
+                }
+            }
+        }
+        String text = String.join("\n", texts);
+        int words = Text.words(text).size();
+        Integer score = Text.readingEase(text, language);
+        Target page = new Target(main.nodeUuid(), null, main.language(), Map.of());
+        List<Issue> issues = new ArrayList<>();
+        for (Rule rule : rules) {
+            long minScore = Common.setting(rule, "minScore", 50);
+            if (rule.isEnabled(FLESCH) && score != null && score < minScore) {
+                issues.add(new Issue(rule.uuid(), FLESCH, page,
+                        Map.of("score", String.valueOf(score), "min", String.valueOf(minScore))));
+            }
+            long maxParagraph = Common.setting(rule, "maxParagraphWords", 80);
+            long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
+            if (rule.isEnabled(LONG_PARAGRAPHS) && average > maxParagraph) {
+                issues.add(new Issue(rule.uuid(), LONG_PARAGRAPHS, page,
+                        Map.of("average", String.valueOf(average), "max", String.valueOf(maxParagraph))));
+            }
+            long maxSentence = Common.setting(rule, "maxSentenceWords", 25);
+            if (rule.isEnabled(LONG_SENTENCES)) {
+                sentences.stream().filter(s -> s.words() > maxSentence).limit(MAX_SENTENCE_ISSUES)
+                        .forEach(s -> issues.add(new Issue(rule.uuid(), LONG_SENTENCES, s.target(),
+                                Map.of("words", String.valueOf(s.words()), "max", String.valueOf(maxSentence),
+                                        "sentence", Common.clip(s.text(), 200)))));
+            }
+            long minWords = Common.setting(rule, "minWords", 300);
+            if (rule.isEnabled(THIN_CONTENT) && words + lineWords < minWords) {
+                issues.add(new Issue(rule.uuid(), THIN_CONTENT, page,
+                        Map.of("words", String.valueOf(words + lineWords), "min", String.valueOf(minWords))));
+            }
+            long maxSection = Common.setting(rule, "maxSectionWords", 300);
+            if (rule.isEnabled(HEADING_OUTLINE) && words > maxSection * (h2 + 1)) {
+                issues.add(new Issue(rule.uuid(), HEADING_OUTLINE, page, Map.of("words", String.valueOf(words),
+                        "headings", String.valueOf(h2), "max", String.valueOf(maxSection))));
+            }
+        }
+        return issues;
+    }
+}

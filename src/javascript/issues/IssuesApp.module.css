@@ -5,36 +5,25 @@
   overflow: auto;
 }
 
-.rule {
+.section {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-medium, 16px);
 }
 
-.check {
+.toolbar {
   display: flex;
-  flex-direction: column;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--spacing-small, 8px);
-  padding-left: var(--spacing-medium, 16px);
 }
 
-.checkHeader {
+.summary {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-small, 8px);
-}
-
-.issues {
-  margin: 0;
-  padding-left: var(--spacing-medium, 16px);
-}
-
-.issue {
-  padding: var(--spacing-nano, 4px) 0;
-}
-
-.path {
-  color: var(--color-gray_dark60, #6b6b6b);
 }
 
 .error {

@@ -1,6 +1,6 @@
 # 028 — The panel lists the issues of the main resource in jContent and audits it
 
-**Status:** accepted (2026-12-09)
+**Status:** accepted (2026-12-09); revised (2026-12-10) by [035](035-issues-group-by-content-or-by-rule-major-first.md), [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md), [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) and [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md)
 
 ## Decision
 

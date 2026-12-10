@@ -1,6 +1,6 @@
 # 005 — The folder tree of the rules is the domain structure
 
-**Status:** accepted (2026-12-04)
+**Status:** accepted (2026-12-04), revised on 2026-12-10
 
 ## Decision
 
@@ -10,6 +10,15 @@ statement of where a rule belongs.
 
 Open: the node type of a domain folder, its depth (fixed domain and subdomain, or any depth), and how a view
 that gathers rules from several domains (such as v1's GEO score) fits.
+
+## Revision
+
+[043](043-domains-are-tabs-and-sections.md) settles the depth and the display: the domains are the folders
+under `contents/content-governance` of a site and of the system site, at any depth. The folders of the first
+level are the tabs of the panel and of the site view, and every deeper folder is a section of its tab. The
+node type of a domain is `jnt:contentFolder`, and its title is its `jcr:title`
+([044](044-rules-and-domains-take-their-title-from-jcr-title.md)). A view that gathers the rules of several
+domains, such as the GEO score of v1, is still open.
 
 ## The original
 

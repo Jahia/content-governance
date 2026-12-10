@@ -74,4 +74,14 @@ class ServerRunnerTest {
         assertEquals(Set.of(), replacement.ruleUuids());
         assertEquals(Set.of("ko"), replacement.failedRuleUuids());
     }
+
+    @Test
+    void aDraftKeepsTheIssuesOfItsNodeOnly() {
+        Issue own = new Issue("r", "check", Target.node("node"), Map.of());
+        Issue child = new Issue("r", "check", Target.node("child"), Map.of());
+        ServerRunner.Run run = new ServerRunner.Run(List.of(own, child), Set.of("r"), Set.of());
+
+        assertEquals(List.of(own), run.draft(List.of(), "node").issues());
+        assertEquals(List.of(), run.draft(List.of(), null).issues());
+    }
 }

@@ -1,0 +1,20 @@
+{
+  "nodeType": "contentgovernance:translationsRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "missingTranslations",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

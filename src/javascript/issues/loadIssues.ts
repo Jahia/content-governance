@@ -1,25 +1,29 @@
-import type { ApolloClient, NormalizedCacheObject } from "@apollo/client";
-import { type FragmentOf, readFragment } from "gql.tada";
-import type { Issue } from "./groupIssues.ts";
-import { IssueFields, ROWS_QUERY, RULE_LABELS_QUERY, SITE_QUERY } from "./issues.gql.ts";
+import { latestDate } from "./auditState.ts";
+import { LAST_CHANGES_QUERY, ROWS_QUERY, SITE_QUERY } from "./issues.gql.ts";
+import { type Client, type Labels, loadLabels } from "./labels.ts";
+import {
+  type Issue,
+  present,
+  type Rule,
+  type Stamps,
+  toIssues,
+  toRules,
+  toStamps,
+} from "./model.ts";
 
 const PAGE = 1000;
 
+export type { Client };
+
+export type Row = { uuid: string; path: string; stamps: Stamps; issues: Issue[] };
+
 export type SiteIssues = {
-  ruleUuids: string[];
-  ruleLabels: Map<string, string>;
-  issues: Issue[];
+  title: string;
+  rules: Rule[];
+  site: Row;
+  rows: Row[];
+  labels: Labels;
 };
-
-export type Client = ApolloClient<NormalizedCacheObject>;
-
-export const present = <T>(items: readonly (T | null)[]): T[] =>
-  items.filter((item): item is T => item !== null);
-
-export const toIssues = (
-  path: string,
-  issues: readonly (FragmentOf<typeof IssueFields> | null)[],
-): Issue[] => present(issues).map((fields) => ({ ...readFragment(IssueFields, fields), path }));
 
 export async function loadIssues(
   client: Client | undefined,
@@ -33,47 +37,80 @@ export async function loadIssues(
   const variables = { siteKey, language, interfaceLanguage };
   const { data } = await client.query({
     query: SITE_QUERY,
-    variables,
+    variables: { ...variables, sitePath: `/sites/${siteKey}` },
     fetchPolicy: "network-only",
   });
-  const ruleUuids = present(data.contentGovernance.rules).map((rule) => rule.uuid);
-  const issues = toIssues(data.contentGovernance.site.path, data.contentGovernance.site.issues);
+  const rules = toRules(data.contentGovernance.rules);
+  const { site: siteRow } = data.contentGovernance;
+  const site: Row = {
+    uuid: siteRow.uuid,
+    path: siteRow.path,
+    stamps: toStamps(siteRow),
+    issues: toIssues(siteRow.path, siteRow.issues),
+  };
+  const rows: Row[] = [];
   for (let offset = 0; ; offset += PAGE) {
-    const rows = await client.query({
+    const result = await client.query({
       query: ROWS_QUERY,
       variables: { ...variables, offset, limit: PAGE },
       fetchPolicy: "network-only",
     });
-    const page = rows.data.contentGovernance.mainResources;
-    present(page).forEach((row) => issues.push(...toIssues(row.path, row.issues)));
+    const page = present(result.data.contentGovernance.mainResources);
+    rows.push(
+      ...page.map((row) => ({
+        uuid: row.uuid,
+        path: row.path,
+        stamps: toStamps(row),
+        issues: toIssues(row.path, row.issues),
+      })),
+    );
     if (page.length < PAGE) {
       break;
     }
   }
-  return {
-    ruleUuids,
-    ruleLabels: await loadRuleLabels(client, ruleUuids, interfaceLanguage),
-    issues,
-  };
+  const labels = await loadLabels(client, rules, [], language, interfaceLanguage);
+  const title = data.jcr.nodeByPath?.displayName ?? siteKey;
+  return { title, rules, site, rows, labels };
 }
 
-export async function loadRuleLabels(client: Client, uuids: string[], interfaceLanguage: string) {
+/** The latest change of the rules of main resources, as milliseconds. */
+export const rulesChangedAt = (labels: Labels, rules: readonly Rule[]) =>
+  latestDate(
+    rules
+      .filter((rule) => rule.scope === "MAIN_RESOURCE")
+      .map((rule) => labels.rules.get(rule.uuid)?.lastModified),
+  );
+
+/**
+ * The latest change of each main resource, its content and the rules of main resources, as
+ * milliseconds: the aggregated date of Jahia stops at sub-pages and at main resources, as an audit
+ * does.
+ */
+export async function loadLastChanges(
+  client: Client,
+  uuids: readonly string[],
+  language: string,
+  rulesChanged: number | undefined,
+): Promise<Map<string, number | undefined>> {
   if (uuids.length === 0) {
-    return new Map<string, string>();
+    return new Map();
   }
-  try {
+  const read = async (batch: readonly string[]) => {
     const { data } = await client.query({
-      query: RULE_LABELS_QUERY,
-      variables: { uuids, interfaceLanguage },
+      query: LAST_CHANGES_QUERY,
+      variables: { uuids: [...batch], language },
       fetchPolicy: "network-only",
     });
-    return new Map(
-      present(data.jcr.nodesById).map((node) => [
-        node.uuid,
-        node.label?.value ?? node.english?.value ?? node.name,
-      ]),
-    );
+    return present(data.jcr.nodesById).map((node): [string, number | undefined] => {
+      const changed = latestDate([node.aggregatedLastModifiedDate]);
+      return [node.uuid, changed === undefined ? undefined : Math.max(changed, rulesChanged ?? 0)];
+    });
+  };
+  try {
+    return new Map(await read(uuids));
   } catch {
-    return new Map<string, string>();
+    // nodesById fails as a whole when one node is gone: read the others one by one.
+    const entries = await Promise.all(uuids.map((uuid) => read([uuid]).catch(() => [])));
+    return new Map(entries.flat());
   }
 }

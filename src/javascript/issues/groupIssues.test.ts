@@ -1,18 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { groupIssues, type Issue } from "./groupIssues.ts";
+import { countSeverities, groupByContent, groupByRule } from "./groupIssues.ts";
+import type { Issue } from "./model.ts";
 
-const issue = (ruleUuid: string, checkId: string, path: string): Issue => ({
+const issue = (
+  ruleUuid: string,
+  checkId: string,
+  path: string,
+  overrides: Partial<Issue> = {},
+): Issue => ({
   ruleUuid,
   checkId,
   severity: "MAJOR",
   ruleFailed: false,
   message: `${checkId} on ${path}`,
   path,
+  target: { nodeUuid: null, property: null, selector: null },
+  ...overrides,
 });
 
-describe("groupIssues", () => {
-  it("groups the issues by rule in the order of the rules, then by check id", () => {
-    const groups = groupIssues(
+describe("groupByRule", () => {
+  it("groups the issues by rule in the order of the rules, then by check", () => {
+    const groups = groupByRule(
       ["axe", "regexp"],
       [
         issue("regexp", "match", "/sites/digitall/home"),
@@ -22,20 +30,41 @@ describe("groupIssues", () => {
       ],
     );
 
-    expect(groups.map((rule) => [rule.ruleUuid, rule.count])).toEqual([
+    expect(groups.map((rule) => [rule.ruleUuid, rule.major])).toEqual([
       ["axe", 3],
       ["regexp", 1],
     ]);
     expect(
       groups[0].checks.map((check) => [check.checkId, check.issues.map((i) => i.path)]),
     ).toEqual([
-      ["imageAlt", ["/sites/digitall/home/about"]],
       ["linkName", ["/sites/digitall/home", "/sites/digitall/home/about"]],
+      ["imageAlt", ["/sites/digitall/home/about"]],
     ]);
   });
 
+  it("puts the rules and the checks with a major issue first", () => {
+    const groups = groupByRule(
+      ["axe", "regexp"],
+      [
+        issue("axe", "colorContrast", "/a", { severity: "MINOR" }),
+        issue("axe", "colorContrast", "/b", { severity: "MINOR" }),
+        issue("regexp", "match", "/a"),
+        issue("axe", "imageAlt", "/a"),
+      ],
+    );
+
+    expect(groups.map((rule) => rule.ruleUuid)).toEqual(["axe", "regexp"]);
+    expect(groups[0].checks.map((check) => check.checkId)).toEqual(["imageAlt", "colorContrast"]);
+
+    const minorOnly = groupByRule(
+      ["axe", "regexp"],
+      [issue("axe", "colorContrast", "/a", { severity: "MINOR" }), issue("regexp", "match", "/a")],
+    );
+    expect(minorOnly.map((rule) => rule.ruleUuid)).toEqual(["regexp", "axe"]);
+  });
+
   it("puts a rule that the list of rules does not name last", () => {
-    const groups = groupIssues(
+    const groups = groupByRule(
       ["axe"],
       [issue("other", "x", "/a"), issue("axe", "imageAlt", "/b")],
     );
@@ -44,6 +73,50 @@ describe("groupIssues", () => {
   });
 
   it("returns no group when there is no issue", () => {
-    expect(groupIssues(["axe"], [])).toEqual([]);
+    expect(groupByRule(["axe"], [])).toEqual([]);
+  });
+});
+
+describe("groupByContent", () => {
+  it("puts the issues of every rule on one field together, major first", () => {
+    const field = { nodeUuid: "page", property: "jcr:description", selector: null };
+    const groups = groupByContent(
+      ["regexp", "length", "axe"],
+      [
+        issue("length", "tooLong", "/home", { target: field, severity: "MINOR" }),
+        issue("axe", "imageAlt", "/home", {
+          target: { nodeUuid: "page", property: null, selector: "img" },
+        }),
+        issue("regexp", "match", "/home", { target: field }),
+      ],
+    );
+
+    expect(groups.map((group) => [group.property, group.major, group.minor])).toEqual([
+      ["jcr:description", 1, 1],
+      [null, 1, 0],
+    ]);
+    expect(groups[0].issues.map((i) => i.checkId)).toEqual(["match", "tooLong"]);
+  });
+
+  it("keeps apart the same content seen from two main resources", () => {
+    const target = { nodeUuid: "shared", property: "text", selector: null };
+    const groups = groupByContent(
+      [],
+      [issue("r", "match", "/a", { target }), issue("r", "match", "/b", { target })],
+    );
+
+    expect(groups.map((group) => group.path)).toEqual(["/a", "/b"]);
+  });
+});
+
+describe("countSeverities", () => {
+  it("counts a severity it does not know as minor", () => {
+    expect(
+      countSeverities([
+        issue("r", "a", "/a"),
+        issue("r", "b", "/a", { severity: "MINOR" }),
+        issue("r", "c", "/a", { severity: "INFO" }),
+      ]),
+    ).toEqual({ major: 1, minor: 2 });
   });
 });

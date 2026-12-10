@@ -8,8 +8,8 @@ why we changed it. A decision that is only partly settled says what is still ope
 | [001](001-prototype-first.md) | Build a prototype in four parts before the product | Accepted |
 | [002](002-target-platform.md) | Jahia 8.2.2, app-shell 4, jContent 3.8.2+, no compatibility with v1 | Accepted, revised |
 | [003](003-the-rule-type-selects-its-inspector.md) | The rule type selects its inspector | Accepted, revised |
-| [004](004-rules-live-in-the-system-site.md) | Rules, and the editorial frame, live in the system site only | Accepted, may be revisited |
-| [005](005-the-tree-is-the-layout.md) | The folder tree of the rules is the domain structure | Accepted |
+| [004](004-rules-live-in-the-system-site.md) | Rules, and the editorial frame, live in the system site only | Accepted, revised by 029: sites have rules too |
+| [005](005-the-tree-is-the-layout.md) | The folder tree of the rules is the domain structure | Accepted, revised by 043 |
 | [006](006-upgrades-only-add-rules.md) | An upgrade adds new rules and never changes existing ones | Principle accepted, details open |
 | [007](007-issues-trace-back-to-content.md) | Issues trace back to a node, a property or a DOM element | Direction accepted, part 4 |
 | [008](008-content-editor-audits-draft-values.md) | Content Editor audits draft values through a server query | Accepted, revised |
@@ -31,8 +31,24 @@ why we changed it. A decision that is only partly settled says what is still ope
 | [024](024-the-sitemap-rule-asks-the-url-the-sitemap-module-publishes.md) | The sitemap rule asks for the URL that the sitemap module publishes | Accepted |
 | [025](025-the-issue-store-is-a-set-of-tables-in-the-jahia-database.md) | The issue store is a set of tables in the database of Jahia, on the stack of content-versioning: embedded Hibernate, SQL patcher | Accepted, JCR comparison open |
 | [026](026-the-site-view-reads-the-stored-site-audit.md) | The site view reads the stored site audit | Accepted |
-| [027](027-the-first-ui-lists-the-issues-of-a-site.md) | The first UI lists the stored issues of a site in jContent, grouped by rule, then by check | Accepted |
-| [028](028-the-panel-audits-the-main-resource-in-jcontent.md) | The panel in jContent lists the issues of the main resource and audits it, the foreign rules in the browser | Accepted |
+| [027](027-the-first-ui-lists-the-issues-of-a-site.md) | The first UI lists the stored issues of a site in jContent, grouped by rule, then by check | Accepted, revised by 035 to 039 |
+| [028](028-the-panel-audits-the-main-resource-in-jcontent.md) | The panel in jContent lists the issues of the main resource and audits it, the foreign rules in the browser | Accepted, revised by 035 to 039 |
+| [029](029-rules-live-in-the-content-folders-of-each-site.md) | Rules live in the content folders of the system site and of each site; a site rule applies to its site only | Accepted, domains revised by 043 |
+| [030](030-rule-types-group-checks-by-domain-and-runtime.md) | The v1 rules become the checks of 15 rule types, one per domain and runtime; the axe check `label` is `fieldLabel` | Accepted, rules left to port open |
+| [031](031-rich-texts-are-read-on-the-server.md) | Rich texts are read on the server, found by their CND selector, with a small HTML parser | Accepted; drafts and page children settled by 041 and 042 |
+| [032](032-checks-of-the-rendered-page-run-in-the-browser.md) | The checks of the rendered page run in the browser, one module per rule type, and the inspector validates their shape | Accepted |
+| [033](033-links-and-translations-read-the-repository.md) | Links and translations read the repository; external link requests are bounded and never reach a private address | Accepted |
+| [034](034-geo-site-files-come-from-the-sitemap-root.md) | The GEO site files come from the root URL of the sitemap | Accepted |
+| [035](035-issues-group-by-content-or-by-rule-major-first.md) | Issues group by content or by rule, with a switch, major issues first | Accepted, revised by 043: inside a domain tab |
+| [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md) | A check is labelled by the property of its rule type; a rule shows its label and its advice | Accepted, bundle of the rule types open; the label is `jcr:title` since 044 |
+| [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) | The browser rates a main resource as relevant, outdated or not audited, from the dates of Jahia | Accepted, moves to the API later |
+| [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md) | The panel docks beside the page, shows the state and the progress, and points to the content of each issue | Accepted |
+| [039](039-the-site-view-is-a-table-of-the-main-resources.md) | The site view is a table of the main resources, not a matrix of the checks | Accepted, paging in the API open |
+| [040](040-the-form-of-a-rule-reads-rule-settings-checks.md) | The form of a rule reads Rule, Settings, Checks, the axe checks by WCAG level, and every field has a label and a tooltip | Accepted |
+| [041](041-a-node-audit-reads-its-types-and-its-main-resource.md) | A node audit reads the types of its draft, and the saved content of a main resource, and returns the issues of its node | Accepted |
+| [042](042-a-check-reads-the-fields-that-the-type-declares.md) | A check reads the fields that the type declares: thin content counts the titles, the title and description lengths run where the field exists | Accepted, the title of a type without `jcr:title` open |
+| [043](043-domains-are-tabs-and-sections.md) | The domains under `contents/content-governance` are the tabs of the panel and of the site view, and their sub-folders the sections | Accepted, revised: four domains; folder order in jContent open |
+| [044](044-rules-and-domains-take-their-title-from-jcr-title.md) | Rules and domain folders take their title from `jcr:title`; `label` is gone, rule types have short names, the French bundle is ASCII | Accepted |
 
 The [glossary](glossary.md) defines the words of the design and the words to avoid.
 

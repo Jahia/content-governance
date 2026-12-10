@@ -1,25 +1,103 @@
 {
   "issues": {
     "nav": "Gouvernance du contenu",
-    "title": "Problèmes du site {{site}}",
-    "none": "Aucun problème n’est enregistré pour ce site.",
+    "title": "Gouvernance du contenu de {{site}}",
     "error": "Les problèmes n’ont pas pu être lus : {{error}}",
-    "ruleFailed": "peut-être obsolète : la règle n’a pas pu s’exécuter lors du dernier audit",
+    "ruleFailed": "Peut-être obsolète : la règle n’a pas pu s’exécuter lors du dernier audit.",
     "severity": {
       "MAJOR": "Majeure",
       "MINOR": "Mineure"
-    }
+    },
+    "count": {
+      "major": "{{count}} majeur",
+      "major_plural": "{{count}} majeurs",
+      "minor": "{{count}} mineur",
+      "minor_plural": "{{count}} mineurs"
+    },
+    "view": {
+      "label": "Regrouper les problèmes",
+      "content": "Par contenu",
+      "rule": "Par règle"
+    },
+    "state": {
+      "relevant": "À jour",
+      "outdated": "Obsolète",
+      "notAudited": "Non audité"
+    },
+    "stateHelp": {
+      "outdated": "Le contenu ou une règle a changé après le dernier audit : auditez à nouveau pour mettre à jour les problèmes.",
+      "notAudited": "Aucun audit n’est enregistré : lancez-en un pour trouver les problèmes."
+    },
+    "lastAudit": "Dernier audit le {{date}} par {{user}}",
+    "more": "Afficher {{count}} problème de plus",
+    "more_plural": "Afficher {{count}} problèmes de plus",
+    "highlight": "Montrer dans la page",
+    "notFound": "Introuvable dans Page Builder : ouvrez cette page dans Page Builder, ou auditez-la à nouveau.",
+    "edit": "Modifier",
+    "mainResource": "{{name}} (page affichée)",
+    "siteRules": "Site",
+    "siteNotAudited": "Les règles du site n’ont pas encore été exécutées.",
+    "siteNone": "Les règles du site n’ont trouvé aucun problème.",
+    "auditSite": "Auditer les règles du site",
+    "mainResources": "Pages et ressources principales",
+    "audited": "{{audited}} sur {{count}} audité",
+    "audited_plural": "{{audited}} sur {{count}} audités",
+    "search": "Filtrer par chemin",
+    "noMatch": "Aucune page ni ressource principale ne correspond.",
+    "running": "Un audit est en cours",
+    "open": "Ouvrir dans jContent",
+    "expand": "Afficher les problèmes",
+    "collapse": "Masquer les problèmes",
+    "column": {
+      "open": "Problèmes",
+      "mainResource": "Page ou ressource principale",
+      "state": "État",
+      "issues": "Problèmes",
+      "lastAudit": "Dernier audit",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "perPage": "Lignes par page",
+      "of": "sur"
+    },
+    "times": "{{message}} (×{{count}})",
+    "noIssue": "Aucun problème",
+    "noRules": "Aucune règle ne s’applique à ce site. Une règle du site système s’applique aux sites qu’elle nomme ; une règle dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
+    "createRule": "Créer une règle dans les dossiers de contenu",
+    "showEmpty": "Afficher les vérifications sans problème",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier"
   },
   "panel": {
     "action": "Gouvernance du contenu",
     "title": "Gouvernance du contenu",
     "close": "Fermer",
+    "resize": "Redimensionner le panneau",
+    "notice": {
+      "warning": "Audit incomplet",
+      "danger": "Échec de l’audit"
+    },
     "audit": "Auditer",
-    "running": "L’audit est en cours…",
-    "done": "L’audit est terminé, et ses problèmes sont enregistrés.",
+    "auditAgain": "Auditer à nouveau",
+    "phase": {
+      "starting": "Lancement de l’audit…",
+      "foreign": "Exécution de {{count}} règle dans le navigateur…",
+      "foreign_plural": "Exécution de {{count}} règles dans le navigateur…",
+      "storing": "Attente des règles du serveur…"
+    },
+    "runningElsewhere": "Un audit lancé par {{user}} à {{date}} est en cours. Les problèmes se mettront à jour à sa fin.",
     "lost": "L’audit s’est terminé sans enregistrer tous ses problèmes : un audit plus récent l’a remplacé, ou il a expiré.",
+    "failedRules": "Ces règles n’ont pas pu s’exécuter et gardent leurs problèmes précédents : {{rules}}.",
     "foreignError": "Les problèmes trouvés dans le navigateur ont été refusés : {{error}}",
     "auditError": "L’audit a échoué : {{error}}",
-    "none": "Aucun problème n’est enregistré pour ce contenu."
+    "none": "Aucun problème : le dernier audit n’a rien trouvé à corriger."
+  },
+  "domains": {
+    "label": "Domaines",
+    "other": "Autres règles",
+    "none": "Aucun problème dans ce domaine."
+  },
+  "properties": {
+    "jcr_title": "Titre"
   }
 }

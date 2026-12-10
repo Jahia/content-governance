@@ -150,13 +150,13 @@ audit=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.id' "$OUT")
 token=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.token' "$OUT")
 page=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.mainResourceUuid' "$OUT")
 axe=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:axeRule") | .uuid' "$OUT")
-weight=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:pageWeightRule") | .uuid' "$OUT")
+weight=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:ecodesignRule") | .uuid' "$OUT")
 
 issues=$(vars --arg axe "$axe" --arg weight "$weight" --arg page "$page" '[
     (range(1; 4) as $i | {ruleUuid: $axe, checkId: "imageAlt", nodeUuid: $page,
       locator: [{key: "selector", value: "main > img:nth-of-type(\($i))"}],
       data: [{key: "html", value: "<img src=\"/files/hero.jpg\">"}]}),
-    {ruleUuid: $weight, checkId: "tooHeavy", nodeUuid: $page,
+    {ruleUuid: $weight, checkId: "pageWeight", nodeUuid: $page,
      data: [{key: "totalBytes", value: "2516582"}, {key: "requests", value: "48"}]}]')
 start=$(now)
 await_server "$home" "$audit"

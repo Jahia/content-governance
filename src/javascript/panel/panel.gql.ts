@@ -1,5 +1,5 @@
 import { graphql } from "gql.tada";
-import { IssueFields } from "../issues/issues.gql.ts";
+import { IssueFields, RuleFields, StampFields } from "../issues/issues.gql.ts";
 
 export const IS_MAIN_RESOURCE_QUERY = graphql(`
   query ContentGovernanceIsMainResource($path: String!) {
@@ -23,26 +23,37 @@ export const MAIN_RESOURCE_QUERY = graphql(
     ) {
       contentGovernance {
         rules(siteKey: $siteKey) {
-          uuid
+          ...RuleFields
         }
         mainResource(path: $path, language: $language) {
+          uuid
           path
-          audits {
-            origin
-            auditId
-          }
-          running {
-            origin
-            auditId
-          }
+          ...StampFields
           issues {
             ...IssueFields
+            data {
+              key
+              value
+            }
           }
         }
       }
     }
   `,
-  [IssueFields],
+  [IssueFields, RuleFields, StampFields],
+);
+
+export const RUNNING_QUERY = graphql(
+  `
+    query ContentGovernanceRunning($path: String!, $language: String!) {
+      contentGovernance {
+        mainResource(path: $path, language: $language) {
+          ...StampFields
+        }
+      }
+    }
+  `,
+  [StampFields],
 );
 
 export const PROGRESS_QUERY = graphql(`

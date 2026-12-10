@@ -1,0 +1,20 @@
+{
+  "nodeType": "contentgovernance:sitemapRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "invalidSitemap",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

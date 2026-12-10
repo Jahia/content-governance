@@ -60,7 +60,13 @@ public class RemovalListener extends DefaultEventListener {
         try {
             Set<String> rules = new HashSet<>();
             Set<String> mainResources = new HashSet<>();
-            removed(events).forEach((id, path) -> (isRule(path) ? rules : mainResources).add(id));
+            removed(events).forEach((id, path) -> {
+                // A content folder holds rules and main resources, such as news items: purge both by id.
+                if (mayBeRule(path)) {
+                    rules.add(id);
+                }
+                mainResources.add(id);
+            });
             if (!mainResources.isEmpty()) {
                 store.deleteMainResources(mainResources);
             }
@@ -86,8 +92,8 @@ public class RemovalListener extends DefaultEventListener {
         return removed;
     }
 
-    static boolean isRule(String path) {
-        return path.startsWith(RuleLoader.ROOT + "/");
+    static boolean mayBeRule(String path) {
+        return RuleLoader.ownerOf(path) != null;
     }
 
     @Activate

@@ -1,0 +1,58 @@
+{
+  "nodeType": "contentgovernance:seoMetadataRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceSettings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "fields": [
+            {
+              "name": "minTitle",
+              "rank": 1
+            },
+            {
+              "name": "maxTitle",
+              "rank": 2
+            },
+            {
+              "name": "minDescription",
+              "rank": 3
+            },
+            {
+              "name": "maxDescription",
+              "rank": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "titleTooShort",
+              "rank": 1
+            },
+            {
+              "name": "titleTooLong",
+              "rank": 2
+            },
+            {
+              "name": "descriptionTooShort",
+              "rank": 3
+            },
+            {
+              "name": "descriptionTooLong",
+              "rank": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

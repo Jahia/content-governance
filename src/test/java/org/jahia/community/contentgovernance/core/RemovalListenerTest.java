@@ -66,9 +66,10 @@ class RemovalListenerTest {
     }
 
     @Test
-    void tellsARuleFromAMainResourceByItsPath() {
-        assertTrue(RemovalListener.isRule(RuleLoader.ROOT + "/seo/meta-description-min"));
-        assertFalse(RemovalListener.isRule(RuleLoader.ROOT));
-        assertFalse(RemovalListener.isRule("/sites/digitall/home/about"));
+    void takesANodeInTheContentFoldersOfASiteForAPossibleRule() {
+        assertTrue(RemovalListener.mayBeRule("/sites/systemsite/contents/content-governance/seo/meta-description"));
+        assertTrue(RemovalListener.mayBeRule("/sites/digitall/contents/forbidden-terms"));
+        assertFalse(RemovalListener.mayBeRule("/sites/digitall/contents"));
+        assertFalse(RemovalListener.mayBeRule("/sites/digitall/home/about"));
     }
 }

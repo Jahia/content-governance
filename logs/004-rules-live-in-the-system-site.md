@@ -1,6 +1,17 @@
 # 004 — Rules live in the system site only
 
-**Status:** accepted (2026-12-04), may be revisited
+**Status:** accepted (2026-12-04), revised (2026-12-10) by [029](029-rules-live-in-the-content-folders-of-each-site.md)
+
+## Revision
+
+The merge that this decision left for later is done ([029](029-rules-live-in-the-content-folders-of-each-site.md)).
+A site reads the rules of its own content folders and the rules of the content folders of the system site
+that apply to it. A rule of a site applies to that site only, whatever its `sites` property names. The rules
+of the system site keep the model below. The editorial frame is not part of that change.
+
+The reason: contributors create rules where jContent lets them, in the content folders of their site, and a
+rule created in Digitall loaded nowhere. The system site also did not offer the rule types, because the
+module was not on in it.
 
 ## Decision
 

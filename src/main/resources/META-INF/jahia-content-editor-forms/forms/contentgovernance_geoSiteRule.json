@@ -1,0 +1,28 @@
+{
+  "nodeType": "contentgovernance:geoSiteRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "robotsPresent",
+              "rank": 1
+            },
+            {
+              "name": "namedInRobots",
+              "rank": 2
+            },
+            {
+              "name": "llmsPresent",
+              "rank": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

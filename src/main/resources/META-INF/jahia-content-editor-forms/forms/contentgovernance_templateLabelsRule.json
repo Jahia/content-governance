@@ -1,0 +1,20 @@
+{
+  "nodeType": "contentgovernance:templateLabelsRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "rawI18nKeys",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

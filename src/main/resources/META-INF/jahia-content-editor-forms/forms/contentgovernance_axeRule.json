@@ -1,0 +1,570 @@
+{
+  "nodeType": "contentgovernance:axeRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks_a",
+      "rank": 1.21,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.a",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_a_aria",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.aria",
+          "fields": [
+            {
+              "name": "ariaAllowedAttr",
+              "rank": 1
+            },
+            {
+              "name": "ariaBrailleEquivalent",
+              "rank": 2
+            },
+            {
+              "name": "ariaCommandName",
+              "rank": 3
+            },
+            {
+              "name": "ariaConditionalAttr",
+              "rank": 4
+            },
+            {
+              "name": "ariaDeprecatedRole",
+              "rank": 5
+            },
+            {
+              "name": "ariaHiddenBody",
+              "rank": 6
+            },
+            {
+              "name": "ariaInputFieldName",
+              "rank": 7
+            },
+            {
+              "name": "ariaMeterName",
+              "rank": 8
+            },
+            {
+              "name": "ariaProgressbarName",
+              "rank": 9
+            },
+            {
+              "name": "ariaProhibitedAttr",
+              "rank": 10
+            },
+            {
+              "name": "ariaRequiredAttr",
+              "rank": 11
+            },
+            {
+              "name": "ariaRequiredChildren",
+              "rank": 12
+            },
+            {
+              "name": "ariaRequiredParent",
+              "rank": 13
+            },
+            {
+              "name": "ariaRoles",
+              "rank": 14
+            },
+            {
+              "name": "ariaTabName",
+              "rank": 15
+            },
+            {
+              "name": "ariaToggleFieldName",
+              "rank": 16
+            },
+            {
+              "name": "ariaTooltipName",
+              "rank": 17
+            },
+            {
+              "name": "ariaValidAttr",
+              "rank": 18
+            },
+            {
+              "name": "ariaValidAttrValue",
+              "rank": 19
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_color",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.color",
+          "fields": [
+            {
+              "name": "linkInTextBlock",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_forms",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
+          "fields": [
+            {
+              "name": "fieldLabel",
+              "rank": 1
+            },
+            {
+              "name": "formFieldMultipleLabels",
+              "rank": 2
+            },
+            {
+              "name": "selectName",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_keyboard",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.keyboard",
+          "fields": [
+            {
+              "name": "bypass",
+              "rank": 1
+            },
+            {
+              "name": "frameFocusableContent",
+              "rank": 2
+            },
+            {
+              "name": "nestedInteractive",
+              "rank": 3
+            },
+            {
+              "name": "scrollableRegionFocusable",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_language",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.language",
+          "fields": [
+            {
+              "name": "htmlHasLang",
+              "rank": 1
+            },
+            {
+              "name": "htmlLangValid",
+              "rank": 2
+            },
+            {
+              "name": "htmlXmlLangMismatch",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_name-role-value",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
+          "fields": [
+            {
+              "name": "ariaHiddenFocus",
+              "rank": 1
+            },
+            {
+              "name": "buttonName",
+              "rank": 2
+            },
+            {
+              "name": "inputButtonName",
+              "rank": 3
+            },
+            {
+              "name": "linkName",
+              "rank": 4
+            },
+            {
+              "name": "summaryName",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_parsing",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.parsing",
+          "fields": [
+            {
+              "name": "duplicateIdAria",
+              "rank": 1
+            },
+            {
+              "name": "marquee",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_semantics",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
+          "fields": [
+            {
+              "name": "labelContentNameMismatch",
+              "rank": 1
+            },
+            {
+              "name": "pAsHeading",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_structure",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
+          "fields": [
+            {
+              "name": "definitionList",
+              "rank": 1
+            },
+            {
+              "name": "dlitem",
+              "rank": 2
+            },
+            {
+              "name": "list",
+              "rank": 3
+            },
+            {
+              "name": "listitem",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_tables",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.tables",
+          "fields": [
+            {
+              "name": "tableFakeCaption",
+              "rank": 1
+            },
+            {
+              "name": "tdHasHeader",
+              "rank": 2
+            },
+            {
+              "name": "tdHeadersAttr",
+              "rank": 3
+            },
+            {
+              "name": "thHasDataCells",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_text-alternatives",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.text-alternatives",
+          "fields": [
+            {
+              "name": "areaAlt",
+              "rank": 1
+            },
+            {
+              "name": "documentTitle",
+              "rank": 2
+            },
+            {
+              "name": "frameTitle",
+              "rank": 3
+            },
+            {
+              "name": "frameTitleUnique",
+              "rank": 4
+            },
+            {
+              "name": "imageAlt",
+              "rank": 5
+            },
+            {
+              "name": "inputImageAlt",
+              "rank": 6
+            },
+            {
+              "name": "objectAlt",
+              "rank": 7
+            },
+            {
+              "name": "roleImgAlt",
+              "rank": 8
+            },
+            {
+              "name": "serverSideImageMap",
+              "rank": 9
+            },
+            {
+              "name": "svgImgAlt",
+              "rank": 10
+            },
+            {
+              "name": "videoCaption",
+              "rank": 11
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_time-and-media",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.time-and-media",
+          "fields": [
+            {
+              "name": "blink",
+              "rank": 1
+            },
+            {
+              "name": "metaRefresh",
+              "rank": 2
+            },
+            {
+              "name": "noAutoplayAudio",
+              "rank": 3
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks_aa",
+      "rank": 1.22,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.aa",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_aa_color",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.color",
+          "fields": [
+            {
+              "name": "colorContrast",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_forms",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
+          "fields": [
+            {
+              "name": "autocompleteValid",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_language",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.language",
+          "fields": [
+            {
+              "name": "validLang",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_sensory-and-visual-cues",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.sensory-and-visual-cues",
+          "fields": [
+            {
+              "name": "metaViewport",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_structure",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
+          "fields": [
+            {
+              "name": "avoidInlineSpacing",
+              "rank": 1
+            },
+            {
+              "name": "cssOrientationLock",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks_bestPractice",
+      "rank": 1.23,
+      "expanded": false,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.bestPractice",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_bestPractice_aria",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.aria",
+          "fields": [
+            {
+              "name": "ariaAllowedRole",
+              "rank": 1
+            },
+            {
+              "name": "ariaDialogName",
+              "rank": 2
+            },
+            {
+              "name": "ariaText",
+              "rank": 3
+            },
+            {
+              "name": "ariaTreeitemName",
+              "rank": 4
+            },
+            {
+              "name": "presentationRoleConflict",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_forms",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
+          "fields": [
+            {
+              "name": "labelTitleOnly",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_keyboard",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.keyboard",
+          "fields": [
+            {
+              "name": "accesskeys",
+              "rank": 1
+            },
+            {
+              "name": "focusOrderSemantics",
+              "rank": 2
+            },
+            {
+              "name": "region",
+              "rank": 3
+            },
+            {
+              "name": "skipLink",
+              "rank": 4
+            },
+            {
+              "name": "tabindex",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_name-role-value",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
+          "fields": [
+            {
+              "name": "emptyHeading",
+              "rank": 1
+            },
+            {
+              "name": "emptyTableHeader",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_semantics",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
+          "fields": [
+            {
+              "name": "headingOrder",
+              "rank": 1
+            },
+            {
+              "name": "landmarkBannerIsTopLevel",
+              "rank": 2
+            },
+            {
+              "name": "landmarkContentinfoIsTopLevel",
+              "rank": 3
+            },
+            {
+              "name": "landmarkMainIsTopLevel",
+              "rank": 4
+            },
+            {
+              "name": "landmarkNoDuplicateBanner",
+              "rank": 5
+            },
+            {
+              "name": "landmarkNoDuplicateContentinfo",
+              "rank": 6
+            },
+            {
+              "name": "landmarkNoDuplicateMain",
+              "rank": 7
+            },
+            {
+              "name": "landmarkOneMain",
+              "rank": 8
+            },
+            {
+              "name": "landmarkUnique",
+              "rank": 9
+            },
+            {
+              "name": "pageHasHeadingOne",
+              "rank": 10
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_sensory-and-visual-cues",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.sensory-and-visual-cues",
+          "fields": [
+            {
+              "name": "metaViewportLarge",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_structure",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
+          "fields": [
+            {
+              "name": "frameTested",
+              "rank": 1
+            },
+            {
+              "name": "hiddenContent",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_tables",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.tables",
+          "fields": [
+            {
+              "name": "scopeAttrValid",
+              "rank": 1
+            },
+            {
+              "name": "tableDuplicateName",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_text-alternatives",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.text-alternatives",
+          "fields": [
+            {
+              "name": "imageRedundantAlt",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

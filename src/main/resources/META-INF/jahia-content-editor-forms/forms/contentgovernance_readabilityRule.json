@@ -1,0 +1,66 @@
+{
+  "nodeType": "contentgovernance:readabilityRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceSettings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "fields": [
+            {
+              "name": "minScore",
+              "rank": 1
+            },
+            {
+              "name": "maxParagraphWords",
+              "rank": 2
+            },
+            {
+              "name": "maxSentenceWords",
+              "rank": 3
+            },
+            {
+              "name": "minWords",
+              "rank": 4
+            },
+            {
+              "name": "maxSectionWords",
+              "rank": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "flesch",
+              "rank": 1
+            },
+            {
+              "name": "longParagraphs",
+              "rank": 2
+            },
+            {
+              "name": "longSentences",
+              "rank": 3
+            },
+            {
+              "name": "thinContent",
+              "rank": 4
+            },
+            {
+              "name": "headingOutline",
+              "rank": 5
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

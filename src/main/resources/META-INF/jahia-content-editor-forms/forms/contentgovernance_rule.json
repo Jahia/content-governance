@@ -1,0 +1,59 @@
+{
+  "nodeType": "contentgovernance:rule",
+  "priority": 2.0,
+  "sections": [
+    {
+      "name": "content",
+      "labelKey": "content-governance:contentgovernance.form.section.rule",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceRule",
+          "rank": 1.0,
+          "labelKey": "content-governance:contentgovernance.form.fieldset.rule",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.rule.description",
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1.0,
+              "labelKey": "content-governance:contentgovernance.form.field.title",
+              "descriptionKey": "content-governance:contentgovernance.form.field.title.description"
+            },
+            { "name": "advice", "rank": 2.0 }
+          ]
+        },
+        {
+          "name": "contentGovernanceSites",
+          "rank": 2.0,
+          "labelKey": "content-governance:contentgovernance.form.fieldset.sites",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.sites.description",
+          "fields": [{ "name": "sites", "rank": 1.0 }]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceSettings",
+      "rank": 1.1,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.settings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.settings"
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "rank": 1.2,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.checks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.checks",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.checks.description"
+        }
+      ]
+    }
+  ]
+}

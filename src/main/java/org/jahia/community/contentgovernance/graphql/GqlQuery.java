@@ -116,11 +116,13 @@ public class GqlQuery {
     @GraphQLField
     @GraphQLName("rules")
     @GraphQLNonNull
-    @GraphQLDescription("The rules that apply to a site, with their checks: the columns of the site view")
+    @GraphQLDescription("The rules that apply to a site, with their checks and their domain")
     public List<GqlRule> rules(@GraphQLName("siteKey") @GraphQLNonNull String siteKey) {
         try {
             readSite(siteKey);
-            return Access.service(RuleLoader.class).rulesFor(siteKey).stream().map(GqlRule::new).toList();
+            Domains domains = new Domains(siteKey);
+            return Access.service(RuleLoader.class).rulesFor(siteKey).stream()
+                    .map(rule -> new GqlRule(rule, domains)).toList();
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

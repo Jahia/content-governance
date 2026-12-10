@@ -10,4 +10,8 @@ public sealed interface Inspector permits ServerInspector, ForeignInspector {
     List<String> checkIds();
 
     IssueMessages messages();
+
+    default boolean labelsChecksWithRuleTitle() {
+        return false;
+    }
 }

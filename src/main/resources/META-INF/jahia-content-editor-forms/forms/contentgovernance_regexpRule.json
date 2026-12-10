@@ -1,0 +1,46 @@
+{
+  "nodeType": "contentgovernance:regexpRule",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceSettings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "fields": [
+            {
+              "name": "nodeTypes",
+              "rank": 1
+            },
+            {
+              "name": "properties",
+              "rank": 2
+            },
+            {
+              "name": "pattern",
+              "rank": 3
+            },
+            {
+              "name": "mustMatch",
+              "rank": 4
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "match",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

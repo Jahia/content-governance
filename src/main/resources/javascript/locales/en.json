@@ -1,25 +1,103 @@
 {
   "issues": {
     "nav": "Content governance",
-    "title": "Issues of the site {{site}}",
-    "none": "No issue is stored for this site.",
+    "title": "Content governance of {{site}}",
     "error": "The issues could not be read: {{error}}",
-    "ruleFailed": "possibly outdated: the rule could not run in the latest audit",
+    "ruleFailed": "Possibly outdated: the rule could not run in the latest audit.",
     "severity": {
       "MAJOR": "Major",
       "MINOR": "Minor"
-    }
+    },
+    "count": {
+      "major": "{{count}} major",
+      "major_plural": "{{count}} major",
+      "minor": "{{count}} minor",
+      "minor_plural": "{{count}} minor"
+    },
+    "view": {
+      "label": "Group the issues",
+      "content": "By content",
+      "rule": "By rule"
+    },
+    "state": {
+      "relevant": "Up to date",
+      "outdated": "Outdated",
+      "notAudited": "Not audited"
+    },
+    "stateHelp": {
+      "outdated": "The content or a rule changed after the last audit: audit again to update the issues.",
+      "notAudited": "No audit is stored: start one to find the issues."
+    },
+    "lastAudit": "Last audit {{date}} by {{user}}",
+    "more": "Show {{count}} more issue",
+    "more_plural": "Show {{count}} more issues",
+    "highlight": "Show in the page",
+    "notFound": "Not found in Page Builder: open this page in Page Builder, or audit it again.",
+    "edit": "Edit",
+    "mainResource": "{{name}} (rendered page)",
+    "siteRules": "Site",
+    "siteNotAudited": "The site rules have not run yet.",
+    "siteNone": "The site rules found no issue.",
+    "auditSite": "Audit the site rules",
+    "mainResources": "Pages and main resources",
+    "audited": "{{audited}} of {{count}} audited",
+    "audited_plural": "{{audited}} of {{count}} audited",
+    "search": "Filter by path",
+    "noMatch": "No page or main resource matches.",
+    "running": "An audit is running",
+    "open": "Open in jContent",
+    "expand": "Show the issues",
+    "collapse": "Hide the issues",
+    "column": {
+      "open": "Issues",
+      "mainResource": "Page or main resource",
+      "state": "State",
+      "issues": "Issues",
+      "lastAudit": "Last audit",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "perPage": "Rows per page",
+      "of": "of"
+    },
+    "times": "{{message}} (×{{count}})",
+    "noIssue": "No issue",
+    "noRules": "No rule applies to this site. A rule of the system site applies to the sites it names; a rule in the content folders of this site applies to this site only.",
+    "createRule": "Create a rule in the content folders",
+    "showEmpty": "Show checks with no issue",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
   },
   "panel": {
     "action": "Content governance",
     "title": "Content governance",
     "close": "Close",
+    "resize": "Resize the panel",
+    "notice": {
+      "warning": "Audit incomplete",
+      "danger": "Audit failed"
+    },
     "audit": "Audit",
-    "running": "The audit is running…",
-    "done": "The audit ended, and its issues are stored.",
+    "auditAgain": "Audit again",
+    "phase": {
+      "starting": "Starting the audit…",
+      "foreign": "Running {{count}} rule in the browser…",
+      "foreign_plural": "Running {{count}} rules in the browser…",
+      "storing": "Waiting for the server rules…"
+    },
+    "runningElsewhere": "An audit started by {{user}} at {{date}} is running. The issues will refresh when it ends.",
     "lost": "The audit ended without storing all its issues: a newer audit replaced it, or it expired.",
+    "failedRules": "These rules could not run and keep their previous issues: {{rules}}.",
     "foreignError": "The issues found in the browser were refused: {{error}}",
     "auditError": "The audit failed: {{error}}",
-    "none": "No issue is stored for this content."
+    "none": "No issue: the last audit found nothing to fix."
+  },
+  "domains": {
+    "label": "Domains",
+    "other": "Other rules",
+    "none": "No issue in this domain."
+  },
+  "properties": {
+    "jcr_title": "Title"
   }
 }

@@ -1,41 +1,100 @@
-export type Issue = {
-  ruleUuid: string;
-  checkId: string;
-  severity: string;
-  ruleFailed: boolean;
-  message: string;
+import type { Issue } from "./model.ts";
+
+export type Counts = { major: number; minor: number };
+
+export type CheckGroup = { ruleUuid: string; checkId: string; severity: string; issues: Issue[] };
+
+export type RuleGroup = Counts & { ruleUuid: string; checks: CheckGroup[] };
+
+export type ContentGroup = Counts & {
+  key: string;
   path: string;
+  nodeUuid: string | null;
+  property: string | null;
+  issues: Issue[];
 };
 
-export type CheckGroup = { checkId: string; severity: string; issues: Issue[] };
+export const severityRank = (severity: string) =>
+  severity === "MAJOR" ? 0 : severity === "MINOR" ? 1 : 2;
 
-export type RuleGroup = { ruleUuid: string; count: number; checks: CheckGroup[] };
+export function countSeverities(issues: readonly Issue[]): Counts {
+  let major = 0;
+  let minor = 0;
+  for (const issue of issues) {
+    if (issue.severity === "MAJOR") {
+      major++;
+    } else {
+      minor++;
+    }
+  }
+  return { major, minor };
+}
 
-export function groupIssues(ruleUuids: readonly string[], issues: readonly Issue[]): RuleGroup[] {
+export const bySeverity = (a: Counts, b: Counts) => b.major - a.major || b.minor - a.minor;
+
+const rankOf = (ruleUuids: readonly string[]) => (uuid: string) => {
+  const index = ruleUuids.indexOf(uuid);
+  return index === -1 ? ruleUuids.length : index;
+};
+
+/** Groups by rule, then by check: the rules with a major issue first, then the order of the rules. */
+export function groupByRule(ruleUuids: readonly string[], issues: readonly Issue[]): RuleGroup[] {
   const byRule = new Map<string, Map<string, Issue[]>>();
   for (const issue of issues) {
     const byCheck = byRule.get(issue.ruleUuid) ?? new Map<string, Issue[]>();
     byRule.set(issue.ruleUuid, byCheck);
     byCheck.set(issue.checkId, [...(byCheck.get(issue.checkId) ?? []), issue]);
   }
-  const rank = (uuid: string) => {
-    const index = ruleUuids.indexOf(uuid);
-    return index === -1 ? ruleUuids.length : index;
-  };
+  const rank = rankOf(ruleUuids);
   return [...byRule.entries()]
-    .sort(([a], [b]) => rank(a) - rank(b))
     .map(([ruleUuid, byCheck]) => {
       const checks = [...byCheck.entries()]
-        .sort(([a], [b]) => a.localeCompare(b))
         .map(([checkId, checkIssues]) => ({
+          ruleUuid,
           checkId,
           severity: checkIssues[0].severity,
           issues: checkIssues,
-        }));
-      return {
-        ruleUuid,
-        count: checks.reduce((sum, check) => sum + check.issues.length, 0),
-        checks,
-      };
-    });
+        }))
+        .sort(
+          (a, b) =>
+            severityRank(a.severity) - severityRank(b.severity) ||
+            b.issues.length - a.issues.length ||
+            a.checkId.localeCompare(b.checkId),
+        );
+      return { ruleUuid, checks, ...countSeverities(checks.flatMap((check) => check.issues)) };
+    })
+    .sort(
+      (a, b) => Number(b.major > 0) - Number(a.major > 0) || rank(a.ruleUuid) - rank(b.ruleUuid),
+    );
+}
+
+/**
+ * Groups by what an issue points to: one property of one content, one content, or the main resource
+ * itself. The groups with the most major issues come first.
+ */
+export function groupByContent(
+  ruleUuids: readonly string[],
+  issues: readonly Issue[],
+): ContentGroup[] {
+  const groups = new Map<string, Issue[]>();
+  for (const issue of issues) {
+    const key = [issue.path, issue.target.nodeUuid ?? "", issue.target.property ?? ""].join("|");
+    groups.set(key, [...(groups.get(key) ?? []), issue]);
+  }
+  const rank = rankOf(ruleUuids);
+  return [...groups.entries()]
+    .map(([key, groupIssues]) => ({
+      key,
+      path: groupIssues[0].path,
+      nodeUuid: groupIssues[0].target.nodeUuid,
+      property: groupIssues[0].target.property,
+      issues: [...groupIssues].sort(
+        (a, b) =>
+          severityRank(a.severity) - severityRank(b.severity) ||
+          rank(a.ruleUuid) - rank(b.ruleUuid) ||
+          a.checkId.localeCompare(b.checkId),
+      ),
+      ...countSeverities(groupIssues),
+    }))
+    .sort((a, b) => bySeverity(a, b) || a.key.localeCompare(b.key));
 }
