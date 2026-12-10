@@ -63,3 +63,39 @@ debugger listens on port 8000.
 
 `dev/jahia.sh down` stops the containers and keeps the data. `dev/jahia.sh reset` removes the
 containers and their data.
+
+## Credits
+
+The icons of the rule types are in [`src/main/resources/icons/`](src/main/resources/icons/).
+
+The icon of a rule type that checks the standard of an external project is the official logo of
+that project, when its license allows commercial use:
+
+| Icon                                 | Node type                        | Attribution                                                                                                         |
+| ------------------------------------ | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `contentgovernance_pageHtmlRule.png` | `contentgovernance:pageHtmlRule` | [HTML5 Logo by W3C](https://www.w3.org/html/logo/), under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) |
+
+The axe logo is a trademark of Deque Systems, Inc. Its
+[trademark policy](https://www.deque.com/legal/trademarks/) requires written permission to use the
+logo, so the accessibility rule uses a Flaticon icon instead.
+
+The other icons come from the Basic Rounded Flat family of Magnific on
+[Flaticon](https://www.flaticon.com). The [Flaticon license](https://www.flaticon.com/legal)
+allows personal and commercial use, with this attribution:
+
+| Icon                                       | Node type                              | Attribution                                                                                                                       |
+| ------------------------------------------ | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `contentgovernancemix_rules.png`           | `contentgovernancemix:rules`           | [Shield icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/shield)                                         |
+| `contentgovernance_axeRule.png`            | `contentgovernance:axeRule`            | [Handicap icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/handicap)                                     |
+| `contentgovernance_geoPageRule.png`        | `contentgovernance:geoPageRule`        | [Robot icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/robot)                                           |
+| `contentgovernance_geoSiteRule.png`        | `contentgovernance:geoSiteRule`        | [Artificial intelligence icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/artificial-intelligence)       |
+| `contentgovernance_ecodesignRule.png`      | `contentgovernance:ecodesignRule`      | [Leaf icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/leaf)                                             |
+| `contentgovernance_linksRule.png`          | `contentgovernance:linksRule`          | [Link icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/link)                                             |
+| `contentgovernance_readabilityRule.png`    | `contentgovernance:readabilityRule`    | [Study icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/study)                                           |
+| `contentgovernance_richTextRule.png`       | `contentgovernance:richTextRule`       | [Text edit icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/text-edit)                                   |
+| `contentgovernance_seoMetadataRule.png`    | `contentgovernance:seoMetadataRule`    | [Search engine icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/search-engine)                           |
+| `contentgovernance_seoTagsRule.png`        | `contentgovernance:seoTagsRule`        | [Web development icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/web-development)                       |
+| `contentgovernance_sitemapRule.png`        | `contentgovernance:sitemapRule`        | [Sitemap icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/sitemap)                                       |
+| `contentgovernance_templateLabelsRule.png` | `contentgovernance:templateLabelsRule` | [Price tag icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/price-tag)                                   |
+| `contentgovernance_regexpRule.png`         | `contentgovernance:regexpRule`         | [Font icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/font)                                             |
+| `contentgovernance_translationsRule.png`   | `contentgovernance:translationsRule`   | [Extensible markup language icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/extensible-markup-language) |
