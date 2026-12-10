@@ -1,4 +1,4 @@
-# 012 — `contentgovernance` as the namespace
+# 012 — `contentgovernance` and `contentgovernancemix` as the namespaces
 
 **Status:** accepted (2026-12-04)
 

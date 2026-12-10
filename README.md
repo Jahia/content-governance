@@ -1,29 +1,35 @@
 # content-governance 2
 
 content-governance 2 is a redesign of the Jahia module content-governance, version 2.0.0, without
-compatibility with v1 (`../content-governance`). The project is in its design phase, and the
-repository holds no module code yet.
+compatibility with v1 (`../content-governance`). The project is building its prototype
+([001](logs/001-prototype-first.md)).
 
 ## Resources
 
-| Resource                                                        | Content                                                                                                                       |
-| --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`prompt.md`](prompt.md)                                        | The brief of the redesign and its 16 constraints.                                                                             |
-| [`logs/`](logs/README.md)                                       | One file per design decision, each compared with v1. [`logs/README.md`](logs/README.md) is the index.                         |
-| [`logs/future-ideas.md`](logs/future-ideas.md)                  | The ideas that the prototype leaves out.                                                                                      |
-| [Slide deck](https://claude.ai/artifact/D4MTHRzfUtPgpqS5m17Ugu) | One slide per difference between v1 and v2, then the architectural changes. The deck is for coworkers and needs no presenter. |
-| [`docker-compose.yml`](docker-compose.yml)                      | Jahia 8.2.2.9 and MariaDB 10.11 for development.                                                                              |
-| [`dev/jahia.sh`](dev/jahia.sh)                                  | The script that starts, provisions, stops and resets the development Jahia.                                                   |
-| [`dev/provisioning.yml`](dev/provisioning.yml)                  | The modules and the demo sites that `dev/jahia.sh provision` installs.                                                        |
+| Resource                                                        | Content                                                                                                                                  |
+| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| [`prompt.md`](prompt.md)                                        | The brief of the redesign and its 16 constraints.                                                                                        |
+| [`logs/`](logs/README.md)                                       | One file per design decision, each compared with v1. [`logs/README.md`](logs/README.md) is the index.                                    |
+| [`logs/glossary.md`](logs/glossary.md)                          | The words of the design, and the words to avoid.                                                                                         |
+| [`logs/future-ideas.md`](logs/future-ideas.md)                  | The ideas that the prototype leaves out.                                                                                                 |
+| [Slide deck](https://claude.ai/artifact/D4MTHRzfUtPgpqS5m17Ugu) | One slide per difference between v1 and v2, then the architectural changes. The deck is for coworkers and needs no presenter.            |
+| [`docker-compose.yml`](docker-compose.yml)                      | Jahia 8.2.2.9 and MariaDB 10.11 for development.                                                                                         |
+| [`dev/jahia.sh`](dev/jahia.sh)                                  | The script that starts, provisions, stops and resets the development Jahia.                                                              |
+| [`dev/provisioning.yml`](dev/provisioning.yml)                  | The modules and the demo sites that `dev/jahia.sh provision` installs.                                                                   |
+| [`dev/seed-rules.sh`](dev/seed-rules.sh)                        | Creates the domain folders and one rule of each rule type in the system site: `dev/seed-rules.sh <base-url>`.                            |
+| [`dev/bench.sh`](dev/bench.sh)                                  | Times an audit of every row of a site, the reads, a second run, a site audit and a foreign audit: `dev/bench.sh <base-url> <site-key>`.  |
+| [`dev/make-bench-pages.sh`](dev/make-bench-pages.sh)            | Creates the bench pages in Digitall, the same dataset for every store: `dev/make-bench-pages.sh <base-url> [count]`.                     |
+| [`dev/store-contract.groovy`](dev/store-contract.groovy)        | The checks of the contract of the issue store (`IssueStore`), which run on the active store, inside Jahia.                              |
+| [`dev/store-contract.sh`](dev/store-contract.sh)                | Runs the contract checks on a Jahia and prints PASS, FAIL or SKIP per check: `dev/store-contract.sh <base-url>`.                         |
 
 ## Plan
 
 The design starts with a prototype in four parts ([001](logs/001-prototype-first.md)):
 
-1. The runner SPI and the result store.
+1. The inspector SPI and the issue store.
 2. The UI.
-3. The AI runners, through ai-assistant.
-4. The targets and the locators of a finding.
+3. The AI inspectors, through ai-assistant.
+4. The targets and the locators of an issue.
 
 ## Target platform
 

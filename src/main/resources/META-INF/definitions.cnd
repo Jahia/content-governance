@@ -1,0 +1,36 @@
+<jnt = 'http://www.jahia.org/jahia/nt/1.0'>
+<jmix = 'http://www.jahia.org/jahia/mix/1.0'>
+<contentgovernance = 'http://www.jahia.org/contentgovernance/nt/2.0'>
+<contentgovernancemix = 'http://www.jahia.org/contentgovernance/mix/2.0'>
+
+[contentgovernance:rule] > jnt:content, jmix:editorialContent, jmix:droppableContent abstract
+ - sites (string) multiple
+ - label (string) i18n
+ - advice (string, textarea) i18n
+
+[contentgovernance:regexpRule] > contentgovernance:rule
+ - match (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - nodeTypes (string) multiple
+ - properties (string) mandatory multiple
+ - pattern (string) mandatory
+ - mustMatch (boolean) = false autocreated
+
+[contentgovernance:metaDescriptionLengthRule] > contentgovernance:rule
+ - tooShort (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - min (long)
+ - tooLong (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - max (long)
+
+[contentgovernance:sitemapRule] > contentgovernance:rule
+ - invalidSitemap (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+
+[contentgovernance:axeRule] > contentgovernance:rule
+ - colorContrast (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - documentTitle (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - htmlHasLang (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - imageAlt (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - linkName (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+
+[contentgovernance:pageWeightRule] > contentgovernance:rule
+ - tooHeavy (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - maxBytes (long) mandatory

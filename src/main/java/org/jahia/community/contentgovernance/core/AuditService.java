@@ -1,0 +1,257 @@
+package org.jahia.community.contentgovernance.core;
+
+import org.jahia.community.contentgovernance.api.ForeignInspector;
+import org.jahia.community.contentgovernance.api.Inspector;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueStore;
+import org.jahia.community.contentgovernance.api.Origin;
+import org.jahia.community.contentgovernance.api.Replacement;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.RunningAudit;
+import org.jahia.community.contentgovernance.api.Scope;
+import org.jahia.community.contentgovernance.api.ServerInspector;
+import org.jahia.community.contentgovernance.api.Stamp;
+import org.jahia.community.contentgovernance.api.StoredAudit;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.JCRSessionFactory;
+import org.jahia.services.content.JCRSessionWrapper;
+import org.jahia.services.content.JCRTemplate;
+import org.jahia.services.content.decorator.JCRSiteNode;
+import org.jahia.services.usermanager.JahiaUser;
+import org.jahia.utils.LanguageCodeConverters;
+import org.osgi.service.component.annotations.Activate;
+import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Deactivate;
+import org.osgi.service.component.annotations.Reference;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import javax.jcr.AccessDeniedException;
+import javax.jcr.ItemNotFoundException;
+import javax.jcr.NodeIterator;
+import javax.jcr.RepositoryException;
+import javax.jcr.query.Query;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Semaphore;
+import java.util.stream.Collectors;
+
+@Component(service = AuditService.class)
+public class AuditService {
+
+    static final String EDIT_PERMISSION = "jcr:write";
+    static final int THREADS = 2;
+    static final int MAX_SERVER_AUDITS = 8;
+
+    private static final Logger logger = LoggerFactory.getLogger(AuditService.class);
+
+    private final Clock clock = Clock.systemUTC();
+    private final ForeignRunner foreignRunner = new ForeignRunner(clock);
+    private final Semaphore serverAudits = new Semaphore(MAX_SERVER_AUDITS);
+    private ExecutorService executor;
+
+    @Reference
+    private RuleLoader ruleLoader;
+
+    @Reference
+    private IssueStore store;
+
+    @Activate
+    void activate() {
+        executor = Executors.newFixedThreadPool(THREADS);
+    }
+
+    @Deactivate
+    void deactivate() {
+        executor.shutdownNow();
+    }
+
+    public PageAuditReport auditPage(JCRNodeWrapper mainResource, String language) throws RepositoryException {
+        requireEdit(mainResource);
+        if (!JcrUtils.isMainResource(mainResource)) {
+            throw new IllegalArgumentException("Not a page or a main resource: " + mainResource.getPath());
+        }
+        String siteKey = mainResource.getResolveSite().getSiteKey();
+        List<Rule> rules = ruleLoader.rulesFor(siteKey);
+        List<Rule> foreignRules = rulesOf(rules, ForeignInspector.class, Scope.MAIN_RESOURCE);
+        List<Rule> serverRules = rulesOf(rules, ServerInspector.class, Scope.MAIN_RESOURCE);
+        if (!serverAudits.tryAcquire()) {
+            throw new AuditBusyException("Too many audits are running: try again in a moment");
+        }
+        try {
+            JahiaUser user = JCRSessionFactory.getInstance().getCurrentUser();
+            ForeignAudit foreignAudit = foreignRunner.open(user.getUsername(), siteKey, mainResource.getIdentifier(),
+                    language, versionOf(mainResource), foreignRules);
+            Stamp serverStamp = new Stamp(siteKey, foreignAudit.mainResourceUuid(), language, Origin.SERVER,
+                    foreignAudit.user(), foreignAudit.id(), foreignAudit.startedAt());
+            store.start(new RunningAudit(serverStamp, foreignAudit.expiresAt()));
+            if (!foreignRules.isEmpty()) {
+                store.start(new RunningAudit(foreignStamp(foreignAudit), foreignAudit.expiresAt()));
+            }
+            executor.execute(() -> runServerAudit(user, serverRules, serverStamp));
+            return new PageAuditReport(foreignAudit, foreignRules);
+        } catch (RepositoryException | RuntimeException e) {
+            serverAudits.release();
+            throw e;
+        }
+    }
+
+    private void runServerAudit(JahiaUser user, List<Rule> rules, Stamp stamp) {
+        try {
+            // A system session, so that content the user cannot read keeps its issues.
+            Replacement replacement = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(user, "default",
+                    LanguageCodeConverters.languageCodeToLocale(stamp.language()), session -> {
+                        List<Subject> content = new ArrayList<>();
+                        NodeSubject.collectContent(session.getNodeByIdentifier(stamp.mainResourceUuid()),
+                                stamp.language(), content);
+                        return ServerRunner.run(rules, content).replacement(stamp);
+                    });
+            store.replace(List.of(replacement));
+        } catch (ItemNotFoundException e) {
+            // Removed while queued: the removal listener purged it before this run.
+            try {
+                store.deleteMainResources(List.of(stamp.mainResourceUuid()));
+            } catch (RuntimeException storeError) {
+                logger.error("Server audit {} could not purge its removed main resource", stamp.auditId(), storeError);
+            }
+        } catch (RepositoryException | RuntimeException e) {
+            logger.warn("Server audit {} of {} could not run", stamp.auditId(), stamp.mainResourceUuid(), e);
+            try {
+                Set<String> failed = rules.stream().map(Rule::uuid).collect(Collectors.toSet());
+                store.replace(List.of(new Replacement(stamp, Set.of(), failed, List.of())));
+            } catch (RuntimeException storeError) {
+                logger.error("Server audit {} could not record its failed rules", stamp.auditId(), storeError);
+            }
+        } finally {
+            serverAudits.release();
+        }
+    }
+
+    public AuditOutcome submitForeignIssues(String auditId, String token, List<Issue> issues, Set<String> ranRuleUuids,
+            Set<String> failedRuleUuids) throws RepositoryException {
+        ForeignAudit foreignAudit = foreignRunner.get(auditId);
+        JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default",
+                LanguageCodeConverters.languageCodeToLocale(foreignAudit.language()));
+        JCRNodeWrapper mainResource = session.getNodeByIdentifier(foreignAudit.mainResourceUuid());
+        requireEdit(mainResource);
+        List<Rule> rules = ruleLoader.rulesFor(foreignAudit.siteKey());
+        List<Issue> accepted = foreignRunner.accept(auditId, token, currentUser(), versionOf(mainResource), issues,
+                ranRuleUuids, failedRuleUuids, rules);
+        Stamp stamp = foreignStamp(foreignAudit);
+        try {
+            store.replace(List.of(new Replacement(stamp, ranRuleUuids, failedRuleUuids, accepted)));
+        } catch (RuntimeException e) {
+            foreignRunner.reopen(foreignAudit);
+            throw e;
+        }
+        return new AuditOutcome(rules, new StoredAudit(stamp, accepted, failedRuleUuids));
+    }
+
+    public AuditOutcome auditSite(JCRSiteNode site, String language) throws RepositoryException {
+        requireEdit(site);
+        Instant startedAt = clock.instant();
+        String siteKey = site.getSiteKey();
+        List<Rule> rules = ruleLoader.rulesFor(siteKey);
+        ServerRunner.Run run = ServerRunner.run(rulesOf(rules, ServerInspector.class, Scope.SITE),
+                List.of(new NodeSubject(site, language)));
+        Stamp stamp = new Stamp(siteKey, site.getIdentifier(), language, Origin.SERVER, currentUser(),
+                UUID.randomUUID().toString(), startedAt);
+        store.replace(List.of(run.replacement(stamp)));
+        return run.outcome(rules, stamp);
+    }
+
+    public DraftIssues auditNode(String siteKey, JCRNodeWrapper saved, String nodeType,
+            Collection<String> mixins, String language, Map<String, List<String>> draftValues)
+            throws RepositoryException {
+        Subject subject = DraftSubject.of(saved, nodeType, mixins, language, draftValues);
+        List<Rule> rules = ruleLoader.rulesFor(siteKey);
+        ServerRunner.Run run = ServerRunner.run(rulesOf(rules, ServerInspector.class, Scope.MAIN_RESOURCE),
+                List.of(subject));
+        return run.draft(rules);
+    }
+
+    public MainResourceIssues mainResource(JCRNodeWrapper mainResource, String language) throws RepositoryException {
+        if (!JcrUtils.isMainResource(mainResource)) {
+            throw new IllegalArgumentException("Not a page or a main resource: " + mainResource.getPath());
+        }
+        return rows(mainResource.getResolveSite().getSiteKey(), language, List.of(mainResource)).get(0);
+    }
+
+    public MainResourceIssues site(JCRSiteNode site, String language) throws RepositoryException {
+        return rows(site.getSiteKey(), language, List.of(site)).get(0);
+    }
+
+    public List<MainResourceIssues> mainResources(String siteKey, String language, int offset, int limit)
+            throws RepositoryException {
+        JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default",
+                LanguageCodeConverters.languageCodeToLocale(language));
+        String sql = JcrUtils.mainResourcesQuery(session.getNode("/sites/" + siteKey).getPath());
+        Query query = session.getWorkspace().getQueryManager().createQuery(sql, Query.JCR_SQL2);
+        query.setOffset(offset);
+        query.setLimit(limit);
+        List<JCRNodeWrapper> mainResources = new ArrayList<>();
+        NodeIterator iterator = query.execute().getNodes();
+        while (iterator.hasNext()) {
+            mainResources.add((JCRNodeWrapper) iterator.nextNode());
+        }
+        return rows(siteKey, language, mainResources);
+    }
+
+    private List<MainResourceIssues> rows(String siteKey, String language, List<JCRNodeWrapper> mainResources)
+            throws RepositoryException {
+        List<String> uuids = new ArrayList<>();
+        for (JCRNodeWrapper mainResource : mainResources) {
+            uuids.add(mainResource.getIdentifier());
+        }
+        Map<String, List<StoredAudit>> audits = store.findByMainResources(uuids, language).stream()
+                .collect(Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid()));
+        Instant now = clock.instant();
+        Map<String, List<RunningAudit>> running = store.findRunning(uuids, language).stream()
+                .filter(audit -> audit.expiresAt().isAfter(now))
+                .collect(Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid()));
+        List<Rule> rules = ruleLoader.rulesFor(siteKey);
+        List<MainResourceIssues> rows = new ArrayList<>();
+        for (JCRNodeWrapper mainResource : mainResources) {
+            String uuid = mainResource.getIdentifier();
+            rows.add(new MainResourceIssues(uuid, mainResource.getPath(),
+                    new StoredIssues(rules, audits.getOrDefault(uuid, List.of())),
+                    running.getOrDefault(uuid, List.of())));
+        }
+        return rows;
+    }
+
+    private static Stamp foreignStamp(ForeignAudit foreignAudit) {
+        return new Stamp(foreignAudit.siteKey(), foreignAudit.mainResourceUuid(), foreignAudit.language(),
+                Origin.FOREIGN, foreignAudit.user(), foreignAudit.id(), foreignAudit.startedAt());
+    }
+
+    private static List<Rule> rulesOf(List<Rule> rules, Class<? extends Inspector> kind, Scope scope) {
+        return rules.stream()
+                .filter(rule -> kind.isInstance(rule.inspector()) && rule.inspector().scope() == scope)
+                .toList();
+    }
+
+    private static void requireEdit(JCRNodeWrapper node) throws RepositoryException {
+        if (!node.hasPermission(EDIT_PERMISSION)) {
+            throw new AccessDeniedException("No edit right on " + node.getPath());
+        }
+    }
+
+    private static String currentUser() {
+        return JCRSessionFactory.getInstance().getCurrentUser().getUsername();
+    }
+
+    private static String versionOf(JCRNodeWrapper node) throws RepositoryException {
+        String lastModified = node.getPropertyAsString("jcr:lastModified");
+        return lastModified == null ? "" : lastModified;
+    }
+}

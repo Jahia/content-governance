@@ -1,0 +1,38 @@
+package org.jahia.community.contentgovernance.api;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+
+public record Rule(String uuid, Inspector inspector, Map<String, Severity> checks, List<String> sites,
+        Map<String, List<String>> properties) {
+
+    public Rule {
+        Objects.requireNonNull(uuid);
+        Objects.requireNonNull(inspector);
+        checks = Map.copyOf(checks);
+        sites = List.copyOf(sites);
+        properties = Map.copyOf(properties);
+    }
+
+    public boolean appliesTo(String siteKey) {
+        return sites.isEmpty() || sites.contains(siteKey);
+    }
+
+    public Severity severity(String checkId) {
+        return checks.get(checkId);
+    }
+
+    public boolean isEnabled(String checkId) {
+        return checks.containsKey(checkId);
+    }
+
+    public List<String> values(String name) {
+        return properties.getOrDefault(name, List.of());
+    }
+
+    public String property(String name) {
+        List<String> values = values(name);
+        return values.isEmpty() ? null : values.get(0);
+    }
+}

@@ -1,0 +1,74 @@
+package org.jahia.community.contentgovernance.core;
+
+import org.junit.jupiter.api.Test;
+
+import javax.jcr.observation.Event;
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class RemovalListenerTest {
+
+    private static Event event(int type, String id) {
+        return event(type, id, "/sites/digitall/home/" + id);
+    }
+
+    private static Event event(int type, String id, String path) {
+        return new Event() {
+            @Override
+            public int getType() {
+                return type;
+            }
+
+            @Override
+            public String getPath() {
+                return path;
+            }
+
+            @Override
+            public String getUserID() {
+                return "root";
+            }
+
+            @Override
+            public String getIdentifier() {
+                return id;
+            }
+
+            @Override
+            public Map getInfo() {
+                return Map.of();
+            }
+
+            @Override
+            public String getUserData() {
+                return null;
+            }
+
+            @Override
+            public long getDate() {
+                return 0;
+            }
+        };
+    }
+
+    @Test
+    void keepsTheIssuesOfAMovedPage() throws Exception {
+        List<Event> events = List.of(event(Event.NODE_REMOVED, "moved"), event(Event.NODE_ADDED, "moved"),
+                event(Event.NODE_MOVED, "moved"),
+                event(Event.NODE_REMOVED, "deleted"), event(Event.NODE_REMOVED, "child-of-deleted"),
+                event(Event.NODE_ADDED, "created"));
+        assertEquals(Map.of("deleted", "/sites/digitall/home/deleted",
+                "child-of-deleted", "/sites/digitall/home/child-of-deleted"), RemovalListener.removed(events));
+    }
+
+    @Test
+    void tellsARuleFromAMainResourceByItsPath() {
+        assertTrue(RemovalListener.isRule(RuleLoader.ROOT + "/seo/meta-description-min"));
+        assertFalse(RemovalListener.isRule(RuleLoader.ROOT));
+        assertFalse(RemovalListener.isRule("/sites/digitall/home/about"));
+    }
+}
