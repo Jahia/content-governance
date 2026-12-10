@@ -1,10 +1,7 @@
 .switch {
+  display: flex;
   flex: none;
-}
-
-.selected.selected {
-  background: var(--color-accent_plain20);
-  color: var(--color-accent_dark);
+  gap: var(--spacing-nano);
 }
 
 .counts {
@@ -223,4 +220,16 @@
   justify-content: space-between;
   gap: var(--spacing-small);
   padding: var(--spacing-small) var(--spacing-small) var(--spacing-small) 36px;
+}
+
+.issueHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-nano) var(--spacing-small);
+  min-width: 0;
+}
+
+.trail {
+  max-width: 100%;
 }

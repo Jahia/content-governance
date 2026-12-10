@@ -78,24 +78,43 @@ describe("groupByRule", () => {
 });
 
 describe("groupByContent", () => {
-  it("puts the issues of every rule on one field together, major first", () => {
-    const field = { nodeUuid: "page", property: "jcr:description", selector: null };
+  it("puts the issues of every rule and every property of one content together, major first", () => {
+    const description = { nodeUuid: "page", property: "jcr:description", selector: null };
     const groups = groupByContent(
       ["regexp", "length", "axe"],
       [
-        issue("length", "tooLong", "/home", { target: field, severity: "MINOR" }),
+        issue("length", "tooLong", "/home", { target: description, severity: "MINOR" }),
         issue("axe", "imageAlt", "/home", {
-          target: { nodeUuid: "page", property: null, selector: "img" },
+          target: { nodeUuid: "teaser", property: null, selector: "img" },
         }),
-        issue("regexp", "match", "/home", { target: field }),
+        issue("regexp", "match", "/home", {
+          target: { nodeUuid: "page", property: "jcr:title", selector: null },
+        }),
       ],
     );
 
-    expect(groups.map((group) => [group.property, group.major, group.minor])).toEqual([
-      ["jcr:description", 1, 1],
-      [null, 1, 0],
+    expect(groups.map((group) => [group.nodeUuid, group.major, group.minor])).toEqual([
+      ["page", 1, 1],
+      ["teaser", 1, 0],
     ]);
     expect(groups[0].issues.map((i) => i.checkId)).toEqual(["match", "tooLong"]);
+  });
+
+  it("puts an issue with no content with the main resource", () => {
+    const groups = groupByContent(
+      [],
+      [
+        issue("axe", "imageAlt", "/home", {
+          target: { nodeUuid: null, property: null, selector: "img" },
+        }),
+        issue("length", "tooShort", "/home", {
+          target: { nodeUuid: "page", property: "jcr:title", selector: null },
+        }),
+      ],
+      "page",
+    );
+
+    expect(groups.map((group) => [group.nodeUuid, group.issues.length])).toEqual([["page", 2]]);
   });
 
   it("keeps apart the same content seen from two main resources", () => {

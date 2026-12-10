@@ -150,12 +150,12 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   const audited = data !== undefined && data.state !== "notAudited";
   const rows = useMemo(
     () =>
-      tab
-        ? view === "content"
-          ? { content: groupByContent(ruleUuids, tab.issues) }
-          : { tree: checkTree(tab, { empty: showEmpty && audited }) }
-        : undefined,
-    [tab, ruleUuids, view, showEmpty, audited],
+      view === "content"
+        ? { content: groupByContent(ruleUuids, data?.row.issues ?? [], data?.row.uuid ?? null) }
+        : tab
+          ? { tree: checkTree(tab, { empty: showEmpty && audited }) }
+          : undefined,
+    [view, ruleUuids, data, tab, showEmpty, audited],
   );
   const rowKeys = rows?.content ? rows.content.map(contentKey) : treeKeys(rows?.tree ?? []);
   // The only row with issues opens, whether or not the checks with no issue show.
@@ -231,11 +231,13 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
         )}
         {audited && tabs.length > 0 && (
           <>
-            <div className={styles.tabs}>
-              <DomainTabs tabs={tabs} selected={tab?.key} onChange={setTabKey} />
-            </div>
+            {view === "check" && (
+              <div className={styles.tabs}>
+                <DomainTabs tabs={tabs} selected={tab?.key} onChange={setTabKey} />
+              </div>
+            )}
             <div className={styles.options}>
-              {view === "rule" ? (
+              {view === "check" ? (
                 <label className={styles.option}>
                   <Checkbox
                     checked={showEmpty}
@@ -255,13 +257,14 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
                 />
               )}
             </div>
-            {tab && tab.issues.length === 0 && !rows?.tree?.length && (
+            {view === "check" && tab && tab.issues.length === 0 && !rows?.tree?.length && (
               <Typography>{t("domains.none")}</Typography>
             )}
             <div className={styles.rows}>
               {rows?.content && (
                 <ContentGroups
                   groups={rows.content}
+                  rules={data.rules}
                   labels={data.labels}
                   expansion={expansion}
                   actions={actions}

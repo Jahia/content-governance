@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkTree, defaultTab, domainTabs, OTHER, sections, type TreeNode } from "./domains.ts";
-import { groupByRule } from "./groupIssues.ts";
+import { checkTree, defaultTab, domainTabs, OTHER, type TreeNode } from "./domains.ts";
 import type { Issue, Rule } from "./model.ts";
 
 const level = (path: string, rank: number | null, title = path) => ({
@@ -67,49 +66,6 @@ describe("domainTabs", () => {
     );
     expect(defaultTab(domainTabs(rules, [issue("sitemap", "MINOR")]))?.key).toBe("seo");
     expect(defaultTab(domainTabs(rules, []))?.key).toBe("accessibility");
-  });
-});
-
-describe("sections", () => {
-  it("makes a section for a folder at any depth, titled with the titles of its path", () => {
-    const labels = level("accessibility/forms/labels", 0, "Labels");
-    const deep = level("accessibility/forms/labels/aria", 0, "ARIA");
-    const nested = [
-      ...rules,
-      rule("names", accessibility, forms, labels),
-      rule("roles", accessibility, forms, labels, deep),
-    ];
-    const issues = [issue("roles"), issue("labels"), issue("names", "MINOR")];
-    const result = sections(nested, groupByRule(["labels", "names", "roles"], issues));
-
-    expect(
-      result.map((section) =>
-        section.kind === "folder"
-          ? [section.title, section.rules.map((r) => r.ruleUuid)]
-          : [section.key],
-      ),
-    ).toEqual([
-      ["Forms", ["labels"]],
-      ["Forms › Labels", ["names"]],
-      ["Forms › Labels › ARIA", ["roles"]],
-    ]);
-  });
-
-  it("makes a section for each folder of the second level, then one for each rule of the tab", () => {
-    const issues = [issue("axe"), issue("labels", "MINOR"), issue("captions"), issue("labels")];
-    const result = sections(rules, groupByRule(["axe", "labels", "captions"], issues));
-
-    expect(
-      result.map((section) =>
-        section.kind === "folder"
-          ? [section.key, section.major, section.minor, section.rules.map((r) => r.ruleUuid)]
-          : [section.key],
-      ),
-    ).toEqual([
-      ["accessibility/media", 1, 0, ["captions"]],
-      ["accessibility/forms", 1, 1, ["labels"]],
-      ["axe"],
-    ]);
   });
 });
 

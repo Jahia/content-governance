@@ -1,6 +1,6 @@
 import {
   Button,
-  ButtonGroup,
+  ButtonToggle,
   Chip,
   Collapsible,
   Edit,
@@ -12,15 +12,15 @@ import {
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
-import type { DomainTab, Section, TreeNode } from "./domains.ts";
+import type { DomainTab, TreeNode } from "./domains.ts";
 import type { ContentGroup, Counts, RuleGroup } from "./groupIssues.ts";
 import { compactHtml } from "./compactHtml.ts";
 import styles from "./IssueList.module.css";
-import { checkLabel, type Labels, propertyLabel, ruleLabel } from "./labels.ts";
-import type { Issue } from "./model.ts";
+import { checkLabel, type Labels, propertyLabel, ruleLabel, ruleTrail } from "./labels.ts";
+import type { Issue, Rule } from "./model.ts";
 import type { Expansion } from "./useExpansion.ts";
 
-export type View = "content" | "rule";
+export type View = "content" | "check";
 
 export type IssueActions = {
   /** Opens the content of the issue in Content Editor. */
@@ -34,23 +34,21 @@ const FOLDED = 5;
 export function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   const { t } = useTranslation(NAMESPACE);
   return (
-    <ButtonGroup variant="outlined" className={styles.switch} aria-label={t("issues.view.label")}>
-      {(["content", "rule"] as const).map((option) => (
-        <Button
+    <div className={styles.switch} title={t("issues.view.label")}>
+      {(["content", "check"] as const).map((option) => (
+        <ButtonToggle
           key={option}
-          // ButtonGroup gives every button its variant and color: the class marks the selected one.
-          className={view === option ? styles.selected : undefined}
-          aria-pressed={view === option}
+          isPressed={view === option}
           label={t(`issues.view.${option}`)}
           onClick={() => onChange(option)}
         />
       ))}
-    </ButtonGroup>
+    </div>
   );
 }
 
 /** The counts as words, such as "2 major, 1 minor", for a tooltip or a screen reader. */
-function countsText(
+export function countsText(
   t: (key: string, options: { count: number }) => string,
   { major, minor }: Counts,
 ) {
@@ -61,17 +59,21 @@ function countsText(
 }
 
 /** The counts as one pill, major on its red side and minor on its yellow side. */
-function CountPill({
+export function CountPill({
   major,
   minor,
   title,
   className,
-}: Counts & { title: string; className?: string }) {
+  isSpoken = false,
+}: Counts & { title: string; className?: string; isSpoken?: boolean }) {
   return (
-    <span className={`${styles.pill} ${className ?? ""}`} title={title} aria-hidden>
-      {major > 0 && <span className={styles.major}>{major}</span>}
-      {minor > 0 && <span className={styles.minor}>{minor}</span>}
-    </span>
+    <>
+      <span className={`${styles.pill} ${className ?? ""}`} title={title} aria-hidden>
+        {major > 0 && <span className={styles.major}>{major}</span>}
+        {minor > 0 && <span className={styles.minor}>{minor}</span>}
+      </span>
+      {isSpoken && <span className={styles.srOnly}>{title}</span>}
+    </>
   );
 }
 
@@ -232,15 +234,6 @@ function collapse(issues: readonly Issue[], whereOf: (issue: Issue) => string | 
 }
 
 /** The issues of one content, check by check, in the order of the issues. */
-function byCheck(issues: readonly Issue[]) {
-  const checks = new Map<string, Issue[]>();
-  for (const issue of issues) {
-    const key = `${issue.ruleUuid}/${issue.checkId}`;
-    checks.set(key, [...(checks.get(key) ?? []), issue]);
-  }
-  return [...checks.entries()];
-}
-
 /** One issue: its severity is the color of its left border, and a word for screen readers. */
 function IssueItem({
   issue,
@@ -248,18 +241,25 @@ function IssueItem({
   where,
   actions,
   count = 1,
+  trail,
+  field,
 }: {
   issue: Issue;
   labels: Labels;
   where?: string;
   actions?: IssueActions;
   count?: number;
+  /** The domain and the rule of the issue, when the list mixes rules. */
+  trail?: string;
+  /** The label of the property of the issue, when the list mixes properties. */
+  field?: string;
 }) {
   const { t } = useTranslation(NAMESPACE);
   const nodePath = issue.target.nodeUuid ? labels.nodes.get(issue.target.nodeUuid)?.path : null;
   const plain = (text: string) => text.trim().replace(/\.$/, "").toLowerCase();
-  // An axe-core message repeats the label of its check: the markup tells the issues apart.
-  const repeats = plain(issue.message) === plain(checkLabel(labels, issue.ruleUuid, issue.checkId));
+  // An axe-core message repeats the label of its check: under that label, the markup tells the issues apart.
+  const repeats =
+    !trail && plain(issue.message) === plain(checkLabel(labels, issue.ruleUuid, issue.checkId));
   return (
     <li
       className={`${styles.issue} ${issue.severity === "MAJOR" ? styles.issueMajor : styles.issueMinor}`}
@@ -267,6 +267,16 @@ function IssueItem({
       <span className={styles.srOnly}>
         {t(`issues.severity.${issue.severity}`, { defaultValue: issue.severity })}
       </span>
+      {(trail || field) && (
+        <div className={styles.issueHead}>
+          {trail && <Chip className={styles.trail} label={trail} title={trail} />}
+          {field && (
+            <Typography variant="caption" weight="semiBold">
+              {field}
+            </Typography>
+          )}
+        </div>
+      )}
       {!(repeats && issue.html) && (
         <Typography>
           {count > 1 ? t("issues.times", { message: issue.message, count }) : issue.message}
@@ -348,41 +358,6 @@ export function RuleGroups({
       </section>
     );
   });
-}
-
-/**
- * The sections of a domain: a folder of the second level with its rules, or a rule of the tab. A
- * folder with one rule shows the rule alone, whose title says more than the folder's.
- */
-export function Sections({
-  sections,
-  labels,
-  showPath,
-  actions,
-}: {
-  sections: readonly Section[];
-  labels: Labels;
-  showPath: boolean;
-  actions?: IssueActions;
-}) {
-  return sections.map((section) =>
-    section.kind === "rule" || section.rules.length === 1 ? (
-      <RuleGroups
-        key={section.key}
-        groups={section.kind === "rule" ? [section.rule] : section.rules}
-        labels={labels}
-        showPath={showPath}
-        actions={actions}
-      />
-    ) : (
-      <section key={section.key} className={styles.section}>
-        <Typography variant="heading" weight="bold">
-          {section.title}
-        </Typography>
-        <RuleGroups groups={section.rules} labels={labels} showPath={showPath} actions={actions} />
-      </section>
-    ),
-  );
 }
 
 type RowVariant = "folder" | "content" | "check";
@@ -542,66 +517,54 @@ export function CheckTree({
 
 export const contentKey = (group: ContentGroup) => `content:${group.key}`;
 
-/** One collapsible row for each content, then its checks and their issues once opened. */
+/** One collapsible row for each content, with its issues once opened: their domain, rule and property. */
 export function ContentGroups({
   groups,
+  rules,
   labels,
   expansion,
   actions,
 }: {
   groups: readonly ContentGroup[];
+  rules: readonly Rule[];
   labels: Labels;
   expansion: Expansion;
   actions?: IssueActions;
 }) {
-  const { t } = useTranslation(NAMESPACE);
   return groups.map((group) => {
     const node = group.nodeUuid ? labels.nodes.get(group.nodeUuid) : undefined;
     const isMainResource = !node || node.path === group.path;
-    const name = node?.name ?? group.path;
-    const field = group.property
-      ? propertyLabel(labels, group.nodeUuid, group.property)
-      : undefined;
-    const title = field
-      ? `${field} · ${name}`
-      : isMainResource
-        ? t("issues.mainResource", { name })
-        : name;
     return (
       <Row
         key={group.key}
         rowKey={contentKey(group)}
-        title={title}
+        title={node?.name ?? group.path}
         counts={group}
         variant="content"
         expansion={expansion}
       >
         <div className={styles.check}>
           <div className={styles.actions}>
-            {(field || !isMainResource) && (
-              <EditButton actions={actions} nodeUuid={group.nodeUuid} />
-            )}
+            <EditButton actions={actions} nodeUuid={group.nodeUuid} />
             {!isMainResource && <Highlight actions={actions} nodePath={node?.path} />}
           </div>
-          {byCheck(group.issues).map(([key, issues]) => (
-            <div key={key} className={styles.check}>
-              <Typography weight="semiBold">
-                {`${checkLabel(labels, issues[0].ruleUuid, issues[0].checkId)} · ${ruleLabel(labels, issues[0].ruleUuid)}`}
-                {issues.length > 1 && ` (${issues.length})`}
-              </Typography>
-              <Folded
-                items={issues}
-                render={(issue, index) => (
-                  <IssueItem
-                    key={`${key}/${index}`}
-                    issue={issue}
-                    labels={{ ...labels, nodes: new Map() }}
-                    actions={actions}
-                  />
-                )}
+          <Folded
+            items={group.issues}
+            render={(issue, index) => (
+              <IssueItem
+                key={`${group.key}/${index}`}
+                issue={issue}
+                labels={labels}
+                actions={actions}
+                trail={ruleTrail(labels, rules, issue.ruleUuid)}
+                field={
+                  issue.target.property
+                    ? propertyLabel(labels, group.nodeUuid, issue.target.property)
+                    : undefined
+                }
               />
-            </div>
-          ))}
+            )}
+          />
         </div>
       </Row>
     );

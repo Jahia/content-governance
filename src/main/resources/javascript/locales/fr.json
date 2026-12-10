@@ -1,7 +1,8 @@
 {
   "issues": {
     "nav": "Gouvernance du contenu",
-    "title": "Gouvernance du contenu de {{site}}",
+    "pageOverview": "Vue d’ensemble des pages",
+    "siteAudit": "Audit du site",
     "error": "Les problèmes n’ont pas pu être lus : {{error}}",
     "ruleFailed": "Peut-être obsolète : la règle n’a pas pu s’exécuter lors du dernier audit.",
     "severity": {
@@ -17,7 +18,7 @@
     "view": {
       "label": "Regrouper les problèmes",
       "content": "Par contenu",
-      "rule": "Par règle"
+      "check": "Par vérification"
     },
     "state": {
       "relevant": "À jour",
@@ -35,11 +36,10 @@
     "notFound": "Introuvable dans Page Builder : ouvrez cette page dans Page Builder, ou auditez-la à nouveau.",
     "edit": "Modifier",
     "mainResource": "{{name}} (page affichée)",
-    "siteRules": "Site",
+    "noSiteRules": "Aucune règle de site ne s’applique à ce site.",
     "siteNotAudited": "Les règles du site n’ont pas encore été exécutées.",
     "siteNone": "Les règles du site n’ont trouvé aucun problème.",
     "auditSite": "Auditer les règles du site",
-    "mainResources": "Pages et ressources principales",
     "audited": "{{audited}} sur {{count}} audité",
     "audited_plural": "{{audited}} sur {{count}} audités",
     "search": "Filtrer par chemin",
@@ -49,10 +49,8 @@
     "expand": "Afficher les problèmes",
     "collapse": "Masquer les problèmes",
     "column": {
-      "open": "Problèmes",
       "mainResource": "Page ou ressource principale",
       "state": "État",
-      "issues": "Problèmes",
       "lastAudit": "Dernier audit",
       "actions": "Actions"
     },

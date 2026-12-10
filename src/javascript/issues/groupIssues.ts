@@ -9,8 +9,8 @@ export type RuleGroup = Counts & { ruleUuid: string; checks: CheckGroup[] };
 export type ContentGroup = Counts & {
   key: string;
   path: string;
+  /** Null for the rendered page of the main resource, when it has no node of its own. */
   nodeUuid: string | null;
-  property: string | null;
   issues: Issue[];
 };
 
@@ -69,16 +69,18 @@ export function groupByRule(ruleUuids: readonly string[], issues: readonly Issue
 }
 
 /**
- * Groups by what an issue points to: one property of one content, one content, or the main resource
- * itself. The groups with the most major issues come first.
+ * Groups by the content that an issue points to, whatever its property; an issue with no content
+ * goes with `pageUuid`, the main resource it was found on. The groups with the most major issues
+ * come first.
  */
 export function groupByContent(
   ruleUuids: readonly string[],
   issues: readonly Issue[],
+  pageUuid: string | null = null,
 ): ContentGroup[] {
   const groups = new Map<string, Issue[]>();
   for (const issue of issues) {
-    const key = [issue.path, issue.target.nodeUuid ?? "", issue.target.property ?? ""].join("|");
+    const key = [issue.path, issue.target.nodeUuid ?? pageUuid ?? ""].join("|");
     groups.set(key, [...(groups.get(key) ?? []), issue]);
   }
   const rank = rankOf(ruleUuids);
@@ -86,8 +88,7 @@ export function groupByContent(
     .map(([key, groupIssues]) => ({
       key,
       path: groupIssues[0].path,
-      nodeUuid: groupIssues[0].target.nodeUuid,
-      property: groupIssues[0].target.property,
+      nodeUuid: groupIssues[0].target.nodeUuid ?? pageUuid,
       issues: [...groupIssues].sort(
         (a, b) =>
           severityRank(a.severity) - severityRank(b.severity) ||

@@ -1,7 +1,8 @@
 {
   "issues": {
     "nav": "Content governance",
-    "title": "Content governance of {{site}}",
+    "pageOverview": "Page overview",
+    "siteAudit": "Site audit",
     "error": "The issues could not be read: {{error}}",
     "ruleFailed": "Possibly outdated: the rule could not run in the latest audit.",
     "severity": {
@@ -17,7 +18,7 @@
     "view": {
       "label": "Group the issues",
       "content": "By content",
-      "rule": "By rule"
+      "check": "By check"
     },
     "state": {
       "relevant": "Up to date",
@@ -35,11 +36,10 @@
     "notFound": "Not found in Page Builder: open this page in Page Builder, or audit it again.",
     "edit": "Edit",
     "mainResource": "{{name}} (rendered page)",
-    "siteRules": "Site",
+    "noSiteRules": "No site rule applies to this site.",
     "siteNotAudited": "The site rules have not run yet.",
     "siteNone": "The site rules found no issue.",
     "auditSite": "Audit the site rules",
-    "mainResources": "Pages and main resources",
     "audited": "{{audited}} of {{count}} audited",
     "audited_plural": "{{audited}} of {{count}} audited",
     "search": "Filter by path",
@@ -49,10 +49,8 @@
     "expand": "Show the issues",
     "collapse": "Hide the issues",
     "column": {
-      "open": "Issues",
       "mainResource": "Page or main resource",
       "state": "State",
-      "issues": "Issues",
       "lastAudit": "Last audit",
       "actions": "Actions"
     },

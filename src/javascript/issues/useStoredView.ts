@@ -6,7 +6,7 @@ const KEY = "content-governance.view";
 const read = (fallback: View): View => {
   try {
     const value = globalThis.localStorage?.getItem(KEY);
-    return value === "content" || value === "rule" ? value : fallback;
+    return value === "content" || value === "check" ? value : fallback;
   } catch {
     return fallback;
   }

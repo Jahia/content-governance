@@ -1,4 +1,4 @@
-import { countSeverities, type Counts, type RuleGroup } from "./groupIssues.ts";
+import { countSeverities, type Counts } from "./groupIssues.ts";
 import type { Issue, Rule } from "./model.ts";
 
 /** The key of the tab of the rules outside any domain folder. */
@@ -12,10 +12,6 @@ export type DomainTab = Counts & {
   rules: Rule[];
   issues: Issue[];
 };
-
-export type Section =
-  | (Counts & { kind: "folder"; key: string; title: string; rules: RuleGroup[] })
-  | { kind: "rule"; key: string; rule: RuleGroup };
 
 const byRank = (a: { rank: number | null }, b: { rank: number | null }) =>
   (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER);
@@ -177,56 +173,4 @@ export function checkTree(tab: DomainTab, { empty }: { empty: boolean }): TreeNo
     );
   }
   return finish(root);
-}
-
-/** Compares two paths of ranks: the order of the folders, a folder before its sub-folders. */
-const byRanks = (a: readonly (number | null)[], b: readonly (number | null)[]) => {
-  for (let i = 0; i < Math.min(a.length, b.length); i++) {
-    const order = byRank({ rank: a[i] }, { rank: b[i] });
-    if (order !== 0) {
-      return order;
-    }
-  }
-  return a.length - b.length;
-};
-
-/**
- * The sections of a tab: one for each folder under the folder of the tab, at any depth, titled with
- * the titles of its path, in the order of the folders; then one for each rule right in the folder of
- * the tab. The rule groups keep their order.
- */
-export function sections(rules: readonly Rule[], groups: readonly RuleGroup[]): Section[] {
-  const domains = new Map(rules.map((rule) => [rule.uuid, rule.domain]));
-  const folders = new Map<
-    string,
-    { key: string; title: string; ranks: (number | null)[]; rules: RuleGroup[] }
-  >();
-  const direct: Section[] = [];
-  for (const group of groups) {
-    const levels = domains.get(group.ruleUuid)?.levels.slice(1) ?? [];
-    const last = levels.at(-1);
-    if (last) {
-      const folder = folders.get(last.path) ?? {
-        key: last.path,
-        title: levels.map((level) => level.title).join(" › "),
-        ranks: levels.map((level) => level.rank),
-        rules: [],
-      };
-      folders.set(last.path, folder);
-      folder.rules.push(group);
-    } else {
-      direct.push({ kind: "rule", key: group.ruleUuid, rule: group });
-    }
-  }
-  const nested: Section[] = [...folders.values()]
-    .sort((a, b) => byRanks(a.ranks, b.ranks))
-    .map((folder) => ({
-      kind: "folder",
-      key: folder.key,
-      title: folder.title,
-      rules: folder.rules,
-      major: folder.rules.reduce((sum, rule) => sum + rule.major, 0),
-      minor: folder.rules.reduce((sum, rule) => sum + rule.minor, 0),
-    }));
-  return [...nested, ...direct];
 }

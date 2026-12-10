@@ -59,10 +59,10 @@ folder() {
 }
 
 folder /sites/systemsite/contents content-governance 'Content governance' 'Gouvernance du contenu'
-folder "$ROOT" accessibility 'Accessibility' 'Accessibilité'
-folder "$ROOT" seo-geo 'SEO & GEO' 'SEO et GEO'
 folder "$ROOT" writing 'Writing' 'Rédaction'
-folder "$ROOT" site-health 'Site health' 'Santé du site'
+folder "$ROOT" seo-geo 'SEO & GEO' 'SEO et GEO'
+folder "$ROOT" accessibility 'Accessibility' 'Accessibilité'
+folder "$ROOT" performance 'Performance' 'Performance'
 
 props=$(rule 'Accessibility of the rendered page' 'Fix what axe-core reports, starting with the major issues.' \
     'Accessibilité de la page rendue' 'Corrigez ce que signale axe-core, en commençant par les problèmes majeurs.')
@@ -107,13 +107,13 @@ ensure "$ROOT/writing" translations contentgovernance:translationsRule "$props"
 
 props=$(rule 'Working links' 'Fix the broken links, link to the pages of the site through Jahia, and use https://.' \
     'Liens valides' 'Corrigez les liens cassés, liez les pages du site par Jahia, et utilisez https://.')
-ensure "$ROOT/site-health" links contentgovernance:linksRule "$props"
+ensure "$ROOT/performance" links contentgovernance:linksRule "$props"
 props=$(rule 'Labels of the templates' 'Forward the technical keys that visitors see to the developer of the template.' \
     'Libellés des templates' 'Transmettez les clés techniques que voient les visiteurs au développeur du template.')
-ensure "$ROOT/site-health" template-labels contentgovernance:templateLabelsRule "$props"
+ensure "$ROOT/performance" template-labels contentgovernance:templateLabelsRule "$props"
 props=$(rule 'Light pages' 'Reduce what the page downloads and shows: images, embeds, scripts and fonts.' \
     'Pages légères' 'Réduisez ce que la page télécharge et affiche : images, intégrations, scripts et polices.')
-ensure "$ROOT/site-health" ecodesign contentgovernance:ecodesignRule "$props"
+ensure "$ROOT/performance" ecodesign contentgovernance:ecodesignRule "$props"
 
 # A site rule applies to its own site only: one in Digitall, when the site exists. Its folder writing merges with the
 # one of the system site, so the rule shows in the tab Writing.

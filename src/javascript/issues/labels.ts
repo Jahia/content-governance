@@ -62,6 +62,12 @@ export function ruleLabel(labels: Labels, ruleUuid: string): string {
   );
 }
 
+/** The folders of the domain of a rule, then its title: "Accessibility › Forms › Labels of fields". */
+export function ruleTrail(labels: Labels, rules: readonly Rule[], ruleUuid: string): string {
+  const levels = rules.find((rule) => rule.uuid === ruleUuid)?.domain?.levels ?? [];
+  return [...levels.map((level) => level.title), ruleLabel(labels, ruleUuid)].join(" › ");
+}
+
 async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   try {
     return await read();

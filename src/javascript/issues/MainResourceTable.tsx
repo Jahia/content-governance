@@ -1,22 +1,17 @@
-import {
-  Button,
-  ChevronDown,
-  ChevronRight,
-  Input,
-  OpenInNew,
-  Pagination,
-  Typography,
-} from "@jahia/moonstone";
+import { Button, Input, OpenInNew, Pagination, Typography } from "@jahia/moonstone";
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
-import { formatDate, StateChip } from "./AuditSummary.tsx";
+import { StateChip } from "./AuditSummary.tsx";
 import { auditState, latestStamps } from "./auditState.ts";
-import { bySeverity, countSeverities, groupByRule } from "./groupIssues.ts";
-import { RuleGroups, SeverityCounts } from "./IssueList.tsx";
-import { type Labels, loadNodeLabels, type NodeLabel } from "./labels.ts";
+import { countsByDomain, domainColumns } from "./domainColumns.ts";
+import { tabKeys } from "./domains.ts";
+import { bySeverity, countSeverities } from "./groupIssues.ts";
+import { CountPill, countsText } from "./IssueList.tsx";
+import { loadNodeLabels, type NodeLabel } from "./labels.ts";
 import { type Client, loadLastChanges, type Row } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
+import type { Rule } from "./model.ts";
 
 const PAGE_SIZES = [25, 50, 100];
 
@@ -25,8 +20,8 @@ type Props = {
   siteKey: string;
   language: string;
   rows: readonly Row[];
-  ruleUuids: readonly string[];
-  labels: Labels;
+  /** The rules of main resources: one column for each of their domains. */
+  rules: readonly Rule[];
   rulesChanged: number | undefined;
   /** Audits one main resource; undefined while an audit runs. */
   onAudit?: (row: Row) => void;
@@ -45,17 +40,27 @@ export function jcontentUrl(siteKey: string, language: string, path: string): st
   return `${contextPath()}/jahia/jcontent/${siteKey}/${language}/${mode}${relative}`;
 }
 
-/** One row for each main resource of the site: its state and counts, the most major issues first. */
+/**
+ * One row for each main resource of the site, the most major issues first: its state and its counts
+ * in each domain.
+ */
 export function MainResourceTable(props: Props) {
-  const { client, siteKey, language, rows, ruleUuids, labels, rulesChanged, onAudit, auditing } =
-    props;
+  const { client, siteKey, language, rows, rules, rulesChanged, onAudit, auditing } = props;
   const { t, i18n } = useTranslation(NAMESPACE);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(PAGE_SIZES[0]);
-  const [open, setOpen] = useState<string>();
   const [details, setDetails] = useState<Details>();
 
+  const keys = useMemo(() => tabKeys(rules), [rules]);
+  const columns = useMemo(
+    () =>
+      domainColumns(
+        rules,
+        rows.flatMap((row) => row.issues),
+      ),
+    [rules, rows],
+  );
   const sorted = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return rows
@@ -95,34 +100,23 @@ export function MainResourceTable(props: Props) {
       <table>
         <thead>
           <tr>
-            <th aria-label={t("issues.column.open")} />
             <th>{t("issues.column.mainResource")}</th>
             <th>{t("issues.column.state")}</th>
-            <th>{t("issues.column.issues")}</th>
+            {columns.map((column) => (
+              <th key={column.key}>{column.title ?? t("domains.other")}</th>
+            ))}
             <th>{t("issues.column.lastAudit")}</th>
             <th aria-label={t("issues.column.actions")} />
           </tr>
         </thead>
         <tbody>
-          {visible.map(({ row, counts }) => {
-            const isOpen = open === row.uuid;
+          {visible.map(({ row }) => {
             const name = details?.names.get(row.uuid)?.name;
             const [latest] = latestStamps(row.stamps.audits);
             const state = auditState(row.stamps, details?.changes.get(row.uuid));
-            return [
-              <tr key={row.uuid} className={isOpen ? styles.open : undefined}>
-                <td>
-                  {row.issues.length > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="small"
-                      icon={isOpen ? <ChevronDown /> : <ChevronRight />}
-                      aria-expanded={isOpen}
-                      aria-label={t(isOpen ? "issues.collapse" : "issues.expand")}
-                      onClick={() => setOpen(isOpen ? undefined : row.uuid)}
-                    />
-                  )}
-                </td>
+            const byDomain = countsByDomain(keys, row.issues);
+            return (
+              <tr key={row.uuid}>
                 <td className={styles.name}>
                   <a href={jcontentUrl(siteKey, language, row.path)}>
                     <Typography weight="semiBold">{name ?? row.path}</Typography>
@@ -141,18 +135,21 @@ export function MainResourceTable(props: Props) {
                     </Typography>
                   )}
                 </td>
-                <td>
-                  <SeverityCounts {...counts} />
-                  {state === "relevant" && row.issues.length === 0 && (
-                    <Typography variant="caption" className={styles.note}>
-                      {t("issues.noIssue")}
-                    </Typography>
-                  )}
-                </td>
-                <td>
+                {columns.map((column) => {
+                  const counts = byDomain.get(column.key);
+                  return (
+                    <td key={column.key}>
+                      {counts && <CountPill {...counts} title={countsText(t, counts)} isSpoken />}
+                    </td>
+                  );
+                })}
+                <td className={styles.date}>
                   {latest && (
                     <Typography variant="caption">
-                      {formatDate(latest.timestamp, i18n.language)}
+                      {new Date(latest.timestamp).toLocaleString(i18n.language, {
+                        dateStyle: "short",
+                        timeStyle: "short",
+                      })}
                     </Typography>
                   )}
                 </td>
@@ -174,19 +171,8 @@ export function MainResourceTable(props: Props) {
                     <OpenInNew />
                   </a>
                 </td>
-              </tr>,
-              isOpen && (
-                <tr key={`${row.uuid}/issues`} className={styles.details}>
-                  <td colSpan={6}>
-                    <RuleGroups
-                      groups={groupByRule(ruleUuids, row.issues)}
-                      labels={labels}
-                      showPath={false}
-                    />
-                  </td>
-                </tr>
-              ),
-            ];
+              </tr>
+            );
           })}
         </tbody>
       </table>

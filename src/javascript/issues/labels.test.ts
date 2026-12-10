@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkLabel, humanize, NO_LABELS, shorten } from "./labels.ts";
+import { checkLabel, humanize, NO_LABELS, ruleTrail, shorten } from "./labels.ts";
 
 describe("humanize", () => {
   it("reads an id with no label as words", () => {
@@ -38,5 +38,30 @@ describe("shorten", () => {
     expect(shorten("Digitall is a global network of leading companies", 20)).toBe(
       "Digitall is a global…",
     );
+  });
+});
+
+describe("ruleTrail", () => {
+  const level = (path: string, title: string) => ({ name: path, path, rank: 0, title });
+  const rules = [
+    {
+      uuid: "labels",
+      nodeType: "contentgovernance:axeRule",
+      scope: "MAIN_RESOURCE",
+      domain: {
+        path: "accessibility/forms",
+        levels: [level("accessibility", "Accessibility"), level("accessibility/forms", "Forms")],
+      },
+      checks: [],
+    },
+  ];
+  const labels = { ...NO_LABELS, rules: new Map([["labels", { label: "Labels of fields" }]]) };
+
+  it("reads the folders of the domain, then the title of the rule", () => {
+    expect(ruleTrail(labels, rules, "labels")).toBe("Accessibility › Forms › Labels of fields");
+  });
+
+  it("reads the title alone for a rule with no domain", () => {
+    expect(ruleTrail({ ...labels, rules: new Map([["x", { label: "X" }]]) }, rules, "x")).toBe("X");
   });
 });

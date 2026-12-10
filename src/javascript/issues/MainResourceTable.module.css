@@ -49,14 +49,7 @@
   white-space: nowrap;
 }
 
-.open > td {
-  border-bottom: none;
-}
-
-.details > td {
-  padding: 0 var(--spacing-small, 8px) var(--spacing-medium, 16px) 44px;
-}
-
+.date,
 .rowActions {
   white-space: nowrap;
 }
