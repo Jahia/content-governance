@@ -1,0 +1,25 @@
+{
+  "issues": {
+    "nav": "Content governance",
+    "title": "Issues of the site {{site}}",
+    "none": "No issue is stored for this site.",
+    "error": "The issues could not be read: {{error}}",
+    "ruleFailed": "possibly outdated: the rule could not run in the latest audit",
+    "severity": {
+      "MAJOR": "Major",
+      "MINOR": "Minor"
+    }
+  },
+  "panel": {
+    "action": "Content governance",
+    "title": "Content governance",
+    "close": "Close",
+    "audit": "Audit",
+    "running": "The audit is running…",
+    "done": "The audit ended, and its issues are stored.",
+    "lost": "The audit ended without storing all its issues: a newer audit replaced it, or it expired.",
+    "foreignError": "The issues found in the browser were refused: {{error}}",
+    "auditError": "The audit failed: {{error}}",
+    "none": "No issue is stored for this content."
+  }
+}

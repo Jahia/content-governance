@@ -1,0 +1,25 @@
+{
+  "issues": {
+    "nav": "Gouvernance du contenu",
+    "title": "Problèmes du site {{site}}",
+    "none": "Aucun problème n’est enregistré pour ce site.",
+    "error": "Les problèmes n’ont pas pu être lus : {{error}}",
+    "ruleFailed": "peut-être obsolète : la règle n’a pas pu s’exécuter lors du dernier audit",
+    "severity": {
+      "MAJOR": "Majeure",
+      "MINOR": "Mineure"
+    }
+  },
+  "panel": {
+    "action": "Gouvernance du contenu",
+    "title": "Gouvernance du contenu",
+    "close": "Fermer",
+    "audit": "Auditer",
+    "running": "L’audit est en cours…",
+    "done": "L’audit est terminé, et ses problèmes sont enregistrés.",
+    "lost": "L’audit s’est terminé sans enregistrer tous ses problèmes : un audit plus récent l’a remplacé, ou il a expiré.",
+    "foreignError": "Les problèmes trouvés dans le navigateur ont été refusés : {{error}}",
+    "auditError": "L’audit a échoué : {{error}}",
+    "none": "Aucun problème n’est enregistré pour ce contenu."
+  }
+}

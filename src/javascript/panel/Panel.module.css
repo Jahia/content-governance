@@ -1,0 +1,44 @@
+.panel {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  width: min(440px, 100vw);
+  background: var(--color-white, #fff);
+  box-shadow: -4px 0 16px rgb(0 0 0 / 20%);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--spacing-small, 8px) var(--spacing-medium, 16px);
+  border-bottom: 1px solid var(--color-gray_light40, #ddd);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--spacing-medium, 16px);
+  padding: var(--spacing-medium, 16px);
+  overflow: auto;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small, 8px);
+}
+
+.path {
+  color: var(--color-gray_dark60, #6b6b6b);
+  overflow-wrap: anywhere;
+}
+
+.error {
+  color: var(--color-danger, #c00);
+}

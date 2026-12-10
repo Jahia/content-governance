@@ -31,6 +31,8 @@ why we changed it. A decision that is only partly settled says what is still ope
 | [024](024-the-sitemap-rule-asks-the-url-the-sitemap-module-publishes.md) | The sitemap rule asks for the URL that the sitemap module publishes | Accepted |
 | [025](025-the-issue-store-is-a-set-of-tables-in-the-jahia-database.md) | The issue store is a set of tables in the database of Jahia, on the stack of content-versioning: embedded Hibernate, SQL patcher | Accepted, JCR comparison open |
 | [026](026-the-site-view-reads-the-stored-site-audit.md) | The site view reads the stored site audit | Accepted |
+| [027](027-the-first-ui-lists-the-issues-of-a-site.md) | The first UI lists the stored issues of a site in jContent, grouped by rule, then by check | Accepted |
+| [028](028-the-panel-audits-the-main-resource-in-jcontent.md) | The panel in jContent lists the issues of the main resource and audits it, the foreign rules in the browser | Accepted |
 
 The [glossary](glossary.md) defines the words of the design and the words to avoid.
 
