@@ -62,3 +62,16 @@ describe("lineLocators, in By check", () => {
     expect(lineLocators(issue({}), null)).toBeNull();
   });
 });
+
+describe("the hover of an issue of By content", () => {
+  const content = "/sites/digitall/home/area-main/highlight";
+
+  it("shows what its Show shows, else the node of its group, and nothing for the page", () => {
+    const element = issue({ selector: "a.more" });
+    expect(lineLocators(element, content)).toEqual(issueLocators(element, content));
+    const term = issue({ property: "text" });
+    expect(issueLocators(term, content)).toBeNull();
+    expect(lineLocators(term, content)).toEqual({ nodePath: content });
+    expect(lineLocators(term, "/sites/digitall/home")).toBeNull();
+  });
+});

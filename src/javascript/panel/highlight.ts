@@ -1,10 +1,15 @@
 import type { Locators, Marked } from "../issues/showInPage.ts";
+import { closeOpenedBox, hoverBox, openBox, unhoverBox } from "./pageBuilderBox.ts";
 
 const MARK = "content-governance-highlight";
-const BORDER = 3;
+const HOVER = "content-governance-hover";
+const LINE = 2;
 const GAP = 2;
-// The frame of Page Builder does not load the variables of Moonstone: the container takes its warning color.
-const COLORS = { element: "#e0182d", container: "#ffbb00" };
+// The frame of Page Builder does not load the variables of Moonstone: its danger, warning and gray, written out.
+const COLORS = { MAJOR: "#f44053", MINOR: "#ffbb00", container: "#7a7f88" };
+
+const colorOf = (marked: Marked, severity: string) =>
+  marked === "container" ? COLORS.container : severity === "MAJOR" ? COLORS.MAJOR : COLORS.MINOR;
 
 export function editFrameDocument(path: string, language: string): Document | null {
   const frame = document.querySelector<HTMLIFrameElement>(
@@ -155,25 +160,30 @@ export function find(doc: Document, target: Locators): Found | null {
 }
 
 // An outline of the element would be clipped by an ancestor that hides its overflow: a box of the body marks it.
-export function highlight(doc: Document, target: Locators): Marked {
-  doc.getElementById(MARK)?.remove();
+function draw(
+  doc: Document,
+  id: string,
+  found: Found | null,
+  severity: string,
+): HTMLElement | null {
+  doc.getElementById(id)?.remove();
   const view = doc.defaultView;
-  const found = find(doc, target);
   if (!view || !found) {
     return null;
   }
   const { box, marked } = found;
+  const color = colorOf(marked, severity);
   const page = doc.scrollingElement ?? doc.documentElement;
-  const offset = BORDER + GAP;
+  const offset = LINE + GAP;
   // Past the scrollable area of the page, the box would widen it.
   const left = Math.max(box.left - offset, -view.scrollX);
   const top = Math.max(box.top - offset, -view.scrollY);
   const right = Math.min(box.right + offset, page.scrollWidth - view.scrollX);
   const bottom = Math.min(box.bottom + offset, page.scrollHeight - view.scrollY);
   const mark = doc.createElement("div");
-  mark.id = MARK;
+  mark.id = id;
   mark.setAttribute("aria-hidden", "true");
-  mark.style.cssText = `position:absolute;top:0;left:0;z-index:2147483647;box-sizing:border-box;border:${BORDER}px solid ${COLORS[marked]};pointer-events:none`;
+  mark.style.cssText = `position:absolute;top:0;left:0;z-index:2147483647;box-sizing:border-box;border:${LINE}px dashed ${color};pointer-events:none`;
   doc.body.append(mark);
   // The body can be positioned: the corner of the box at 0, 0 gives the origin of its coordinates.
   const origin = mark.getBoundingClientRect();
@@ -181,6 +191,63 @@ export function highlight(doc: Document, target: Locators): Marked {
   mark.style.left = `${left - origin.left}px`;
   mark.style.width = `${right - left}px`;
   mark.style.height = `${bottom - top}px`;
-  mark.scrollIntoView({ behavior: "smooth", block: "center" });
-  return marked;
+  return mark;
+}
+
+function drawShown(doc: Document, found: Found | null, severity: string): Marked {
+  draw(doc, MARK, found, severity)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  return found?.marked ?? null;
+}
+
+export const highlight = (doc: Document, target: Locators, severity: string): Marked =>
+  drawShown(doc, find(doc, target), severity);
+
+// Page Builder has a box for the element of a node, not for an element inside it.
+const boxPath = (found: Found | null) =>
+  found?.marked === "element" && found.element.getAttribute("jahiatype") === "module"
+    ? found.element.getAttribute("path")
+    : null;
+
+let shows = 0;
+
+/** Opens the box of the node that Show finds in Page Builder, else marks what it finds. */
+export async function show(doc: Document, target: Locators, severity: string): Promise<Marked> {
+  const shown = ++shows;
+  const found = find(doc, target);
+  const path = boxPath(found);
+  if (found && path) {
+    doc.getElementById(MARK)?.remove();
+    if (await openBox(doc, path)) {
+      if (shown === shows) {
+        found.element.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      return found.marked;
+    }
+    // A later Show has drawn its own mark.
+    if (shown !== shows) {
+      return found.marked;
+    }
+  }
+  closeOpenedBox();
+  return drawShown(doc, found, severity);
+}
+
+let hoverMark: HTMLElement | null = null;
+
+/** Shows what Show finds without scrolling to it: hovers the box of a node, else draws a mark of its own. */
+export function hover(doc: Document, target: Locators, severity: string): void {
+  unhover();
+  const found = find(doc, target);
+  const path = boxPath(found);
+  if (path) {
+    hoverBox(doc, path, colorOf("element", severity));
+  } else {
+    hoverMark = draw(doc, HOVER, found, severity);
+  }
+}
+
+export function unhover(): void {
+  unhoverBox();
+  hoverMark?.remove();
+  hoverMark = null;
 }

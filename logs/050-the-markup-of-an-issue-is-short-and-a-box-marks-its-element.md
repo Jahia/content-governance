@@ -5,7 +5,8 @@
 [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md); revised by
 [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): a hidden element marks its container; by
 [053](053-a-foreign-issue-finds-the-twin-of-its-element-in-a-parent.md): a logo of the carousel marks its own element; by
-[060](060-an-issue-reads-the-same-in-both-views.md): Show in the page reads "Show"
+[060](060-an-issue-reads-the-same-in-both-views.md): Show in the page reads "Show"; by
+[062](062-show-and-hover-borrow-the-chrome-of-page-builder-by-a-hack.md): the box is a dashed line in the color of the severity
 
 ## Decision
 

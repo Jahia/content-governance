@@ -22,7 +22,7 @@ export const issueLocators = (
   return { editFrameSelector, selector, nodePath: otherNode(issue, nodePath) };
 };
 
-// By check has no head for the node of an issue: the line of an issue with no element shows the node.
+// The line of an issue with no element shows its node: Show in By check, which has no head for it, and the hover.
 export const lineLocators = (
   issue: Issue,
   nodePath: string | null | undefined,

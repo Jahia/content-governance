@@ -5,7 +5,8 @@
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md),
 [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md) and
 [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md); revised by
-[060](060-an-issue-reads-the-same-in-both-views.md): the buttons and the note of an issue move to its top line and the line under it
+[060](060-an-issue-reads-the-same-in-both-views.md): the buttons and the note of an issue move to its top line and the line under it; by
+[062](062-show-and-hover-borrow-the-chrome-of-page-builder-by-a-hack.md): the mark is dashed in the color of the severity, the container gray, and Show on a node opens its box in Page Builder
 
 ## Decision
 

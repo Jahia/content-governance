@@ -9,7 +9,7 @@ import {
   Typography,
   Visibility,
 } from "@jahia/moonstone";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import type { DomainTab, TreeNode } from "./domains.ts";
@@ -34,8 +34,37 @@ export type View = "content" | "check";
 
 export type IssueActions = {
   edit?: (nodeUuid: string) => void;
-  highlight?: (target: Locators) => Marked;
+  show?: (target: Locators, severity: string) => Promise<Marked>;
+  /** Shows what Show shows without scrolling to it, and null stops. */
+  hover?: (target: Locators | null, severity: string) => void;
 };
+
+/** The pointer over an element shows what Show shows, until it leaves or the element unmounts. */
+function useHover(actions: IssueActions | undefined, target: Locators | null, severity: string) {
+  const hovering = useRef(false);
+  const hover = actions?.hover;
+  useEffect(
+    () => () => {
+      if (hovering.current) {
+        hover?.(null, severity);
+      }
+    },
+    [hover, severity],
+  );
+  if (!hover || !target) {
+    return {};
+  }
+  return {
+    onMouseEnter: () => {
+      hovering.current = true;
+      hover(target, severity);
+    },
+    onMouseLeave: () => {
+      hovering.current = false;
+      hover(null, severity);
+    },
+  };
+}
 
 const FOLDED = 5;
 
@@ -203,17 +232,19 @@ function Folded<T>({
 function ShowButton({
   actions,
   target,
+  severity,
   onMarked,
 }: {
   actions?: IssueActions;
   target: Locators | null;
+  severity: string;
   onMarked: (marked: Marked) => void;
 }) {
   const { t } = useTranslation(NAMESPACE);
-  if (!actions?.highlight || !target) {
+  if (!actions?.show || !target) {
     return null;
   }
-  const { highlight } = actions;
+  const { show } = actions;
   return (
     <Button
       variant="ghost"
@@ -222,7 +253,7 @@ function ShowButton({
       label={t("issues.show")}
       aria-label={t("issues.highlight")}
       title={target.editFrameSelector || target.selector || undefined}
-      onClick={() => onMarked(highlight(target))}
+      onClick={() => show(target, severity).then(onMarked)}
     />
   );
 }
@@ -389,10 +420,13 @@ function IssueItem({
     />
   ) : null;
   const target = (nodeButtons ? lineLocators : issueLocators)(issue, nodePath);
+  // An issue with no Show hovers its node, which is the node of its group in By content.
+  const hover = useHover(actions, lineLocators(issue, nodePath), issue.severity);
   const headed = Boolean(head || actions);
   return (
     <li
       className={`${styles.issue} ${issue.severity === "MAJOR" ? styles.issueMajor : styles.issueMinor} ${headed ? styles.headed : ""}`}
+      {...hover}
     >
       <span className={styles.srOnly}>
         {t(`issues.severity.${issue.severity}`, { defaultValue: issue.severity })}
@@ -402,7 +436,12 @@ function IssueItem({
           {head}
           <div className={styles.actions}>
             {nodeButtons && <EditButton actions={actions} nodeUuid={nodeUuid ?? pageUuid} />}
-            <ShowButton actions={actions} target={target} onMarked={setMarked} />
+            <ShowButton
+              actions={actions}
+              target={target}
+              severity={issue.severity}
+              onMarked={setMarked}
+            />
           </div>
         </div>
       )}
@@ -492,6 +531,9 @@ function Row({
   variant,
   expansion,
   icon,
+  actions,
+  target = null,
+  severity = "",
   children,
 }: {
   rowKey: string;
@@ -500,8 +542,22 @@ function Row({
   variant: RowVariant;
   expansion: Expansion;
   icon?: ReactNode;
+  actions?: IssueActions;
+  /** What the pointer over the head of the row shows. */
+  target?: Locators | null;
+  severity?: string;
   children: ReactNode;
 }) {
+  const { onMouseEnter, onMouseLeave } = useHover(actions, target, severity);
+  // Collapsible passes its props to its root, which holds the content: the head is its button.
+  const onHead = (handler?: () => void) =>
+    handler &&
+    ((event: MouseEvent<HTMLDivElement>) => {
+      const head = event.currentTarget.querySelector(":scope > button");
+      if (head?.contains(event.target as Node) && !head.contains(event.relatedTarget as Node)) {
+        handler();
+      }
+    });
   const label = (
     <span className={styles.rowLabel}>
       {icon}
@@ -519,6 +575,8 @@ function Row({
       label={label as unknown as string}
       isExpanded={expansion.isOpen(rowKey)}
       onClick={() => expansion.toggle(rowKey)}
+      onMouseOver={onHead(onMouseEnter)}
+      onMouseOut={onHead(onMouseLeave)}
     >
       {children}
     </Collapsible>
@@ -624,16 +682,18 @@ function GroupActions({
   actions,
   nodeUuid,
   target,
+  severity,
 }: {
   actions?: IssueActions;
   nodeUuid: string | null;
   target: Locators | null;
+  severity: string;
 }) {
   const [marked, setMarked] = useState<Marked>();
   return (
     <div className={`${styles.actions} ${styles.groupActions}`}>
       <EditButton actions={actions} nodeUuid={nodeUuid} />
-      <ShowButton actions={actions} target={target} onMarked={setMarked} />
+      <ShowButton actions={actions} target={target} severity={severity} onMarked={setMarked} />
       <MarkNote marked={marked} className={styles.noteLine} />
     </div>
   );
@@ -655,6 +715,8 @@ export function ContentGroups({
   return groups.map((group) => {
     const node = group.nodeUuid ? labels.nodes.get(group.nodeUuid) : undefined;
     const isMainResource = !node || node.path === group.path;
+    const target = isMainResource ? null : { nodePath: node.path };
+    const severity = group.major > 0 ? "MAJOR" : "MINOR";
     return (
       <Row
         key={group.key}
@@ -664,12 +726,16 @@ export function ContentGroups({
         variant="content"
         expansion={expansion}
         icon={<TypeIcon node={node} />}
+        actions={actions}
+        target={target}
+        severity={severity}
       >
         <div className={styles.check}>
           <GroupActions
             actions={actions}
             nodeUuid={group.nodeUuid}
-            target={isMainResource ? null : { nodePath: node?.path }}
+            target={target}
+            severity={severity}
           />
           <Folded
             items={group.issues}

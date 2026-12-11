@@ -5,7 +5,8 @@
 [039](039-the-site-view-is-a-table-of-the-main-resources.md) and
 [043](043-domains-are-tabs-and-sections.md); revised by
 [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md): the head of an open group sticks;
-revised on 2026-12-11: the icon of the type of a node, and the label of Expand all; by
+revised on 2026-12-11: the icon of the type of a node, the label of Expand all, and the line of the options
+above the tabs; by
 [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row; by
 [059](059-by-content-can-follow-the-order-of-the-page.md): the order of the page in By content; by
 [060](060-an-issue-reads-the-same-in-both-views.md): the top line of an issue; by
@@ -29,6 +30,9 @@ revised on 2026-12-11: the icon of the type of a node, and the label of Expand a
   or not the checks with no issue show.
 - Since 2026-12-11, the button over the rows reads "Expand all" only when every row that shows is closed, and
   "Collapse all" otherwise, and a click does what it reads. A row inside a closed section does not show.
+- Since 2026-12-11, the line of the options, the checkbox and that button, sits above the tabs of By check,
+  right under the toolbar, as it does in By content, where no tabs show: it keeps its place when the view
+  changes. The tabs stay sticky at the top of the panel; the line of the options scrolls away.
 - Each issue shows a badge with the domains and the title of its rule, such as "SEO & GEO › Title and meta
   description", then the property if any, then its message. The name of the check is gone: the message says
   it. Since [060](060-an-issue-reads-the-same-in-both-views.md), the badge stands on the top line of the issue, with Show at its right, and the label of

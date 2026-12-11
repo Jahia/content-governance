@@ -20,7 +20,7 @@ import { toStamps, totalCounts } from "../issues/model.ts";
 import { useExpansion } from "../issues/useExpansion.ts";
 import { useStoredView } from "../issues/useStoredView.ts";
 import { type AuditPhase, auditMainResource } from "./auditMainResource.ts";
-import { editFrameDocument, highlight } from "./highlight.ts";
+import { editFrameDocument, hover, show, unhover } from "./highlight.ts";
 import { loadMainResource, type MainResourceIssues } from "./loadMainResource.ts";
 import styles from "./Panel.module.css";
 import { RUNNING_QUERY } from "./panel.gql.ts";
@@ -131,9 +131,17 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
               onClosedCallback: reload,
             })
         : undefined,
-      highlight: (target) => {
+      show: async (target, severity) => {
         const doc = editFrameDocument(path, language);
-        return doc ? highlight(doc, target) : null;
+        return doc ? show(doc, target, severity) : null;
+      },
+      hover: (target, severity) => {
+        const doc = target ? editFrameDocument(path, language) : null;
+        if (doc && target) {
+          hover(doc, target, severity);
+        } else {
+          unhover();
+        }
       },
     }),
     [siteKey, language, path, reload],
@@ -246,11 +254,6 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
         )}
         {audited && tabs.length > 0 && (
           <>
-            {view === "check" && (
-              <div className={styles.tabs}>
-                <DomainTabs tabs={tabs} selected={tab?.key} onChange={setTabKey} />
-              </div>
-            )}
             <div className={styles.options}>
               {view === "check" ? (
                 <label className={styles.option}>
@@ -278,6 +281,11 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
                 />
               )}
             </div>
+            {view === "check" && (
+              <div className={styles.tabs}>
+                <DomainTabs tabs={tabs} selected={tab?.key} onChange={setTabKey} />
+              </div>
+            )}
             {view === "check" && tab && tab.issues.length === 0 && !rows?.tree?.length && (
               <EmptyData
                 title={t("issues.noIssue")}
