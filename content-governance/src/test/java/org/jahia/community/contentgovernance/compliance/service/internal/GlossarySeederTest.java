@@ -102,6 +102,7 @@ class GlossarySeederTest {
     @Test
     void sitePathOf_readsTheSiteOfItsInstalledModules() {
         assertThat(GlossarySeeder.sitePathOf("/sites/acme/j:installedModules")).isEqualTo("/sites/acme");
+        assertThat(GlossarySeeder.sitePathOf("/sites/systemsite/j:installedModules")).isNull();
     }
 
     @Test

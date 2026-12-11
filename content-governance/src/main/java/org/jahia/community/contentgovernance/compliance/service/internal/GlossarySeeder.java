@@ -1,7 +1,9 @@
 package org.jahia.community.contentgovernance.compliance.service.internal;
 
 import org.jahia.community.contentgovernance.rules.CheckType;
+import org.jahia.community.contentgovernance.rules.ContentDomains;
 import org.jahia.community.contentgovernance.rules.ContentRules;
+import org.jahia.community.contentgovernance.rules.RuleGroup;
 import org.jahia.community.contentgovernance.rules.RuleValues;
 import org.jahia.community.contentgovernance.settings.SiteFeatures;
 import org.jahia.community.contentgovernance.util.Locales;
@@ -131,14 +133,17 @@ public class GlossarySeeder extends DefaultEventListener {
         sites.forEach(GlossarySeeder::seed);
     }
 
-    /** {@code /sites/<key>} for a change of that site's {@code j:installedModules}, else null. */
+    /**
+     * {@code /sites/<key>} for a change of that site's {@code j:installedModules}, else null. The system site gets no
+     * example: it installs the module only so that jContent applies the forms of the rules of its tree.
+     */
     static String sitePathOf(String propertyPath) {
         String suffix = "/" + INSTALLED_MODULES;
         if (propertyPath == null || !propertyPath.endsWith(suffix)) {
             return null;
         }
         String site = propertyPath.substring(0, propertyPath.length() - suffix.length());
-        return site.matches("/sites/[^/]+") ? site : null;
+        return site.matches("/sites/[^/]+") && !ContentDomains.SYSTEM_SITE.equals(site) ? site : null;
     }
 
     /** Seeds the site when it enables the module and was never seeded. Failures are logged, never thrown. */
@@ -219,8 +224,10 @@ public class GlossarySeeder extends DefaultEventListener {
         list.setProperty("jcr:description", text.getString("seed.glossary.description"));
         takesRules(list);
         JCRNodeWrapper rule = list.addNode("example-term", ContentRules.TYPE);
-        // The mixin of the check type declares the pattern and the other keys of a term.
+        // The mixin of the check type declares the pattern and the other keys of a term, and the mixin of the
+        // replacement declares the replacement.
         rule.addMixin(CheckType.PATTERN.mixin());
+        rule.addMixin(RuleGroup.REPLACEMENT.mixin());
         rule.setProperty(RuleValues.RULE_ID, "compliance.example-term");
         rule.setProperty(RuleValues.CHECK_TYPE, CheckType.PATTERN.name());
         rule.setProperty(RuleValues.SUBDOMAIN, ContentRules.TERMS);

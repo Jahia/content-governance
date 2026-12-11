@@ -46,7 +46,10 @@ public record RuleFile(String id, Map<String, Object> values) {
     static final Pattern ID_PATTERN = Pattern.compile("[A-Za-z0-9][A-Za-z0-9_.-]{0,127}");
     /** A site of a rule: {@value RuleValues#ALL_SITES}, or the key of a site. */
     static final Pattern SITE = Pattern.compile("\\*|[A-Za-z0-9_.-]+");
-    private static final List<String> KINDS = List.of("forbidden", "replace", "mandatory", "style");
+    /** The kind of a pattern rule whose node holds the replacement. */
+    static final String REPLACE = "replace";
+    /** What a pattern rule finds: a forbidden term, a term to replace, a mandatory mention or a style pattern. */
+    static final List<String> KINDS = List.of("forbidden", REPLACE, "mandatory", "style");
     private static final List<String> MATCH_MODES = List.of("term", "regex");
     private static final String SUFFIX = ".md";
 

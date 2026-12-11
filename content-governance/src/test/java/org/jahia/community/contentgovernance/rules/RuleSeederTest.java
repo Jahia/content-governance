@@ -109,12 +109,13 @@ class RuleSeederTest {
     }
 
     @Test
-    @DisplayName("only the processing server converts the rules, the terms, the check types, the evaluators, the subdomains, the layout and the switches of an older version, in that order")
+    @DisplayName("only the processing server converts the rules, the terms, the check types, the groups of fields, the evaluators, the subdomains, the layout and the switches of an older version, in that order")
     void activate_convertsOnTheProcessingServerOnly() {
         for (boolean processing : List.of(false, true)) {
             try (MockedStatic<LegacyRules> rules = mockStatic(LegacyRules.class);
                  MockedStatic<LegacyTerms> terms = mockStatic(LegacyTerms.class);
                  MockedStatic<LegacyCheckTypes> checkTypes = mockStatic(LegacyCheckTypes.class);
+                 MockedStatic<LegacyRuleGroups> groups = mockStatic(LegacyRuleGroups.class);
                  MockedStatic<LegacyEvaluators> evaluators = mockStatic(LegacyEvaluators.class);
                  MockedStatic<LegacyDomains> domains = mockStatic(LegacyDomains.class);
                  MockedStatic<LegacyLayout> layout = mockStatic(LegacyLayout.class);
@@ -126,15 +127,17 @@ class RuleSeederTest {
                 rules.verify(LegacyRules::migrate, processing ? times(1) : never());
                 terms.verify(LegacyTerms::migrate, processing ? times(1) : never());
                 checkTypes.verify(LegacyCheckTypes::migrate, processing ? times(1) : never());
+                groups.verify(LegacyRuleGroups::migrate, processing ? times(1) : never());
                 evaluators.verify(LegacyEvaluators::migrate, processing ? times(1) : never());
                 domains.verify(LegacyDomains::migrate, processing ? times(1) : never());
                 layout.verify(LegacyLayout::migrate, processing ? times(1) : never());
                 features.verify(LegacyFeatures::migrate, processing ? times(1) : never());
                 if (processing) {
                     // The subdomains read the keys of the check types, and the layout removes what they converted
-                    InOrder order = inOrder(LegacyCheckTypes.class, LegacyEvaluators.class, LegacyDomains.class,
+                    InOrder order = inOrder(LegacyCheckTypes.class, LegacyRuleGroups.class, LegacyEvaluators.class, LegacyDomains.class,
                             LegacyLayout.class, LegacyFeatures.class);
                     order.verify(checkTypes, LegacyCheckTypes::migrate);
+                    order.verify(groups, LegacyRuleGroups::migrate);
                     order.verify(evaluators, LegacyEvaluators::migrate);
                     order.verify(domains, LegacyDomains::migrate);
                     order.verify(layout, LegacyLayout::migrate);
@@ -153,6 +156,7 @@ class RuleSeederTest {
             try (MockedStatic<LegacyRules> rules = mockStatic(LegacyRules.class);
                  MockedStatic<LegacyTerms> terms = mockStatic(LegacyTerms.class);
                  MockedStatic<LegacyCheckTypes> checkTypes = mockStatic(LegacyCheckTypes.class);
+                 MockedStatic<LegacyRuleGroups> groups = mockStatic(LegacyRuleGroups.class);
                  MockedStatic<LegacyEvaluators> evaluators = mockStatic(LegacyEvaluators.class);
                  MockedStatic<LegacyDomains> domains = mockStatic(LegacyDomains.class);
                  MockedStatic<LegacyLayout> layout = mockStatic(LegacyLayout.class);

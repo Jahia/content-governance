@@ -1,0 +1,23 @@
+{
+  "nodeType": "ccsmix:treeRule",
+  "condition": {
+    "nodeType": "ccsmix:treeRule"
+  },
+  "priority": 2.0,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "ccs:contentRule",
+          "fields": [
+            {
+              "name": "subdomain",
+              "hide": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

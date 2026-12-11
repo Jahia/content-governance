@@ -1,0 +1,48 @@
+{
+  "nodeType": "ccsmix:codeCheck",
+  "condition": {
+    "nodeType": "ccsmix:codeCheck"
+  },
+  "priority": 2.0,
+  "sections": [
+    {
+      "name": "content",
+      "fieldSets": [
+        {
+          "name": "ccs:contentRule",
+          "fields": [
+            {
+              "name": "ruleId",
+              "readOnly": true
+            },
+            {
+              "name": "checkType",
+              "readOnly": true
+            }
+          ]
+        },
+        {
+          "name": "ccsmix:codeCheck",
+          "fields": [
+            {
+              "name": "evaluator",
+              "readOnly": true
+            }
+          ]
+        },
+        {
+          "name": "ccsmix:patternForms",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternExamples",
+          "hide": true
+        },
+        {
+          "name": "ccsmix:patternDecision",
+          "hide": true
+        }
+      ]
+    }
+  ]
+}

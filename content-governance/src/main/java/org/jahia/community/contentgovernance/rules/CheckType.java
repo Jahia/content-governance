@@ -18,14 +18,15 @@ public enum CheckType {
             RuleValues.DECIDED_ON, RuleValues.VALID_FROM, RuleValues.VALID_UNTIL)),
     /**
      * A prompt: the AI engine that a module registers checks the text against the advice of the rule, and a score of
-     * minimum or more passes.
+     * minimum or more passes. The drawer shows its result as its view states, with the labels of its values.
      */
-    AI("ccsmix:aiCheck", List.of(RuleValues.MINIMUM)),
+    AI("ccsmix:aiCheck", List.of(RuleValues.MINIMUM, RuleValues.VIEW, RuleValues.VALUE_LABELS)),
     /**
      * The check that a module registers under the id of {@value RuleValues#EVALUATOR} measures or finds something,
      * such as the length of a title, and compares a measure with the limits. Only this kind names a check.
      */
-    CODE("ccsmix:codeCheck", List.of(RuleValues.EVALUATOR, RuleValues.UNIT, RuleValues.MINIMUM, RuleValues.MAXIMUM));
+    CODE("ccsmix:codeCheck", List.of(RuleValues.EVALUATOR, RuleValues.UNIT, RuleValues.MINIMUM, RuleValues.MAXIMUM,
+            RuleValues.VIEW, RuleValues.VALUE_LABELS));
 
     /** The evaluator of a pattern rule before version 2.0.0, when every rule named a check. */
     static final String LEGACY_PATTERN = "pattern";
@@ -45,7 +46,7 @@ public enum CheckType {
         return mixin;
     }
 
-    /** The keys of {@link RuleValues} that only this kind holds, on its mixin. */
+    /** The keys of {@link RuleValues} that only this kind holds, on its mixin or on the mixin of a {@link RuleGroup}. */
     public List<String> keys() {
         return keys;
     }

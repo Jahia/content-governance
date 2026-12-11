@@ -13,13 +13,13 @@ import {
     nodeExists
 } from '../support/cg';
 
-type Rule = {id: string; checkType: string; evaluator: string | null; severity: string; blocking: boolean; enabled: boolean; minimum: number | null;
+type Rule = {id: string; checkType: string; evaluator: string | null; severity: string; blocking: boolean; trigger: string; enabled: boolean; minimum: number | null;
     maximum: number | null; subdomain: string | null; order: number; isNew: boolean; sites: string[]; unknownSubdomain: string | null};
 type Subdomain = {id: string; domain: string; label: string; order: number; on: boolean; isNew: boolean; counts: string[]};
 type Domain = {id: string; label: string; panel: string; order: number; on: boolean; subdomains: Subdomain[]};
 
 const RULES = `query R($siteKey: String!) { contentGovernance { contentRules(siteKey: $siteKey) {
-    id checkType evaluator severity blocking enabled minimum maximum subdomain order isNew sites unknownSubdomain } } }`;
+    id checkType evaluator severity blocking trigger enabled minimum maximum subdomain order isNew sites unknownSubdomain } } }`;
 const DOMAINS = `query D($siteKey: String!, $language: String, $includeOff: Boolean) { contentGovernance {
     contentDomains(siteKey: $siteKey, language: $language, includeOff: $includeOff) {
         id label panel order on subdomains { id domain label order on isNew counts } } } }`;
@@ -99,8 +99,9 @@ describe('Content Governance - content rules', () => {
                 const node = data.jcr.nodeByPath;
                 const values = Object.fromEntries(node.properties.map((p: {name: string; value: string}) => [p.name, p.value]));
                 expect(values).to.deep.eq({evaluator: 'threshold', checkType: 'CODE', minimum: '30.0', maximum: '60.0'});
-                expect(node.mixinTypes.map((m: {name: string}) => m.name), 'the mixin of the check type holds the limits')
-                    .to.include('ccsmix:codeCheck');
+                expect(node.mixinTypes.map((m: {name: string}) => m.name),
+                    'the mixin of the check type, the mixin of the limits, and the mark of a rule of the tree')
+                    .to.include.members(['ccsmix:codeCheck', 'ccsmix:codeLimits', 'ccsmix:treeRule']);
                 expect(node.subdomain, 'the parent node gives the subdomain').to.eq(null);
                 expect(node.parent.primaryNodeType.name).to.eq('ccs:contentSubdomain');
                 expect(node.parent.subdomainId.value).to.eq('seo');
@@ -256,8 +257,10 @@ describe('Content Governance - content rules', () => {
                 ]
             }]
         });
+        // An AI rule that states no trigger runs on demand, and a rule on demand never blocks a publication.
         rule('acme.tone').then(found => {
-            expect(found).to.include({checkType: 'AI', evaluator: null, severity: 'minor', blocking: true, subdomain: 'writing'});
+            expect(found).to.include({checkType: 'AI', evaluator: null, severity: 'minor', blocking: false, trigger: 'manual',
+                subdomain: 'writing'});
         });
 
         gql(asRoot(), `mutation { jcr { addNode(parentPathOrId: "${customFolder}", name: "again",
