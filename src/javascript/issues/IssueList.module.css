@@ -185,7 +185,12 @@
 }
 
 .row {
-  border-bottom: 1px solid var(--color-gray_light40);
+  border-bottom: 1px solid var(--color-gray20);
+}
+
+/* The last row of a section leaves its line to the section. */
+.row .row:last-child {
+  border-bottom: none;
 }
 
 .row :global(.moonstone-collapsible_button_sticky) {
@@ -262,7 +267,6 @@
   text-transform: none;
 }
 
-.checkRow,
 .contentRow .row {
   border-bottom: none;
 }

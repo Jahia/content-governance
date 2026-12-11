@@ -59,7 +59,9 @@ Added on 2026-12-11: a card spans the full width of its list, from the left edge
 center on the text block of the top line (`.place` aligns its items at the center); the card has a radius of
 `--moon-radius` (4 px), and the colored head follows it at its top corners. The bar of Edit and Show under the head of an
 open group spans the same width (`.groupActions`), so that its white band and its shadow cover the cards that
-scroll under it.
+scroll under it. The rows of By check and of By content share one separator, the color of the `Separator` of
+Moonstone (`--color-gray20`), darker than the former `--color-gray_light40`; the last row of a section leaves its
+line to the section.
 
 ## The original
 
