@@ -47,8 +47,10 @@ class LinksInspectorTest {
     private final LinksInspector inspector = new LinksInspector(fields(List.of("text"), List.of()), resolver);
 
     private static Rule rule(Map<String, List<String>> settings) {
+        Map<String, List<String>> all = new HashMap<>(Map.of(LinksInspector.CHECK_EXTERNAL, List.of("true")));
+        all.putAll(settings);
         return Fixtures.rule("links", new LinksInspector(), Map.of(LinksInspector.BROKEN, Severity.MAJOR,
-                LinksInspector.HARDCODED_URLS, Severity.MINOR, LinksInspector.MIXED_CONTENT, Severity.MINOR), settings);
+                LinksInspector.HARDCODED_URLS, Severity.MINOR, LinksInspector.MIXED_CONTENT, Severity.MINOR), all);
     }
 
     private static Subject text(String html) {

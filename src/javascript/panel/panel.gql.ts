@@ -28,6 +28,7 @@ export const MAIN_RESOURCE_QUERY = graphql(
         mainResource(path: $path, language: $language) {
           uuid
           path
+          state
           ...StampFields
           issues {
             ...IssueFields
@@ -56,18 +57,11 @@ export const RUNNING_QUERY = graphql(
   [StampFields],
 );
 
-export const PROGRESS_QUERY = graphql(`
-  query ContentGovernanceAuditProgress($path: String!, $language: String!) {
+export const AUDIT_STATE_QUERY = graphql(`
+  query ContentGovernanceAuditState($path: String!, $language: String!, $auditId: String!) {
     contentGovernance {
       mainResource(path: $path, language: $language) {
-        audits {
-          origin
-          auditId
-        }
-        running {
-          origin
-          auditId
-        }
+        auditState(auditId: $auditId)
       }
     }
   }

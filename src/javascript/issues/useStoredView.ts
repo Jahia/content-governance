@@ -12,7 +12,6 @@ const read = (fallback: View): View => {
   }
 };
 
-/** The grouping that the contributor chose last, by content by default, kept in the browser. */
 export function useStoredView(fallback: View = "content"): [View, (view: View) => void] {
   const [view, setView] = useState(() => read(fallback));
   return [

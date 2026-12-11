@@ -13,6 +13,8 @@ const rule = (uuid: string, ...levels: ReturnType<typeof level>[]): Rule => ({
   uuid,
   nodeType: "contentgovernance:regexpRule",
   scope: "MAIN_RESOURCE",
+  title: uuid,
+  advice: null,
   domain: levels.length > 0 ? { path: levels.at(-1)?.path ?? "", levels } : null,
   checks: [{ id: "match", severity: "MAJOR", label: null }],
 });
@@ -69,7 +71,6 @@ describe("domainTabs", () => {
   });
 });
 
-/** The tree as nested arrays: a folder by its title, a check by its key and counts. */
 const shape = (nodes: readonly TreeNode[]): unknown[] =>
   nodes.map((node) =>
     node.kind === "folder"
@@ -131,14 +132,6 @@ describe("checkTree", () => {
       ["two/b", 1, 0],
       ["two/a", 0, 1],
       ["one/match", 0, 0],
-    ]);
-  });
-
-  it("keeps the issues of a check that its rule no longer enables, in the folder of its rule", () => {
-    const tab = accessibilityTab([issue("labels", "MAJOR", "gone")])!;
-
-    expect(shape(checkTree(tab, { empty: false }))).toEqual([
-      ["Forms", 1, 0, [["labels/gone", 1, 0]]],
     ]);
   });
 });

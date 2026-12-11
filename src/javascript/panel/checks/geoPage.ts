@@ -15,7 +15,6 @@ const DATE_TAGS = [
   "[itemprop='dateModified']",
 ].join(",");
 
-/** The words of an HTML document as the server sends it, before any script runs. */
 export function initialWords(html: string): number {
   const doc = new DOMParser().parseFromString(html, "text/html");
   doc.querySelectorAll("script, style, noscript, template").forEach((element) => element.remove());
@@ -46,7 +45,6 @@ function publishesDate(doc: Document): boolean {
   });
 }
 
-/** What an assistant that crawls the page reads: the text of the HTML from the server, and its date. */
 export async function runGeoPage(rule: ForeignRule, page: Page): Promise<ForeignIssue[]> {
   const checks = enabledChecks(rule);
   const issues: ForeignIssue[] = [];
@@ -56,7 +54,7 @@ export async function runGeoPage(rule: ForeignRule, page: Page): Promise<Foreign
       throw new Error(`The page answered ${response.status}`);
     }
     const words = initialWords(await response.text());
-    const min = setting(rule, "minWords", 50);
+    const min = setting(rule, "minWords");
     if (words < min) {
       issues.push(issue(rule, "contentInInitialHtml", page, { words, min }));
     }

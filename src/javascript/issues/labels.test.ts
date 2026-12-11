@@ -15,16 +15,14 @@ describe("humanize", () => {
 describe("checkLabel", () => {
   const labels = {
     ...NO_LABELS,
-    ruleTypeOf: new Map([["rule", "contentgovernance:axeRule"]]),
-    ruleChecks: new Map(),
-    checks: new Map([["contentgovernance:axeRule/imageAlt", "Images have a text alternative"]]),
+    ruleChecks: new Map([["rule/imageAlt", "Images have a text alternative"]]),
   };
 
-  it("takes the label of the property of the rule type", () => {
+  it("takes the label that the API gives the check", () => {
     expect(checkLabel(labels, "rule", "imageAlt")).toBe("Images have a text alternative");
   });
 
-  it("falls back to the id of a check with no label yet, or of an unknown rule", () => {
+  it("falls back to the id of a check with no label, or of an unknown rule", () => {
     expect(checkLabel(labels, "rule", "linkName")).toBe("Link name");
     expect(checkLabel(labels, "unknown", "imageAlt")).toBe("Image alt");
   });
@@ -48,6 +46,8 @@ describe("ruleTrail", () => {
       uuid: "labels",
       nodeType: "contentgovernance:axeRule",
       scope: "MAIN_RESOURCE",
+      title: "Labels of fields",
+      advice: null,
       domain: {
         path: "accessibility/forms",
         levels: [level("accessibility", "Accessibility"), level("accessibility/forms", "Forms")],

@@ -1,6 +1,5 @@
 const MARK = "content-governance-highlight";
 
-/** The document of Page Builder when it shows this main resource in this language, else null. */
 export function editFrameDocument(path: string, language: string): Document | null {
   const frame = document.querySelector<HTMLIFrameElement>(
     'iframe[data-sel-role="page-builder-frame-active"]',
@@ -18,7 +17,6 @@ export function editFrameDocument(path: string, language: string): Document | nu
   }
 }
 
-/** Whether the element takes room on the page and is not hidden by a style. */
 export const visible = (element: Element) => {
   const box = element.getBoundingClientRect();
   return (
@@ -48,7 +46,6 @@ function find(doc: Document, target: { selector?: string | null; nodePath?: stri
   return null;
 }
 
-/** Marks the element of an issue in Page Builder and scrolls to it; false when it is not there. */
 export function highlight(
   doc: Document,
   target: { selector?: string | null; nodePath?: string | null },

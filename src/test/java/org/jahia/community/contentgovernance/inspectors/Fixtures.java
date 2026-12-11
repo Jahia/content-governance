@@ -40,7 +40,6 @@ final class Fixtures {
         return new MapSubject(id, "en", types, properties);
     }
 
-    /** Text fields that name the same properties on every subject. */
     static TextFields fields(List<String> richText, List<String> multiLine) {
         return fields(richText, multiLine, List.of());
     }

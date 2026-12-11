@@ -20,7 +20,7 @@ export type Issue = {
   html?: string;
 };
 
-/** One folder of the path of a domain; `rank` is its position among the folders of its parent. */
+/** `rank` is its position among the folders of its parent. */
 export type DomainLevel = { name: string; path: string; rank: number | null; title: string };
 
 /** The folders from `contents/content-governance` to a rule: the first level is a tab, the second a section. */
@@ -33,6 +33,8 @@ export type Rule = {
   uuid: string;
   nodeType: string;
   scope: string;
+  title: string;
+  advice: string | null;
   domain: Domain | null;
   checks: Check[];
 };
@@ -69,6 +71,7 @@ export const toRules = (rules: readonly (FragmentOf<typeof RuleFields> | null)[]
     const { domain, checks, ...rule } = readFragment(RuleFields, fields);
     return {
       ...rule,
+      advice: rule.advice ?? null,
       domain: domain ? { path: domain.path, levels: present(domain.levels) } : null,
       checks: present(checks).map((check) => ({ ...check, label: check.label ?? null })),
     };

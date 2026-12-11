@@ -23,9 +23,7 @@ import type { Expansion } from "./useExpansion.ts";
 export type View = "content" | "check";
 
 export type IssueActions = {
-  /** Opens the content of the issue in Content Editor. */
   edit?: (nodeUuid: string) => void;
-  /** Marks the element or the content of the issue in the page; false when it is not there. */
   highlight?: (target: { selector?: string | null; nodePath?: string | null }) => boolean;
 };
 
@@ -47,7 +45,6 @@ export function ViewSwitch({ view, onChange }: { view: View; onChange: (view: Vi
   );
 }
 
-/** The counts as words, such as "2 major, 1 minor", for a tooltip or a screen reader. */
 export function countsText(
   t: (key: string, options: { count: number }) => string,
   { major, minor }: Counts,
@@ -58,7 +55,6 @@ export function countsText(
   ].join(", ");
 }
 
-/** The counts as one pill, major on its red side and minor on its yellow side. */
 export function CountPill({
   major,
   minor,
@@ -77,7 +73,6 @@ export function CountPill({
   );
 }
 
-/** One tab for each domain, its title followed by its counts. */
 export function DomainTabs({
   tabs,
   selected,
@@ -206,7 +201,6 @@ function EditButton({ actions, nodeUuid }: { actions?: IssueActions; nodeUuid: s
   );
 }
 
-/** Where an issue points: the content and its field, or the main resource itself. */
 function whereOf(labels: Labels, issue: Issue, showPath: boolean): string | undefined {
   const { nodeUuid, property } = issue.target;
   const node = nodeUuid ? labels.nodes.get(nodeUuid) : undefined;
@@ -233,8 +227,6 @@ function collapse(issues: readonly Issue[], whereOf: (issue: Issue) => string | 
   return [...lines.values()];
 }
 
-/** The issues of one content, check by check, in the order of the issues. */
-/** One issue: its severity is the color of its left border, and a word for screen readers. */
 function IssueItem({
   issue,
   labels,
@@ -368,7 +360,6 @@ const ROW_STYLES: Record<RowVariant, string> = {
   check: styles.checkRow,
 };
 
-/** A collapsible row: the count pill, then the title, with the counts in words for screen readers. */
 function Row({
   rowKey,
   title,
@@ -409,7 +400,6 @@ function Row({
   );
 }
 
-/** The keys of the rows of a tree that open: its folders, and its checks that found issues. */
 export const treeKeys = (nodes: readonly TreeNode[]): string[] =>
   nodes.flatMap((node) =>
     node.kind === "folder"
@@ -419,7 +409,6 @@ export const treeKeys = (nodes: readonly TreeNode[]): string[] =>
         : [],
   );
 
-/** The rule of an open check, when its title says more than the check, and the advice of the rule. */
 function RuleLine({
   labels,
   ruleUuid,
@@ -442,7 +431,6 @@ function RuleLine({
   ) : null;
 }
 
-/** The folders and checks of a tab, each a collapsible row; a check that found nothing does not open. */
 export function CheckTree({
   nodes,
   labels,
@@ -517,7 +505,6 @@ export function CheckTree({
 
 export const contentKey = (group: ContentGroup) => `content:${group.key}`;
 
-/** One collapsible row for each content, with its issues once opened: their domain, rule and property. */
 export function ContentGroups({
   groups,
   rules,

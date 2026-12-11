@@ -161,7 +161,6 @@ public class RichTextInspector implements ServerInspector {
         return rows.size() > 1 && table.find("th").isEmpty() && rows.get(0).find("td").size() > 1;
     }
 
-    /** The text that a screen reader reads for an element: its label, its text and the alt of its images. */
     static String accessibleName(Html.Element element) {
         String label = element.attr("aria-label");
         if (label != null && !label.isBlank()) {

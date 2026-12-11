@@ -1,6 +1,6 @@
 # 037 — The browser rates a main resource as relevant, outdated or not audited
 
-**Status:** accepted (2026-12-10)
+**Status:** accepted (2026-12-10); revised by [045](045-the-api-rates-and-the-browser-presents.md): the state moves to the API
 
 ## Decision
 

@@ -33,7 +33,6 @@ final class ServerRunner {
             return new AuditOutcome(rules, new StoredAudit(stamp, issues, failedRuleUuids));
         }
 
-        /** The issues of one node, a new node included, out of the issues of its subjects. */
         DraftIssues draft(List<Rule> rules, String nodeUuid) {
             return new DraftIssues(rules,
                     issues.stream().filter(issue -> Objects.equals(issue.target().nodeUuid(), nodeUuid)).toList());

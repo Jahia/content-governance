@@ -27,8 +27,8 @@ public class SeoMetadataInspector implements ServerInspector {
 
     private static final IssueMessages MESSAGES = Common.messages(SeoMetadataInspector.class, "messages.seoMetadata");
 
-    private record Length(Function<Subject, String> property, String tooShort, String minSetting, long min,
-            String tooLong, String maxSetting, long max) {
+    private record Length(Function<Subject, String> property, String tooShort, String minSetting, String tooLong,
+            String maxSetting) {
     }
 
     private final List<Length> lengths;
@@ -38,11 +38,10 @@ public class SeoMetadataInspector implements ServerInspector {
     }
 
     SeoMetadataInspector(TextFields fields) {
-        // The defaults are those of the rule type, for a rule saved before a setting existed.
         lengths = List.of(
-                new Length(fields::title, TITLE_TOO_SHORT, "minTitle", 30, TITLE_TOO_LONG, "maxTitle", 60),
-                new Length(SeoMetadataInspector::description, DESCRIPTION_TOO_SHORT, "minDescription", 50,
-                        DESCRIPTION_TOO_LONG, "maxDescription", 160));
+                new Length(fields::title, TITLE_TOO_SHORT, "minTitle", TITLE_TOO_LONG, "maxTitle"),
+                new Length(SeoMetadataInspector::description, DESCRIPTION_TOO_SHORT, "minDescription",
+                        DESCRIPTION_TOO_LONG, "maxDescription"));
     }
 
     private static String description(Subject subject) {
@@ -85,8 +84,8 @@ public class SeoMetadataInspector implements ServerInspector {
                 int size = value == null ? 0 : value.strip().length();
                 Target target = Target.property(subject.nodeUuid(), property, subject.language());
                 for (Rule rule : rules) {
-                    long min = Common.setting(rule, length.minSetting(), length.min());
-                    long max = Common.setting(rule, length.maxSetting(), length.max());
+                    long min = Common.setting(rule, length.minSetting());
+                    long max = Common.setting(rule, length.maxSetting());
                     if (rule.isEnabled(length.tooShort()) && size < min) {
                         issues.add(new Issue(rule.uuid(), length.tooShort(), target,
                                 Map.of("length", String.valueOf(size), "min", String.valueOf(min))));

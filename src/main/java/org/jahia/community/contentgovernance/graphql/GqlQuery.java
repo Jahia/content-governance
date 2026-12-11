@@ -57,7 +57,7 @@ public class GqlQuery {
     @GraphQLName("mainResource")
     @GraphQLNonNull
     @GraphQLDescription("One main resource, a page included, as a row of the site view: its latest audits, its"
-            + " running audits and its stored issues; read it until a main resource audit stored its issues")
+            + " running audits and its stored issues")
     public GqlMainResource mainResource(@GraphQLName("path") @GraphQLNonNull String path,
             @GraphQLName("language") @GraphQLNonNull String language) {
         try {
@@ -65,7 +65,7 @@ public class GqlQuery {
             if (node.getResolveSite() == null) {
                 throw new IllegalArgumentException("Not in a site: " + path);
             }
-            return new GqlMainResource(Access.service(AuditService.class).mainResource(node, language));
+            return new GqlMainResource(Access.service(AuditService.class).mainResource(node, language), language);
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }
@@ -82,7 +82,7 @@ public class GqlQuery {
                 throw new IllegalArgumentException("Invalid site key");
             }
             JCRSiteNode site = Access.session(language).getNode("/sites/" + siteKey).getResolveSite();
-            return new GqlMainResource(Access.service(AuditService.class).site(site, language));
+            return GqlMainResource.site(Access.service(AuditService.class).site(site, language));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }
@@ -107,7 +107,7 @@ public class GqlQuery {
             Access.session(language);
             readSite(siteKey);
             return Access.service(AuditService.class).mainResources(siteKey, language, from, size).stream()
-                    .map(GqlMainResource::new).toList();
+                    .map(row -> new GqlMainResource(row, language)).toList();
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

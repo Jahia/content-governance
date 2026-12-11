@@ -37,7 +37,6 @@ const extensionOf = (url: string) => {
   }
 };
 
-/** The measures of what the page downloads and shows, which a contributor or a developer can reduce. */
 export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
   const checks = new Set(enabledChecks(rule));
   const { win, doc } = page;
@@ -54,10 +53,10 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
     }
   };
   const totalBytes = all.reduce((sum, entry) => sum + sizeOf(entry), 0);
-  if (totalBytes > setting(rule, "maxBytes", 1_048_576)) {
+  if (totalBytes > setting(rule, "maxBytes")) {
     add("pageWeight", { totalBytes, requests: all.length });
   }
-  const maxRequests = setting(rule, "maxRequests", 70);
+  const maxRequests = setting(rule, "maxRequests");
   if (all.length > maxRequests) {
     add("requests", { requests: all.length, max: maxRequests });
   }
@@ -65,16 +64,16 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
   const thirdParty = [...new Set(resources.map((entry) => hostOf(entry.name)))].filter(
     (host) => host && host !== pageHost,
   );
-  const maxHosts = setting(rule, "maxThirdPartyHosts", 5);
+  const maxHosts = setting(rule, "maxThirdPartyHosts");
   if (thirdParty.length > maxHosts) {
     add("thirdParty", { hosts: thirdParty.length, max: maxHosts, names: thirdParty.join(", ") });
   }
   const elements = doc.getElementsByTagName("*").length;
-  const maxElements = setting(rule, "maxElements", 1500);
+  const maxElements = setting(rule, "maxElements");
   if (elements > maxElements) {
     add("domSize", { elements, max: maxElements });
   }
-  const maxAsset = setting(rule, "maxAssetBytes", 307_200);
+  const maxAsset = setting(rule, "maxAssetBytes");
   for (const entry of resources) {
     if (
       ["script", "link", "css"].includes(entry.initiatorType) &&
@@ -85,7 +84,7 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
     }
   }
   const fonts = resources.filter((entry) => FONT.test(entry.name)).length;
-  const maxFonts = setting(rule, "maxFonts", 2);
+  const maxFonts = setting(rule, "maxFonts");
   if (fonts > maxFonts) {
     add("webFonts", { fonts, max: maxFonts });
   }

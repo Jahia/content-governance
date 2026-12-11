@@ -37,7 +37,6 @@ def defect = { String name, String why, Closure body ->
     lines[index] = lines[index].startsWith("FAIL ") ? "XFAIL " + lines[index].substring(5) + " [defect: " + why + "]"
             : "XPASS " + name + " [defect: " + why + "]"
 }
-// Runs the named tasks at the same time, and returns what each one that failed threw, after its name.
 def atOnce = { Map<String, Closure> tasks ->
     def go = new CountDownLatch(1)
     def pool = Executors.newFixedThreadPool(tasks.size())
@@ -103,7 +102,6 @@ def put = { String siteKey, String mainResourceUuid, String language, Collection
             String origin = "SERVER", String auditId = "audit" ->
     store.replace([replacement(stamp(siteKey, mainResourceUuid, language, origin, auditId), ruleUuids, issues)])
 }
-// One issue of a stored audit, with the stamp of its audit.
 class Stored {
     final stamp
     final issue
@@ -143,7 +141,6 @@ def removeTmp = {
 }
 
 try {
-    // One main resource: what a replacement stores, keeps and removes.
     reset()
     def odd = [selector: "img:nth-of-type(1)", "odd key=;|": "v|1", quote: 'a "b" \\ c', unicode: "caf" + ((char) 0xe9) + " " + ((char) 0x2713)]
     def data = [match: "click here", start: "3"]
@@ -215,7 +212,6 @@ try {
                 "got " + tags(issuesOf([p1], "en")) + " under " + stampsOf([p1], "en")*.auditId()
     }
 
-    // Languages, deleteMainResources and deleteRules.
     reset()
     put(site, p2, "en", [r1], [issue(r1, p2, "en")])
     put(site, p2, "fr", [r1], [issue(r1, p2, "fr")])
@@ -239,7 +235,6 @@ try {
         (en == [r2] && fr == [r2]) ?: "got " + en + " and " + fr
     }
 
-    // The rows of the site view: the issues of several main resources at once, in order.
     reset()
     put(site, p3, "en", [r2], [issue(r2, p3, "p3-r2-0")])
     put(site, p3, "fr", [r2], [issue(r2, p3, "p3-fr")])
@@ -258,7 +253,6 @@ try {
                 && issuesOf([], "en").isEmpty())
     }
 
-    // Stamps: the latest audit of each main resource, language and origin shows, one with no issue included.
     reset()
     put(site, p1, "en", [r1], [], "SERVER", "s1")
     check("an audit with no issue keeps its stamp") {
@@ -282,7 +276,6 @@ try {
         stampsOf([p1], "en").isEmpty() && stampsOf([p1], "fr").isEmpty()
     }
 
-    // A rule that could not run keeps its issues, and the stamp of the audit records that it failed.
     reset()
     put(site, p5, "en", [r1, r2], [issue(r1, p5, "old-r1"), issue(r2, p5, "old-r2")], "SERVER", "ok1")
     store.replace([replacementClass.newInstance(stamp(site, p5, "en", "SERVER", "ko"), [r2] as Set, [r1] as Set,
@@ -304,7 +297,6 @@ try {
                 && latest[0].failedRuleUuids().isEmpty()) ?: "got " + latest.collect { it.stamp().auditId() }
     }
 
-    // Running audits: one per main resource, language and origin, ended by the replacement of the same audit.
     reset()
     def expires = at.plusSeconds(900)
     def running = { String mainResourceUuid, String language, String origin, String auditId ->
@@ -335,6 +327,14 @@ try {
         (runningOf([p1], "en") == ["FOREIGN:r1"] && runningOf([p1], "fr") == ["SERVER:r2"]
                 && tags(issuesOf([p1], "en")) == ["done"]) ?: "got " + runningOf([p1], "en")
     }
+    store.expire(stamp(site, p1, "en", "FOREIGN", "r1"))
+    store.expire(stamp(site, p1, "fr", "SERVER", "other"))
+    check("expire ends a running audit at its start, and only it") {
+        def foreign = store.findRunning([p1], "en").find { it.stamp().auditId() == "r1" }
+        def french = store.findRunning([p1], "fr").find { it.stamp().auditId() == "r2" }
+        (foreign?.expiresAt() == at && french?.expiresAt() == expires) ?:
+                "got " + foreign?.expiresAt() + " and " + french?.expiresAt()
+    }
     check("findRunning reads only the given main resources") {
         runningOf([p2, id(99)], "en").isEmpty() && runningOf([], "en").isEmpty()
     }
@@ -343,7 +343,6 @@ try {
         runningOf([p1], "en").isEmpty() && runningOf([p1], "fr").isEmpty()
     }
 
-    // 20 writers replace the same rules of one main resource at once.
     reset()
     def writers = 20
     def start = new CountDownLatch(1)
@@ -378,7 +377,6 @@ try {
         (audits.size() == 1 && tags(got).sort() == ["-0", "-1", "-2"].collect { audits[0] + it }) ?: "got " + tags(got)
     }
 
-    // Text in any script, and values at the size limits of a foreign audit or longer, in the database of Jahia.
     reset()
     def script = fromCodePoints([0x63, 0x61, 0x66, 0xE9, 0x20, 0x152, 0x20, 0x6F22, 0x5B57, 0x20, 0x304B, 0x306A, 0x20,
                                  0xD55C, 0x20, 0x645, 0x631, 0x20, 0x1F44D, 0x1F3FD, 0x20, 0x1F1EB, 0x1F1F7, 0x20,
@@ -442,7 +440,6 @@ try {
         store.findByMainResources(bulk, "en").isEmpty() && store.findRunning(bulk, "en").isEmpty()
     }
 
-    // Concurrent writers, readers and deleters.
     reset()
     def pages = (0..<16).collect { id(20000 + it) }
     mainResourceUuids.addAll(pages)
@@ -531,7 +528,6 @@ try {
         deleteErrors.isEmpty() ?: deleteErrors.size() + " failed, the first with " + deleteErrors[0]
     }
 
-    // The store component deactivated and activated again, as on a restart of the module.
     reset()
     put(site, p1, "en", [r1], [issue(r1, p1, "before restart")], "SERVER", "kept")
     store.start(runningClass.newInstance(stamp(site, p1, "en", "FOREIGN", "kept"), at.plusSeconds(900)))
@@ -562,7 +558,6 @@ try {
                 && runs*.stamp()*.auditId() == ["kept"]) ?: "got " + issuesOf([p1], "en") + " and " + runs
     }
 
-    // The removal listener of content governance, which calls the store, on temporary nodes.
     reset()
     removeTmp()
     def hasHome = jcr { it.nodeExists(home) }

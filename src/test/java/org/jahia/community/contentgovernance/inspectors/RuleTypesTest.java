@@ -34,6 +34,17 @@ class RuleTypesTest {
     }
 
     @Test
+    void eachNumberOrFlagOfARuleTypeHasADefault() throws IOException {
+        Pattern setting = Pattern.compile("^ - (\\w+) \\((long|boolean)\\).*");
+        Pattern withDefault = Pattern.compile("^ - \\w+ \\((long|boolean)\\) = [\\w.-]+ autocreated$");
+        for (String line : Files.readAllLines(Path.of("src/main/resources/META-INF/definitions.cnd"))) {
+            if (setting.matcher(line).matches()) {
+                assertTrue(withDefault.matcher(line).matches(), line);
+            }
+        }
+    }
+
+    @Test
     void noCheckTakesTheNameOfAPropertyOfEveryRule() {
         for (Inspector inspector : MessagesTest.INSPECTORS) {
             for (String reserved : List.of("sites", "advice")) {

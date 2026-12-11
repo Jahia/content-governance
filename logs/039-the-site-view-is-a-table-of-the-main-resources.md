@@ -1,6 +1,6 @@
 # 039 — The site view is a table of the main resources, not a matrix of the checks
 
-**Status:** accepted (2026-12-10)
+**Status:** accepted (2026-12-10); revised by [046](046-the-api-pages-sorts-and-counts-the-main-resources.md): the API pages, sorts and counts
 
 ## Decision
 

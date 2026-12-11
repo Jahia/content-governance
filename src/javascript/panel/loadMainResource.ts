@@ -1,6 +1,6 @@
-import { type AuditState, auditState } from "../issues/auditState.ts";
+import type { AuditState } from "../issues/auditState.ts";
 import { type Labels, loadLabels } from "../issues/labels.ts";
-import { type Client, loadLastChanges, type Row, rulesChangedAt } from "../issues/loadIssues.ts";
+import type { Client, Row } from "../issues/loadIssues.ts";
 import { type Issue, present, type Rule, toIssues, toRules, toStamps } from "../issues/model.ts";
 import { MAIN_RESOURCE_QUERY } from "./panel.gql.ts";
 
@@ -37,16 +37,10 @@ export async function loadMainResource(
     language,
     interfaceLanguage,
   );
-  const lastChanges = await loadLastChanges(
-    client,
-    [mainResource.uuid],
-    language,
-    rulesChangedAt(labels, rules),
-  );
   return {
     rules,
     row: { uuid: mainResource.uuid, path: mainResource.path, stamps, issues },
     labels,
-    state: auditState(stamps, lastChanges.get(mainResource.uuid)),
+    state: mainResource.state ?? undefined,
   };
 }

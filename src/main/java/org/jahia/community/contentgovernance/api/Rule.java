@@ -1,15 +1,17 @@
 package org.jahia.community.contentgovernance.api;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
 /**
  * A rule and its enabled checks. {@code domain} holds the folders from the domain root of its site to the rule, such
- * as {@code [seo]}, and is empty for a rule outside any domain.
+ * as {@code [seo]}, and is empty for a rule outside any domain. {@code lastModified} is the {@code jcr:lastModified}
+ * of its node, null when unknown.
  */
 public record Rule(String uuid, Inspector inspector, Map<String, Severity> checks, List<String> sites,
-        Map<String, List<String>> properties, List<String> domain) {
+        Map<String, List<String>> properties, List<String> domain, Instant lastModified) {
 
     public Rule {
         Objects.requireNonNull(uuid);
@@ -22,7 +24,7 @@ public record Rule(String uuid, Inspector inspector, Map<String, Severity> check
 
     public Rule(String uuid, Inspector inspector, Map<String, Severity> checks, List<String> sites,
             Map<String, List<String>> properties) {
-        this(uuid, inspector, checks, sites, properties, List.of());
+        this(uuid, inspector, checks, sites, properties, List.of(), null);
     }
 
     public boolean appliesTo(String siteKey) {

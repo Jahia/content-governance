@@ -41,14 +41,17 @@ why we changed it. A decision that is only partly settled says what is still ope
 | [034](034-geo-site-files-come-from-the-sitemap-root.md) | The GEO site files come from the root URL of the sitemap | Accepted |
 | [035](035-issues-group-by-content-or-by-rule-major-first.md) | Issues group by content or by rule, with a switch, major issues first | Accepted, revised by 043: inside a domain tab |
 | [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md) | A check is labelled by the property of its rule type; a rule shows its label and its advice | Accepted, bundle of the rule types open; the label is `jcr:title` since 044 |
-| [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) | The browser rates a main resource as relevant, outdated or not audited, from the dates of Jahia | Accepted, moves to the API later |
+| [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) | The browser rates a main resource as relevant, outdated or not audited, from the dates of Jahia | Accepted, revised by 045: the state moves to the API |
 | [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md) | The panel docks beside the page, shows the state and the progress, and points to the content of each issue | Accepted |
-| [039](039-the-site-view-is-a-table-of-the-main-resources.md) | The site view is a table of the main resources, not a matrix of the checks | Accepted, paging in the API open |
+| [039](039-the-site-view-is-a-table-of-the-main-resources.md) | The site view is a table of the main resources, not a matrix of the checks | Accepted, revised by 046: the API pages, sorts and counts |
 | [040](040-the-form-of-a-rule-reads-rule-settings-checks.md) | The form of a rule reads Rule, Settings, Checks, the axe checks by WCAG level, and every field has a label and a tooltip | Accepted |
 | [041](041-a-node-audit-reads-its-types-and-its-main-resource.md) | A node audit reads the types of its draft, and the saved content of a main resource, and returns the issues of its node | Accepted |
 | [042](042-a-check-reads-the-fields-that-the-type-declares.md) | A check reads the fields that the type declares: thin content counts the titles, the title and description lengths run where the field exists | Accepted, the title of a type without `jcr:title` open |
-| [043](043-domains-are-tabs-and-sections.md) | The domains under `contents/content-governance` are the tabs of the panel and of the site view, and their sub-folders the sections | Accepted, revised: four domains; folder order in jContent open |
+| [043](043-domains-are-tabs-and-sections.md) | The domains under `contents/content-governance` are the tabs of the panel and of the site view, and their sub-folders the sections | Accepted, revised: four domains; counts revised by 046; folder order in jContent open |
 | [044](044-rules-and-domains-take-their-title-from-jcr-title.md) | Rules and domain folders take their title from `jcr:title`; `label` is gone, rule types have short names, the French bundle is ASCII | Accepted |
+| [045](045-the-api-rates-and-the-browser-presents.md) | The API rates: the state of a main resource, the end of an audit, the labels and the defaults of the settings; the browser presents | Accepted, implemented |
+| [046](046-the-api-pages-sorts-and-counts-the-main-resources.md) | The browser never loads a whole list: the API pages, sorts, filters and counts the main resources, per domain; the layout of the tabs stays in the browser | Accepted, not implemented; business need open |
+| [047](047-a-comment-says-what-the-code-cannot.md) | A comment says what the code cannot: no comment or docblock that restates the code | Accepted |
 
 The [glossary](glossary.md) defines the words of the design and the words to avoid.
 

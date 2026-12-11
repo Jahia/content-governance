@@ -23,7 +23,8 @@ class ReadabilityInspectorTest {
     private final Rule rule = rule("read", inspector, Map.of(ReadabilityInspector.FLESCH, Severity.MINOR,
             ReadabilityInspector.LONG_PARAGRAPHS, Severity.MINOR, ReadabilityInspector.LONG_SENTENCES, Severity.MINOR,
             ReadabilityInspector.THIN_CONTENT, Severity.MINOR, ReadabilityInspector.HEADING_OUTLINE, Severity.MINOR),
-            Map.of("minWords", List.of("60"), "maxSectionWords", List.of("30")));
+            Map.of("minScore", List.of("50"), "maxParagraphWords", List.of("80"), "maxSentenceWords", List.of("25"),
+                    "minWords", List.of("60"), "maxSectionWords", List.of("30")));
 
     private static final Subject PAGE = subject("page", Set.of("jnt:page"), Map.of());
 

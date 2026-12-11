@@ -9,7 +9,6 @@ import {
 
 const primary = (language: string) => language.toLowerCase().split(/[-_]/)[0] ?? "";
 
-/** The checks of the HTML of the whole page: one h1, and the language of the page. */
 export function runPageHtml(rule: ForeignRule, page: Page): ForeignIssue[] {
   const checks = enabledChecks(rule);
   const issues: ForeignIssue[] = [];

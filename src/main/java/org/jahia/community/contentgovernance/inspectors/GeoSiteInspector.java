@@ -123,7 +123,6 @@ public class GeoSiteInspector implements ServerInspector {
         }
     }
 
-    /** Whether a robots.txt has a User-agent line that names an AI crawler. */
     static boolean namesAiCrawler(String robots) {
         for (String line : robots.split("\\R")) {
             String rule = line.strip().toLowerCase(Locale.ROOT);

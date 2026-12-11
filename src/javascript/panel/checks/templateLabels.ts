@@ -7,7 +7,6 @@ const ATTRIBUTES = ["alt", "title", "placeholder", "aria-label"];
 const MISSING_KEY = /\?\?\?([^?\s]{1,200})\?\?\?/;
 const KEY = /^[a-z][\w-]*(?:[.:][\w-]+)+$/;
 
-/** The technical key that a text shows in place of a label, or null for a text that is not one. */
 export function rawKey(text: string): string | null {
   const value = text.trim();
   const missing = MISSING_KEY.exec(value);
@@ -22,7 +21,6 @@ export function rawKey(text: string): string | null {
   return value.includes(":") || segments.some((segment) => /[A-Z_]/.test(segment)) ? value : null;
 }
 
-/** The labels of the templates that show their key to visitors. */
 export function runTemplateLabels(rule: ForeignRule, page: Page): ForeignIssue[] {
   if (!enabledChecks(rule).includes("rawI18nKeys") || !page.doc.body) {
     return [];

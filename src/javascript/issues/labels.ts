@@ -1,11 +1,11 @@
 import type { ApolloClient, NormalizedCacheObject } from "@apollo/client";
 import { i18n, NAMESPACE } from "../i18n.ts";
-import { CHECK_LABELS_QUERY, NODES_QUERY, RULE_LABELS_QUERY } from "./issues.gql.ts";
+import { NODES_QUERY } from "./issues.gql.ts";
 import { present, type Rule } from "./model.ts";
 
 export type Client = ApolloClient<NormalizedCacheObject>;
 
-export type RuleLabel = { label: string; advice?: string; lastModified?: string };
+export type RuleLabel = { label: string; advice?: string };
 
 export type NodeLabel = {
   path: string;
@@ -16,22 +16,15 @@ export type NodeLabel = {
 
 export type Labels = {
   rules: ReadonlyMap<string, RuleLabel>;
-  /** By `<rule uuid>/<check id>`: the label that the inspector gives the check of a rule. */
+  /** By `<rule uuid>/<check id>`. */
   ruleChecks: ReadonlyMap<string, string>;
-  /** By `<rule node type>/<check id>`; a check is a property of its rule node type. */
-  checks: ReadonlyMap<string, string>;
-  ruleTypes: ReadonlyMap<string, string>;
   nodes: ReadonlyMap<string, NodeLabel>;
-  ruleTypeOf: ReadonlyMap<string, string>;
 };
 
 export const NO_LABELS: Labels = {
   rules: new Map(),
   ruleChecks: new Map(),
-  checks: new Map(),
-  ruleTypes: new Map(),
   nodes: new Map(),
-  ruleTypeOf: new Map(),
 };
 
 /** A readable form of an id with no label yet: `tooShort` and `image-alt` read "Too short", "Image alt". */
@@ -45,24 +38,12 @@ export function humanize(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export function checkLabel(labels: Labels, ruleUuid: string, checkId: string): string {
-  const ruleType = labels.ruleTypeOf.get(ruleUuid);
-  return (
-    labels.ruleChecks.get(`${ruleUuid}/${checkId}`) ??
-    (ruleType && labels.checks.get(`${ruleType}/${checkId}`)) ??
-    humanize(checkId)
-  );
-}
+export const checkLabel = (labels: Labels, ruleUuid: string, checkId: string): string =>
+  labels.ruleChecks.get(`${ruleUuid}/${checkId}`) ?? humanize(checkId);
 
-export function ruleLabel(labels: Labels, ruleUuid: string): string {
-  const ruleType = labels.ruleTypeOf.get(ruleUuid);
-  return (
-    labels.rules.get(ruleUuid)?.label ??
-    (ruleType ? (labels.ruleTypes.get(ruleType) ?? humanize(ruleType)) : ruleUuid)
-  );
-}
+export const ruleLabel = (labels: Labels, ruleUuid: string): string =>
+  labels.rules.get(ruleUuid)?.label ?? ruleUuid;
 
-/** The folders of the domain of a rule, then its title: "Accessibility › Forms › Labels of fields". */
 export function ruleTrail(labels: Labels, rules: readonly Rule[], ruleUuid: string): string {
   const levels = rules.find((rule) => rule.uuid === ruleUuid)?.domain?.levels ?? [];
   return [...levels.map((level) => level.title), ruleLabel(labels, ruleUuid)].join(" › ");
@@ -74,51 +55,6 @@ async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {
   } catch {
     return fallback;
   }
-}
-
-async function loadRuleLabels(client: Client, uuids: string[], interfaceLanguage: string) {
-  if (uuids.length === 0) {
-    return new Map<string, RuleLabel>();
-  }
-  const { data } = await client.query({
-    query: RULE_LABELS_QUERY,
-    variables: { uuids, interfaceLanguage },
-    fetchPolicy: "network-only",
-  });
-  return new Map(
-    present(data.jcr.nodesById).map((node): [string, RuleLabel] => [
-      node.uuid,
-      {
-        label: node.title?.value ?? node.english?.value ?? humanize(node.name),
-        advice: node.advice?.value ?? node.englishAdvice?.value ?? undefined,
-        lastModified: node.lastModified?.value ?? undefined,
-      },
-    ]),
-  );
-}
-
-async function loadCheckLabels(client: Client, interfaceLanguage: string) {
-  const { data } = await client.query({
-    query: CHECK_LABELS_QUERY,
-    variables: { interfaceLanguage },
-  });
-  const checks = new Map<string, string>();
-  const ruleTypes = new Map<string, string>();
-  for (const type of present(data.jcr.nodeTypes?.nodes ?? [])) {
-    if (!type.name) {
-      continue;
-    }
-    const local = type.name.replace(/^[^:]*:/, "");
-    if (type.displayName && type.displayName !== local) {
-      ruleTypes.set(type.name, type.displayName);
-    }
-    for (const property of present(type.properties ?? [])) {
-      if (property.name && isLabel(property.name, property.displayName)) {
-        checks.set(`${type.name}/${property.name}`, property.displayName);
-      }
-    }
-  }
-  return { checks, ruleTypes };
 }
 
 /** Jahia shows the name, or the name with `_` for `:`, when no resource bundle labels a property. */
@@ -186,30 +122,20 @@ export async function loadLabels(
   language: string,
   interfaceLanguage: string,
 ): Promise<Labels> {
-  const [ruleLabels, checkLabels, nodes] = await Promise.all([
-    safely(
-      () =>
-        loadRuleLabels(
-          client,
-          rules.map((rule) => rule.uuid),
-          interfaceLanguage,
-        ),
-      new Map<string, RuleLabel>(),
-    ),
-    safely(() => loadCheckLabels(client, interfaceLanguage), {
-      checks: new Map<string, string>(),
-      ruleTypes: new Map<string, string>(),
-    }),
-    loadNodeLabels(
-      client,
-      present(targets.map((target) => target.nodeUuid)),
-      present(targets.map((target) => target.property)),
-      language,
-      interfaceLanguage,
-    ),
-  ]);
+  const nodes = await loadNodeLabels(
+    client,
+    present(targets.map((target) => target.nodeUuid)),
+    present(targets.map((target) => target.property)),
+    language,
+    interfaceLanguage,
+  );
   return {
-    rules: ruleLabels,
+    rules: new Map(
+      rules.map((rule): [string, RuleLabel] => [
+        rule.uuid,
+        { label: rule.title, advice: rule.advice ?? undefined },
+      ]),
+    ),
     ruleChecks: new Map(
       rules.flatMap((rule) =>
         rule.checks.flatMap((check) =>
@@ -217,9 +143,7 @@ export async function loadLabels(
         ),
       ),
     ),
-    ...checkLabels,
     nodes,
-    ruleTypeOf: new Map(rules.map((rule) => [rule.uuid, rule.nodeType])),
   };
 }
 

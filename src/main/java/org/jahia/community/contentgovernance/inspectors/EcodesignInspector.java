@@ -69,12 +69,12 @@ public class EcodesignInspector implements ForeignInspector {
     public void validate(Rule rule, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
         switch (issue.checkId()) {
-            case PAGE_WEIGHT -> ForeignShape.over(rule, issue, "totalBytes", "maxBytes", 1_048_576);
-            case REQUESTS -> ForeignShape.over(rule, issue, "requests", "maxRequests", 70);
-            case THIRD_PARTY -> ForeignShape.over(rule, issue, "hosts", "maxThirdPartyHosts", 5);
-            case DOM_SIZE -> ForeignShape.over(rule, issue, "elements", "maxElements", 1500);
-            case HEAVY_ASSETS -> ForeignShape.over(rule, issue, "bytes", "maxAssetBytes", 307_200);
-            case WEB_FONTS -> ForeignShape.over(rule, issue, "fonts", "maxFonts", 2);
+            case PAGE_WEIGHT -> ForeignShape.over(rule, issue, "totalBytes", "maxBytes");
+            case REQUESTS -> ForeignShape.over(rule, issue, "requests", "maxRequests");
+            case THIRD_PARTY -> ForeignShape.over(rule, issue, "hosts", "maxThirdPartyHosts");
+            case DOM_SIZE -> ForeignShape.over(rule, issue, "elements", "maxElements");
+            case HEAVY_ASSETS -> ForeignShape.over(rule, issue, "bytes", "maxAssetBytes");
+            case WEB_FONTS -> ForeignShape.over(rule, issue, "fonts", "maxFonts");
             default -> {
             }
         }

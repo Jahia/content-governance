@@ -19,7 +19,6 @@ class MessagesTest {
             new SeoTagsInspector(), new ReadabilityInspector(), new LinksInspector(), new TranslationsInspector(),
             new TemplateLabelsInspector(), new EcodesignInspector(), new GeoPageInspector(), new GeoSiteInspector());
 
-    // The problems of each check that names some: its messages are keyed by the check, then the problem.
     private static final Map<String, List<String>> PROBLEMS = Map.of(
             "match", List.of("", RegexpInspector.MISSING),
             "invalidSitemap", List.of("unreachable", "status", "notSitemap", "noUrl"),

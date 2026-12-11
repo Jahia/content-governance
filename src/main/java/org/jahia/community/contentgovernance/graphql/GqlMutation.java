@@ -39,8 +39,7 @@ public class GqlMutation {
     public List<GqlIssue> submitForeignIssues(@GraphQLName("auditId") @GraphQLNonNull String auditId,
             @GraphQLName("token") @GraphQLNonNull String token,
             @GraphQLName("issues") @GraphQLNonNull List<GqlIssueInput> issues,
-            @GraphQLName("ranRuleUuids") @GraphQLNonNull @GraphQLDescription("The rules of the audit that ran")
-            List<String> ranRuleUuids,
+            @GraphQLName("ranRuleUuids") @GraphQLNonNull List<String> ranRuleUuids,
             @GraphQLName("failedRuleUuids") @GraphQLDescription("The rules of the audit that could not run; none by default")
             List<String> failedRuleUuids) {
         try {

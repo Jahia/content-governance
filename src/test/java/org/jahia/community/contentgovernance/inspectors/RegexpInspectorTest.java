@@ -21,7 +21,8 @@ class RegexpInspectorTest {
 
     private static Rule forbidden(List<String> nodeTypes) {
         return rule("r1", new RegexpInspector(), Map.of(RegexpInspector.MATCH, Severity.MAJOR),
-                Map.of("nodeTypes", nodeTypes, "properties", List.of("text"), "pattern", List.of("(?i)click here")));
+                Map.of("nodeTypes", nodeTypes, "properties", List.of("text"), "pattern", List.of("(?i)click here"),
+                        RegexpInspector.MUST_MATCH, List.of("false")));
     }
 
     private static Rule required() {
@@ -97,7 +98,8 @@ class RegexpInspectorTest {
     @Test
     void runsABacktrackingPatternInLinearTime() {
         Rule rule = rule("slow", new RegexpInspector(), Map.of(RegexpInspector.MATCH, Severity.MAJOR),
-                Map.of("properties", List.of("text"), "pattern", List.of("(.*a){31}")));
+                Map.of("properties", List.of("text"), "pattern", List.of("(.*a){31}"),
+                        RegexpInspector.MUST_MATCH, List.of("false")));
         Subject text = subject("n1", Set.of("jnt:text"), Map.of("text", List.of("a".repeat(30) + "!")));
 
         long start = System.nanoTime();

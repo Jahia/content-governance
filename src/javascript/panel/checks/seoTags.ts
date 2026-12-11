@@ -27,7 +27,6 @@ const REQUIRED: Record<string, string[][]> = {
 
 type Missing = { type: string; properties: string };
 
-/** The groups of required properties that the nodes of a JSON-LD block lack. */
 export function missingProperties(json: unknown): Missing[] {
   const missing: Missing[] = [];
   const visit = (node: unknown) => {
@@ -61,7 +60,6 @@ const meta = (doc: Document, attribute: string, name: string) =>
     (tag) => tag.getAttribute(attribute)?.toLowerCase() === name,
   );
 
-/** The tags of the head that search engines and social networks read. */
 export function runSeoTags(rule: ForeignRule, page: Page): ForeignIssue[] {
   const checks = enabledChecks(rule);
   const { doc } = page;

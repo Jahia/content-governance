@@ -54,7 +54,6 @@ final class Html {
             return attributes.containsKey(name);
         }
 
-        /** The elements under this one with one of these tags, in document order. */
         List<Element> find(String... tags) {
             Set<String> wanted = Set.of(tags);
             List<Element> found = new ArrayList<>();
@@ -73,7 +72,6 @@ final class Html {
             }
         }
 
-        /** The text of the element, with its spaces collapsed. */
         String text() {
             StringBuilder text = new StringBuilder();
             appendText(this, text);
@@ -97,7 +95,6 @@ final class Html {
             }
         }
 
-        /** The start tag, cut to 200 characters, which tells one element from another in a message. */
         String opening() {
             StringBuilder tag = new StringBuilder("<").append(this.tag);
             attributes.forEach((name, value) -> tag.append(' ').append(name).append("=\"").append(value).append('"'));
@@ -105,14 +102,12 @@ final class Html {
             return tag.length() > SNIPPET ? tag.substring(0, SNIPPET - 1) + "…" : tag.toString();
         }
 
-        /** The level of a heading, 1 to 6, or 0 for another element. */
         int level() {
             return tag.length() == 2 && tag.charAt(0) == 'h' && tag.charAt(1) >= '1' && tag.charAt(1) <= '6'
                     ? tag.charAt(1) - '0' : 0;
         }
     }
 
-    /** A block of text, such as a paragraph or a heading, with the tag of the block. */
     record Block(String tag, String text) {
     }
 
@@ -298,7 +293,6 @@ final class Html {
         return decoded;
     }
 
-    /** The blocks of text under an element: each paragraph, heading, list item or cell, in document order. */
     static List<Block> blocks(Element root) {
         List<Block> blocks = new ArrayList<>();
         StringBuilder current = new StringBuilder();

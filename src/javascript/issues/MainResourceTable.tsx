@@ -3,13 +3,13 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { StateChip } from "./AuditSummary.tsx";
-import { auditState, latestStamps } from "./auditState.ts";
+import { type AuditState, latestStamps } from "./auditState.ts";
 import { countsByDomain, domainColumns } from "./domainColumns.ts";
 import { tabKeys } from "./domains.ts";
 import { bySeverity, countSeverities } from "./groupIssues.ts";
 import { CountPill, countsText } from "./IssueList.tsx";
 import { loadNodeLabels, type NodeLabel } from "./labels.ts";
-import { type Client, loadLastChanges, type Row } from "./loadIssues.ts";
+import { type Client, loadStates, type Row } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
 import type { Rule } from "./model.ts";
 
@@ -20,19 +20,17 @@ type Props = {
   siteKey: string;
   language: string;
   rows: readonly Row[];
-  /** The rules of main resources: one column for each of their domains. */
+  /** The rules of main resources. */
   rules: readonly Rule[];
-  rulesChanged: number | undefined;
-  /** Audits one main resource; undefined while an audit runs. */
+  /** Undefined while an audit runs. */
   onAudit?: (row: Row) => void;
   auditing?: string;
 };
 
-type Details = { names: Map<string, NodeLabel>; changes: Map<string, number | undefined> };
+type Details = { names: Map<string, NodeLabel>; states: Map<string, AuditState> };
 
 const contextPath = () => window.contextJsParameters?.contextPath ?? "";
 
-/** The jContent URL of a main resource: under the pages, or under the content folders. */
 export function jcontentUrl(siteKey: string, language: string, path: string): string {
   const site = `/sites/${siteKey}`;
   const relative = path.startsWith(`${site}/`) ? path.slice(site.length) : path;
@@ -40,12 +38,8 @@ export function jcontentUrl(siteKey: string, language: string, path: string): st
   return `${contextPath()}/jahia/jcontent/${siteKey}/${language}/${mode}${relative}`;
 }
 
-/**
- * One row for each main resource of the site, the most major issues first: its state and its counts
- * in each domain.
- */
 export function MainResourceTable(props: Props) {
-  const { client, siteKey, language, rows, rules, rulesChanged, onAudit, auditing } = props;
+  const { client, siteKey, language, rows, rules, onAudit, auditing } = props;
   const { t, i18n } = useTranslation(NAMESPACE);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
@@ -71,18 +65,19 @@ export function MainResourceTable(props: Props) {
   const visible = sorted.slice((page - 1) * size, page * size);
   const uuids = visible.map(({ row }) => row.uuid).join(",");
 
-  // Names and dates of change cost a read of each main resource: only the rows shown read them.
+  // Names and states cost a read of each main resource: only the rows shown read them.
   useEffect(() => {
     const list = uuids ? uuids.split(",") : [];
+    const shown = rows.filter((row) => list.includes(row.uuid));
     let live = true;
     Promise.all([
       loadNodeLabels(client, list, [], language, i18n.language),
-      loadLastChanges(client, list, language, rulesChanged).catch(() => new Map()),
-    ]).then(([names, changes]) => live && setDetails({ names, changes }));
+      loadStates(client, shown, language),
+    ]).then(([names, states]) => live && setDetails({ names, states }));
     return () => {
       live = false;
     };
-  }, [client, uuids, language, i18n.language, rulesChanged]);
+  }, [client, rows, uuids, language, i18n.language]);
 
   return (
     <div className={styles.table}>
@@ -113,7 +108,7 @@ export function MainResourceTable(props: Props) {
           {visible.map(({ row }) => {
             const name = details?.names.get(row.uuid)?.name;
             const [latest] = latestStamps(row.stamps.audits);
-            const state = auditState(row.stamps, details?.changes.get(row.uuid));
+            const state = details?.states.get(row.uuid);
             const byDomain = countsByDomain(keys, row.issues);
             return (
               <tr key={row.uuid}>

@@ -40,6 +40,8 @@ export const RuleFields = graphql(`
     uuid
     nodeType
     scope
+    title(interfaceLanguage: $interfaceLanguage)
+    advice(interfaceLanguage: $interfaceLanguage)
     checks {
       id
       severity
@@ -125,50 +127,6 @@ export const AUDIT_SITE_MUTATION = graphql(`
   }
 `);
 
-export const RULE_LABELS_QUERY = graphql(`
-  query ContentGovernanceRuleLabels($uuids: [String!]!, $interfaceLanguage: String!) {
-    jcr {
-      nodesById(uuids: $uuids) {
-        uuid
-        workspace
-        name
-        title: property(name: "jcr:title", language: $interfaceLanguage) {
-          value
-        }
-        english: property(name: "jcr:title", language: "en") {
-          value
-        }
-        advice: property(name: "advice", language: $interfaceLanguage) {
-          value
-        }
-        englishAdvice: property(name: "advice", language: "en") {
-          value
-        }
-        lastModified: property(name: "jcr:lastModified") {
-          value
-        }
-      }
-    }
-  }
-`);
-
-export const CHECK_LABELS_QUERY = graphql(`
-  query ContentGovernanceCheckLabels($interfaceLanguage: String!) {
-    jcr {
-      nodeTypes(filter: { includeTypes: ["contentgovernance:rule"], includeMixins: false }) {
-        nodes {
-          name
-          displayName(language: $interfaceLanguage)
-          properties {
-            name
-            displayName(language: $interfaceLanguage)
-          }
-        }
-      }
-    }
-  }
-`);
-
 export const NODES_QUERY = graphql(`
   query ContentGovernanceNodes(
     $uuids: [String!]!
@@ -197,16 +155,12 @@ export const NODES_QUERY = graphql(`
   }
 `);
 
-export const LAST_CHANGES_QUERY = graphql(`
-  query ContentGovernanceLastChanges($uuids: [String!]!, $language: String!) {
-    jcr {
-      nodesById(uuids: $uuids) {
+export const STATE_QUERY = graphql(`
+  query ContentGovernanceState($path: String!, $language: String!) {
+    contentGovernance {
+      mainResource(path: $path, language: $language) {
         uuid
-        workspace
-        aggregatedLastModifiedDate(
-          language: $language
-          recursionTypesFilter: { multi: NONE, types: ["jnt:page", "jmix:mainResource"] }
-        )
+        state
       }
     }
   }

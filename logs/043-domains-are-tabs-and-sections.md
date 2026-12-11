@@ -2,7 +2,8 @@
 
 **Status:** accepted (2026-12-10); revises [005](005-the-tree-is-the-layout.md),
 [029](029-rules-live-in-the-content-folders-of-each-site.md) and
-[035](035-issues-group-by-content-or-by-rule-major-first.md)
+[035](035-issues-group-by-content-or-by-rule-major-first.md); its counts revised by
+[046](046-the-api-pages-sorts-and-counts-the-main-resources.md)
 
 ## Decision
 

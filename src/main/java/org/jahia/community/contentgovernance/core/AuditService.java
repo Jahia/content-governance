@@ -107,7 +107,6 @@ public class AuditService {
 
     private void runServerAudit(JahiaUser user, List<Rule> rules, Stamp stamp) {
         try {
-            // A system session, so that content the user cannot read keeps its issues.
             Replacement replacement = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(user, "default",
                     LanguageCodeConverters.languageCodeToLocale(stamp.language()), session -> {
                         List<Subject> content = new ArrayList<>();
@@ -138,15 +137,25 @@ public class AuditService {
 
     public AuditOutcome submitForeignIssues(String auditId, String token, List<Issue> issues, Set<String> ranRuleUuids,
             Set<String> failedRuleUuids) throws RepositoryException {
-        ForeignAudit foreignAudit = foreignRunner.get(auditId);
+        ForeignAudit foreignAudit = foreignRunner.authenticate(auditId, token, currentUser());
         JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default",
                 LanguageCodeConverters.languageCodeToLocale(foreignAudit.language()));
         JCRNodeWrapper mainResource = session.getNodeByIdentifier(foreignAudit.mainResourceUuid());
         requireEdit(mainResource);
         List<Rule> rules = ruleLoader.rulesFor(foreignAudit.siteKey());
-        List<Issue> accepted = foreignRunner.accept(auditId, token, currentUser(), versionOf(mainResource), issues,
-                ranRuleUuids, failedRuleUuids, rules);
         Stamp stamp = foreignStamp(foreignAudit);
+        List<Issue> accepted;
+        try {
+            accepted = foreignRunner.accept(auditId, token, currentUser(), versionOf(mainResource), issues,
+                    ranRuleUuids, failedRuleUuids, rules);
+        } catch (ForeignAuditRejectedException e) {
+            try {
+                store.expire(stamp);
+            } catch (RuntimeException storeError) {
+                logger.error("Foreign audit {} could not expire after its issues were refused", auditId, storeError);
+            }
+            throw e;
+        }
         try {
             store.replace(List.of(new Replacement(stamp, ranRuleUuids, failedRuleUuids, accepted)));
         } catch (RuntimeException e) {
@@ -218,16 +227,17 @@ public class AuditService {
         Map<String, List<StoredAudit>> audits = store.findByMainResources(uuids, language).stream()
                 .collect(Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid()));
         Instant now = clock.instant();
-        Map<String, List<RunningAudit>> running = store.findRunning(uuids, language).stream()
-                .filter(audit -> audit.expiresAt().isAfter(now))
-                .collect(Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid()));
+        Map<Boolean, Map<String, List<RunningAudit>>> running = store.findRunning(uuids, language).stream()
+                .collect(Collectors.partitioningBy(audit -> audit.expiresAt().isAfter(now),
+                        Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid())));
         List<Rule> rules = ruleLoader.rulesFor(siteKey);
         List<MainResourceIssues> rows = new ArrayList<>();
         for (JCRNodeWrapper mainResource : mainResources) {
             String uuid = mainResource.getIdentifier();
             rows.add(new MainResourceIssues(uuid, mainResource.getPath(),
                     new StoredIssues(rules, audits.getOrDefault(uuid, List.of())),
-                    running.getOrDefault(uuid, List.of())));
+                    running.get(true).getOrDefault(uuid, List.of()),
+                    running.get(false).getOrDefault(uuid, List.of())));
         }
         return rows;
     }

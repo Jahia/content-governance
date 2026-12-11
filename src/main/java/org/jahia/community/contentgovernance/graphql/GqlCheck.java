@@ -55,7 +55,7 @@ public class GqlCheck {
         try {
             Locale locale = Access.interfaceLocale(interfaceLanguage);
             if (rule.inspector().labelsChecksWithRuleTitle() && domains != null) {
-                String title = Domains.title(domains.ruleTitles(rule.uuid()), locale);
+                String title = Domains.title(domains.ruleTexts(rule.uuid()).titles(), locale);
                 if (title != null) {
                     return title;
                 }
@@ -77,7 +77,7 @@ public class GqlCheck {
         return definition == null ? null : label(candidate -> definition.getLabel(candidate, type), id, locale);
     }
 
-    /** The label in the language of the reader, then in English; null when Jahia only gives back the name. */
+    /** Null when Jahia only gives back the name. */
     static String label(Function<Locale, String> labels, String name, Locale locale) {
         for (Locale candidate : List.of(locale, Locale.ENGLISH)) {
             String label = labels.apply(candidate);

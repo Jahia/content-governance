@@ -72,7 +72,7 @@ public class RegexpInspector implements ServerInspector {
                 logger.warn("Rule {} has no valid pattern and is skipped", rule.uuid());
                 continue;
             }
-            boolean mustMatch = Boolean.parseBoolean(rule.property(MUST_MATCH));
+            boolean mustMatch = Common.flag(rule, MUST_MATCH);
             List<String> nodeTypes = rule.values("nodeTypes");
             for (Subject subject : subjects) {
                 if (nodeTypes.isEmpty() || nodeTypes.stream().anyMatch(subject::isNodeType)) {

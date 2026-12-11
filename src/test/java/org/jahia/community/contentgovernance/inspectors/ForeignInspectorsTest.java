@@ -68,7 +68,9 @@ class ForeignInspectorsTest {
     @Test
     void ecodesignMeasuresAreOverTheirLimit() {
         EcodesignInspector inspector = new EcodesignInspector();
-        Rule rule = all(inspector, Map.of("maxBytes", List.of("1000"), "maxRequests", List.of("10")));
+        Rule rule = all(inspector, Map.of("maxBytes", List.of("1000"), "maxRequests", List.of("10"),
+                "maxThirdPartyHosts", List.of("5"), "maxElements", List.of("1500"), "maxAssetBytes", List.of("307200"),
+                "maxFonts", List.of("2")));
         accepts(inspector, rule, "pageWeight", Map.of(), Map.of("totalBytes", "2000", "requests", "12"));
         rejects(inspector, rule, "pageWeight", Map.of(), Map.of("totalBytes", "500"));
         accepts(inspector, rule, "requests", Map.of(), Map.of("requests", "11", "max", "10"));
@@ -81,9 +83,15 @@ class ForeignInspectorsTest {
     @Test
     void geoPageWordsAreUnderTheirMinimum() {
         GeoPageInspector inspector = new GeoPageInspector();
-        Rule rule = all(inspector, Map.of());
+        Rule rule = all(inspector, Map.of("minWords", List.of("50")));
         accepts(inspector, rule, "contentInInitialHtml", Map.of(), Map.of("words", "12", "min", "50"));
         rejects(inspector, rule, "contentInInitialHtml", Map.of(), Map.of("words", "80", "min", "50"));
         accepts(inspector, rule, "dateModified", Map.of(), Map.of());
+    }
+
+    @Test
+    void aMeasureOfARuleWithNoSettingIsRefused() {
+        GeoPageInspector inspector = new GeoPageInspector();
+        rejects(inspector, all(inspector, Map.of()), "contentInInitialHtml", Map.of(), Map.of("words", "12", "min", "50"));
     }
 }

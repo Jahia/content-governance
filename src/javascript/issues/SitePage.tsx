@@ -10,7 +10,6 @@ type Result = { request: string; error?: string; data?: SiteIssues };
 
 type Audit = (client: Client, signal: AbortSignal) => Promise<NoticeProps | undefined>;
 
-/** The issues of a site, read again after each audit; one audit runs at a time. */
 export function useSiteIssues(siteKey: string, language: string) {
   const { t, i18n } = useTranslation(NAMESPACE);
   const interfaceLanguage = i18n.language;
@@ -32,7 +31,6 @@ export function useSiteIssues(siteKey: string, language: string) {
 
   useEffect(() => () => stop.current?.abort(), []);
 
-  /** Runs the audit `key`, shows the notice it returns, then reads the issues again. */
   const audit = (key: string, run: Audit) => {
     if (!client) {
       return;
@@ -71,7 +69,6 @@ type Props = {
   children: (data: SiteIssues) => ReactNode;
 };
 
-/** A page of jContent on the issues of the site: its loader, its errors and the notice of an audit. */
 export function SitePage({ title, actions, issues, children }: Props) {
   const { t } = useTranslation(NAMESPACE);
   return (

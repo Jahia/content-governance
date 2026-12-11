@@ -14,6 +14,7 @@ import org.slf4j.LoggerFactory;
 
 import javax.jcr.RepositoryException;
 import javax.jcr.query.Query;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
@@ -29,6 +30,7 @@ public class RuleLoader {
     public static final String SYSTEM_SITE = "systemsite";
     public static final String RULE_TYPE = "contentgovernance:rule";
     public static final String DOMAIN_ROOT = "content-governance";
+    static final String LAST_MODIFIED = "jcr:lastModified";
 
     private static final Logger logger = LoggerFactory.getLogger(RuleLoader.class);
     private static final Set<String> COMMON = Set.of("sites");
@@ -38,7 +40,6 @@ public class RuleLoader {
     @Reference
     private InspectorRegistry inspectors;
 
-    /** The rules in the content folders of the site, and the rules of the system site that apply to it. */
     public List<Rule> rulesFor(String siteKey) throws RepositoryException {
         return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
             List<Rule> rules = new ArrayList<>();
@@ -54,7 +55,6 @@ public class RuleLoader {
         });
     }
 
-    /** The key of the site whose content folders hold the path, or null outside of them. */
     public static String ownerOf(String path) {
         Matcher matcher = IN_CONTENTS.matcher(path);
         return matcher.matches() ? matcher.group(1) : null;
@@ -64,12 +64,10 @@ public class RuleLoader {
         return "/sites/" + siteKey + "/contents";
     }
 
-    /** The folder whose sub-folders are the domains of the site. */
     public static String domainRootOf(String siteKey) {
         return contentsOf(siteKey) + "/" + DOMAIN_ROOT;
     }
 
-    /** The folders from the domain root of its site to a rule, or nothing for a rule outside any domain. */
     public static List<String> domainOf(String path) {
         Matcher matcher = IN_DOMAIN.matcher(path);
         return matcher.matches() ? List.of(matcher.group(1).split("/")) : List.of();
@@ -80,7 +78,6 @@ public class RuleLoader {
                 + contentsOf(siteKey).replace("'", "''") + "')";
     }
 
-    /** A rule of the system site applies to the sites it names, or to every site; a site rule to its own site. */
     static List<String> sites(String owner, List<String> declared) {
         return SYSTEM_SITE.equals(owner) ? declared : List.of(owner);
     }
@@ -110,11 +107,20 @@ public class RuleLoader {
         if (checks.isEmpty()) {
             return null;
         }
-        Map<String, List<String>> own = new HashMap<>(properties);
-        own.keySet().removeIf(
-                name -> name.contains(":") || COMMON.contains(name) || inspector.checkIds().contains(name));
+        Instant lastModified = node.hasProperty(LAST_MODIFIED)
+                ? node.getProperty(LAST_MODIFIED).getDate().toInstant() : null;
         return new Rule(node.getIdentifier(), inspector, checks,
-                sites(owner, properties.getOrDefault("sites", List.of())), own, domainOf(node.getPath()));
+                sites(owner, properties.getOrDefault("sites", List.of())),
+                settings(inspector.checkIds(), JcrUtils.defaults(node.getPrimaryNodeType()), properties),
+                domainOf(node.getPath()), lastModified);
+    }
+
+    static Map<String, List<String>> settings(List<String> checkIds, Map<String, List<String>> defaults,
+            Map<String, List<String>> properties) {
+        Map<String, List<String>> settings = new HashMap<>(defaults);
+        settings.putAll(properties);
+        settings.keySet().removeIf(name -> name.contains(":") || COMMON.contains(name) || checkIds.contains(name));
+        return settings;
     }
 
     static Map<String, Severity> checks(List<String> checkIds, Map<String, List<String>> properties) {

@@ -15,7 +15,6 @@ export type ForeignIssue = {
   data: Entry[];
 };
 
-/** The rendered main resource that the foreign rules inspect. */
 export type Page = {
   win: Window;
   doc: Document;
@@ -33,20 +32,22 @@ export const clip = (value: string, max = MAX_LENGTH) =>
 export const enabledChecks = (rule: ForeignRule) =>
   rule.checks.flatMap((check) => (check ? [check.id] : []));
 
-/** A number setting of the rule, or the default of its rule type. */
-export function setting(rule: ForeignRule, key: string, fallback: number): number {
-  const value = Number(rule.properties.find((entry) => entry?.key === key)?.value ?? Number.NaN);
-  return Number.isFinite(value) ? value : fallback;
+// The server sends every setting with its default: a missing one fails the rule.
+export function setting(rule: ForeignRule, key: string): number {
+  const raw = rule.properties.find((entry) => entry?.key === key)?.value?.trim();
+  const value = raw ? Number(raw) : Number.NaN;
+  if (!Number.isFinite(value)) {
+    throw new Error(`Rule ${rule.uuid} has no setting ${key}`);
+  }
+  return value;
 }
 
-/** The start tag of an element, which tells it from the other elements of a message. */
 export function opening(element: Element): string {
   const html = element.outerHTML;
   const end = html.indexOf(">");
   return clip(end < 0 ? html : html.slice(0, end + 1), 200);
 }
 
-/** A CSS selector that names one element of the page. */
 export function cssPath(element: Element): string {
   const parts: string[] = [];
   let current: Element | null = element;

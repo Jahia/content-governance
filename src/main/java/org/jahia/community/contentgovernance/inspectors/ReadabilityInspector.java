@@ -121,30 +121,30 @@ public class ReadabilityInspector implements ServerInspector {
         Target page = new Target(main.nodeUuid(), null, main.language(), Map.of());
         List<Issue> issues = new ArrayList<>();
         for (Rule rule : rules) {
-            long minScore = Common.setting(rule, "minScore", 50);
+            long minScore = Common.setting(rule, "minScore");
             if (rule.isEnabled(FLESCH) && score != null && score < minScore) {
                 issues.add(new Issue(rule.uuid(), FLESCH, page,
                         Map.of("score", String.valueOf(score), "min", String.valueOf(minScore))));
             }
-            long maxParagraph = Common.setting(rule, "maxParagraphWords", 80);
+            long maxParagraph = Common.setting(rule, "maxParagraphWords");
             long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
             if (rule.isEnabled(LONG_PARAGRAPHS) && average > maxParagraph) {
                 issues.add(new Issue(rule.uuid(), LONG_PARAGRAPHS, page,
                         Map.of("average", String.valueOf(average), "max", String.valueOf(maxParagraph))));
             }
-            long maxSentence = Common.setting(rule, "maxSentenceWords", 25);
+            long maxSentence = Common.setting(rule, "maxSentenceWords");
             if (rule.isEnabled(LONG_SENTENCES)) {
                 sentences.stream().filter(s -> s.words() > maxSentence).limit(MAX_SENTENCE_ISSUES)
                         .forEach(s -> issues.add(new Issue(rule.uuid(), LONG_SENTENCES, s.target(),
                                 Map.of("words", String.valueOf(s.words()), "max", String.valueOf(maxSentence),
                                         "sentence", Common.clip(s.text(), 200)))));
             }
-            long minWords = Common.setting(rule, "minWords", 300);
+            long minWords = Common.setting(rule, "minWords");
             if (rule.isEnabled(THIN_CONTENT) && words + lineWords < minWords) {
                 issues.add(new Issue(rule.uuid(), THIN_CONTENT, page,
                         Map.of("words", String.valueOf(words + lineWords), "min", String.valueOf(minWords))));
             }
-            long maxSection = Common.setting(rule, "maxSectionWords", 300);
+            long maxSection = Common.setting(rule, "maxSectionWords");
             if (rule.isEnabled(HEADING_OUTLINE) && words > maxSection * (h2 + 1)) {
                 issues.add(new Issue(rule.uuid(), HEADING_OUTLINE, page, Map.of("words", String.valueOf(words),
                         "headings", String.valueOf(h2), "max", String.valueOf(maxSection))));

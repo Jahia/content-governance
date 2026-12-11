@@ -90,7 +90,6 @@ public class SitemapInspector implements ServerInspector {
         return issues;
     }
 
-    /** The sitemap index under the root URL, or null when the root is not an http or https URL. */
     static String url(String root) {
         if (root == null || root.isBlank()) {
             return null;

@@ -19,12 +19,10 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
 
     static final int MAX_LENGTH = 2000;
 
-    /** An issue of the whole page, such as a measure. */
     static ForeignShape page(Set<String> data, Set<String> numbers) {
         return new ForeignShape(false, data, numbers, Set.of());
     }
 
-    /** An issue of one element, which the selector names. */
     static ForeignShape element(Set<String> data, Set<String> numbers) {
         return new ForeignShape(true, data, numbers, Set.of());
     }
@@ -33,7 +31,6 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         return new ForeignShape(selector, data, numbers, Set.of(problems));
     }
 
-    /** Checks the issue against the shape of its check, and throws an IllegalArgumentException if it does not fit. */
     static void validate(Map<String, ForeignShape> shapes, Issue issue) {
         ForeignShape shape = shapes.get(issue.checkId());
         require(shape != null, "unknown check " + issue.checkId());
@@ -68,15 +65,13 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         }
     }
 
-    /** Checks that a measure of the issue is over the limit that the rule sets. */
-    static void over(Rule rule, Issue issue, String measure, String setting, long fallback) {
+    static void over(Rule rule, Issue issue, String measure, String setting) {
         long value = number(issue.data().get(measure), measure);
-        require(value > Common.setting(rule, setting, fallback), measure + " is not over " + setting);
+        require(value > Common.setting(rule, setting), measure + " is not over " + setting);
     }
 
-    /** Checks that a measure of the issue is under the limit that the rule sets. */
-    static void under(Rule rule, Issue issue, String measure, String setting, long fallback) {
+    static void under(Rule rule, Issue issue, String measure, String setting) {
         long value = number(issue.data().get(measure), measure);
-        require(value < Common.setting(rule, setting, fallback), measure + " is not under " + setting);
+        require(value < Common.setting(rule, setting), measure + " is not under " + setting);
     }
 }

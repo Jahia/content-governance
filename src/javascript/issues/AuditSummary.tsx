@@ -5,15 +5,19 @@ import styles from "./AuditSummary.module.css";
 import { type AuditState, latestStamps } from "./auditState.ts";
 import type { Stamps } from "./model.ts";
 
-const STATE_COLORS = { relevant: "success", outdated: "warning", notAudited: "default" } as const;
+const STATES = {
+  RELEVANT: { key: "relevant", color: "success" },
+  OUTDATED: { key: "outdated", color: "warning" },
+  NOT_AUDITED: { key: "notAudited", color: "default" },
+} as const;
 
 export function StateChip({ state }: { state: AuditState | undefined }) {
   const { t } = useTranslation(NAMESPACE);
   return state ? (
     <Chip
-      color={STATE_COLORS[state]}
-      label={t(`issues.state.${state}`)}
-      title={state === "relevant" ? undefined : t(`issues.stateHelp.${state}`)}
+      color={STATES[state].color}
+      label={t(`issues.state.${STATES[state].key}`)}
+      title={state === "RELEVANT" ? undefined : t(`issues.stateHelp.${STATES[state].key}`)}
     />
   ) : null;
 }
@@ -21,7 +25,6 @@ export function StateChip({ state }: { state: AuditState | undefined }) {
 export const formatDate = (date: string, interfaceLanguage: string) =>
   new Date(date).toLocaleString(interfaceLanguage, { dateStyle: "medium", timeStyle: "short" });
 
-/** The state of the stored issues of a main resource, and when and by whom its last audit ran. */
 export function AuditSummary({ state, stamps }: { state: AuditState | undefined; stamps: Stamps }) {
   const { t, i18n } = useTranslation(NAMESPACE);
   const [latest] = latestStamps(stamps.audits);
@@ -38,16 +41,15 @@ export function AuditSummary({ state, stamps }: { state: AuditState | undefined;
           </Typography>
         )}
       </div>
-      {state && state !== "relevant" && (
+      {state && state !== "RELEVANT" && (
         <Typography variant="caption" className={styles.note}>
-          {t(`issues.stateHelp.${state}`)}
+          {t(`issues.stateHelp.${STATES[state].key}`)}
         </Typography>
       )}
     </div>
   );
 }
 
-/** When and by whom the last audit ran, short; the full date in its title. */
 export function LastAudit({ stamps }: { stamps: Stamps }) {
   const { t, i18n } = useTranslation(NAMESPACE);
   const [latest] = latestStamps(stamps.audits);
@@ -72,7 +74,7 @@ export function LastAudit({ stamps }: { stamps: Stamps }) {
   );
 }
 
-/** A warning or an error of an audit; an audit that succeeds shows its new date instead. */
+/** An audit that succeeds shows its new date instead. */
 export type NoticeProps = { variant: "warning" | "danger"; text: string };
 
 export function Notice({ variant, text }: NoticeProps) {

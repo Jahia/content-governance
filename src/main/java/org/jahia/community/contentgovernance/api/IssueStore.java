@@ -10,6 +10,8 @@ public interface IssueStore {
 
     void start(RunningAudit audit);
 
+    void expire(Stamp stamp);
+
     List<RunningAudit> findRunning(Collection<String> mainResourceUuids, String language);
 
     void deleteMainResources(Collection<String> mainResourceUuids);

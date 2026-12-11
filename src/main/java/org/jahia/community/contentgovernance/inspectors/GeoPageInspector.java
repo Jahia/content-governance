@@ -51,7 +51,7 @@ public class GeoPageInspector implements ForeignInspector {
     public void validate(Rule rule, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
         if (issue.checkId().equals(CONTENT_IN_INITIAL_HTML)) {
-            ForeignShape.under(rule, issue, "words", "minWords", 50);
+            ForeignShape.under(rule, issue, "words", "minWords");
         }
     }
 }

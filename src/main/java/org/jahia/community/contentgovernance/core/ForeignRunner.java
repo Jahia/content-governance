@@ -60,23 +60,23 @@ final class ForeignRunner {
         return audit;
     }
 
-    ForeignAudit get(String auditId) {
+    ForeignAudit authenticate(String auditId, String token, String user) {
         ForeignAudit audit = auditId == null ? null : audits.get(auditId);
         if (audit == null) {
             throw new ForeignAuditRejectedException("Unknown or closed foreign audit");
         }
-        return audit;
-    }
-
-    List<Issue> accept(String auditId, String token, String user, String version, List<Issue> issues,
-            Set<String> ranRuleUuids, Set<String> failedRuleUuids, Collection<Rule> rules) {
-        ForeignAudit audit = get(auditId);
         if (token == null || !MessageDigest.isEqual(audit.token().getBytes(UTF_8), token.getBytes(UTF_8))) {
             throw new ForeignAuditRejectedException("Wrong token");
         }
         if (!audit.user().equals(user)) {
             throw new ForeignAuditRejectedException("The foreign audit belongs to another user");
         }
+        return audit;
+    }
+
+    List<Issue> accept(String auditId, String token, String user, String version, List<Issue> issues,
+            Set<String> ranRuleUuids, Set<String> failedRuleUuids, Collection<Rule> rules) {
+        ForeignAudit audit = authenticate(auditId, token, user);
         if (clock.instant().isAfter(audit.expiresAt())) {
             audits.remove(auditId);
             throw new ForeignAuditRejectedException("The foreign audit expired");

@@ -45,15 +45,13 @@ public class LinksInspector implements ServerInspector {
 
     enum Reach { FOUND, NOT_PUBLISHED, MISSING }
 
-    /** What the links of a main resource lead to: the content of Jahia and the external addresses. */
     interface Resolver {
-        /** The host names of the site of a node, in lower case. */
+        /** In lower case. */
         Set<String> siteHosts(String nodeUuid);
 
-        /** Whether the node at a JCR path, or with a uuid, exists and is published. */
         Reach internal(String pathOrUuid);
 
-        /** The HTTP statuses of external addresses: 0 when unreachable, absent when not checked. */
+        /** 0 when unreachable, absent when not checked. */
         Map<String, Integer> external(Set<String> urls);
     }
 
@@ -105,7 +103,7 @@ public class LinksInspector implements ServerInspector {
         String anyUuid = subjects.stream().map(Subject::nodeUuid).filter(Objects::nonNull).findFirst().orElse(null);
         Set<String> hosts = anyUuid == null ? Set.of() : resolver.siteHosts(anyUuid);
         boolean anyExternal = rules.stream()
-                .anyMatch(rule -> rule.isEnabled(BROKEN) && !"false".equals(rule.property(CHECK_EXTERNAL)));
+                .anyMatch(rule -> rule.isEnabled(BROKEN) && Common.flag(rule, CHECK_EXTERNAL));
         Set<String> external = new LinkedHashSet<>();
         Map<String, Reach> internal = new HashMap<>();
         for (Link link : links) {
@@ -118,7 +116,7 @@ public class LinksInspector implements ServerInspector {
         Map<String, Integer> statuses = anyExternal && !external.isEmpty() ? resolver.external(external) : Map.of();
         List<Issue> issues = new ArrayList<>();
         for (Rule rule : rules) {
-            boolean checkExternal = !"false".equals(rule.property(CHECK_EXTERNAL));
+            boolean checkExternal = Common.flag(rule, CHECK_EXTERNAL);
             for (Link link : links) {
                 String host = host(link.url());
                 if (rule.isEnabled(MIXED_CONTENT) && link.url().toLowerCase(Locale.ROOT).startsWith("http://")) {
@@ -204,7 +202,6 @@ public class LinksInspector implements ServerInspector {
         return lower.startsWith("http://") || lower.startsWith("https://");
     }
 
-    /** The host of an absolute address in lower case, or null for an address relative to the server. */
     static String host(String url) {
         if (url.startsWith("//") || isWeb(url)) {
             try {
@@ -217,7 +214,6 @@ public class LinksInspector implements ServerInspector {
         return null;
     }
 
-    /** The JCR path that an address of Jahia names, such as {@code /sites/digitall/home} for a page link. */
     static String jcrPath(String url) {
         String path = url;
         int end = indexOfAny(path, '?', '#');

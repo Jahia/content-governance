@@ -10,7 +10,6 @@ import javax.persistence.GenerationType;
 import javax.persistence.Id;
 import javax.persistence.Table;
 
-/** The stamp of a stored audit. */
 @Entity
 @Table(name = "jahia_content_governance_audit")
 class AuditEntity {

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { languageOf, toAxeId, toCheckId } from "../runForeignRules.ts";
+import { setting } from "./page.ts";
 import { missingProperties } from "./seoTags.ts";
 import { rawKey } from "./templateLabels.ts";
 
@@ -53,5 +54,23 @@ describe("missingProperties", () => {
     expect(missingProperties([{ "@type": ["Article", "Recipe"], "name": "Soup" }])).toEqual([
       { type: "Recipe", properties: "image" },
     ]);
+  });
+});
+
+describe("setting", () => {
+  const rule = {
+    uuid: "r",
+    nodeType: "contentgovernance:geoPageRule",
+    checks: [],
+    properties: [{ key: "minWords", value: "50" }, null, { key: "maxFonts", value: "" }],
+  };
+
+  it("reads a setting that the server sent", () => {
+    expect(setting(rule, "minWords")).toBe(50);
+  });
+
+  it("fails the rule on a setting that the server did not send", () => {
+    expect(() => setting(rule, "maxBytes")).toThrow("no setting maxBytes");
+    expect(() => setting(rule, "maxFonts")).toThrow("no setting maxFonts");
   });
 });

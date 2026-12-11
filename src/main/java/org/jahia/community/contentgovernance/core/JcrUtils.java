@@ -2,6 +2,7 @@ package org.jahia.community.contentgovernance.core;
 
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.nodetypes.ExtendedNodeType;
+import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
 import org.jahia.services.content.nodetypes.NodeTypeRegistry;
 
 import javax.jcr.Property;
@@ -50,6 +51,22 @@ final class JcrUtils {
             }
         }
         return properties;
+    }
+
+    static Map<String, List<String>> defaults(ExtendedNodeType type) throws RepositoryException {
+        Map<String, List<String>> defaults = new HashMap<>();
+        for (ExtendedPropertyDefinition definition : type.getPropertyDefinitions()) {
+            Value[] values = definition.hasDynamicDefaultValues() ? null : definition.getDefaultValues();
+            if (values == null || values.length == 0) {
+                continue;
+            }
+            List<String> strings = new ArrayList<>();
+            for (Value value : values) {
+                strings.add(value.getString());
+            }
+            defaults.put(definition.getName(), strings);
+        }
+        return defaults;
     }
 
     static List<String> values(Property property) throws RepositoryException {

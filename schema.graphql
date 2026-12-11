@@ -57,14 +57,8 @@ type AdminQuery {
   """Version of the running Jahia instance"""
   version: String! @deprecated(reason: "Deprecated")
 
-  """Personal API tokens queries"""
-  personalApiTokens: PersonalApiTokensQuery
-
-  """Get user group endpoint"""
-  userGroup: UserGroupQuery
-
-  """Jahia admin tools"""
-  tools: AdminTools
+  """Get user administration endpoint"""
+  userAdmin: UserAdminQuery
 
   """List all available locales in the JVM"""
   availableLocales(
@@ -72,11 +66,17 @@ type AdminQuery {
     language: String!
   ): [GqlLocale]
 
+  """Jahia admin tools"""
+  tools: AdminTools
+
   """Mount point query extension API"""
   mountPoint: GqlMountPointQuery
 
-  """Get user administration endpoint"""
-  userAdmin: UserAdminQuery
+  """Get user group endpoint"""
+  userGroup: UserGroupQuery
+
+  """Personal API tokens queries"""
+  personalApiTokens: PersonalApiTokensQuery
 }
 
 """Jahia admin tools"""
@@ -415,6 +415,20 @@ type ContentGovernanceAudit {
   user: String!
 }
 
+"""Where a main resource audit stands, read by its audit id"""
+enum ContentGovernanceAuditState {
+  """A half of the audit, server or foreign, has not stored its issues yet"""
+  RUNNING
+
+  """Each half of the audit stored its issues"""
+  STORED
+
+  """
+  A half of the audit will not store its issues: it expired, or the server refused its issues. Also an audit whose server half a later audit replaced before it stored, and an audit id that the store does not know
+  """
+  LOST
+}
+
 type ContentGovernanceCheck {
   id: String!
 
@@ -432,7 +446,9 @@ type ContentGovernanceCheck {
 The domain of a rule: the folders from contents/content-governance of its site to the rule
 """
 type ContentGovernanceDomain {
-  """Each folder of the path, from the first level, the tab of the panel, down to the rule"""
+  """
+  Each folder of the path, from the first level, the tab of the panel, down to the rule
+  """
   levels: [ContentGovernanceDomainLevel]!
 
   """
@@ -515,6 +531,11 @@ A row of the site view, a main resource or a page, or the site itself: its lates
 """
 type ContentGovernanceMainResource {
   """
+  Where the main resource audit of this audit id stands, in this language: read it until it is no longer RUNNING
+  """
+  auditState(auditId: String!): ContentGovernanceAuditState!
+
+  """
   The latest audit of each origin, and the older audits that still hold the issues of a rule that failed since; none when the main resource was never audited
   """
   audits: [ContentGovernanceAudit]!
@@ -525,6 +546,11 @@ type ContentGovernanceMainResource {
   The audits of each origin that started and have not stored their issues yet
   """
   running: [ContentGovernanceRunningAudit]!
+
+  """
+  Whether the stored issues still describe the main resource, computed when read: the start of its last audit against the latest change of its content, in the content language and up to its sub-pages and main resources, and of the rules of main resources of the site; the content costs a walk of the main resource. Null for the site
+  """
+  state: ContentGovernanceState
   uuid: String!
 }
 
@@ -546,8 +572,6 @@ type ContentGovernanceMutation {
     auditId: String!
     token: String!
     issues: [InputContentGovernanceIssueInput]!
-
-    """The rules of the audit that ran"""
     ranRuleUuids: [String]!
 
     """The rules of the audit that could not run; none by default"""
@@ -556,7 +580,7 @@ type ContentGovernanceMutation {
 }
 
 """
-A main resource audit that started: the server rules run in the background, and the foreign rules run in the browser; read mainResource until its audits list this auditId for the server and, when there are foreign rules, for the foreign origin
+A main resource audit that started: the server rules run in the background, and the foreign rules run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING
 """
 type ContentGovernancePageAudit {
   """The audit id of both halves, server and foreign"""
@@ -580,7 +604,7 @@ type ContentGovernanceQuery {
   ): [ContentGovernanceIssue]!
 
   """
-  One main resource, a page included, as a row of the site view: its latest audits, its running audits and its stored issues; read it until a main resource audit stored its issues
+  One main resource, a page included, as a row of the site view: its latest audits, its running audits and its stored issues
   """
   mainResource(path: String!, language: String!): ContentGovernanceMainResource!
 
@@ -598,9 +622,7 @@ type ContentGovernanceQuery {
     limit: Int
   ): [ContentGovernanceMainResource]!
 
-  """
-  The rules that apply to a site, with their checks: the columns of the site view
-  """
+  """The rules that apply to a site, with their checks and their domain"""
   rules(siteKey: String!): [ContentGovernanceRule]!
 
   """
@@ -610,6 +632,14 @@ type ContentGovernanceQuery {
 }
 
 type ContentGovernanceRule {
+  """
+  How to fix the issues of the rule, in the language of the reader, then in English; null when neither holds one
+  """
+  advice(
+    """The language of the reader; English by default"""
+    interfaceLanguage: String
+  ): String
+
   """The enabled checks of the rule, ordered by id"""
   checks: [ContentGovernanceCheck]!
 
@@ -617,9 +647,26 @@ type ContentGovernanceRule {
   The domain of the rule, its folder under contents/content-governance; null for a rule outside any domain, and in a foreign audit
   """
   domain: ContentGovernanceDomain
+
+  """
+  The jcr:lastModified of the rule, which makes a main resource audited before it outdated; null when the rule has none
+  """
+  lastModified: String
   nodeType: String!
+
+  """
+  The settings of the rule, each with the default of its rule type when the rule has no value; the values of a multiple setting are joined with commas
+  """
   properties: [ContentGovernanceEntry]!
   scope: String!
+
+  """
+  The jcr:title of the rule in the language of the reader, then in English, then its node name as words
+  """
+  title(
+    """The language of the reader; English by default"""
+    interfaceLanguage: String
+  ): String!
   uuid: String!
 }
 
@@ -646,6 +693,22 @@ type ContentGovernanceSiteAudit {
   """
   failedRuleUuids: [String]!
   issues: [ContentGovernanceIssue]!
+}
+
+"""Whether the stored issues of a main resource still describe it"""
+enum ContentGovernanceState {
+  """
+  Its last audit started after the last change of the main resource, its content and the rules of main resources
+  """
+  RELEVANT
+
+  """
+  The main resource, its content or a rule of main resources changed at or after the start of its last audit
+  """
+  OUTDATED
+
+  """No audit of the main resource is stored"""
+  NOT_AUDITED
 }
 
 type ContentGovernanceTarget {
@@ -1157,6 +1220,90 @@ type GenericJCRNode implements JCRNode {
   """
   isDisplayableNode: Boolean
 
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
+  """
+  site: JCRSite
+
+  """Get vanity URLs from the current node filtered by the parameters"""
+  vanityUrls(
+    """Languages"""
+    languages: [String]
+
+    """Filter results based on graphql field values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [VanityUrl]
+
   """
   Returns true when the current user can move this node among its siblings
   """
@@ -1194,92 +1341,8 @@ type GenericJCRNode implements JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """
-  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
-  """
-  site: JCRSite
-
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Get vanity URLs from the current node filtered by the parameters"""
-  vanityUrls(
-    """Languages"""
-    languages: [String]
-
-    """Filter results based on graphql field values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [VanityUrl]
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
 }
 
 """ACL properties and list of access control entry"""
@@ -3824,6 +3887,90 @@ interface JCRNode {
   """
   isDisplayableNode: Boolean
 
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
+  """
+  site: JCRSite
+
+  """Get vanity URLs from the current node filtered by the parameters"""
+  vanityUrls(
+    """Languages"""
+    languages: [String]
+
+    """Filter results based on graphql field values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [VanityUrl]
+
   """
   Returns true when the current user can move this node among its siblings
   """
@@ -3861,92 +4008,8 @@ interface JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """
-  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
-  """
-  site: JCRSite
-
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Get vanity URLs from the current node filtered by the parameters"""
-  vanityUrls(
-    """Languages"""
-    languages: [String]
-
-    """Filter results based on graphql field values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [VanityUrl]
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
 }
 
 """Aggregations on JCR Nodes"""
@@ -4245,7 +4308,6 @@ type JCRNodeMutation {
 
   """Return zip mutation"""
   zip: ZipFileMutation
-  startWorkflow(definition: String, language: String): Boolean
 
   """Add wip information"""
   createWipInfo(
@@ -4257,57 +4319,6 @@ type JCRNodeMutation {
   mutateWipInfo(
     """Work in progress information to save"""
     wipInfo: InputwipInfo!
-  ): Boolean
-
-  """Add vanity URL"""
-  addVanityUrl(
-    """The list of vanity url to create"""
-    vanityUrlInputList: [InputVanityUrl]!
-  ): [VanityUrlMappingMutation]
-
-  """Update a vanity URL"""
-  mutateVanityUrl(
-    """The url to edit"""
-    url: String!
-  ): VanityUrlMappingMutation
-
-  """Update vanity URLs"""
-  mutateVanityUrls(
-    """Filter by languages"""
-    languages: [String]
-  ): [VanityUrlMappingMutation]
-
-  """Unlock all nodes under the specified node"""
-  clearAllLocks: Boolean
-
-  """Lock the node"""
-  lock(
-    """Type of lock, defaults to user"""
-    type: String = "user"
-  ): Boolean
-
-  """Unlock the node"""
-  unlock(
-    """Type of lock, defaults to user"""
-    type: String = "user"
-  ): Boolean
-
-  """Publish the node in certain languages"""
-  publish(
-    """Languages to publish the node in"""
-    languages: [String]
-
-    """Publish all sub and related nodes. Default is true."""
-    publishSubNodes: Boolean = true
-
-    """Publish all sub tree including sub pages. Default is false."""
-    includeSubTree: Boolean = false
-  ): Boolean
-
-  """Unpublish the node in certain languages"""
-  unpublish(
-    """Languages to publish the node in"""
-    languages: [String]
   ): Boolean
 
   """
@@ -4328,6 +4339,58 @@ type JCRNodeMutation {
     """The mixin type names to add"""
     add: [String]!
   ): [String]
+
+  """Publish the node in certain languages"""
+  publish(
+    """Languages to publish the node in"""
+    languages: [String]
+
+    """Publish all sub and related nodes. Default is true."""
+    publishSubNodes: Boolean = true
+
+    """Publish all sub tree including sub pages. Default is false."""
+    includeSubTree: Boolean = false
+  ): Boolean
+
+  """Unpublish the node in certain languages"""
+  unpublish(
+    """Languages to publish the node in"""
+    languages: [String]
+  ): Boolean
+  startWorkflow(definition: String, language: String): Boolean
+
+  """Unlock all nodes under the specified node"""
+  clearAllLocks: Boolean
+
+  """Lock the node"""
+  lock(
+    """Type of lock, defaults to user"""
+    type: String = "user"
+  ): Boolean
+
+  """Unlock the node"""
+  unlock(
+    """Type of lock, defaults to user"""
+    type: String = "user"
+  ): Boolean
+
+  """Add vanity URL"""
+  addVanityUrl(
+    """The list of vanity url to create"""
+    vanityUrlInputList: [InputVanityUrl]!
+  ): [VanityUrlMappingMutation]
+
+  """Update a vanity URL"""
+  mutateVanityUrl(
+    """The url to edit"""
+    url: String!
+  ): VanityUrlMappingMutation
+
+  """Update vanity URLs"""
+  mutateVanityUrls(
+    """Filter by languages"""
+    languages: [String]
+  ): [VanityUrlMappingMutation]
 }
 
 """GraphQL representation of a JCR node type"""
@@ -5389,6 +5452,90 @@ type JCRSite implements JCRNode {
   """
   isDisplayableNode: Boolean
 
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
+  """
+  site: JCRSite
+
+  """Get vanity URLs from the current node filtered by the parameters"""
+  vanityUrls(
+    """Languages"""
+    languages: [String]
+
+    """Filter results based on graphql field values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [VanityUrl]
+
   """
   Returns true when the current user can move this node among its siblings
   """
@@ -5426,92 +5573,8 @@ type JCRSite implements JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """
-  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
-  """
-  site: JCRSite
-
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Get vanity URLs from the current node filtered by the parameters"""
-  vanityUrls(
-    """Languages"""
-    languages: [String]
-
-    """Filter results based on graphql field values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [VanityUrl]
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
 }
 
 """Site language representation"""
@@ -5826,9 +5889,6 @@ type JahiaAdminMutation {
     siteKey: String!
   ): JahiaTagManagerMutation
 
-  """Mount point mutation extension API"""
-  mountPoint: GqlMountPointMutation
-
   """Create a task"""
   createTask(
     """Service name"""
@@ -5858,6 +5918,9 @@ type JahiaAdminMutation {
     """Do not send the shutdown event"""
     dryRun: Boolean
   ): Boolean
+
+  """Mount point mutation extension API"""
+  mountPoint: GqlMountPointMutation
 }
 
 """Jahia admin queries root"""
@@ -5889,6 +5952,9 @@ type JahiaAdminQuery {
     siteKey: String!
   ): JahiaTagManager
 
+  """Mount point query extension API"""
+  mountPoint: GqlMountPointQuery
+
   """HealthCheck node"""
   healthCheck(
     """Returns SAM probes with this severity or higher"""
@@ -5905,9 +5971,6 @@ type JahiaAdminQuery {
 
   """Get server load"""
   load: Load
-
-  """Mount point query extension API"""
-  mountPoint: GqlMountPointQuery
 }
 
 """Details about the database Jahia is connected to"""
@@ -6230,12 +6293,6 @@ enum MulticriteriaEvaluation {
 
 """Root mutation type"""
 type Mutation {
-  """Main access field to the DX GraphQL Form mutation API"""
-  forms: GqlEditorFormMutations
-
-  """Main access field to the jContent mutation API"""
-  jcontent: GqlJContentMutations
-
   """Generate a new JWT token"""
   jwtToken(
     """"""
@@ -6247,11 +6304,16 @@ type Mutation {
     """"""
     ips: [String]
   ): JWTToken
-  mutateWorkflows(definition: String): [WorkflowMutation]
 
   """Admin Mutation"""
   admin: AdminMutation!
-  contentGovernance: ContentGovernanceMutation!
+
+  """Main access field to the DX GraphQL Form mutation API"""
+  forms: GqlEditorFormMutations
+
+  """Main access field to the jContent mutation API"""
+  jcontent: GqlJContentMutations
+  mutateWorkflows(definition: String): [WorkflowMutation]
 
   """JCR Mutation"""
   jcr(
@@ -6263,6 +6325,7 @@ type Mutation {
     """Should save"""
     save: Boolean = true
   ): JCRMutation
+  contentGovernance: ContentGovernanceMutation!
 }
 
 enum NodeNamingConflictResolutionStrategy {
@@ -6717,26 +6780,6 @@ enum PublicationStatus {
 
 """Root query type"""
 type Query {
-  """Retrieves the number of active workflow tasks for the current user"""
-  workflow: WorkflowService
-
-  """Tag Queries"""
-  tag: JCRTags
-
-  """JCR Queries"""
-  jcr(
-    """
-    The name of the workspace to fetch the node from; either EDIT, LIVE, or null to use EDIT by default
-    """
-    workspace: Workspace = EDIT
-  ): JCRQuery!
-
-  """Admin Queries"""
-  admin: AdminQuery!
-
-  """Get the current user"""
-  currentUser: Current_32_user
-
   """Main access field to the DX GraphQL Form API"""
   forms: GqlEditorForms
 
@@ -6746,6 +6789,26 @@ type Query {
   """Main access field to the DX GraphQL Dashboard API"""
   dashboard: GqlDashboard
   contentGovernance: ContentGovernanceQuery!
+
+  """Admin Queries"""
+  admin: AdminQuery!
+
+  """Retrieves the number of active workflow tasks for the current user"""
+  workflow: WorkflowService
+
+  """JCR Queries"""
+  jcr(
+    """
+    The name of the workspace to fetch the node from; either EDIT, LIVE, or null to use EDIT by default
+    """
+    workspace: Workspace = EDIT
+  ): JCRQuery!
+
+  """Get the current user"""
+  currentUser: Current_32_user
+
+  """Tag Queries"""
+  tag: JCRTags
 
   """default finder for categoryById"""
   categoryById(
@@ -6952,6 +7015,26 @@ enum Status {
 
 """Root subscription type"""
 type Subscription {
+  """
+  Lock the node for edition and subscribe to hold the lock. The node is automatically unlocked when the client disconnect or close the connection
+  """
+  subscribeToEditorLock(
+    """Uuid of the node to be locked."""
+    nodeId: String!
+
+    """An ID generated client side used to identify the lock"""
+    editorID: String!
+  ): String
+
+  """Subscription on publication jobs"""
+  subscribeToPublicationJob(
+    """Subscribe only to job with matching user keys"""
+    userKeyFilter: [String]
+  ): GqlPublicationEvent
+
+  """Subscription on workflows"""
+  workflowEvent: GqlWorkflowEvent
+
   """Subscription on background jobs"""
   backgroundJobSubscription(
     """The target scheduler for listening jobs"""
@@ -6972,26 +7055,6 @@ type Subscription {
     """Subscribe only to job with matching user keys"""
     filterByUserKey: [String]
   ): GqlBackgroundJob @deprecated(reason: "Use subscribeToPublicationJob instead")
-
-  """
-  Lock the node for edition and subscribe to hold the lock. The node is automatically unlocked when the client disconnect or close the connection
-  """
-  subscribeToEditorLock(
-    """Uuid of the node to be locked."""
-    nodeId: String!
-
-    """An ID generated client side used to identify the lock"""
-    editorID: String!
-  ): String
-
-  """Subscription on publication jobs"""
-  subscribeToPublicationJob(
-    """Subscribe only to job with matching user keys"""
-    userKeyFilter: [String]
-  ): GqlPublicationEvent
-
-  """Subscription on workflows"""
-  workflowEvent: GqlWorkflowEvent
 }
 
 """The result of a tag mutation"""
@@ -7681,6 +7744,90 @@ type VanityUrl implements JCRNode {
   """
   isDisplayableNode: Boolean
 
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
+  """
+  site: JCRSite
+
+  """Get vanity URLs from the current node filtered by the parameters"""
+  vanityUrls(
+    """Languages"""
+    languages: [String]
+
+    """Filter results based on graphql field values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [VanityUrl]
+
   """
   Returns true when the current user can move this node among its siblings
   """
@@ -7718,92 +7865,8 @@ type VanityUrl implements JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """
-  GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
-  """
-  site: JCRSite
-
   """Retrieve lock info of the current node"""
   lockInfo: LockInfo
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Get vanity URLs from the current node filtered by the parameters"""
-  vanityUrls(
-    """Languages"""
-    languages: [String]
-
-    """Filter results based on graphql field values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [VanityUrl]
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
 }
 
 type VanityUrlMappingMutation {

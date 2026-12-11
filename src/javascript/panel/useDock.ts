@@ -4,14 +4,9 @@ const MIN_CONTENT = 480;
 
 const findArea = () => document.querySelector<HTMLElement>("main .moonstone-layoutContent");
 
-/** The widest panel that still leaves the page or the list beside it room to stay usable. */
 export const maxDockedWidth = () =>
   (findArea()?.getBoundingClientRect().width ?? window.innerWidth) - MIN_CONTENT;
 
-/**
- * Docks the panel in the content area of jContent, under its header: the page or the list beside
- * it narrows to make room, as v1 did. On a narrow screen the panel covers the content instead.
- */
 export function useDock(panel: RefObject<HTMLElement | null>, width: number) {
   useLayoutEffect(() => {
     let anchor: HTMLElement | null = null;

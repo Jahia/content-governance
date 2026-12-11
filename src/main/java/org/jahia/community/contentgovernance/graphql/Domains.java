@@ -16,21 +16,27 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The domain folders of a site and of the system site, merged by path, and the titles of its rules, read once for one
+ * The domain folders of a site and of the system site, merged by path, and the texts of its rules, read once for one
  * request.
  */
 final class Domains {
 
     static final String FOLDER_TYPE = "jnt:contentFolder";
     static final String TITLE = "jcr:title";
+    static final String ADVICE = "advice";
 
     /** A domain folder: its rank among the folders of its parent, and its title by language. */
     record Folder(String name, int rank, Map<String, String> titles) {
     }
 
+    /** No name when the rule is gone. */
+    record RuleTexts(String name, Map<String, String> titles, Map<String, String> advices) {
+        static final RuleTexts NONE = new RuleTexts(null, Map.of(), Map.of());
+    }
+
     private final String siteKey;
     private Map<String, Folder> folders;
-    private final Map<String, Map<String, String>> ruleTitles = new HashMap<>();
+    private final Map<String, RuleTexts> ruleTexts = new HashMap<>();
 
     Domains(String siteKey) {
         this.siteKey = siteKey;
@@ -53,20 +59,20 @@ final class Domains {
         return folders.get(path);
     }
 
-    /** The jcr:title of a rule of the site by language, empty when the rule is gone. */
-    synchronized Map<String, String> ruleTitles(String uuid) throws RepositoryException {
-        Map<String, String> titles = ruleTitles.get(uuid);
-        if (titles == null) {
-            titles = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
+    synchronized RuleTexts ruleTexts(String uuid) throws RepositoryException {
+        RuleTexts texts = ruleTexts.get(uuid);
+        if (texts == null) {
+            texts = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
                 try {
-                    return titles(session.getNodeByIdentifier(uuid));
+                    JCRNodeWrapper rule = session.getNodeByIdentifier(uuid);
+                    return new RuleTexts(rule.getName(), translations(rule, TITLE), translations(rule, ADVICE));
                 } catch (ItemNotFoundException e) {
-                    return Map.of();
+                    return RuleTexts.NONE;
                 }
             });
-            ruleTitles.put(uuid, titles);
+            ruleTexts.put(uuid, texts);
         }
-        return titles;
+        return texts;
     }
 
     private static void walk(Tree tree, JCRNodeWrapper folder, String parent) throws RepositoryException {
@@ -74,31 +80,29 @@ final class Domains {
         while (children.hasNext()) {
             JCRNodeWrapper child = (JCRNodeWrapper) children.nextNode();
             if (child.isNodeType(FOLDER_TYPE)) {
-                walk(tree, child, tree.add(parent, child.getName(), titles(child)));
+                walk(tree, child, tree.add(parent, child.getName(), translations(child, TITLE)));
             }
         }
     }
 
-    private static Map<String, String> titles(JCRNodeWrapper node) throws RepositoryException {
-        Map<String, String> titles = new HashMap<>();
+    private static Map<String, String> translations(JCRNodeWrapper node, String property) throws RepositoryException {
+        Map<String, String> values = new HashMap<>();
         NodeIterator translations = node.getI18Ns();
         while (translations.hasNext()) {
             Node translation = translations.nextNode();
-            if (translation.hasProperty("jcr:language") && translation.hasProperty(TITLE)) {
-                titles.put(translation.getProperty("jcr:language").getString(),
-                        translation.getProperty(TITLE).getString());
+            if (translation.hasProperty("jcr:language") && translation.hasProperty(property)) {
+                values.put(translation.getProperty("jcr:language").getString(),
+                        translation.getProperty(property).getString());
             }
         }
-        return titles;
+        return values;
     }
 
-    /** The title in the language of the reader, then in English, then the name of the folder. */
     static String title(Folder folder, String name, Locale locale) {
         String title = folder == null ? null : title(folder.titles(), locale);
         return title == null ? name : title;
     }
 
-    /** The title in the language of the reader, then in English; null when neither holds one. */
     static String title(Map<String, String> titles, Locale locale) {
         for (String language : List.of(locale.toString(), locale.getLanguage(), "en")) {
             String title = titles.get(language);
@@ -109,7 +113,6 @@ final class Domains {
         return null;
     }
 
-    /** The folders by path; a path that two sites hold keeps the rank of the first, and each site adds its titles. */
     static final class Tree {
 
         final Map<String, Folder> folders = new HashMap<>();

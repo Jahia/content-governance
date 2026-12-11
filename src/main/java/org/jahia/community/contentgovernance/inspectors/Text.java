@@ -8,7 +8,6 @@ import java.util.function.DoubleBinaryOperator;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Words, sentences and the reading ease of a text, in the languages that have a Flesch formula. */
 final class Text {
 
     static final int MIN_SCORED_WORDS = 30;
@@ -50,12 +49,10 @@ final class Text {
         return words(sentence).size();
     }
 
-    /** The sentences of a text, of two words or more. */
     static List<String> sentences(String text) {
         return Arrays.stream(SENTENCE_END.split(text)).map(String::strip).filter(s -> wordCount(s) > 1).toList();
     }
 
-    /** The reading ease, 0 to 100, or null for a text too short or a language with no formula. */
     static Integer readingEase(String text, String language) {
         DoubleBinaryOperator formula = FORMULAS.get(language);
         List<String> words = words(text);

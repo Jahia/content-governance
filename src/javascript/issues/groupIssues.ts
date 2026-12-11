@@ -37,7 +37,6 @@ const rankOf = (ruleUuids: readonly string[]) => (uuid: string) => {
   return index === -1 ? ruleUuids.length : index;
 };
 
-/** Groups by rule, then by check: the rules with a major issue first, then the order of the rules. */
 export function groupByRule(ruleUuids: readonly string[], issues: readonly Issue[]): RuleGroup[] {
   const byRule = new Map<string, Map<string, Issue[]>>();
   for (const issue of issues) {
@@ -68,11 +67,6 @@ export function groupByRule(ruleUuids: readonly string[], issues: readonly Issue
     );
 }
 
-/**
- * Groups by the content that an issue points to, whatever its property; an issue with no content
- * goes with `pageUuid`, the main resource it was found on. The groups with the most major issues
- * come first.
- */
 export function groupByContent(
   ruleUuids: readonly string[],
   issues: readonly Issue[],

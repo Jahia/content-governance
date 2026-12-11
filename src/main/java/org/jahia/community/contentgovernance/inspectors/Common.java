@@ -20,7 +20,6 @@ final class Common {
         return MAIN_RESOURCES.stream().anyMatch(subject::isNodeType);
     }
 
-    /** The messages of an inspector whose issues may name a problem: the key is the check, then the problem. */
     static IssueMessages messages(Class<?> owner, String baseName) {
         return BundleMessages.of(owner, baseName, issue -> {
             String problem = issue.data().get(PROBLEM);
@@ -28,17 +27,27 @@ final class Common {
         });
     }
 
-    /** A number setting of the rule, or the fallback when the rule has none. */
-    static long setting(Rule rule, String name, long fallback) {
+    static long setting(Rule rule, String name) {
+        return Long.parseLong(required(rule, name));
+    }
+
+    static boolean flag(Rule rule, String name) {
+        return Boolean.parseBoolean(required(rule, name));
+    }
+
+    /** The rule loader fills in the default of the rule type, so a missing setting fails the rule. */
+    private static String required(Rule rule, String name) {
         String value = rule.property(name);
-        return value == null || value.isBlank() ? fallback : Long.parseLong(value.strip());
+        if (value == null || value.isBlank()) {
+            throw new IllegalArgumentException("Rule " + rule.uuid() + " has no setting " + name);
+        }
+        return value.strip();
     }
 
     static String clip(String text, int max) {
         return text.length() > max ? text.substring(0, max - 1) + "…" : text;
     }
 
-    /** The language of a content language code: {@code fr} for {@code fr_CA}. */
     static String languageOf(String code) {
         if (code == null) {
             return "";

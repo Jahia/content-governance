@@ -1,5 +1,5 @@
-import { latestDate } from "./auditState.ts";
-import { LAST_CHANGES_QUERY, ROWS_QUERY, SITE_QUERY } from "./issues.gql.ts";
+import type { AuditState } from "./auditState.ts";
+import { ROWS_QUERY, SITE_QUERY, STATE_QUERY } from "./issues.gql.ts";
 import { type Client, type Labels, loadLabels } from "./labels.ts";
 import {
   type Issue,
@@ -73,44 +73,26 @@ export async function loadIssues(
   return { title, rules, site, rows, labels };
 }
 
-/** The latest change of the rules of main resources, as milliseconds. */
-export const rulesChangedAt = (labels: Labels, rules: readonly Rule[]) =>
-  latestDate(
-    rules
-      .filter((rule) => rule.scope === "MAIN_RESOURCE")
-      .map((rule) => labels.rules.get(rule.uuid)?.lastModified),
-  );
-
-/**
- * The latest change of each main resource, its content and the rules of main resources, as
- * milliseconds: the aggregated date of Jahia stops at sub-pages and at main resources, as an audit
- * does.
- */
-export async function loadLastChanges(
+/** A row whose state cannot be read has none. */
+export async function loadStates(
   client: Client,
-  uuids: readonly string[],
+  rows: readonly Pick<Row, "uuid" | "path">[],
   language: string,
-  rulesChanged: number | undefined,
-): Promise<Map<string, number | undefined>> {
-  if (uuids.length === 0) {
-    return new Map();
-  }
-  const read = async (batch: readonly string[]) => {
-    const { data } = await client.query({
-      query: LAST_CHANGES_QUERY,
-      variables: { uuids: [...batch], language },
-      fetchPolicy: "network-only",
-    });
-    return present(data.jcr.nodesById).map((node): [string, number | undefined] => {
-      const changed = latestDate([node.aggregatedLastModifiedDate]);
-      return [node.uuid, changed === undefined ? undefined : Math.max(changed, rulesChanged ?? 0)];
-    });
-  };
-  try {
-    return new Map(await read(uuids));
-  } catch {
-    // nodesById fails as a whole when one node is gone: read the others one by one.
-    const entries = await Promise.all(uuids.map((uuid) => read([uuid]).catch(() => [])));
-    return new Map(entries.flat());
-  }
+): Promise<Map<string, AuditState>> {
+  const entries = await Promise.all(
+    rows.map(async (row): Promise<[string, AuditState][]> => {
+      try {
+        const { data } = await client.query({
+          query: STATE_QUERY,
+          variables: { path: row.path, language },
+          fetchPolicy: "network-only",
+        });
+        const { state } = data.contentGovernance.mainResource;
+        return state ? [[row.uuid, state]] : [];
+      } catch {
+        return [];
+      }
+    }),
+  );
+  return new Map(entries.flat());
 }

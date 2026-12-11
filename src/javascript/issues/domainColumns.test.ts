@@ -14,6 +14,8 @@ const rule = (uuid: string, domain?: ReturnType<typeof level>): Rule => ({
   uuid,
   nodeType: "contentgovernance:regexpRule",
   scope: "MAIN_RESOURCE",
+  title: uuid,
+  advice: null,
   domain: domain ? { path: domain.path, levels: [domain] } : null,
   checks: [{ id: "match", severity: "MAJOR", label: null }],
 });

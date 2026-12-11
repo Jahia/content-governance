@@ -8,8 +8,7 @@ import org.jahia.community.contentgovernance.core.PageAuditReport;
 
 @GraphQLName("ContentGovernancePageAudit")
 @GraphQLDescription("A main resource audit that started: the server rules run in the background, and the foreign rules"
-        + " run in the browser; read mainResource until its audits list this auditId for the server and, when there"
-        + " are foreign rules, for the foreign origin")
+        + " run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING")
 public class GqlPageAudit {
 
     private final PageAuditReport report;

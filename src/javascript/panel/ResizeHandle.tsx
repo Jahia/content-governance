@@ -21,7 +21,6 @@ const read = () => {
   }
 };
 
-/** The width that the contributor gave the panel last, kept in the browser. */
 export function useStoredWidth(): [number, (width: number) => void] {
   const [width, setWidth] = useState(read);
   return [

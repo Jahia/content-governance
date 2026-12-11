@@ -14,22 +14,15 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** The text properties of a subject, read from the definitions of its primary type and its mixins. */
 interface TextFields {
 
-    /** The properties that a contributor writes in a rich text editor. */
     List<String> richText(Subject subject);
 
-    /** The properties that a contributor writes as text on several lines. */
     List<String> multiLine(Subject subject);
 
     /** The translatable properties that a contributor writes as text on one line, such as a title. */
     List<String> singleLine(Subject subject);
 
-    /**
-     * The property that holds the title: {@code jcr:title} on a type with {@code mix:title}, else the primary item of
-     * the primary type when it is a string, such as {@code title}; null when the type has no title.
-     */
     String title(Subject subject);
 
     TextFields DEFINITIONS = new TextFields() {

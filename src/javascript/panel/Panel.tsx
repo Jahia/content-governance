@@ -72,7 +72,6 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   const auditing = phase !== undefined;
   const runningElsewhere = auditing ? [] : (data?.row.stamps.running ?? []);
 
-  // An audit that another tab or contributor started: read the row until it stored its issues.
   useEffect(() => {
     if (runningElsewhere.length === 0) {
       return;
@@ -96,13 +95,13 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     setNotice(undefined);
     setPhase({ step: "starting" });
     auditMainResource(client, path, language, controller.signal, setPhase).then(
-      ({ progress, foreignError, failedRuleUuids }) => {
+      ({ state, foreignError, failedRuleUuids }) => {
         const failed = failedRuleUuids
           .map((uuid) => (data ? ruleLabel(data.labels, uuid) : uuid))
           .join(", ");
         if (foreignError) {
           setNotice({ variant: "danger", text: t("panel.foreignError", { error: foreignError }) });
-        } else if (progress !== "stored") {
+        } else if (state === "LOST") {
           setNotice({ variant: "warning", text: t("panel.lost") });
         } else if (failed) {
           setNotice({ variant: "warning", text: t("panel.failedRules", { rules: failed }) });
@@ -147,7 +146,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   );
   const tabs = useMemo(() => (data ? domainTabs(rules, data.row.issues) : []), [data, rules]);
   const tab = tabs.find((candidate) => candidate.key === tabKey) ?? defaultTab(tabs);
-  const audited = data !== undefined && data.state !== "notAudited";
+  const audited = data !== undefined && data.state !== "NOT_AUDITED";
   const rows = useMemo(
     () =>
       view === "content"
@@ -187,13 +186,13 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
         <div className={styles.toolbar}>
           <div className={styles.actions}>
             <Button
-              color={data?.state === "relevant" ? "default" : "accent"}
-              label={t(data?.state === "notAudited" ? "panel.audit" : "panel.auditAgain")}
+              color={data?.state === "RELEVANT" ? "default" : "accent"}
+              label={t(data?.state === "NOT_AUDITED" ? "panel.audit" : "panel.auditAgain")}
               isLoading={auditing}
               isDisabled={auditing}
               onClick={audit}
             />
-            {data && data.state !== "relevant" && <StateChip state={data.state} />}
+            {data && data.state !== "RELEVANT" && <StateChip state={data.state} />}
             {data && <LastAudit stamps={data.row.stamps} />}
           </div>
           {data && data.row.issues.length > 0 && <ViewSwitch view={view} onChange={setView} />}
@@ -226,7 +225,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
             {t("issues.error", { error: state.error })}
           </Typography>
         )}
-        {data && data.row.issues.length === 0 && data.state === "relevant" && (
+        {data && data.row.issues.length === 0 && data.state === "RELEVANT" && (
           <Typography>{t("panel.none")}</Typography>
         )}
         {audited && tabs.length > 0 && (

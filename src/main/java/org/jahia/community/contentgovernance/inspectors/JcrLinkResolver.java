@@ -30,7 +30,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 
-/** Resolves links in the repository, as the system user, and requests external addresses. */
 final class JcrLinkResolver implements LinksInspector.Resolver {
 
     private static final Logger logger = LoggerFactory.getLogger(JcrLinkResolver.class);
@@ -120,7 +119,6 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
         }
     }
 
-    /** The status of an address, 0 when it does not answer, or null when its host is not public. */
     private static Integer status(HttpClient client, String url) {
         URI uri;
         try {

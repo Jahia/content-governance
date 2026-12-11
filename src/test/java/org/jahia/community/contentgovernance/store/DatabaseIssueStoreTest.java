@@ -119,7 +119,6 @@ class DatabaseIssueStoreTest {
         store.replace(List.of(new Replacement(stamp, rules, Set.of(), issues)));
     }
 
-    /** Runs the tasks at the same time and returns what each one that failed threw. */
     private static List<String> atOnce(List<Callable<Object>> tasks) throws InterruptedException {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(tasks.size());
@@ -195,6 +194,23 @@ class DatabaseIssueStoreTest {
 
         store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "two"), Set.of(), Set.of(), List.of())));
         assertEquals(List.of(new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)),
+                store.findRunning(List.of(page), "en"));
+    }
+
+    @Test
+    void anExpiredRunningAuditEndsAtItsStartUntilItsIssuesArrive() {
+        String page = uuid();
+        Instant expires = AT.plusSeconds(900);
+        store.start(new RunningAudit(stamp(page, Origin.SERVER, "a"), expires));
+        store.start(new RunningAudit(stamp(page, Origin.FOREIGN, "a"), expires));
+
+        store.expire(stamp(page, Origin.FOREIGN, "a"));
+        store.expire(stamp(page, Origin.FOREIGN, "other"));
+        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "a"), expires),
+                new RunningAudit(stamp(page, Origin.FOREIGN, "a"), AT)), store.findRunning(List.of(page), "en"));
+
+        put(stamp(page, Origin.FOREIGN, "a"), Set.of(), List.of());
+        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "a"), expires)),
                 store.findRunning(List.of(page), "en"));
     }
 

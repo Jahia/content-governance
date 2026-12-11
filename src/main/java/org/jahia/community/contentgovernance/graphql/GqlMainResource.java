@@ -4,8 +4,18 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import org.jahia.community.contentgovernance.api.RunningAudit;
+import org.jahia.community.contentgovernance.api.Stamp;
+import org.jahia.community.contentgovernance.api.StoredAudit;
 import org.jahia.community.contentgovernance.core.MainResourceIssues;
+import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode.NodeTypesInput;
+import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNodeImpl;
+import org.jahia.modules.graphql.provider.dxm.predicate.MulticriteriaEvaluation;
+import org.jahia.services.content.JCRNodeWrapper;
 
+import javax.jcr.RepositoryException;
+import java.time.Instant;
+import java.time.OffsetDateTime;
 import java.util.List;
 
 @GraphQLName("ContentGovernanceMainResource")
@@ -13,10 +23,18 @@ import java.util.List;
         + " stored issues")
 public class GqlMainResource {
 
-    private final MainResourceIssues row;
+    private static final List<String> MAIN_RESOURCE_TYPES = List.of("jnt:page", "jmix:mainResource");
 
-    GqlMainResource(MainResourceIssues row) {
+    private final MainResourceIssues row;
+    private final String language;
+
+    GqlMainResource(MainResourceIssues row, String language) {
         this.row = row;
+        this.language = language;
+    }
+
+    static GqlMainResource site(MainResourceIssues row) {
+        return new GqlMainResource(row, null);
     }
 
     @GraphQLField
@@ -51,9 +69,48 @@ public class GqlMainResource {
     }
 
     @GraphQLField
+    @GraphQLName("auditState")
+    @GraphQLNonNull
+    @GraphQLDescription("Where the main resource audit of this audit id stands, in this language: read it until it is"
+            + " no longer RUNNING")
+    public GqlAuditState getAuditState(@GraphQLName("auditId") @GraphQLNonNull String auditId) {
+        return GqlAuditState.of(auditId, row.stored().audits().stream().map(StoredAudit::stamp).toList(),
+                row.running().stream().map(RunningAudit::stamp).toList(),
+                row.expired().stream().map(RunningAudit::stamp).toList());
+    }
+
+    @GraphQLField
     @GraphQLName("issues")
     @GraphQLNonNull
     public List<GqlIssue> getIssues() {
         return GqlIssue.of(row.stored());
+    }
+
+    @GraphQLField
+    @GraphQLName("state")
+    @GraphQLDescription("Whether the stored issues still describe the main resource, computed when read: the start of"
+            + " its last audit against the latest change of its content, in the content language and up to its"
+            + " sub-pages and main resources, and of the rules of main resources of the site; the content costs a"
+            + " walk of the main resource. Null for the site")
+    public GqlState getState() {
+        if (language == null) {
+            return null;
+        }
+        try {
+            List<Stamp> stamps = row.stored().audits().stream().map(StoredAudit::stamp).toList();
+            if (stamps.isEmpty()) {
+                return GqlState.NOT_AUDITED;
+            }
+            return GqlState.of(stamps, GqlState.lastChange(contentChanged(), row.stored().rules()));
+        } catch (RepositoryException | RuntimeException e) {
+            throw Access.fail(e);
+        }
+    }
+
+    private Instant contentChanged() throws RepositoryException {
+        JCRNodeWrapper node = Access.session(language).getNodeByIdentifier(row.uuid());
+        String date = new GqlJcrNodeImpl(node).getAggregatedLastModifiedDate(language,
+                new NodeTypesInput(MulticriteriaEvaluation.NONE, MAIN_RESOURCE_TYPES), null);
+        return date == null ? null : OffsetDateTime.parse(date).toInstant();
     }
 }

@@ -20,6 +20,17 @@ class RuleLoaderTest {
     }
 
     @Test
+    void aSettingTakesTheDefaultOfTheRuleTypeWhenTheRuleHasNone() {
+        Map<String, List<String>> settings = RuleLoader.settings(List.of("contentInInitialHtml"),
+                Map.of("minWords", List.of("50"), "maxFonts", List.of("2"), "contentInInitialHtml", List.of("minor"),
+                        "j:published", List.of("false")),
+                Map.of("maxFonts", List.of("4"), "sites", List.of("digitall"), "contentInInitialHtml", List.of("major"),
+                        "jcr:title", List.of("GEO")));
+
+        assertEquals(Map.of("minWords", List.of("50"), "maxFonts", List.of("4")), settings);
+    }
+
+    @Test
     void aRuleOfTheSystemSiteAppliesToTheSitesItNamesOrToEverySite() {
         assertEquals(List.of("digitall", "luxe"), RuleLoader.sites("systemsite", List.of("digitall", "luxe")));
         assertEquals(List.of(), RuleLoader.sites("systemsite", List.of()));

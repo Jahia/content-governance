@@ -39,8 +39,8 @@ import java.util.function.Consumer;
 import java.util.function.Function;
 
 /**
- * The issue store in the database of Jahia, through an embedded Hibernate. Jahia's SQL patcher creates the tables
- * from {@code META-INF/patches/sql/<database>/}, and Hibernate only validates them.
+ * Jahia's SQL patcher creates the tables from {@code META-INF/patches/sql/<database>/}, and Hibernate only validates
+ * them.
  */
 @Component(service = IssueStore.class, immediate = true)
 public class DatabaseIssueStore implements IssueStore {
@@ -201,6 +201,23 @@ public class DatabaseIssueStore implements IssueStore {
     }
 
     @Override
+    public void expire(Stamp stamp) {
+        write(session -> {
+            lock(session, List.of(Resource.of(stamp)));
+            session.createQuery("update RunningEntity r set r.expiresAt = :startedAt"
+                            + " where r.stamp.mainResourceUuid = :uuid and r.stamp.language = :language"
+                            + " and r.stamp.origin = :origin and r.stamp.auditId = :auditId"
+                            + " and r.expiresAt > :startedAt")
+                    .setParameter("uuid", stamp.mainResourceUuid())
+                    .setParameter("language", stamp.language())
+                    .setParameter("origin", stamp.origin())
+                    .setParameter("auditId", stamp.auditId())
+                    .setParameter("startedAt", stamp.timestamp())
+                    .executeUpdate();
+        });
+    }
+
+    @Override
     public List<RunningAudit> findRunning(Collection<String> mainResourceUuids, String language) {
         List<RunningEntity> running = read(mainResourceUuids, language, (session, chunk) -> session
                 .createQuery("select r from RunningEntity r where r.stamp.mainResourceUuid in (:uuids)"
@@ -270,7 +287,6 @@ public class DatabaseIssueStore implements IssueStore {
         });
     }
 
-    /** Whether a stamp of the same main resource, language and origin that started later is stored. */
     private static boolean newerStored(Session session, Stamp stamp) {
         return session.createQuery("select count(a) from AuditEntity a where a.stamp.mainResourceUuid = :uuid"
                         + " and a.stamp.language = :language and a.stamp.origin = :origin"
@@ -282,7 +298,6 @@ public class DatabaseIssueStore implements IssueStore {
                 .uniqueResult() > 0;
     }
 
-    /** A main resource in one language: what a resource row locks. */
     private record Resource(String uuid, String language) {
         static final Comparator<Resource> ORDER = Comparator.comparing(Resource::uuid).thenComparing(Resource::language);
 
@@ -319,10 +334,7 @@ public class DatabaseIssueStore implements IssueStore {
         }
     }
 
-    /**
-     * Deletes the audits that hold no issue any more and that a later audit of the same main resource, language and
-     * origin superseded. The latest audit stays, so that a main resource audited with no issue keeps its stamp.
-     */
+    /** The latest audit stays, so that a main resource audited with no issue keeps its stamp. */
     private static void deleteSupersededAudits(Session session, Collection<Resource> resources) {
         Map<String, Set<String>> uuidsByLanguage = new TreeMap<>();
         resources.forEach(resource -> uuidsByLanguage.computeIfAbsent(resource.language(), language -> new TreeSet<>())

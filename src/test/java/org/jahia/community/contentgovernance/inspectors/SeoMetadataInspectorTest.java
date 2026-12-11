@@ -23,7 +23,8 @@ class SeoMetadataInspectorTest {
             Map.of(SeoMetadataInspector.TITLE_TOO_SHORT, Severity.MAJOR, SeoMetadataInspector.TITLE_TOO_LONG,
                     Severity.MINOR, SeoMetadataInspector.DESCRIPTION_TOO_SHORT, Severity.MAJOR,
                     SeoMetadataInspector.DESCRIPTION_TOO_LONG, Severity.MINOR),
-            Map.of("minDescription", List.of("10"), "maxDescription", List.of("20")));
+            Map.of("minTitle", List.of("30"), "maxTitle", List.of("60"), "minDescription", List.of("10"),
+                    "maxDescription", List.of("20")));
 
     private static Subject page(String id, String title, String description) {
         Map<String, List<String>> properties = new HashMap<>();

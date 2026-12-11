@@ -14,7 +14,6 @@ import styles from "./SitePage.module.css";
 
 type Props = { siteKey: string; language: string };
 
-/** The audit of the site rules: when it last ran, and the issues of every domain. */
 export default function SiteAudit({ siteKey, language }: Props) {
   const { t } = useTranslation(NAMESPACE);
   const issues = useSiteIssues(siteKey, language);
