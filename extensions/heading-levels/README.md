@@ -40,8 +40,15 @@ site that keeps the server rules switches off `axe.heading-order`, so a skipped 
 ## Install
 
 Install `content-governance` first, then `content-governance-heading-levels-<version>.jar`, at the same
-version. The module needs no configuration and no site setting: its rules follow the layout of each
-site, in the subdomain `accessibility`.
+version. Then enable the module on each site that uses Content Governance. Open **Administration > Server >
+Modules and Extensions > Modules**, then **Content Governance Heading Levels**, and enable it under **Usage
+in sites**.
+
+Content Governance applies the rules of a module only on a site that enables that module. Example: a site
+that enables Content Governance and not this module gets no rule of the headings.
+
+The module needs no configuration: its rules follow the layout of each site, in the subdomain
+`accessibility`.
 
 ## Upgrade from Content Governance 1.11 or earlier
 
@@ -53,8 +60,8 @@ the system site, under `contents/content-governance/quality/accessibility`:
 - Content Governance marks the node of a rule that an administrator changed as retired. This module
   takes the node over when it starts, removes the mark and keeps the values of the administrator.
 
-Install this module in the same upgrade. Until it starts, the drawer shows no heading rule, and the GEO
-score has no check `singleH1`.
+Install this module in the same upgrade, and enable it on each site that enables Content Governance. Until
+then, the drawer of that site shows no heading rule, and its GEO score has no check `singleH1`.
 
 ## How it works
 
