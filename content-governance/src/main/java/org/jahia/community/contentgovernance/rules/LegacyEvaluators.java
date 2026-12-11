@@ -23,11 +23,18 @@ import java.util.Map;
  * {@code pattern} or {@code aiReview}. Only a code rule names a check now, and only the mixin of the check type CODE
  * declares {@value RuleValues#EVALUATOR}, so only the node of the repository shows the value on another rule.
  *
+ * <p>Jackrabbit removes no property that no type of its node declares, so the removal adds the mixin
+ * {@value #LEGACY_MIXIN} for the time of the removal. Each node is saved alone: a node that fails keeps its evaluator,
+ * and the others lose theirs.</p>
+ *
  * <p>A node that nobody changed keeps a fingerprint of nobody changed it, so that the seeder gives it the new shipped
  * values. Example: the node of {@code ai.voice} loses the evaluator {@code aiReview}, and the node of
  * {@code seo.title} keeps the evaluator {@code threshold}.</p>
  */
 final class LegacyEvaluators {
+
+    /** The mixin that declares the evaluator for the time of its removal. */
+    static final String LEGACY_MIXIN = "ccsmix:legacyEvaluator";
 
     private static final Logger logger = LoggerFactory.getLogger(LegacyEvaluators.class);
 
@@ -39,7 +46,7 @@ final class LegacyEvaluators {
         for (String workspace : List.of("default", "live")) {
             try {
                 int converted = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, workspace,
-                        Locale.ENGLISH, (JCRCallback<Integer>) LegacyEvaluators::migrate);
+                        Locale.ENGLISH, (JCRCallback<Integer>) LegacyEvaluators::migrateWorkspace);
                 if (converted > 0) {
                     logger.info("Removed the evaluator of {} pattern and AI rules in the workspace {}", converted,
                             workspace);
@@ -50,7 +57,7 @@ final class LegacyEvaluators {
         }
     }
 
-    private static int migrate(JCRSessionWrapper session) throws RepositoryException {
+    static int migrateWorkspace(JCRSessionWrapper session) throws RepositoryException {
         // The query names the check type only: the node of Jahia no longer declares the evaluator of these rules.
         Query query = session.getWorkspace().getQueryManager().createQuery("SELECT * FROM [" + ContentRules.TYPE
                 + "] WHERE [" + RuleValues.CHECK_TYPE + "] = '" + CheckType.PATTERN.name() + "' OR ["
@@ -62,12 +69,16 @@ final class LegacyEvaluators {
         }
         int converted = 0;
         for (JCRNodeWrapper node : found) {
-            if (convert(node)) {
-                converted++;
+            String path = node.getPath();
+            try {
+                if (convert(node)) {
+                    session.save();
+                    converted++;
+                }
+            } catch (RepositoryException | RuntimeException e) {
+                session.refresh(false);
+                logger.warn("The rule {} keeps its evaluator", path, e);
             }
-        }
-        if (session.hasPendingChanges()) {
-            session.save();
         }
         return converted;
     }
@@ -84,7 +95,15 @@ final class LegacyEvaluators {
         before.put(RuleValues.EVALUATOR, real.getProperty(RuleValues.EVALUATOR).getString());
         String seeded = RuleNodes.text(node, RuleNodes.SEED_DIGEST);
         boolean unchanged = seeded != null && seeded.equals(RuleValues.digest(before));
+        // The node of Jahia shows the property when a type of the node declares it, such as a leftover code mixin.
+        boolean declared = node.hasProperty(RuleValues.EVALUATOR);
+        if (!declared) {
+            real.addMixin(LEGACY_MIXIN);
+        }
         real.getProperty(RuleValues.EVALUATOR).remove();
+        if (!declared) {
+            real.removeMixin(LEGACY_MIXIN);
+        }
         if (unchanged) {
             node.setProperty(RuleNodes.SEED_DIGEST, RuleValues.digest(values));
         }

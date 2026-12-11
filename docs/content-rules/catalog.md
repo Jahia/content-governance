@@ -81,7 +81,10 @@ It adds the mixin first, because the repository refuses a field whose mixin the 
 
 Version 2.0.0 moved `evaluator` to the mixin of the check type `CODE`. When the module starts on the
 processing server, it removes the evaluator that an older version wrote on each rule of the check type
-`PATTERN` or `AI`, such as `pattern` or `aiReview`, in the edit and the live workspace.
+`PATTERN` or `AI`, such as `pattern` or `aiReview`, in the edit and the live workspace. The repository
+removes no property that no type of its node declares, so the module adds the mixin
+`ccsmix:legacyEvaluator` for the time of the removal. A rule that fails keeps its evaluator, the log
+names it, and the next start tries again.
 
 ## Where the rules live
 
