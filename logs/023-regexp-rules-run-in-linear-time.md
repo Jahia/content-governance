@@ -24,11 +24,11 @@
 
 Measured on 2026-12-09:
 
-| | `java.util.regex` | RE2/J |
-|---|---|---|
-| `(.*a){31}` on 30 characters | 20 s | 5 ms |
-| `(.*a){31}` on 100,000 characters | stopped after 70 s at 34 characters | 85 ms |
-| The pattern of the seeded rule on 4.8 MB of text | 32 ms | 163 ms |
+|                                                  | `java.util.regex`                   | RE2/J  |
+| ------------------------------------------------ | ----------------------------------- | ------ |
+| `(.*a){31}` on 30 characters                     | 20 s                                | 5 ms   |
+| `(.*a){31}` on 100,000 characters                | stopped after 70 s at 34 characters | 85 ms  |
+| The pattern of the seeded rule on 4.8 MB of text | 32 ms                               | 163 ms |
 
 The regexp inspector costs a few milliseconds per main resource on Digitall and Luxe: 2 ms for the 39 content
 nodes of the home page of Digitall with 10 rules. It does not need to run in parallel. The content is read

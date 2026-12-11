@@ -1,7 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.community.contentgovernance.api.Inspector;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -13,9 +13,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.jahia.community.contentgovernance.api.Inspector;
+import org.junit.jupiter.api.Test;
 
 class RuleTypesTest {
 
@@ -47,14 +46,18 @@ class RuleTypesTest {
     @Test
     void noCheckTakesTheNameOfAPropertyOfEveryRule() {
         for (Inspector inspector : MessagesTest.INSPECTORS) {
-            assertTrue(!inspector.checkIds().contains("sites"), inspector.ruleNodeType() + " has a check sites");
+            assertTrue(
+                    !inspector.checkIds().contains("excludedSites"),
+                    inspector.ruleNodeType() + " has a check excludedSites");
         }
     }
 
     @Test
     void onlyTheRegexpInspectorLabelsItsChecksWithTheTitleOfTheRule() {
         for (Inspector inspector : MessagesTest.INSPECTORS) {
-            assertEquals(inspector instanceof RegexpInspector, inspector.labelsChecksWithRuleTitle(),
+            assertEquals(
+                    inspector instanceof RegexpInspector,
+                    inspector.labelsChecksWithRuleTitle(),
                     inspector.ruleNodeType());
         }
     }
@@ -73,7 +76,11 @@ class RuleTypesTest {
             }
         }
         assertEquals(96, AxeInspector.CHECKS.size());
-        assertEquals(49, defaults.values().stream().filter(severity -> !severity.equals("disabled")).count());
+        assertEquals(
+                49,
+                defaults.values().stream()
+                        .filter(severity -> !severity.equals("disabled"))
+                        .count());
         assertEquals("major", defaults.get("imageAlt"));
         assertEquals("minor", defaults.get("serverSideImageMap"));
         assertEquals("disabled", defaults.get("hiddenContent"));

@@ -1,12 +1,11 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.junit.jupiter.api.Test;
-
-import java.util.Locale;
-
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Locale;
+import org.junit.jupiter.api.Test;
 
 class RegexpRuleValidatorTest {
 
@@ -19,7 +18,7 @@ class RegexpRuleValidatorTest {
 
     @Test
     void refusesWhatRe2jCannotRun() {
-        for (String pattern : new String[]{"(\\w+)\\s\\1", "foo(?=bar)", "(?<!x)y", "(?x)a b", "a{2000}", "("}) {
+        for (String pattern : new String[] {"(\\w+)\\s\\1", "foo(?=bar)", "(?<!x)y", "(?x)a b", "a{2000}", "("}) {
             assertNotNull(RegexpRuleValidator.error(pattern), pattern);
         }
     }

@@ -1,5 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -7,11 +11,6 @@ import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
-
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @Component(service = Inspector.class)
 public class SeoTagsInspector implements ForeignInspector {
@@ -29,11 +28,14 @@ public class SeoTagsInspector implements ForeignInspector {
     static {
         SHAPES.put(INDEXABLE, ForeignShape.element(Set.of("robots"), Set.of()));
         SHAPES.put(FOLLOW_LINKS, ForeignShape.element(Set.of("robots"), Set.of()));
-        SHAPES.put(OPEN_GRAPH, ForeignShape.page(Set.of("tag", "value"), Set.of()).withProblems("missing", "relativeUrl"));
+        SHAPES.put(
+                OPEN_GRAPH, ForeignShape.page(Set.of("tag", "value"), Set.of()).withProblems("missing", "relativeUrl"));
         SHAPES.put(CANONICAL, ForeignShape.page(Set.of(), Set.of()));
         SHAPES.put(STRUCTURED_DATA, ForeignShape.page(Set.of(), Set.of()));
-        SHAPES.put(STRUCTURED_DATA_VALID, ForeignShape.element(Set.of("message", "type", "properties"), Set.of())
-                .withProblems("notParsed", "missingProperties"));
+        SHAPES.put(
+                STRUCTURED_DATA_VALID,
+                ForeignShape.element(Set.of("message", "type", "properties"), Set.of())
+                        .withProblems("notParsed", "missingProperties"));
     }
 
     @Override

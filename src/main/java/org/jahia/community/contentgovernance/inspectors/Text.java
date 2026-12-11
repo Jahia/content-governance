@@ -35,8 +35,7 @@ final class Text {
     private static final Pattern SPACES = Pattern.compile("\\s+");
     private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?…])\\s+|\\s*\\n\\s*");
 
-    private Text() {
-    }
+    private Text() {}
 
     static List<String> words(String text) {
         return Arrays.stream(SPACES.split(text.strip()))
@@ -49,8 +48,22 @@ final class Text {
         return words(sentence).size();
     }
 
+    /** "One two … nine ten.": the first and the last words of a sentence of more than {@code maxWords} words. */
+    static String byItsEnds(String sentence, int maxWords, int ends) {
+        if (wordCount(sentence) <= maxWords) {
+            return sentence;
+        }
+        List<String> tokens = Arrays.asList(SPACES.split(sentence.strip()));
+        return String.join(" ", tokens.subList(0, ends))
+                + " … "
+                + String.join(" ", tokens.subList(tokens.size() - ends, tokens.size()));
+    }
+
     static List<String> sentences(String text) {
-        return Arrays.stream(SENTENCE_END.split(text)).map(String::strip).filter(s -> wordCount(s) > 1).toList();
+        return Arrays.stream(SENTENCE_END.split(text))
+                .map(String::strip)
+                .filter(s -> wordCount(s) > 1)
+                .toList();
     }
 
     static Integer readingEase(String text, String language) {
@@ -74,8 +87,8 @@ final class Text {
         if ("fr".equals(language) || "nl".equals(language)) {
             count += count(HIATUS.matcher(letters));
         }
-        boolean silentEnd = letters.endsWith("e") || letters.endsWith("es")
-                || "en".equals(language) && letters.endsWith("ed");
+        boolean silentEnd =
+                letters.endsWith("e") || letters.endsWith("es") || "en".equals(language) && letters.endsWith("ed");
         if (count > 1 && ("en".equals(language) || "fr".equals(language)) && silentEnd) {
             count--;
         }

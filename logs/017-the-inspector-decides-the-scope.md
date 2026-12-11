@@ -16,10 +16,10 @@ Where a rule runs is a separate question, which the kind of its inspector answer
 the nodes on the server, and a foreign inspector validates what the browser or a third party reports
 ([009](009-foreign-issues-are-bound-to-an-audit.md)). The two questions combine freely:
 
-| Scope | Server inspector | Foreign inspector |
-|---|---|---|
+| Scope         | Server inspector                                       | Foreign inspector                |
+| ------------- | ------------------------------------------------------ | -------------------------------- |
 | Main resource | A regexp on a text, the length of the meta description | axe-core, the weight of the page |
-| Site | A valid sitemap | Not wired yet: no rule needs it |
+| Site          | A valid sitemap                                        | Not wired yet: no rule needs it  |
 
 Three entry points run the rules of a scope:
 

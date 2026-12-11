@@ -1,19 +1,25 @@
 package org.jahia.community.contentgovernance.graphql;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Locale;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import org.junit.jupiter.api.Test;
 
 class GqlCheckTest {
 
     @Test
     void theLabelFallsBackToEnglishThenToNullWhenJahiaGivesBackTheName() {
-        Map<Locale, String> labels = Map.of(Locale.ENGLISH, "Pattern found", Locale.FRENCH, "Motif trouvé",
-                Locale.GERMAN, "match", Locale.ITALIAN, " ");
+        Map<Locale, String> labels = Map.of(
+                Locale.ENGLISH,
+                "Pattern found",
+                Locale.FRENCH,
+                "Motif trouvé",
+                Locale.GERMAN,
+                "match",
+                Locale.ITALIAN,
+                " ");
 
         assertEquals("Motif trouvé", GqlCheck.label(labels::get, "match", Locale.FRENCH));
         assertEquals("Pattern found", GqlCheck.label(labels::get, "match", Locale.GERMAN));

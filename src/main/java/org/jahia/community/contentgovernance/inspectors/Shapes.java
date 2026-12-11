@@ -7,8 +7,7 @@ final class Shapes {
 
     static final Set<String> LOCATOR_KEYS = Set.of("selector", "editFrameSelector");
 
-    private Shapes() {
-    }
+    private Shapes() {}
 
     static void require(boolean condition, String reason) {
         if (!condition) {
@@ -19,7 +18,8 @@ final class Shapes {
     static void onlyKeys(Map<String, String> map, Set<String> allowed, int maxLength, String what) {
         for (Map.Entry<String, String> entry : map.entrySet()) {
             require(allowed.contains(entry.getKey()), "unexpected " + what + " key " + entry.getKey());
-            require(entry.getValue() != null && entry.getValue().length() <= maxLength,
+            require(
+                    entry.getValue() != null && entry.getValue().length() <= maxLength,
                     what + " " + entry.getKey() + " is empty or longer than " + maxLength);
         }
     }

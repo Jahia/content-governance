@@ -93,3 +93,23 @@ export function groupByContent(
     }))
     .sort((a, b) => bySeverity(a, b) || a.key.localeCompare(b.key));
 }
+
+/**
+ * The group of the main resource first, then the groups by the place of the path of their node in `order`.
+ * A node out of `order` comes last, in the order it had.
+ */
+export function inPageOrder(
+  groups: readonly ContentGroup[],
+  order: readonly string[],
+  pathOf: (nodeUuid: string) => string | undefined,
+): ContentGroup[] {
+  const places = new Map(order.map((path, index) => [path, index]));
+  const place = ({ nodeUuid, path }: ContentGroup) => {
+    const nodePath = nodeUuid ? pathOf(nodeUuid) : path;
+    if (nodePath === path) {
+      return -1;
+    }
+    return (nodePath === undefined ? undefined : places.get(nodePath)) ?? order.length;
+  };
+  return [...groups].sort((a, b) => place(a) - place(b));
+}

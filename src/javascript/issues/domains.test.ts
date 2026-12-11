@@ -178,16 +178,12 @@ describe("treeKeys", () => {
       "labels/match",
     ]);
     expect(
-      treeKeys(
-        checkTree(domainTabs(rules, [issue("captions", "MINOR")])[0], { empty: true }),
-      ),
+      treeKeys(checkTree(domainTabs(rules, [issue("captions", "MINOR")])[0], { empty: true })),
     ).toEqual(["accessibility/media", "captions/match", "accessibility/forms"]);
   });
 
   it("leaves out the rows under a closed folder, whatever their own state", () => {
-    expect(treeKeys(tree, (key) => key !== "accessibility/forms")).toEqual([
-      "accessibility/forms",
-    ]);
+    expect(treeKeys(tree, (key) => key !== "accessibility/forms")).toEqual(["accessibility/forms"]);
     expect(treeKeys(tree, (key) => key !== "accessibility/forms/labels")).toEqual([
       "accessibility/forms",
       "accessibility/forms/labels",

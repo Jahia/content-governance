@@ -4,7 +4,8 @@
 [035](035-issues-group-by-content-or-by-rule-major-first.md),
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md),
 [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md) and
-[050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md)
+[050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md); revised by
+[060](060-an-issue-reads-the-same-in-both-views.md): the buttons and the note of an issue move to its top line and the line under it
 
 ## Decision
 
@@ -19,14 +20,15 @@
   is not the main resource.
 - **In By check**, no group head names the node of an issue, so each issue line carries the buttons of its
   node: Edit, and Show in the page for a node other than the main resource, as the head does in By content.
-  An issue of an element keeps its own button. In By content, the head carries the buttons of the node.
+  An issue of an element keeps its own button. In By content, the head carries the buttons of the node. Since
+  [060](060-an-issue-reads-the-same-in-both-views.md), the buttons sit at the right of the top line of the issue, which names its node.
 
 **A hidden element marks its container.** When a selector finds the element but the element shows nothing,
 because an ancestor does not display it or clips all of it, the panel marks the nearest ancestor that shows,
 with a box of another color than the red box of [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md).
 The climb stops before `body` and before the marker of the main resource (`jahiatype="mainmodule"`), so it
 never marks the whole page. Next to the button, the panel says: "Not directly visible, but contained within the
-highlighted element."
+highlighted element." Since [060](060-an-issue-reads-the-same-in-both-views.md), the note shows on the line under the line of the button.
 
 **Not found** stays for an element that no selector and no marker finds.
 

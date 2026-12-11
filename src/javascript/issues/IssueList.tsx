@@ -9,7 +9,7 @@ import {
   Typography,
   Visibility,
 } from "@jahia/moonstone";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import type { DomainTab, TreeNode } from "./domains.ts";
@@ -27,6 +27,7 @@ import {
 import type { Issue, Rule } from "./model.ts";
 import { issueLocators, lineLocators, type Locators, type Marked } from "./showInPage.ts";
 import type { Expansion } from "./useExpansion.ts";
+import { reveal, useScrollingBar } from "./useScrollingBar.ts";
 
 export type View = "content" | "check";
 
@@ -111,26 +112,42 @@ export function DomainTabs({
   onChange: (key: string) => void;
 }) {
   const { t } = useTranslation(NAMESPACE);
+  const bar = useRef<HTMLDivElement>(null);
+  const hidden = useScrollingBar(bar);
+  useEffect(() => {
+    const tab = bar.current?.querySelector('[aria-selected="true"]');
+    if (bar.current && tab) {
+      reveal(bar.current, tab);
+    }
+  }, [selected]);
   return (
-    <Tab className={styles.domains} role="tablist" aria-label={t("domains.label")}>
-      {tabs.map((tab) => {
-        const title = tab.title ?? t("domains.other");
-        const spoken = spokenCounts(t, tab);
-        return (
-          <TabItem
-            key={tab.key}
-            role="tab"
-            aria-selected={selected === tab.key}
-            aria-label={spoken ? `${title}, ${spoken}` : title}
-            label={title}
-            // TabItem takes a string label: the chips go in its icon slot, moved after the label.
-            icon={spoken ? <TabCounts major={tab.major} minor={tab.minor} /> : undefined}
-            isSelected={selected === tab.key}
-            onClick={() => onChange(tab.key)}
-          />
-        );
-      })}
-    </Tab>
+    // Tab drops its ref: a wrapper scrolls the tabs.
+    <div
+      ref={bar}
+      className={styles.domainBar}
+      data-hidden={hidden}
+      onFocus={(event) => bar.current && reveal(bar.current, event.target)}
+    >
+      <Tab className={styles.domains} role="tablist" aria-label={t("domains.label")}>
+        {tabs.map((tab) => {
+          const title = tab.title ?? t("domains.other");
+          const spoken = spokenCounts(t, tab);
+          return (
+            <TabItem
+              key={tab.key}
+              role="tab"
+              aria-selected={selected === tab.key}
+              aria-label={spoken ? `${title}, ${spoken}` : title}
+              label={title}
+              // TabItem takes a string label: the chips go in its icon slot, moved after the label.
+              icon={spoken ? <TabCounts major={tab.major} minor={tab.minor} /> : undefined}
+              isSelected={selected === tab.key}
+              onClick={() => onChange(tab.key)}
+            />
+          );
+        })}
+      </Tab>
+    </div>
   );
 }
 
@@ -182,34 +199,42 @@ function Folded<T>({
   );
 }
 
-function Highlight({ actions, target }: { actions?: IssueActions; target: Locators | null }) {
+function ShowButton({
+  actions,
+  target,
+  onMarked,
+}: {
+  actions?: IssueActions;
+  target: Locators | null;
+  onMarked: (marked: Marked) => void;
+}) {
   const { t } = useTranslation(NAMESPACE);
-  const [marked, setMarked] = useState<Marked>();
   if (!actions?.highlight || !target) {
     return null;
   }
   const { highlight } = actions;
   return (
-    <>
-      <Button
-        variant="ghost"
-        size="small"
-        icon={<Visibility />}
-        label={t("issues.highlight")}
-        title={target.editFrameSelector || target.selector || undefined}
-        onClick={() => setMarked(highlight(target))}
-      />
-      {marked === "container" && (
-        <Typography variant="caption" className={styles.note}>
-          {t("issues.contained")}
-        </Typography>
-      )}
-      {marked === null && (
-        <Typography variant="caption" className={styles.note}>
-          {t("issues.notFound")}
-        </Typography>
-      )}
-    </>
+    <Button
+      variant="ghost"
+      size="small"
+      icon={<Visibility />}
+      label={t("issues.show")}
+      aria-label={t("issues.highlight")}
+      title={target.editFrameSelector || target.selector || undefined}
+      onClick={() => onMarked(highlight(target))}
+    />
+  );
+}
+
+function MarkNote({ marked, className = "" }: { marked: Marked | undefined; className?: string }) {
+  const { t } = useTranslation(NAMESPACE);
+  if (marked === undefined || marked === "element") {
+    return null;
+  }
+  return (
+    <Typography variant="caption" className={`${styles.note} ${className}`}>
+      {t(marked === "container" ? "issues.contained" : "issues.notFound")}
+    </Typography>
   );
 }
 
@@ -232,6 +257,23 @@ function EditButton({ actions, nodeUuid }: { actions?: IssueActions; nodeUuid: s
 
 function TypeIcon({ node }: { node: NodeLabel | undefined }) {
   return node?.icon ? <img className={styles.typeIcon} src={node.icon} alt="" /> : null;
+}
+
+function NodePlace({
+  node,
+  fallback,
+  property,
+}: {
+  node: NodeLabel | undefined;
+  fallback: string;
+  property?: string;
+}) {
+  return (
+    <Typography variant="caption" weight="semiBold" className={styles.place}>
+      <TypeIcon node={node} />
+      <span>{property ? `${node?.name ?? fallback} › ${property}` : (node?.name ?? fallback)}</span>
+    </Typography>
+  );
 }
 
 type Where = { path?: string; node?: NodeLabel; property?: string };
@@ -294,7 +336,6 @@ function IssueItem({
   actions,
   count = 1,
   trail,
-  field,
   nodeButtons = false,
   pageUuid = null,
 }: {
@@ -303,41 +344,56 @@ function IssueItem({
   where?: Where;
   actions?: IssueActions;
   count?: number;
-  /** The domain and the rule of the issue, when the list mixes rules. */
+  /** By content: the domain and the rule of the issue, and the label of its property starts the message. */
   trail?: string;
-  /** The label of the property of the issue, when the list mixes properties. */
-  field?: string;
-  /** The buttons of the node of the issue, when no head of a group carries them. */
+  /** By check: the node of the issue and its buttons, as no head of a group names it. */
   nodeButtons?: boolean;
-  /** The node of an issue of the rendered page with no node of its own. */
+  /** The main resource, the node of an issue with no node of its own. */
   pageUuid?: string | null;
 }) {
   const { t } = useTranslation(NAMESPACE);
-  const nodePath = issue.target.nodeUuid ? labels.nodes.get(issue.target.nodeUuid)?.path : null;
+  const [marked, setMarked] = useState<Marked>();
+  const { nodeUuid, property } = issue.target;
+  const nodePath = nodeUuid ? labels.nodes.get(nodeUuid)?.path : null;
+  const field = property ? propertyLabel(labels, nodeUuid ?? pageUuid, property) : undefined;
   const plain = (text: string) => text.trim().replace(/\.$/, "").toLowerCase();
   // An axe-core message repeats the label of its check: under that label, the markup tells the issues apart.
   const repeats =
     !trail && plain(issue.message) === plain(checkLabel(labels, issue.ruleUuid, issue.checkId));
+  const message = count > 1 ? t("issues.times", { message: issue.message, count }) : issue.message;
+  const head = trail ? (
+    <Typography variant="caption" weight="semiBold" isNowrap className={styles.trail} title={trail}>
+      {trail}
+    </Typography>
+  ) : nodeButtons ? (
+    <NodePlace
+      node={labels.nodes.get(nodeUuid ?? pageUuid ?? "")}
+      fallback={issue.path}
+      property={field}
+    />
+  ) : null;
+  const target = (nodeButtons ? lineLocators : issueLocators)(issue, nodePath);
+  const headed = Boolean(head || actions);
   return (
     <li
-      className={`${styles.issue} ${issue.severity === "MAJOR" ? styles.issueMajor : styles.issueMinor}`}
+      className={`${styles.issue} ${issue.severity === "MAJOR" ? styles.issueMajor : styles.issueMinor} ${headed ? styles.headed : ""}`}
     >
       <span className={styles.srOnly}>
         {t(`issues.severity.${issue.severity}`, { defaultValue: issue.severity })}
       </span>
-      {(trail || field) && (
+      {headed && (
         <div className={styles.issueHead}>
-          {trail && <Chip className={styles.trail} label={trail} title={trail} />}
-          {field && (
-            <Typography variant="caption" weight="semiBold">
-              {field}
-            </Typography>
-          )}
+          {head}
+          <div className={styles.actions}>
+            {nodeButtons && <EditButton actions={actions} nodeUuid={nodeUuid ?? pageUuid} />}
+            <ShowButton actions={actions} target={target} onMarked={setMarked} />
+          </div>
         </div>
       )}
+      <MarkNote marked={marked} />
       {!(repeats && issue.html) && (
         <Typography>
-          {count > 1 ? t("issues.times", { message: issue.message, count }) : issue.message}
+          {trail && field ? t("issues.fieldMessage", { field, message }) : message}
         </Typography>
       )}
       {where && <WhereLine where={where} />}
@@ -351,15 +407,6 @@ function IssueItem({
           {t("issues.ruleFailed")}
         </Typography>
       )}
-      <div className={styles.actions}>
-        {nodeButtons && (
-          <EditButton actions={actions} nodeUuid={issue.target.nodeUuid ?? pageUuid} />
-        )}
-        <Highlight
-          actions={actions}
-          target={(nodeButtons ? lineLocators : issueLocators)(issue, nodePath)}
-        />
-      </div>
     </li>
   );
 }
@@ -537,7 +584,6 @@ export function CheckTree({
                 key={`${node.key}/${index}`}
                 issue={issue}
                 labels={labels}
-                where={whereOf(labels, issue, false)}
                 actions={actions}
                 nodeButtons
                 pageUuid={pageUuid}
@@ -551,6 +597,25 @@ export function CheckTree({
 }
 
 export const contentKey = (group: ContentGroup) => `content:${group.key}`;
+
+function GroupActions({
+  actions,
+  nodeUuid,
+  target,
+}: {
+  actions?: IssueActions;
+  nodeUuid: string | null;
+  target: Locators | null;
+}) {
+  const [marked, setMarked] = useState<Marked>();
+  return (
+    <div className={`${styles.actions} ${styles.groupActions}`}>
+      <EditButton actions={actions} nodeUuid={nodeUuid} />
+      <ShowButton actions={actions} target={target} onMarked={setMarked} />
+      <MarkNote marked={marked} className={styles.noteLine} />
+    </div>
+  );
+}
 
 export function ContentGroups({
   groups,
@@ -579,13 +644,11 @@ export function ContentGroups({
         icon={<TypeIcon node={node} />}
       >
         <div className={styles.check}>
-          <div className={`${styles.actions} ${styles.groupActions}`}>
-            <EditButton actions={actions} nodeUuid={group.nodeUuid} />
-            <Highlight
-              actions={actions}
-              target={isMainResource ? null : { nodePath: node?.path }}
-            />
-          </div>
+          <GroupActions
+            actions={actions}
+            nodeUuid={group.nodeUuid}
+            target={isMainResource ? null : { nodePath: node?.path }}
+          />
           <Folded
             items={group.issues}
             render={(issue, index) => (
@@ -595,11 +658,7 @@ export function ContentGroups({
                 labels={labels}
                 actions={actions}
                 trail={ruleTrail(labels, rules, issue.ruleUuid)}
-                field={
-                  issue.target.property
-                    ? propertyLabel(labels, group.nodeUuid, issue.target.property)
-                    : undefined
-                }
+                pageUuid={group.nodeUuid}
               />
             )}
           />

@@ -1,9 +1,6 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.jahia.community.contentgovernance.api.ForeignInspector;
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Target;
+import static java.nio.charset.StandardCharsets.UTF_8;
 
 import java.security.MessageDigest;
 import java.security.SecureRandom;
@@ -22,8 +19,10 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
-import static java.nio.charset.StandardCharsets.UTF_8;
+import org.jahia.community.contentgovernance.api.ForeignInspector;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Target;
 
 final class ForeignRunner {
 
@@ -34,8 +33,8 @@ final class ForeignRunner {
     static final int MAX_ENTRIES = 32;
     static final int MAX_KEY = 255;
     static final int MAX_VALUE = 8192;
-    private static final Pattern NODE_UUID = Pattern
-            .compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
+    private static final Pattern NODE_UUID =
+            Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
 
     private final Map<String, ForeignAudit> audits = new ConcurrentHashMap<>();
     private final SecureRandom random = new SecureRandom();
@@ -45,16 +44,27 @@ final class ForeignRunner {
         this.clock = clock;
     }
 
-    ForeignAudit open(String user, String siteKey, String mainResourceUuid, String language, String version,
+    ForeignAudit open(
+            String user,
+            String siteKey,
+            String mainResourceUuid,
+            String language,
+            String version,
             Collection<Rule> rules) {
         Instant now = clock.instant();
         audits.values().removeIf(audit -> audit.expiresAt().isBefore(now));
         byte[] token = new byte[32];
         random.nextBytes(token);
-        ForeignAudit audit = new ForeignAudit(UUID.randomUUID().toString(),
-                Base64.getUrlEncoder().withoutPadding().encodeToString(token), user, siteKey, mainResourceUuid,
+        ForeignAudit audit = new ForeignAudit(
+                UUID.randomUUID().toString(),
+                Base64.getUrlEncoder().withoutPadding().encodeToString(token),
+                user,
+                siteKey,
+                mainResourceUuid,
                 language,
-                version, rules.stream().map(Rule::uuid).collect(Collectors.toUnmodifiableSet()), now,
+                version,
+                rules.stream().map(Rule::uuid).collect(Collectors.toUnmodifiableSet()),
+                now,
                 now.plus(LIFETIME));
         audits.put(audit.id(), audit);
         return audit;
@@ -74,8 +84,15 @@ final class ForeignRunner {
         return audit;
     }
 
-    List<Issue> accept(String auditId, String token, String user, String version, List<Issue> issues,
-            Set<String> ranRuleUuids, Set<String> failedRuleUuids, Collection<Rule> rules) {
+    List<Issue> accept(
+            String auditId,
+            String token,
+            String user,
+            String version,
+            List<Issue> issues,
+            Set<String> ranRuleUuids,
+            Set<String> failedRuleUuids,
+            Collection<Rule> rules) {
         ForeignAudit audit = authenticate(auditId, token, user);
         if (clock.instant().isAfter(audit.expiresAt())) {
             audits.remove(auditId);
@@ -117,8 +134,8 @@ final class ForeignRunner {
                 throw new ForeignAuditRejectedException("Rule " + issue.ruleUuid() + " no longer exists");
             }
             if (!rule.isEnabled(issue.checkId())) {
-                throw new ForeignAuditRejectedException("Check " + issue.checkId() + " of rule " + rule.uuid()
-                        + " is not enabled");
+                throw new ForeignAuditRejectedException(
+                        "Check " + issue.checkId() + " of rule " + rule.uuid() + " is not enabled");
             }
             if (!(rule.inspector() instanceof ForeignInspector inspector)) {
                 throw new ForeignAuditRejectedException("No foreign inspector for rule " + rule.uuid());
@@ -152,8 +169,11 @@ final class ForeignRunner {
         if (target.nodeUuid() == null || !NODE_UUID.matcher(target.nodeUuid()).matches()) {
             throw new ForeignAuditRejectedException("The node uuid of an issue is not a UUID");
         }
-        if (!fits(issue.checkId(), MAX_KEY) || !fits(target.property(), MAX_PROPERTY)
-                || !fits(target.language(), MAX_LANGUAGE) || !fits(target.extra()) || !fits(issue.data())) {
+        if (!fits(issue.checkId(), MAX_KEY)
+                || !fits(target.property(), MAX_PROPERTY)
+                || !fits(target.language(), MAX_LANGUAGE)
+                || !fits(target.extra())
+                || !fits(issue.data())) {
             throw new ForeignAuditRejectedException("An issue of rule " + issue.ruleUuid() + " is too long: at most "
                     + MAX_KEY + " characters of check, " + MAX_PROPERTY + " of property, " + MAX_LANGUAGE
                     + " of language, and " + MAX_ENTRIES + " locator or data entries with keys of " + MAX_KEY
@@ -166,7 +186,7 @@ final class ForeignRunner {
     }
 
     private static boolean fits(Map<String, String> map) {
-        return map.size() <= MAX_ENTRIES && map.entrySet().stream()
-                .allMatch(e -> fits(e.getKey(), MAX_KEY) && fits(e.getValue(), MAX_VALUE));
+        return map.size() <= MAX_ENTRIES
+                && map.entrySet().stream().allMatch(e -> fits(e.getKey(), MAX_KEY) && fits(e.getValue(), MAX_VALUE));
     }
 }

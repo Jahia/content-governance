@@ -1,27 +1,25 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.jahia.services.content.JCRNodeWrapper;
-import org.jahia.services.content.nodetypes.ExtendedNodeType;
-import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
-import org.jahia.services.content.nodetypes.NodeTypeRegistry;
-
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import javax.jcr.Property;
 import javax.jcr.PropertyIterator;
 import javax.jcr.PropertyType;
 import javax.jcr.RepositoryException;
 import javax.jcr.Value;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.nodetypes.ExtendedNodeType;
+import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
+import org.jahia.services.content.nodetypes.NodeTypeRegistry;
 
 final class JcrUtils {
 
     static final String PAGE = "jnt:page";
     static final String MAIN_RESOURCE = "jmix:mainResource";
 
-    private JcrUtils() {
-    }
+    private JcrUtils() {}
 
     static boolean isMainResource(JCRNodeWrapper node) throws RepositoryException {
         return node.isNodeType(PAGE) || node.isNodeType(MAIN_RESOURCE);

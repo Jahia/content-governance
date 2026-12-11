@@ -1,5 +1,13 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -9,15 +17,6 @@ import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 import org.osgi.service.component.annotations.Component;
-
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 @Component(service = Inspector.class)
 public class RichTextInspector implements ServerInspector {
@@ -31,14 +30,43 @@ public class RichTextInspector implements ServerInspector {
     static final String HEADING_LEVEL_SKIPPED = "headingLevelSkipped";
     static final String LINK_TEXT_VAGUE = "linkTextVague";
     static final String DUPLICATE_ID = "duplicateId";
-    static final List<String> CHECKS = List.of(IMAGE_ALT_MISSING, LINK_NAME_MISSING, FRAME_TITLE_MISSING,
-            TABLE_HEADER_MISSING, HEADING_EMPTY, HEADING_LEVEL_SKIPPED, LINK_TEXT_VAGUE, DUPLICATE_ID);
+    static final List<String> CHECKS = List.of(
+            IMAGE_ALT_MISSING,
+            LINK_NAME_MISSING,
+            FRAME_TITLE_MISSING,
+            TABLE_HEADER_MISSING,
+            HEADING_EMPTY,
+            HEADING_LEVEL_SKIPPED,
+            LINK_TEXT_VAGUE,
+            DUPLICATE_ID);
 
     // Link texts that say nothing of their target, in English, French and German.
-    static final Set<String> VAGUE = Set.of("click here", "here", "read more", "more", "learn more", "link",
-            "see more", "view more", "find out more", "continue", "next", "cliquez ici", "ici", "en savoir plus",
-            "lire la suite", "plus", "voir plus", "découvrir", "lien", "suite", "hier klicken", "hier", "mehr",
-            "weiterlesen", "mehr erfahren");
+    static final Set<String> VAGUE = Set.of(
+            "click here",
+            "here",
+            "read more",
+            "more",
+            "learn more",
+            "link",
+            "see more",
+            "view more",
+            "find out more",
+            "continue",
+            "next",
+            "cliquez ici",
+            "ici",
+            "en savoir plus",
+            "lire la suite",
+            "plus",
+            "voir plus",
+            "découvrir",
+            "lien",
+            "suite",
+            "hier klicken",
+            "hier",
+            "mehr",
+            "weiterlesen",
+            "mehr erfahren");
     private static final Pattern LABEL = Pattern.compile("[\\p{L}\\p{N}](?:.*[\\p{L}\\p{N}])?", Pattern.DOTALL);
     private static final IssueMessages MESSAGES = Common.messages(RichTextInspector.class, "messages.richText");
 
@@ -72,8 +100,7 @@ public class RichTextInspector implements ServerInspector {
         return MESSAGES;
     }
 
-    private record Found(String checkId, Target target, Map<String, String> data) {
-    }
+    private record Found(String checkId, Target target, Map<String, String> data) {}
 
     @Override
     public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
@@ -133,7 +160,9 @@ public class RichTextInspector implements ServerInspector {
                 found.add(new Found(HEADING_EMPTY, target, Map.of("level", String.valueOf(level))));
             }
             if (previous > 0 && level > previous + 1) {
-                found.add(new Found(HEADING_LEVEL_SKIPPED, target,
+                found.add(new Found(
+                        HEADING_LEVEL_SKIPPED,
+                        target,
                         Map.of("from", String.valueOf(previous), "to", String.valueOf(level))));
             }
             previous = level;
@@ -158,7 +187,9 @@ public class RichTextInspector implements ServerInspector {
             return false;
         }
         List<Html.Element> rows = table.find("tr");
-        return rows.size() > 1 && table.find("th").isEmpty() && rows.get(0).find("td").size() > 1;
+        return rows.size() > 1
+                && table.find("th").isEmpty()
+                && rows.get(0).find("td").size() > 1;
     }
 
     static String accessibleName(Html.Element element) {

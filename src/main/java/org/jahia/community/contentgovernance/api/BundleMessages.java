@@ -33,8 +33,8 @@ public final class BundleMessages implements IssueMessages {
     public String message(Issue issue, Locale locale) {
         String key = keyOf.apply(issue);
         try {
-            ResourceBundle bundle = ResourceBundle.getBundle(baseName, locale == null ? Locale.ROOT : locale,
-                    classLoader, NO_DEFAULT_LOCALE);
+            ResourceBundle bundle = ResourceBundle.getBundle(
+                    baseName, locale == null ? Locale.ROOT : locale, classLoader, NO_DEFAULT_LOCALE);
             return fill(bundle.getString(key), issue.data());
         } catch (MissingResourceException e) {
             return key;

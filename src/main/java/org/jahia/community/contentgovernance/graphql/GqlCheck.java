@@ -4,17 +4,16 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.Function;
+import javax.jcr.RepositoryException;
+import javax.jcr.nodetype.NoSuchNodeTypeException;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.services.content.nodetypes.ExtendedNodeType;
 import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
 import org.jahia.services.content.nodetypes.NodeTypeRegistry;
-
-import javax.jcr.RepositoryException;
-import javax.jcr.nodetype.NoSuchNodeTypeException;
-import java.util.List;
-import java.util.Locale;
-import java.util.function.Function;
 
 @GraphQLName("ContentGovernanceCheck")
 public class GqlCheck {
@@ -50,8 +49,9 @@ public class GqlCheck {
     @GraphQLDescription("The title of the rule when its inspector labels its checks with it, else the label of the"
             + " property of the check on the rule type, in the language of the reader, then in English; null when"
             + " neither exists")
-    public String getLabel(@GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;"
-            + " English by default") String interfaceLanguage) {
+    public String getLabel(
+            @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
+                    String interfaceLanguage) {
         try {
             Locale locale = Access.interfaceLocale(interfaceLanguage);
             if (rule.inspector().labelsChecksWithRuleTitle() && domains != null) {
@@ -73,7 +73,8 @@ public class GqlCheck {
         } catch (NoSuchNodeTypeException e) {
             return null;
         }
-        ExtendedPropertyDefinition definition = type.getPropertyDefinitionsAsMap().get(id);
+        ExtendedPropertyDefinition definition =
+                type.getPropertyDefinitionsAsMap().get(id);
         return definition == null ? null : label(candidate -> definition.getLabel(candidate, type), id, locale);
     }
 

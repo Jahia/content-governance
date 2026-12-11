@@ -1,21 +1,8 @@
 package org.jahia.community.contentgovernance.store;
 
-import org.hibernate.SessionFactory;
-import org.hibernate.boot.registry.StandardServiceRegistry;
-import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.IssueCount;
-import org.jahia.community.contentgovernance.api.IssueStore;
-import org.jahia.community.contentgovernance.api.Origin;
-import org.jahia.community.contentgovernance.api.Replacement;
-import org.jahia.community.contentgovernance.api.RunningAudit;
-import org.jahia.community.contentgovernance.api.Stamp;
-import org.jahia.community.contentgovernance.api.StoredAudit;
-import org.jahia.community.contentgovernance.api.Target;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
-import org.junit.jupiter.api.Test;
+import static java.util.concurrent.TimeUnit.SECONDS;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -44,10 +31,22 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
-
-import static java.util.concurrent.TimeUnit.SECONDS;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import org.hibernate.SessionFactory;
+import org.hibernate.boot.registry.StandardServiceRegistry;
+import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueCount;
+import org.jahia.community.contentgovernance.api.IssueStore;
+import org.jahia.community.contentgovernance.api.Origin;
+import org.jahia.community.contentgovernance.api.Replacement;
+import org.jahia.community.contentgovernance.api.RunningAudit;
+import org.jahia.community.contentgovernance.api.Stamp;
+import org.jahia.community.contentgovernance.api.StoredAudit;
+import org.jahia.community.contentgovernance.api.Target;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Disabled;
+import org.junit.jupiter.api.Test;
 
 class DatabaseIssueStoreTest {
 
@@ -76,7 +75,8 @@ class DatabaseIssueStoreTest {
         settings.put("hibernate.connection.url", URL);
         settings.put("hibernate.dialect", "org.hibernate.dialect.DerbyTenSevenDialect");
         registry = new StandardServiceRegistryBuilder().applySettings(settings).build();
-        sessionFactory = DatabaseIssueStore.metadataSources(registry).buildMetadata().buildSessionFactory();
+        sessionFactory =
+                DatabaseIssueStore.metadataSources(registry).buildMetadata().buildSessionFactory();
         store = new DatabaseIssueStore(sessionFactory);
     }
 
@@ -108,8 +108,10 @@ class DatabaseIssueStoreTest {
     }
 
     private static List<String> tags(List<StoredAudit> audits) {
-        return audits.stream().flatMap(audit -> audit.issues().stream())
-                .map(issue -> issue.data().get("tag") + "@" + issue.ruleUuid()).toList();
+        return audits.stream()
+                .flatMap(audit -> audit.issues().stream())
+                .map(issue -> issue.data().get("tag") + "@" + issue.ruleUuid())
+                .toList();
     }
 
     private static Set<String> auditIds(List<StoredAudit> audits) {
@@ -125,10 +127,12 @@ class DatabaseIssueStoreTest {
         ExecutorService pool = Executors.newFixedThreadPool(tasks.size());
         List<String> errors = new ArrayList<>();
         try {
-            List<Future<Object>> futures = tasks.stream().map(task -> pool.submit(() -> {
-                start.await();
-                return task.call();
-            })).toList();
+            List<Future<Object>> futures = tasks.stream()
+                    .map(task -> pool.submit(() -> {
+                        start.await();
+                        return task.call();
+                    }))
+                    .toList();
             start.countDown();
             for (Future<Object> future : futures) {
                 try {
@@ -148,10 +152,16 @@ class DatabaseIssueStoreTest {
     @Test
     void anAuditRoundTripsWithItsIssuesInOrder() {
         String page = uuid();
-        Issue full = new Issue("r1", "check", new Target(page, "text", "fr", Map.of("selector", "a \"b\" é")),
+        Issue full = new Issue(
+                "r1",
+                "check",
+                new Target(page, "text", "fr", Map.of("selector", "a \"b\" é")),
                 Map.of("match", "click here"));
         Stamp stamp = stamp(page, Origin.SERVER, "a1");
-        store.replace(List.of(new Replacement(stamp, Set.of("r1", "r2"), Set.of("r3"),
+        store.replace(List.of(new Replacement(
+                stamp,
+                Set.of("r1", "r2"),
+                Set.of("r3"),
                 List.of(issue("r2", page, "x"), full, issue("r1", page, "y")))));
 
         List<StoredAudit> audits = store.findByMainResources(List.of(page, uuid()), "en");
@@ -159,27 +169,36 @@ class DatabaseIssueStoreTest {
         assertEquals(1, audits.size());
         assertEquals(stamp, audits.get(0).stamp());
         assertEquals(Set.of("r3"), audits.get(0).failedRuleUuids());
-        assertEquals(List.of(full, issue("r1", page, "y"), issue("r2", page, "x")), audits.get(0).issues());
+        assertEquals(
+                List.of(full, issue("r1", page, "y"), issue("r2", page, "x")),
+                audits.get(0).issues());
         assertTrue(store.findByMainResources(List.of(page), "fr").isEmpty());
     }
 
     @Test
     void aReplacementKeepsTheIssuesOfOtherAndFailedRules() {
         String page = uuid();
-        store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "old"), Set.of("r1", "r2"), Set.of(),
+        store.replace(List.of(new Replacement(
+                stamp(page, Origin.SERVER, "old"),
+                Set.of("r1", "r2"),
+                Set.of(),
                 List.of(issue("r1", page, "a"), issue("r2", page, "b")))));
-        store.replace(List.of(new Replacement(stamp(page, Origin.FOREIGN, "f"), Set.of("r9"), Set.of(),
-                List.of(issue("r9", page, "f")))));
-        store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "new"), Set.of("r2"), Set.of("r1"),
-                List.of())));
+        store.replace(List.of(new Replacement(
+                stamp(page, Origin.FOREIGN, "f"), Set.of("r9"), Set.of(), List.of(issue("r9", page, "f")))));
+        store.replace(
+                List.of(new Replacement(stamp(page, Origin.SERVER, "new"), Set.of("r2"), Set.of("r1"), List.of())));
 
         List<StoredAudit> audits = store.findByMainResources(List.of(page), "en");
-        assertEquals(List.of("old", "new", "f"), audits.stream().map(audit -> audit.stamp().auditId()).toList());
+        assertEquals(
+                List.of("old", "new", "f"),
+                audits.stream().map(audit -> audit.stamp().auditId()).toList());
         assertEquals(List.of("a@r1", "f@r9"), tags(audits));
 
         store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "last"), Set.of("r1"), Set.of(), List.of())));
         audits = store.findByMainResources(List.of(page), "en");
-        assertEquals(List.of("last", "f"), audits.stream().map(audit -> audit.stamp().auditId()).toList());
+        assertEquals(
+                List.of("last", "f"),
+                audits.stream().map(audit -> audit.stamp().auditId()).toList());
         assertEquals(List.of("f@r9"), tags(audits));
     }
 
@@ -190,13 +209,19 @@ class DatabaseIssueStoreTest {
         store.start(new RunningAudit(stamp(page, Origin.SERVER, "one"), expires));
         store.start(new RunningAudit(stamp(page, Origin.SERVER, "two"), expires));
         store.start(new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires));
-        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "one"), AT),
-                new RunningAudit(stamp(page, Origin.SERVER, "two"), expires),
-                new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)), store.findRunning(List.of(page), "en"));
+        assertEquals(
+                List.of(
+                        new RunningAudit(stamp(page, Origin.SERVER, "one"), AT),
+                        new RunningAudit(stamp(page, Origin.SERVER, "two"), expires),
+                        new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)),
+                store.findRunning(List.of(page), "en"));
 
         store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "two"), Set.of(), Set.of(), List.of())));
-        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "one"), AT),
-                new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)), store.findRunning(List.of(page), "en"));
+        assertEquals(
+                List.of(
+                        new RunningAudit(stamp(page, Origin.SERVER, "one"), AT),
+                        new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)),
+                store.findRunning(List.of(page), "en"));
     }
 
     @Test
@@ -213,8 +238,12 @@ class DatabaseIssueStoreTest {
 
         store.start(new RunningAudit(serverB, later.plusSeconds(900)));
         store.start(new RunningAudit(foreignB, later.plusSeconds(900)));
-        assertEquals(List.of(new RunningAudit(serverB, later.plusSeconds(900)), new RunningAudit(foreignA, AT),
-                new RunningAudit(foreignB, later.plusSeconds(900))), store.findRunning(List.of(page), "en"));
+        assertEquals(
+                List.of(
+                        new RunningAudit(serverB, later.plusSeconds(900)),
+                        new RunningAudit(foreignA, AT),
+                        new RunningAudit(foreignB, later.plusSeconds(900))),
+                store.findRunning(List.of(page), "en"));
 
         put(serverB, Set.of("r1"), List.of());
         put(foreignB, Set.of("r2"), List.of());
@@ -233,11 +262,13 @@ class DatabaseIssueStoreTest {
         store.start(new RunningAudit(stamp(old, Origin.SERVER, "old"), AT.plusSeconds(900)));
         store.start(new RunningAudit(recentStamp, dayAfter.plusSeconds(900)));
 
-        store.start(new RunningAudit(new Stamp("site", page, "en", Origin.FOREIGN, "tester", "now",
-                dayAfter.plusSeconds(3600)), dayAfter.plusSeconds(4500)));
+        store.start(new RunningAudit(
+                new Stamp("site", page, "en", Origin.FOREIGN, "tester", "now", dayAfter.plusSeconds(3600)),
+                dayAfter.plusSeconds(4500)));
 
         assertEquals(List.of(), store.findRunning(List.of(old), "en"));
-        assertEquals(List.of(new RunningAudit(recentStamp, dayAfter.plusSeconds(900))),
+        assertEquals(
+                List.of(new RunningAudit(recentStamp, dayAfter.plusSeconds(900))),
                 store.findRunning(List.of(recent), "en"));
     }
 
@@ -250,11 +281,15 @@ class DatabaseIssueStoreTest {
 
         store.expire(stamp(page, Origin.FOREIGN, "a"));
         store.expire(stamp(page, Origin.FOREIGN, "other"));
-        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "a"), expires),
-                new RunningAudit(stamp(page, Origin.FOREIGN, "a"), AT)), store.findRunning(List.of(page), "en"));
+        assertEquals(
+                List.of(
+                        new RunningAudit(stamp(page, Origin.SERVER, "a"), expires),
+                        new RunningAudit(stamp(page, Origin.FOREIGN, "a"), AT)),
+                store.findRunning(List.of(page), "en"));
 
         put(stamp(page, Origin.FOREIGN, "a"), Set.of(), List.of());
-        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "a"), expires)),
+        assertEquals(
+                List.of(new RunningAudit(stamp(page, Origin.SERVER, "a"), expires)),
                 store.findRunning(List.of(page), "en"));
     }
 
@@ -264,9 +299,13 @@ class DatabaseIssueStoreTest {
         String other = uuid();
         store.start(new RunningAudit(stamp(page, Origin.SERVER, "run"), AT));
         store.replace(List.of(
-                new Replacement(stamp(page, Origin.SERVER, "a"), Set.of("d1", "d2"), Set.of(),
+                new Replacement(
+                        stamp(page, Origin.SERVER, "a"),
+                        Set.of("d1", "d2"),
+                        Set.of(),
                         List.of(issue("d1", page, "p"), issue("d2", page, "q"))),
-                new Replacement(stamp(other, Origin.SERVER, "b"), Set.of("d1"), Set.of(), List.of(issue("d1", other, "o")))));
+                new Replacement(
+                        stamp(other, Origin.SERVER, "b"), Set.of("d1"), Set.of(), List.of(issue("d1", other, "o")))));
 
         store.deleteRules(List.of("d1"));
         assertEquals(List.of("q@d2"), tags(store.findByMainResources(List.of(page, other), "en")));
@@ -285,12 +324,17 @@ class DatabaseIssueStoreTest {
         CountDownLatch start = new CountDownLatch(1);
         ExecutorService pool = Executors.newFixedThreadPool(writers);
         try {
-            List<Future<?>> futures = IntStream.range(0, writers).<Future<?>>mapToObj(i -> pool.submit(() -> {
-                start.await();
-                store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "w" + i), Set.of("r1"), Set.of(),
-                        List.of(issue("r1", page, "w" + i + "-0"), issue("r1", page, "w" + i + "-1")))));
-                return null;
-            })).toList();
+            List<Future<?>> futures = IntStream.range(0, writers)
+                    .<Future<?>>mapToObj(i -> pool.submit(() -> {
+                        start.await();
+                        store.replace(List.of(new Replacement(
+                                stamp(page, Origin.SERVER, "w" + i),
+                                Set.of("r1"),
+                                Set.of(),
+                                List.of(issue("r1", page, "w" + i + "-0"), issue("r1", page, "w" + i + "-1")))));
+                        return null;
+                    }))
+                    .toList();
             start.countDown();
             for (Future<?> future : futures) {
                 future.get();
@@ -334,16 +378,25 @@ class DatabaseIssueStoreTest {
         String page = uuid();
         String clean = uuid();
         String other = uuid();
-        put(stamp(page, Origin.SERVER, "s"), Set.of("r1", "r2"), List.of(issue("r1", page, "a"),
-                issue("r1", page, "b"), issue("r2", page, "c"),
-                new Issue("r2", "other", Target.node(page), Map.of())));
+        put(
+                stamp(page, Origin.SERVER, "s"),
+                Set.of("r1", "r2"),
+                List.of(
+                        issue("r1", page, "a"),
+                        issue("r1", page, "b"),
+                        issue("r2", page, "c"),
+                        new Issue("r2", "other", Target.node(page), Map.of())));
         put(stamp(page, Origin.FOREIGN, "f"), Set.of("r3"), List.of(issue("r3", page, "d")));
         put(stamp(page, "fr", Origin.SERVER, "fr"), Set.of("r1"), List.of(issue("r1", page, "fr")));
         put(stamp(clean, Origin.SERVER, "c"), Set.of("r1"), List.of());
         put(stamp(other, Origin.SERVER, "o"), Set.of("r1"), List.of(issue("r1", other, "o")));
 
-        assertEquals(Set.of(new IssueCount(page, "r1", "check", 2), new IssueCount(page, "r2", "check", 1),
-                        new IssueCount(page, "r2", "other", 1), new IssueCount(page, "r3", "check", 1)),
+        assertEquals(
+                Set.of(
+                        new IssueCount(page, "r1", "check", 2),
+                        new IssueCount(page, "r2", "check", 1),
+                        new IssueCount(page, "r2", "other", 1),
+                        new IssueCount(page, "r3", "check", 1)),
                 new HashSet<>(store.countIssues(List.of(page, clean, uuid()), "en")));
         assertEquals(Set.of(page, clean), store.findAudited(List.of(page, clean, uuid()), "en"));
         assertEquals(Set.of(page), store.findAudited(List.of(page, clean), "fr"));
@@ -353,12 +406,14 @@ class DatabaseIssueStoreTest {
     void anAuditThatCouldNotRunTwiceKeepsTheIssuesOfTheLastRunThatSucceeded() {
         String page = uuid();
         put(stamp(page, Origin.SERVER, "ok"), Set.of("r1", "r2"), List.of(issue("r1", page, "a")));
-        store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "ko1"), Set.of(), Set.of("r1", "r2"), List.of())));
-        store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "ko2"), Set.of(), Set.of("r1", "r2"), List.of())));
+        store.replace(
+                List.of(new Replacement(stamp(page, Origin.SERVER, "ko1"), Set.of(), Set.of("r1", "r2"), List.of())));
+        store.replace(
+                List.of(new Replacement(stamp(page, Origin.SERVER, "ko2"), Set.of(), Set.of("r1", "r2"), List.of())));
 
         List<StoredAudit> audits = store.findByMainResources(List.of(page), "en");
-        Map<String, StoredAudit> byId = audits.stream()
-                .collect(Collectors.toMap(audit -> audit.stamp().auditId(), Function.identity()));
+        Map<String, StoredAudit> byId =
+                audits.stream().collect(Collectors.toMap(audit -> audit.stamp().auditId(), Function.identity()));
         assertEquals(Set.of("ok", "ko2"), byId.keySet());
         assertEquals(List.of("a@r1"), tags(List.of(byId.get("ok"))));
         assertEquals(Set.of("r1", "r2"), byId.get("ko2").failedRuleUuids());
@@ -369,8 +424,11 @@ class DatabaseIssueStoreTest {
         String page = uuid();
         String text = "café Œuvre ß — 漢字 かな 한국어 مرحبا 👍🏽 🇫🇷 👩‍💻";
         Stamp stamp = new Stamp("site " + text, page, "en", Origin.FOREIGN, "user " + text, "a1", AT);
-        Issue issue = new Issue("r1", "check " + text, new Target(page, "property " + text, "zh-Hant-TW",
-                Map.of("selector " + text, text)), Map.of("match " + text, text));
+        Issue issue = new Issue(
+                "r1",
+                "check " + text,
+                new Target(page, "property " + text, "zh-Hant-TW", Map.of("selector " + text, text)),
+                Map.of("match " + text, text));
         RunningAudit running = new RunningAudit(stamp, AT.plusSeconds(900));
 
         store.start(running);
@@ -379,19 +437,23 @@ class DatabaseIssueStoreTest {
         assertEquals(List.of(new StoredAudit(stamp, List.of(issue))), store.findByMainResources(List.of(page), "en"));
     }
 
-    @Disabled("defect: the Derby columns of the issue maps are LONG VARCHAR, 32,700 characters at most, so a longer issue fails with 22001")
+    @Disabled("defect: the Derby columns of the issue maps are LONG VARCHAR, 32,700 characters at most, so a longer"
+            + " issue fails with 22001")
     @Test
     void anIssueAtTheSizeLimitsOfAForeignAuditRoundTrips() {
         String page = uuid();
         String value = "é漢👍".repeat(2048);
-        Map<String, String> entries = IntStream.range(0, 32).boxed().collect(Collectors.toMap(
-                i -> String.format("%03d", i) + "漢".repeat(252), i -> value));
-        Issue issue = new Issue("r1", "漢".repeat(255), new Target(page, "漢".repeat(255), "漢".repeat(32), entries),
-                entries);
+        Map<String, String> entries = IntStream.range(0, 32)
+                .boxed()
+                .collect(Collectors.toMap(i -> String.format("%03d", i) + "漢".repeat(252), i -> value));
+        Issue issue =
+                new Issue("r1", "漢".repeat(255), new Target(page, "漢".repeat(255), "漢".repeat(32), entries), entries);
 
         put(stamp(page, Origin.FOREIGN, "big"), Set.of("r1"), List.of(issue));
 
-        assertEquals(List.of(issue), store.findByMainResources(List.of(page), "en").get(0).issues());
+        assertEquals(
+                List.of(issue),
+                store.findByMainResources(List.of(page), "en").get(0).issues());
     }
 
     @Test
@@ -415,11 +477,14 @@ class DatabaseIssueStoreTest {
     @Test
     void aReplacementWithThousandsOfIssuesKeepsThemAllInOrder() {
         String page = uuid();
-        List<Issue> issues = IntStream.range(0, 2500).mapToObj(i -> issue("r1", page, String.format("%04d", i))).toList();
+        List<Issue> issues = IntStream.range(0, 2500)
+                .mapToObj(i -> issue("r1", page, String.format("%04d", i)))
+                .toList();
 
         put(stamp(page, Origin.SERVER, "many"), Set.of("r1"), issues);
 
-        assertEquals(issues, store.findByMainResources(List.of(page), "en").get(0).issues());
+        assertEquals(
+                issues, store.findByMainResources(List.of(page), "en").get(0).issues());
     }
 
     @Test
@@ -434,11 +499,15 @@ class DatabaseIssueStoreTest {
         List<RunningAudit> running = store.findRunning(pages, "en");
 
         assertEquals(pages.size(), audits.size());
-        assertEquals(new HashSet<>(pages), audits.stream().map(audit -> audit.issues().get(0).data().get("tag"))
-                .collect(Collectors.toSet()));
+        assertEquals(
+                new HashSet<>(pages),
+                audits.stream()
+                        .map(audit -> audit.issues().get(0).data().get("tag"))
+                        .collect(Collectors.toSet()));
         assertEquals(pages.size(), running.size());
-        assertEquals(new HashSet<>(pages), running.stream().map(audit -> audit.stamp().mainResourceUuid())
-                .collect(Collectors.toSet()));
+        assertEquals(
+                new HashSet<>(pages),
+                running.stream().map(audit -> audit.stamp().mainResourceUuid()).collect(Collectors.toSet()));
     }
 
     @Test
@@ -448,7 +517,9 @@ class DatabaseIssueStoreTest {
         String kept = uuid();
         for (int i = 0; i < pages.size(); i++) {
             String page = pages.get(i);
-            put(stamp(page, Origin.SERVER, "a"), Set.of(rules.get(i), kept),
+            put(
+                    stamp(page, Origin.SERVER, "a"),
+                    Set.of(rules.get(i), kept),
                     List.of(issue(rules.get(i), page, "gone"), issue(kept, page, "kept")));
         }
 
@@ -470,7 +541,9 @@ class DatabaseIssueStoreTest {
             tasks.add(() -> {
                 for (int round = 0; round < 10; round++) {
                     String audit = "round" + round;
-                    put(stamp(page, Origin.SERVER, audit), Set.of("r1"),
+                    put(
+                            stamp(page, Origin.SERVER, audit),
+                            Set.of("r1"),
                             List.of(issue("r1", page, audit), issue("r1", page, audit), issue("r1", page, audit)));
                 }
                 return null;
@@ -496,7 +569,9 @@ class DatabaseIssueStoreTest {
                 tasks.add(() -> {
                     for (int round = 0; round < 5; round++) {
                         String audit = language + "-" + round;
-                        put(stamp(page, language, origin, audit), Set.of(rule),
+                        put(
+                                stamp(page, language, origin, audit),
+                                Set.of(rule),
                                 List.of(issue(rule, page, audit), issue(rule, page, audit)));
                     }
                     return null;
@@ -521,30 +596,45 @@ class DatabaseIssueStoreTest {
         int issues = 40;
         AtomicBoolean writing = new AtomicBoolean(true);
         List<String> torn = new CopyOnWriteArrayList<>();
-        List<String> errors = atOnce(List.of(() -> {
-            try {
-                for (int round = 0; round < 150; round++) {
-                    String audit = "w" + round;
-                    put(stamp(page, Origin.SERVER, audit), Set.of("r1"),
-                            IntStream.range(0, issues).mapToObj(i -> issue("r1", page, audit)).toList());
-                }
-            } finally {
-                writing.set(false);
-            }
-            return null;
-        }, () -> {
-            while (writing.get()) {
-                List<StoredAudit> audits = store.findByMainResources(List.of(page), "en");
-                boolean whole = audits.isEmpty() || audits.size() == 1 && audits.get(0).issues().size() == issues
-                        && audits.get(0).issues().stream()
-                        .allMatch(issue -> issue.data().get("tag").equals(audits.get(0).stamp().auditId()));
-                if (!whole) {
-                    torn.add(audits.stream().map(audit -> audit.stamp().auditId() + " holds " + audit.issues().size())
-                            .toList().toString());
-                }
-            }
-            return null;
-        }));
+        List<String> errors = atOnce(List.of(
+                () -> {
+                    try {
+                        for (int round = 0; round < 150; round++) {
+                            String audit = "w" + round;
+                            put(
+                                    stamp(page, Origin.SERVER, audit),
+                                    Set.of("r1"),
+                                    IntStream.range(0, issues)
+                                            .mapToObj(i -> issue("r1", page, audit))
+                                            .toList());
+                        }
+                    } finally {
+                        writing.set(false);
+                    }
+                    return null;
+                },
+                () -> {
+                    while (writing.get()) {
+                        List<StoredAudit> audits = store.findByMainResources(List.of(page), "en");
+                        boolean whole = audits.isEmpty()
+                                || audits.size() == 1
+                                        && audits.get(0).issues().size() == issues
+                                        && audits.get(0).issues().stream()
+                                                .allMatch(issue -> issue.data()
+                                                        .get("tag")
+                                                        .equals(audits.get(0)
+                                                                .stamp()
+                                                                .auditId()));
+                        if (!whole) {
+                            torn.add(audits.stream()
+                                    .map(audit -> audit.stamp().auditId() + " holds "
+                                            + audit.issues().size())
+                                    .toList()
+                                    .toString());
+                        }
+                    }
+                    return null;
+                }));
 
         assertEquals(List.of(), errors);
         assertEquals(List.of(), torn.stream().limit(5).toList(), torn.size() + " reads saw a partial replacement");
@@ -559,7 +649,9 @@ class DatabaseIssueStoreTest {
         for (Origin origin : Origin.values()) {
             tasks.add(() -> {
                 for (int round = 0; round < 10; round++) {
-                    put(stamp(page, origin, origin.name() + round), Set.of(rule, other),
+                    put(
+                            stamp(page, origin, origin.name() + round),
+                            Set.of(rule, other),
                             List.of(issue(rule, page, "x"), issue(other, page, "y")));
                 }
                 return null;
@@ -593,15 +685,18 @@ class DatabaseIssueStoreTest {
         TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"));
         try {
             String page = uuid();
-            Stamp summer = new Stamp("site", page, "en", Origin.SERVER, "tester", "summer",
-                    Instant.parse("2026-10-25T00:30:00Z"));
-            Stamp winter = new Stamp("site", page, "en", Origin.FOREIGN, "tester", "winter",
-                    Instant.parse("2026-10-25T01:30:00Z"));
+            Stamp summer = new Stamp(
+                    "site", page, "en", Origin.SERVER, "tester", "summer", Instant.parse("2026-10-25T00:30:00Z"));
+            Stamp winter = new Stamp(
+                    "site", page, "en", Origin.FOREIGN, "tester", "winter", Instant.parse("2026-10-25T01:30:00Z"));
             put(summer, Set.of(), List.of());
             put(winter, Set.of(), List.of());
 
-            assertEquals(Set.of(summer, winter), store.findByMainResources(List.of(page), "en").stream()
-                    .map(StoredAudit::stamp).collect(Collectors.toSet()));
+            assertEquals(
+                    Set.of(summer, winter),
+                    store.findByMainResources(List.of(page), "en").stream()
+                            .map(StoredAudit::stamp)
+                            .collect(Collectors.toSet()));
         } finally {
             TimeZone.setDefault(previous);
         }

@@ -6,7 +6,8 @@
 [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md),
 [040](040-the-form-of-a-rule-reads-rule-settings-checks.md),
 [044](044-rules-and-domains-take-their-title-from-jcr-title.md) and
-[045](045-the-api-rates-and-the-browser-presents.md)
+[045](045-the-api-rates-and-the-browser-presents.md); the reserved name `sites` revised by
+[058](058-a-system-rule-names-the-sites-it-skips.md): `excludedSites`
 
 ## Decision
 
@@ -26,7 +27,8 @@
   (`GqlRule`, `Domains.RuleTexts`, `schema.graphql`). The browser reads none (`RuleFields`, `Rule`,
   `RuleLabel`): the page Site audit shows no line under a rule (`RuleGroups`), and an open check of By check
   shows the title of its rule only when it differs from the label of the check (`RuleLine`). `RuleTypesTest`
-  and `dev/rule-forms.mjs` reserve the name `sites` only.
+  and `dev/rule-forms.mjs` reserve the name `sites` only. Since [058](058-a-system-rule-names-the-sites-it-skips.md),
+  `excludedSites` only.
 - **The form.** The description of the title reads: What the contributor does or keeps to, such as "Links say
   where they go" or "Write Jahia, never Jahia CMS", rather than a name, such as "Forbidden terms". The French
   says the same. The description of the fieldset "What contributors read" names the title only.

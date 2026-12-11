@@ -1,4 +1,4 @@
-import { Button, Input, OpenInNew, Pagination, Typography } from "@jahia/moonstone";
+import { Button, EmptyData, Input, OpenInNew, Pagination, Typography } from "@jahia/moonstone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
@@ -105,11 +105,7 @@ export function MainResourceTable(props: Props) {
                 </td>
                 {columns.map((column) => {
                   const counts = row.counts.get(column.key);
-                  return (
-                    <td key={column.key}>
-                      {counts && <CountColumns counts={counts} />}
-                    </td>
-                  );
+                  return <td key={column.key}>{counts && <CountColumns counts={counts} />}</td>;
                 })}
                 <td className={styles.date}>
                   {latest && (
@@ -144,7 +140,7 @@ export function MainResourceTable(props: Props) {
           })}
         </tbody>
       </table>
-      {total === 0 && <Typography>{t("issues.noMatch")}</Typography>}
+      {total === 0 && <EmptyData title={t("issues.noMatchTitle")} message={t("issues.noMatch")} />}
       {total > PAGE_SIZES[0] && (
         <Pagination
           totalOfItems={total}

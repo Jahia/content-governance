@@ -1,16 +1,5 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.community.contentgovernance.api.BundleMessages;
-import org.jahia.community.contentgovernance.api.Inspector;
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Scope;
-import org.jahia.community.contentgovernance.api.ServerInspector;
-import org.jahia.community.contentgovernance.api.Subject;
-import org.jahia.community.contentgovernance.api.Target;
-import org.osgi.service.component.annotations.Component;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -22,11 +11,23 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.BundleMessages;
+import org.jahia.community.contentgovernance.api.Inspector;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueMessages;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Scope;
+import org.jahia.community.contentgovernance.api.ServerInspector;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.community.contentgovernance.api.Target;
+import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
 public class SitemapInspector implements ServerInspector {
 
-    private static final IssueMessages MESSAGES = BundleMessages.of(SitemapInspector.class, "messages.sitemap",
+    private static final IssueMessages MESSAGES = BundleMessages.of(
+            SitemapInspector.class,
+            "messages.sitemap",
             issue -> issue.checkId() + "." + issue.data().get("problem"));
 
     static final String RULE_NODE_TYPE = "contentgovernance:sitemapRule";
@@ -38,8 +39,7 @@ public class SitemapInspector implements ServerInspector {
         Fetched fetch(String url) throws IOException, InterruptedException;
     }
 
-    record Fetched(int status, String body) {
-    }
+    record Fetched(int status, String body) {}
 
     private final Fetcher fetcher;
 
@@ -100,7 +100,8 @@ public class SitemapInspector implements ServerInspector {
         } catch (URISyntaxException e) {
             return null;
         }
-        if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme()) || uri.getHost() == null) {
+        if (!"http".equalsIgnoreCase(uri.getScheme()) && !"https".equalsIgnoreCase(uri.getScheme())
+                || uri.getHost() == null) {
             return null;
         }
         String base = uri.toString();
@@ -128,9 +129,14 @@ public class SitemapInspector implements ServerInspector {
     }
 
     private static Fetched get(String url) throws IOException, InterruptedException {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NORMAL).build();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .GET()
+                .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         return new Fetched(response.statusCode(), response.body());
     }

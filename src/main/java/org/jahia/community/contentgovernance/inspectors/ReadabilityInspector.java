@@ -1,5 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -9,10 +13,6 @@ import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 import org.osgi.service.component.annotations.Component;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 
 @Component(service = Inspector.class)
 public class ReadabilityInspector implements ServerInspector {
@@ -24,6 +24,10 @@ public class ReadabilityInspector implements ServerInspector {
     static final String THIN_CONTENT = "thinContent";
     static final String HEADING_OUTLINE = "headingOutline";
     static final int MAX_SENTENCE_ISSUES = 50;
+    static final String SENTENCE = "sentence";
+    static final int MAX_SENTENCE = 2000;
+    static final int QUOTED_WORDS = 10;
+    static final int QUOTED_ENDS = 4;
 
     private static final IssueMessages MESSAGES = Common.messages(ReadabilityInspector.class, "messages.readability");
 
@@ -52,17 +56,26 @@ public class ReadabilityInspector implements ServerInspector {
         return List.of(FLESCH, LONG_PARAGRAPHS, LONG_SENTENCES, THIN_CONTENT, HEADING_OUTLINE);
     }
 
+    // The message quotes a long sentence by its ends, and the data of the issue keeps it whole.
     @Override
     public IssueMessages messages() {
-        return MESSAGES;
+        return (issue, locale) -> {
+            String sentence = issue.data().get(SENTENCE);
+            if (sentence == null) {
+                return MESSAGES.message(issue, locale);
+            }
+            Map<String, String> data = new HashMap<>(issue.data());
+            data.put(SENTENCE, Text.byItsEnds(sentence, QUOTED_WORDS, QUOTED_ENDS));
+            return MESSAGES.message(new Issue(issue.ruleUuid(), issue.checkId(), issue.target(), data), locale);
+        };
     }
 
-    private record Sentence(Target target, String text, int words) {
-    }
+    private record Sentence(Target target, String text, int words) {}
 
     @Override
     public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
-        Subject main = subjects.stream().filter(Common::isMainResource).findFirst().orElse(null);
+        Subject main =
+                subjects.stream().filter(Common::isMainResource).findFirst().orElse(null);
         if (main == null) {
             return List.of();
         }
@@ -92,7 +105,8 @@ public class ReadabilityInspector implements ServerInspector {
                             paragraphs++;
                             paragraphWords += words;
                         }
-                        Text.sentences(block.text()).forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
+                        Text.sentences(block.text())
+                                .forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
                     }
                 }
             }
@@ -110,7 +124,8 @@ public class ReadabilityInspector implements ServerInspector {
                         texts.add(paragraph);
                         paragraphs++;
                         paragraphWords += words.size();
-                        Text.sentences(paragraph).forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
+                        Text.sentences(paragraph)
+                                .forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
                     }
                 }
             }
@@ -123,31 +138,59 @@ public class ReadabilityInspector implements ServerInspector {
         for (Rule rule : rules) {
             long minScore = Common.setting(rule, "minScore");
             if (rule.isEnabled(FLESCH) && score != null && score < minScore) {
-                issues.add(new Issue(rule.uuid(), FLESCH, page,
+                issues.add(new Issue(
+                        rule.uuid(),
+                        FLESCH,
+                        page,
                         Map.of("score", String.valueOf(score), "min", String.valueOf(minScore))));
             }
             long maxParagraph = Common.setting(rule, "maxParagraphWords");
             long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
             if (rule.isEnabled(LONG_PARAGRAPHS) && average > maxParagraph) {
-                issues.add(new Issue(rule.uuid(), LONG_PARAGRAPHS, page,
+                issues.add(new Issue(
+                        rule.uuid(),
+                        LONG_PARAGRAPHS,
+                        page,
                         Map.of("average", String.valueOf(average), "max", String.valueOf(maxParagraph))));
             }
             long maxSentence = Common.setting(rule, "maxSentenceWords");
             if (rule.isEnabled(LONG_SENTENCES)) {
-                sentences.stream().filter(s -> s.words() > maxSentence).limit(MAX_SENTENCE_ISSUES)
-                        .forEach(s -> issues.add(new Issue(rule.uuid(), LONG_SENTENCES, s.target(),
-                                Map.of("words", String.valueOf(s.words()), "max", String.valueOf(maxSentence),
-                                        "sentence", Common.clip(s.text(), 200)))));
+                sentences.stream()
+                        .filter(s -> s.words() > maxSentence)
+                        .limit(MAX_SENTENCE_ISSUES)
+                        .forEach(s -> issues.add(new Issue(
+                                rule.uuid(),
+                                LONG_SENTENCES,
+                                s.target(),
+                                Map.of(
+                                        "words",
+                                        String.valueOf(s.words()),
+                                        "max",
+                                        String.valueOf(maxSentence),
+                                        SENTENCE,
+                                        Common.clip(s.text(), MAX_SENTENCE)))));
             }
             long minWords = Common.setting(rule, "minWords");
             if (rule.isEnabled(THIN_CONTENT) && words + lineWords < minWords) {
-                issues.add(new Issue(rule.uuid(), THIN_CONTENT, page,
+                issues.add(new Issue(
+                        rule.uuid(),
+                        THIN_CONTENT,
+                        page,
                         Map.of("words", String.valueOf(words + lineWords), "min", String.valueOf(minWords))));
             }
             long maxSection = Common.setting(rule, "maxSectionWords");
             if (rule.isEnabled(HEADING_OUTLINE) && words > maxSection * (h2 + 1)) {
-                issues.add(new Issue(rule.uuid(), HEADING_OUTLINE, page, Map.of("words", String.valueOf(words),
-                        "headings", String.valueOf(h2), "max", String.valueOf(maxSection))));
+                issues.add(new Issue(
+                        rule.uuid(),
+                        HEADING_OUTLINE,
+                        page,
+                        Map.of(
+                                "words",
+                                String.valueOf(words),
+                                "headings",
+                                String.valueOf(h2),
+                                "max",
+                                String.valueOf(maxSection))));
             }
         }
         return issues;

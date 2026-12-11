@@ -41,7 +41,11 @@ function clippedBox(element: Element, view: Window): Box | null {
   }
   let box: Box = element.getBoundingClientRect();
   const body = element.ownerDocument.body;
-  for (let parent = element.parentElement; parent && parent !== body; parent = parent.parentElement) {
+  for (
+    let parent = element.parentElement;
+    parent && parent !== body;
+    parent = parent.parentElement
+  ) {
     if (view.getComputedStyle(parent).overflow !== "visible") {
       const clip = parent.getBoundingClientRect();
       box = {

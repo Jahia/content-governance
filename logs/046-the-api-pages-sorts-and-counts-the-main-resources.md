@@ -82,14 +82,15 @@ Open:
 - **The bench** (`dev/bench.sh` on Digitall, MariaDB, pages of `dev/make-bench-pages.sh`), the wall time of
   one request:
 
-  | Main resources | Issues | Counts, no row | First 25 rows, as the site view | Before: every row, 1000 at a time |
-  | -------------- | ------ | -------------- | ------------------------------- | --------------------------------- |
-  | 1,061          | 5,131  | 0.10 s         | 0.10 s                          | 0.46 s, 5,188 issues sent         |
-  | 5,061, 4,000 never audited | 5,131 | — | 0.27 s                    | not measured                      |
-  | 5,061          | 24,244 | 0.45 s         | 0.44 s                          | not measured                      |
+  | Main resources             | Issues | Counts, no row | First 25 rows, as the site view | Before: every row, 1000 at a time |
+  | -------------------------- | ------ | -------------- | ------------------------------- | --------------------------------- |
+  | 1,061                      | 5,131  | 0.10 s         | 0.10 s                          | 0.46 s, 5,188 issues sent         |
+  | 5,061, 4,000 never audited | 5,131  | —              | 0.27 s                          | not measured                      |
+  | 5,061                      | 24,244 | 0.45 s         | 0.44 s                          | not measured                      |
 
   The first page sorted by a domain, or with a search, costs the same pass: 0.07 s and 0.06 s at 1,061,
   0.27 s and 0.25 s at 5,061. Each page, search and audit pays the pass again.
+
 - **What breaks it**: the time grows with the site, about 90 ms for each 1,000 audited main resources, half
   for the JCR query and half for the grouped count and its rating. A site of 10,000 main resources would wait
   about 0.9 s for each page of the table, and one of 50,000 about 4.5 s. Past about 10,000 main resources, the

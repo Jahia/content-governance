@@ -1,15 +1,5 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.community.contentgovernance.api.Inspector;
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Scope;
-import org.jahia.community.contentgovernance.api.ServerInspector;
-import org.jahia.community.contentgovernance.api.Subject;
-import org.jahia.community.contentgovernance.api.Target;
-import org.osgi.service.component.annotations.Component;
-
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URLDecoder;
@@ -24,6 +14,15 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jahia.community.contentgovernance.api.Inspector;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueMessages;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Scope;
+import org.jahia.community.contentgovernance.api.ServerInspector;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.community.contentgovernance.api.Target;
+import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
 public class LinksInspector implements ServerInspector {
@@ -39,11 +38,15 @@ public class LinksInspector implements ServerInspector {
     static final String NODE_PROPERTY = "j:linknode";
 
     private static final IssueMessages MESSAGES = Common.messages(LinksInspector.class, "messages.links");
-    private static final Pattern NOT_AN_ADDRESS = Pattern.compile("^(#|mailto:|tel:|javascript:|data:|sms:)",
-            Pattern.CASE_INSENSITIVE);
+    private static final Pattern NOT_AN_ADDRESS =
+            Pattern.compile("^(#|mailto:|tel:|javascript:|data:|sms:)", Pattern.CASE_INSENSITIVE);
     private static final Pattern JCR_PATH = Pattern.compile("(/sites/[^/?#]+(?:/[^?#]*)?)");
 
-    enum Reach { FOUND, NOT_PUBLISHED, MISSING }
+    enum Reach {
+        FOUND,
+        NOT_PUBLISHED,
+        MISSING
+    }
 
     interface Resolver {
         /** In lower case. */
@@ -55,8 +58,7 @@ public class LinksInspector implements ServerInspector {
         Map<String, Integer> external(Set<String> urls);
     }
 
-    private record Link(Target target, String url, boolean anchor) {
-    }
+    private record Link(Target target, String url, boolean anchor) {}
 
     private final TextFields fields;
     private final Resolver resolver;
@@ -100,15 +102,22 @@ public class LinksInspector implements ServerInspector {
         if (links.isEmpty() && references.isEmpty()) {
             return List.of();
         }
-        String anyUuid = subjects.stream().map(Subject::nodeUuid).filter(Objects::nonNull).findFirst().orElse(null);
+        String anyUuid = subjects.stream()
+                .map(Subject::nodeUuid)
+                .filter(Objects::nonNull)
+                .findFirst()
+                .orElse(null);
         Set<String> hosts = anyUuid == null ? Set.of() : resolver.siteHosts(anyUuid);
-        boolean anyExternal = rules.stream()
-                .anyMatch(rule -> rule.isEnabled(BROKEN) && Common.flag(rule, CHECK_EXTERNAL));
+        boolean anyExternal =
+                rules.stream().anyMatch(rule -> rule.isEnabled(BROKEN) && Common.flag(rule, CHECK_EXTERNAL));
         Set<String> external = new LinkedHashSet<>();
         Map<String, Reach> internal = new HashMap<>();
         for (Link link : links) {
             String host = host(link.url());
-            if (host != null && !hosts.contains(host) && link.anchor() && isWeb(link.url())
+            if (host != null
+                    && !hosts.contains(host)
+                    && link.anchor()
+                    && isWeb(link.url())
                     && external.size() < MAX_EXTERNAL) {
                 external.add(link.url());
             }
@@ -119,7 +128,8 @@ public class LinksInspector implements ServerInspector {
             boolean checkExternal = Common.flag(rule, CHECK_EXTERNAL);
             for (Link link : links) {
                 String host = host(link.url());
-                if (rule.isEnabled(MIXED_CONTENT) && link.url().toLowerCase(Locale.ROOT).startsWith("http://")) {
+                if (rule.isEnabled(MIXED_CONTENT)
+                        && link.url().toLowerCase(Locale.ROOT).startsWith("http://")) {
                     issues.add(issue(rule, MIXED_CONTENT, link, Map.of()));
                 }
                 if (host != null && hosts.contains(host)) {
@@ -129,11 +139,17 @@ public class LinksInspector implements ServerInspector {
                 } else if (host != null) {
                     Integer status = checkExternal ? statuses.get(link.url()) : null;
                     if (rule.isEnabled(BROKEN) && status != null && isBroken(status)) {
-                        issues.add(issue(rule, BROKEN, link, status == 0 ? Map.of(Common.PROBLEM, "unreachable")
-                                : Map.of(Common.PROBLEM, "status", "status", String.valueOf(status))));
+                        issues.add(issue(
+                                rule,
+                                BROKEN,
+                                link,
+                                status == 0
+                                        ? Map.of(Common.PROBLEM, "unreachable")
+                                        : Map.of(Common.PROBLEM, "status", "status", String.valueOf(status))));
                     }
                 } else if (rule.isEnabled(BROKEN)) {
-                    Reach reach = link.url().contains("##ref:") ? Reach.MISSING : reachOf(jcrPath(link.url()), internal);
+                    Reach reach =
+                            link.url().contains("##ref:") ? Reach.MISSING : reachOf(jcrPath(link.url()), internal);
                     brokenIssue(rule, link, reach, issues);
                 }
             }
@@ -169,11 +185,13 @@ public class LinksInspector implements ServerInspector {
             Target target = Target.property(subject.nodeUuid(), property, subject.language());
             for (String value : subject.values(property)) {
                 Html.Element html = Html.parse(value);
-                for (Html.Element element : html.find("a", "img", "iframe", "source", "video", "audio", "embed",
-                        "track", "object")) {
-                    String url = element.attr(element.tag.equals("a") ? "href"
-                            : element.tag.equals("object") ? "data" : "src");
-                    if (url != null && !url.isBlank() && !NOT_AN_ADDRESS.matcher(url.strip()).find()) {
+                for (Html.Element element :
+                        html.find("a", "img", "iframe", "source", "video", "audio", "embed", "track", "object")) {
+                    String url = element.attr(
+                            element.tag.equals("a") ? "href" : element.tag.equals("object") ? "data" : "src");
+                    if (url != null
+                            && !url.isBlank()
+                            && !NOT_AN_ADDRESS.matcher(url.strip()).find()) {
                         links.add(new Link(target, url.strip(), element.tag.equals("a")));
                     }
                 }
@@ -181,14 +199,14 @@ public class LinksInspector implements ServerInspector {
         }
         for (String url : subject.values(URL_PROPERTY)) {
             if (!url.isBlank() && !NOT_AN_ADDRESS.matcher(url.strip()).find()) {
-                links.add(new Link(Target.property(subject.nodeUuid(), URL_PROPERTY, subject.language()), url.strip(),
-                        true));
+                links.add(new Link(
+                        Target.property(subject.nodeUuid(), URL_PROPERTY, subject.language()), url.strip(), true));
             }
         }
         for (String uuid : subject.values(NODE_PROPERTY)) {
             if (!uuid.isBlank()) {
-                references.add(new Link(Target.property(subject.nodeUuid(), NODE_PROPERTY, subject.language()), uuid,
-                        true));
+                references.add(
+                        new Link(Target.property(subject.nodeUuid(), NODE_PROPERTY, subject.language()), uuid, true));
             }
         }
     }

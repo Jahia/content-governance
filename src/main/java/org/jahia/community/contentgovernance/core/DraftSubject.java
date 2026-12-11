@@ -1,12 +1,5 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.jahia.community.contentgovernance.api.Subject;
-import org.jahia.services.content.JCRNodeWrapper;
-import org.jahia.services.content.nodetypes.ExtendedNodeType;
-import org.jahia.services.content.nodetypes.NodeTypeRegistry;
-
-import javax.jcr.RepositoryException;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
@@ -14,9 +7,20 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
+import javax.jcr.RepositoryException;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.nodetypes.ExtendedNodeType;
+import org.jahia.services.content.nodetypes.NodeTypeRegistry;
 
-record DraftSubject(Subject saved, String language, String primaryType, List<String> mixins,
-        Predicate<String> addedTypes, Map<String, List<String>> draftValues) implements Subject {
+record DraftSubject(
+        Subject saved,
+        String language,
+        String primaryType,
+        List<String> mixins,
+        Predicate<String> addedTypes,
+        Map<String, List<String>> draftValues)
+        implements Subject {
 
     static final String PRIMARY_TYPE = "jcr:primaryType";
     static final String MIXIN_TYPES = "jcr:mixinTypes";
@@ -26,8 +30,13 @@ record DraftSubject(Subject saved, String language, String primaryType, List<Str
         draftValues = Map.copyOf(draftValues);
     }
 
-    static DraftSubject of(JCRNodeWrapper saved, String nodeType, Collection<String> mixins, String language,
-            Map<String, List<String>> draftValues) throws RepositoryException {
+    static DraftSubject of(
+            JCRNodeWrapper saved,
+            String nodeType,
+            Collection<String> mixins,
+            String language,
+            Map<String, List<String>> draftValues)
+            throws RepositoryException {
         List<String> added = new ArrayList<>(mixins);
         if (saved == null) {
             added.add(nodeType);
@@ -38,8 +47,13 @@ record DraftSubject(Subject saved, String language, String primaryType, List<Str
             types.add(registry.getNodeType(name));
         }
         Predicate<String> addedTypes = type -> types.stream().anyMatch(t -> t.isNodeType(type));
-        return new DraftSubject(saved == null ? null : new NodeSubject(saved, language), language,
-                saved == null ? nodeType : null, List.copyOf(mixins), addedTypes, draftValues);
+        return new DraftSubject(
+                saved == null ? null : new NodeSubject(saved, language),
+                language,
+                saved == null ? nodeType : null,
+                List.copyOf(mixins),
+                addedTypes,
+                draftValues);
     }
 
     @Override

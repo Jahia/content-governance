@@ -1,5 +1,11 @@
 package org.jahia.community.contentgovernance.graphql;
 
+import java.util.Locale;
+import java.util.regex.Pattern;
+import javax.jcr.AccessDeniedException;
+import javax.jcr.ItemNotFoundException;
+import javax.jcr.PathNotFoundException;
+import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.core.AuditBusyException;
 import org.jahia.community.contentgovernance.core.ForeignAuditRejectedException;
 import org.jahia.modules.graphql.provider.dxm.DataFetchingException;
@@ -13,13 +19,6 @@ import org.jahia.utils.LanguageCodeConverters;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.AccessDeniedException;
-import javax.jcr.ItemNotFoundException;
-import javax.jcr.PathNotFoundException;
-import javax.jcr.RepositoryException;
-import java.util.Locale;
-import java.util.regex.Pattern;
-
 final class Access {
 
     static final String EDIT_PERMISSION = "jcr:write";
@@ -28,16 +27,15 @@ final class Access {
     private static final String DENIED = "Permission denied or not found";
     private static final Logger logger = LoggerFactory.getLogger(Access.class);
 
-    private Access() {
-    }
+    private Access() {}
 
     static JCRSessionWrapper session(String language) throws RepositoryException {
         requireUser();
         if (language == null || !LANGUAGE.matcher(language).matches()) {
             throw new IllegalArgumentException("Invalid language");
         }
-        return JCRSessionFactory.getInstance().getCurrentUserSession("default",
-                LanguageCodeConverters.languageCodeToLocale(language));
+        return JCRSessionFactory.getInstance()
+                .getCurrentUserSession("default", LanguageCodeConverters.languageCodeToLocale(language));
     }
 
     static Locale interfaceLocale(String interfaceLanguage) {
@@ -75,11 +73,13 @@ final class Access {
         if (e instanceof DataFetchingException dataFetchingException) {
             return dataFetchingException;
         }
-        if (e instanceof AccessDeniedException || e instanceof PathNotFoundException
+        if (e instanceof AccessDeniedException
+                || e instanceof PathNotFoundException
                 || e instanceof ItemNotFoundException) {
             return new DataFetchingException(DENIED);
         }
-        if (e instanceof IllegalArgumentException || e instanceof ForeignAuditRejectedException
+        if (e instanceof IllegalArgumentException
+                || e instanceof ForeignAuditRejectedException
                 || e instanceof AuditBusyException) {
             return new DataFetchingException(e.getMessage());
         }

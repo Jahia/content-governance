@@ -4,7 +4,6 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-
 import javax.jcr.RepositoryException;
 
 @GraphQLName("ContentGovernanceDomainLevel")
@@ -54,8 +53,9 @@ public class GqlDomainLevel {
     @GraphQLNonNull
     @GraphQLDescription("The jcr:title of the folder in the language of the reader, then in English, then its name;"
             + " the system site is read first, then the site")
-    public String getTitle(@GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;"
-            + " English by default") String interfaceLanguage) {
+    public String getTitle(
+            @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
+                    String interfaceLanguage) {
         try {
             return Domains.title(domains.folder(path), name, Access.interfaceLocale(interfaceLanguage));
         } catch (RepositoryException | RuntimeException e) {

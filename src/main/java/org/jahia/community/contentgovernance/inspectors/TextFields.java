@@ -1,18 +1,17 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.community.contentgovernance.api.Subject;
-import org.jahia.services.content.nodetypes.ExtendedNodeType;
-import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
-import org.jahia.services.content.nodetypes.NodeTypeRegistry;
-import org.jahia.services.content.nodetypes.SelectorType;
-
-import javax.jcr.PropertyType;
-import javax.jcr.nodetype.NoSuchNodeTypeException;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Predicate;
+import javax.jcr.PropertyType;
+import javax.jcr.nodetype.NoSuchNodeTypeException;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.services.content.nodetypes.ExtendedNodeType;
+import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
+import org.jahia.services.content.nodetypes.NodeTypeRegistry;
+import org.jahia.services.content.nodetypes.SelectorType;
 
 interface TextFields {
 
@@ -38,8 +37,11 @@ interface TextFields {
 
         @Override
         public List<String> singleLine(Subject subject) {
-            return withDefinition(subject, definition -> definition.getSelector() == SelectorType.SMALLTEXT
-                    && definition.isInternationalized() && definition.getRequiredType() == PropertyType.STRING);
+            return withDefinition(
+                    subject,
+                    definition -> definition.getSelector() == SelectorType.SMALLTEXT
+                            && definition.isInternationalized()
+                            && definition.getRequiredType() == PropertyType.STRING);
         }
 
         @Override
@@ -51,8 +53,9 @@ interface TextFields {
                 try {
                     ExtendedNodeType nodeType = NodeTypeRegistry.getInstance().getNodeType(type);
                     String primary = nodeType.getPrimaryItemName();
-                    ExtendedPropertyDefinition definition =
-                            primary == null ? null : nodeType.getPropertyDefinitionsAsMap().get(primary);
+                    ExtendedPropertyDefinition definition = primary == null
+                            ? null
+                            : nodeType.getPropertyDefinitionsAsMap().get(primary);
                     if (definition != null && definition.getRequiredType() == PropertyType.STRING) {
                         return primary;
                     }

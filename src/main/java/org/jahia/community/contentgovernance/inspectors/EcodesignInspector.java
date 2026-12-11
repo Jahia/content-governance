@@ -1,5 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -7,11 +11,6 @@ import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
-
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 @Component(service = Inspector.class)
 public class EcodesignInspector implements ForeignInspector {
@@ -75,8 +74,7 @@ public class EcodesignInspector implements ForeignInspector {
             case DOM_SIZE -> ForeignShape.over(rule, issue, "elements", "maxElements");
             case HEAVY_ASSETS -> ForeignShape.over(rule, issue, "bytes", "maxAssetBytes");
             case WEB_FONTS -> ForeignShape.over(rule, issue, "fonts", "maxFonts");
-            default -> {
-            }
+            default -> {}
         }
     }
 }

@@ -1,26 +1,30 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.junit.jupiter.api.Test;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-
 class TranslationsInspectorTest {
 
     @Test
     void reportsEachNodeThatLacksAnActiveLanguage() {
-        TranslationsInspector inspector = new TranslationsInspector(uuids -> Map.of("a", Set.of("fr", "de"), "b", Set.of()));
+        TranslationsInspector inspector =
+                new TranslationsInspector(uuids -> Map.of("a", Set.of("fr", "de"), "b", Set.of()));
         Rule rule = rule("t", inspector, Map.of(TranslationsInspector.MISSING_TRANSLATIONS, Severity.MAJOR), Map.of());
-        List<Issue> issues = inspector.inspect(List.of(rule), List.of(subject("a", Set.of(), Map.of()),
-                subject("b", Set.of(), Map.of()), subject(null, Set.of(), Map.of())));
+        List<Issue> issues = inspector.inspect(
+                List.of(rule),
+                List.of(
+                        subject("a", Set.of(), Map.of()),
+                        subject("b", Set.of(), Map.of()),
+                        subject(null, Set.of(), Map.of())));
         assertEquals(1, issues.size());
         assertEquals("a", issues.get(0).target().nodeUuid());
         assertEquals(Map.of("languages", "de, fr"), issues.get(0).data());

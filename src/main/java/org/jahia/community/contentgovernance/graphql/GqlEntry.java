@@ -3,7 +3,6 @@ package org.jahia.community.contentgovernance.graphql;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-
 import java.util.List;
 import java.util.Map;
 
@@ -19,8 +18,10 @@ public class GqlEntry {
     }
 
     static List<GqlEntry> of(Map<String, String> map) {
-        return map.entrySet().stream().sorted(Map.Entry.comparingByKey())
-                .map(e -> new GqlEntry(e.getKey(), e.getValue())).toList();
+        return map.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
+                .map(e -> new GqlEntry(e.getKey(), e.getValue()))
+                .toList();
     }
 
     @GraphQLField

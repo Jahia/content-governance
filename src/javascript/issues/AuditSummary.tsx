@@ -7,7 +7,7 @@ import type { Stamps } from "./model.ts";
 
 const STATES = {
   RELEVANT: { key: "relevant", color: "success" },
-  OUTDATED: { key: "outdated", color: "warning" },
+  OUTDATED: { key: "outdated", color: "default" },
   NOT_AUDITED: { key: "notAudited", color: "default" },
 } as const;
 

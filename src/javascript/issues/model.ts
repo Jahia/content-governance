@@ -92,7 +92,8 @@ export type DomainCounts = ReadonlyMap<string, Counts>;
 
 export const toCounts = (
   counts: readonly ({ domain: string; major: number; minor: number } | null)[],
-): DomainCounts => new Map(present(counts).map(({ domain, major, minor }) => [domain, { major, minor }]));
+): DomainCounts =>
+  new Map(present(counts).map(({ domain, major, minor }) => [domain, { major, minor }]));
 
 export const totalCounts = (counts: DomainCounts): Counts =>
   [...counts.values()].reduce(

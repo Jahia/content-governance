@@ -28,7 +28,9 @@ describe("markup", () => {
     expect(
       compactHtml(
         markup(
-          element('<div><span>Fees</span><a href="#">Read more about the fees of the agency</a></div>'),
+          element(
+            '<div><span>Fees</span><a href="#">Read more about the fees of the agency</a></div>',
+          ),
         ),
       ),
     ).toBe("<div><span>Fees</span><a>Read more about the…");

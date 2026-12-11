@@ -39,7 +39,12 @@ services:
       MARIADB_USER: jahia
       MARIADB_PASSWORD: jahia
       MARIADB_ROOT_PASSWORD: root
-    command: ["--max_allowed_packet=134217728", "--transaction-isolation=READ-UNCOMMITTED", "--innodb-lock-wait-timeout=20"]
+    command:
+      [
+        "--max_allowed_packet=134217728",
+        "--transaction-isolation=READ-UNCOMMITTED",
+        "--innodb-lock-wait-timeout=20",
+      ]
     volumes:
       - db-data:/var/lib/mysql
     healthcheck:

@@ -127,11 +127,7 @@ export async function findNodes(
   if (!issues.some((issue) => issue.element)) {
     return [...issues];
   }
-  const response = await fetch(url, { credentials: "same-origin" });
-  if (!response.ok) {
-    throw new Error(`The edit frame did not render: ${response.status}`);
-  }
-  const frame = parseEditFrame(await response.text());
+  const frame = parseEditFrame(await readEditFrame(url));
   const places = issues.map((issue) => {
     const selector = selectorOf(issue);
     return issue.element && selector ? place(frame, issue.element, selector) : null;
@@ -153,4 +149,31 @@ export async function findNodes(
       ],
     };
   });
+}
+
+export const editFrameUrl = (path: string, language: string) =>
+  `${window.contextJsParameters?.contextPath ?? ""}/cms/editframe/default/${language}${path}.html?redirect=false`;
+
+async function readEditFrame(url: string): Promise<string> {
+  const response = await fetch(url, { credentials: "same-origin" });
+  if (!response.ok) {
+    throw new Error(`The edit frame did not render: ${response.status}`);
+  }
+  return response.text();
+}
+
+/** The paths of the markers of a document, each the first time it appears: a list comes before its children. */
+export function pageOrder(doc: Document): string[] {
+  const paths = new Set<string>();
+  for (const marker of doc.querySelectorAll('[jahiatype="module"][path]')) {
+    const path = marker.getAttribute("path");
+    if (path?.startsWith("/")) {
+      paths.add(path);
+    }
+  }
+  return [...paths];
+}
+
+export async function fetchPageOrder(path: string, language: string): Promise<string[]> {
+  return pageOrder(Document.parseHTMLUnsafe(await readEditFrame(editFrameUrl(path, language))));
 }

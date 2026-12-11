@@ -1,10 +1,10 @@
-import { Banner, Button, Checkbox, Close, Loader, Typography } from "@jahia/moonstone";
+import { Button, Checkbox, Close, EmptyData, Loader, Typography } from "@jahia/moonstone";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { LastAudit, Notice, type NoticeProps, StateChip } from "../issues/AuditSummary.tsx";
 import { checkTree, defaultTab, domainTabs, treeKeys } from "../issues/domains.ts";
-import { groupByContent } from "../issues/groupIssues.ts";
+import { groupByContent, inPageOrder } from "../issues/groupIssues.ts";
 import {
   CheckTree,
   ContentGroups,
@@ -26,6 +26,7 @@ import styles from "./Panel.module.css";
 import { RUNNING_QUERY } from "./panel.gql.ts";
 import { ResizeHandle, useStoredWidth } from "./ResizeHandle.tsx";
 import { useDock } from "./useDock.ts";
+import { usePageOrder } from "./usePageOrder.ts";
 
 const POLL_INTERVAL = 2000;
 
@@ -52,6 +53,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   const [notice, setNotice] = useState<NoticeProps>();
   const [view, setView] = useStoredView();
   const [showEmpty, setShowEmpty] = useState(false);
+  const [pageOrdered, setPageOrdered] = useState(false);
   const [tabKey, setTabKey] = useState<string>();
   const stop = useRef<AbortController | null>(null);
   const reload = useCallback(() => setReads((count) => count + 1), []);
@@ -149,15 +151,20 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   );
   const tab = tabs.find((candidate) => candidate.key === tabKey) ?? defaultTab(tabs);
   const audited = data !== undefined && data.state !== "NOT_AUDITED";
-  const rows = useMemo(
-    () =>
-      view === "content"
-        ? { content: groupByContent(ruleUuids, data?.row.issues ?? [], data?.row.uuid ?? null) }
-        : tab
-          ? { tree: checkTree(tab, { empty: showEmpty && audited }) }
-          : undefined,
-    [view, ruleUuids, data, tab, showEmpty, audited],
-  );
+  const noIssue = audited && data.row.issues.length === 0;
+  const neverAudited = data?.state === "NOT_AUDITED" && !auditing && runningElsewhere.length === 0;
+  const order = usePageOrder(pageOrdered && view === "content", path, language, data);
+  const rows = useMemo(() => {
+    if (view === "check") {
+      return tab ? { tree: checkTree(tab, { empty: showEmpty && audited }) } : undefined;
+    }
+    const groups = groupByContent(ruleUuids, data?.row.issues ?? [], data?.row.uuid ?? null);
+    return {
+      content: order
+        ? inPageOrder(groups, order, (uuid) => data?.labels.nodes.get(uuid)?.path)
+        : groups,
+    };
+  }, [view, ruleUuids, data, tab, showEmpty, audited, order]);
   const rowKeys = rows?.content ? rows.content.map(contentKey) : treeKeys(rows?.tree ?? []);
   // The only row with issues opens, whether or not the checks with no issue show.
   const topKeys = rows?.content
@@ -201,14 +208,14 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
           {data && data.row.issues.length > 0 && <ViewSwitch view={view} onChange={setView} />}
         </div>
         {phase && (
-          <Banner
-            title={t(`panel.phase.${phase.step}`, {
-              count: phase.step === "foreign" ? phase.rules : 0,
-            })}
-            aria-live="polite"
-          >
-            {null}
-          </Banner>
+          <div className={styles.running} aria-live="polite">
+            <Loader size="small" />
+            <Typography>
+              {t(`panel.phase.${phase.step}`, {
+                count: phase.step === "foreign" ? phase.rules : 0,
+              })}
+            </Typography>
+          </div>
         )}
         {notice && <Notice {...notice} />}
         {runningElsewhere.map((running) => (
@@ -228,8 +235,14 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
             {t("issues.error", { error: state.error })}
           </Typography>
         )}
-        {data && data.row.issues.length === 0 && data.state === "RELEVANT" && (
-          <Typography>{t("panel.none")}</Typography>
+        {neverAudited && (
+          <EmptyData
+            title={t("issues.state.notAudited")}
+            message={t("issues.stateHelp.notAudited")}
+          />
+        )}
+        {noIssue && (view === "content" || tabs.length === 0) && (
+          <EmptyData title={t("issues.noIssue")} message={t("panel.none")} />
         )}
         {audited && tabs.length > 0 && (
           <>
@@ -248,7 +261,13 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
                   <Typography variant="caption">{t("issues.showEmpty")}</Typography>
                 </label>
               ) : (
-                <span />
+                <label className={styles.option}>
+                  <Checkbox
+                    checked={pageOrdered}
+                    onChange={(_, __, checked) => setPageOrdered(checked)}
+                  />
+                  <Typography variant="caption">{t("issues.pageOrder")}</Typography>
+                </label>
               )}
               {rowKeys.length > 0 && (
                 <Button
@@ -260,7 +279,10 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
               )}
             </div>
             {view === "check" && tab && tab.issues.length === 0 && !rows?.tree?.length && (
-              <Typography>{t("domains.none")}</Typography>
+              <EmptyData
+                title={t("issues.noIssue")}
+                message={t(noIssue ? "panel.none" : "domains.none")}
+              />
             )}
             <div className={styles.rows}>
               {rows?.content && (

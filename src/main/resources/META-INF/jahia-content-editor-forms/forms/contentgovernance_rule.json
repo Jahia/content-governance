@@ -25,7 +25,7 @@
           "rank": 2.0,
           "labelKey": "content-governance:contentgovernance.form.fieldset.sites",
           "descriptionKey": "content-governance:contentgovernance.form.fieldset.sites.description",
-          "fields": [{ "name": "sites", "rank": 1.0 }]
+          "fields": [{ "name": "excludedSites", "rank": 1.0 }]
         }
       ]
     },

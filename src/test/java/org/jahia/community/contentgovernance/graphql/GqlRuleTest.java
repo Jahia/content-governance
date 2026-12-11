@@ -1,12 +1,11 @@
 package org.jahia.community.contentgovernance.graphql;
 
-import org.jahia.community.contentgovernance.graphql.Domains.RuleTexts;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.Locale;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.jahia.community.contentgovernance.graphql.Domains.RuleTexts;
+import org.junit.jupiter.api.Test;
 
 class GqlRuleTest {
 
@@ -16,8 +15,9 @@ class GqlRuleTest {
 
         assertEquals("Textes riches", GqlRule.title(texts, "uuid", Locale.FRENCH));
         assertEquals("Accessible rich texts", GqlRule.title(texts, "uuid", Locale.GERMAN));
-        assertEquals("Rich text", GqlRule.title(new RuleTexts("rich-text", Map.of("fr", "Textes riches")),
-                "uuid", Locale.ENGLISH));
+        assertEquals(
+                "Rich text",
+                GqlRule.title(new RuleTexts("rich-text", Map.of("fr", "Textes riches")), "uuid", Locale.ENGLISH));
         assertEquals("uuid", GqlRule.title(RuleTexts.NONE, "uuid", Locale.ENGLISH));
     }
 

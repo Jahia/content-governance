@@ -4,10 +4,9 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.util.List;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.StoredAudit;
-
-import java.util.List;
 
 @GraphQLName("ContentGovernanceAudit")
 @GraphQLDescription("The latest stored audit of a main resource from one origin, one with no issue included")

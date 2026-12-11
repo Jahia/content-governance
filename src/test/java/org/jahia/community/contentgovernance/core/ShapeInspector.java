@@ -1,12 +1,11 @@
 package org.jahia.community.contentgovernance.core;
 
+import java.util.List;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
-
-import java.util.List;
 
 final class ShapeInspector implements ForeignInspector {
 

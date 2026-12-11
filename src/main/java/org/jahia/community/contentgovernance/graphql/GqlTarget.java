@@ -3,9 +3,8 @@ package org.jahia.community.contentgovernance.graphql;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-import org.jahia.community.contentgovernance.api.Target;
-
 import java.util.List;
+import org.jahia.community.contentgovernance.api.Target;
 
 @GraphQLName("ContentGovernanceTarget")
 public class GqlTarget {

@@ -1,6 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ForeignIssue } from "./checks/page.ts";
-import { findNodes, markerPaths, matchElement, parseEditFrame, place } from "./editFrame.ts";
+import {
+  fetchPageOrder,
+  findNodes,
+  markerPaths,
+  matchElement,
+  pageOrder,
+  parseEditFrame,
+  place,
+} from "./editFrame.ts";
 import { find } from "./highlight.ts";
 
 const ABOUT = "/sites/digitall/home/about";
@@ -203,6 +211,40 @@ describe("place", () => {
     const marked = frame.originals.get(frame.copy.body)?.ownerDocument;
     expect(found?.editFrameSelector).not.toContain("#module");
     expect(marked?.querySelector(found?.editFrameSelector ?? "")?.textContent).toBe("About us");
+  });
+});
+
+describe("pageOrder", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  const MARKED = `<body><div jahiatype="mainmodule" path="/home">
+    <div jahiatype="module" type="existingNode" path="/home/header"><h1>Header</h1></div>
+    <div jahiatype="module" type="area" path="/home/main">
+      <div jahiatype="module" type="existingNode" path="/home/main/list">
+        <div jahiatype="module" type="existingNode" path="/home/main/list/b"><p>B</p></div>
+        <div jahiatype="module" type="existingNode" path="/home/main/list/a"><p>A</p></div>
+      </div>
+      <div jahiatype="module" type="placeholder" path="*"></div>
+      <div jahiatype="module" type="existingNode" path="/home/header"><p>Header again</p></div>
+    </div>
+    <div jahiatype="module" type="absoluteArea" path="/home/footer"><footer></footer></div>
+  </div></body>`;
+
+  it("lists the paths of the markers in document order, each once, a list before its children", () => {
+    expect(pageOrder(Document.parseHTMLUnsafe(MARKED))).toEqual([
+      "/home/header",
+      "/home/main",
+      "/home/main/list",
+      "/home/main/list/b",
+      "/home/main/list/a",
+      "/home/footer",
+    ]);
+  });
+
+  it("reads the edit frame of the main resource in its language", async () => {
+    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(MARKED));
+    expect(await fetchPageOrder("/home", "fr")).toHaveLength(6);
+    expect(fetch.mock.calls[0][0]).toBe("/cms/editframe/default/fr/home.html?redirect=false");
   });
 });
 

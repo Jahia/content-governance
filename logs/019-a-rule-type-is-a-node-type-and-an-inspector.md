@@ -1,6 +1,7 @@
 # 019 — A rule type is a node type and an inspector that agree on names
 
-**Status:** accepted (2026-12-08); two checks open; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no `advice`
+**Status:** accepted (2026-12-08); two checks open; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no `advice`; revised by
+[058](058-a-system-rule-names-the-sites-it-skips.md): `excludedSites` replaces `sites`
 
 ## Decision
 
@@ -14,7 +15,8 @@ contract. Whoever writes a rule type writes both halves to these rules.
   governance finds the inspector of a rule from the primary type of the rule node.
 - It extends `contentgovernance:rule` and nothing else
   ([017](017-the-inspector-decides-the-scope.md)), which gives every rule `sites`, `label` and `advice`.
-  Since [055](055-the-title-of-a-rule-says-what-to-do.md), no `advice`.
+  Since [055](055-the-title-of-a-rule-says-what-to-do.md), no `advice`. Since [058](058-a-system-rule-names-the-sites-it-skips.md),
+  `excludedSites` in place of `sites`.
 - A rule whose node type has no inspector installed does not load, and no audit runs it.
 
 **The checks**
@@ -47,7 +49,8 @@ contract. Whoever writes a rule type writes both halves to these rules.
   without guarding against text. A missing setting reads as `null` or an empty list.
 - These names are never settings: a name with a namespace prefix (`jcr:`, `j:` and the like), `sites`,
   `label`, `advice`, and the ids of the checks. A setting never takes the name of a check. Since [055](055-the-title-of-a-rule-says-what-to-do.md),
-  `advice` is free: `RuleTypesTest` and `dev/rule-forms.mjs` reserve `sites` only.
+  `advice` is free: `RuleTypesTest` and `dev/rule-forms.mjs` reserve `sites` only. Since
+  [058](058-a-system-rule-names-the-sites-it-skips.md), they reserve `excludedSites` only.
 - A setting is not translated: rules load with no language, so an `i18n` property never reaches the
   inspector. A binary property never reaches it either.
 

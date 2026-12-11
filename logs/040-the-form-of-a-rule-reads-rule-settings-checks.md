@@ -1,7 +1,7 @@
 # 040 — The form of a rule reads Rule, Settings, Checks, and every field explains itself
 
 **Status:** accepted (2026-12-10), verified in Content Editor on jContent 3.8.2; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): no
-`advice` field
+`advice` field; revised by [058](058-a-system-rule-names-the-sites-it-skips.md): the field `excludedSites`
 
 ## Decision
 
@@ -11,6 +11,7 @@
    `advice` (since [055](055-the-title-of-a-rule-says-what-to-do.md), `jcr:title` only, whose description says how to write it), then a
    fieldset "Where the rule applies" with `sites`, whose description states the rules of
    [029](029-rules-live-in-the-content-folders-of-each-site.md) and that the folder of a rule is its domain.
+   Since [058](058-a-system-rule-names-the-sites-it-skips.md), the field is `excludedSites`, "Excluded sites".
 2. **Settings**: the settings of the rule type, such as `pattern` or `maxBytes`, in the order of the CND.
 3. **Checks**: one choice list per check. Its fieldset description states what major, minor and disabled
    mean ([010](010-severity-never-blocks.md), [018](018-a-rule-has-checks.md)).
@@ -52,6 +53,8 @@ of the module, `resources/content-governance*.properties`, with the keys of Jahi
 - The choice list of severities reads "Major: must be fixed", "Minor: nice to fix" and "Disabled: does not
   run", so each of the 100 choice lists of an axe rule says what it does, with no fieldset description.
 - `sites` is a choice list of the sites ([029](029-rules-live-in-the-content-folders-of-each-site.md)).
+  Since [058](058-a-system-rule-names-the-sites-it-skips.md), `excludedSites` is, and its tooltip says that a system rule
+  applies to every site except the sites listed, and a site rule to its own site only.
 
 ## The original
 

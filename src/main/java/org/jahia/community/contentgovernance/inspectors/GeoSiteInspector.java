@@ -1,15 +1,5 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.community.contentgovernance.api.Inspector;
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Scope;
-import org.jahia.community.contentgovernance.api.ServerInspector;
-import org.jahia.community.contentgovernance.api.Subject;
-import org.jahia.community.contentgovernance.api.Target;
-import org.osgi.service.component.annotations.Component;
-
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -22,6 +12,15 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.Inspector;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueMessages;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Scope;
+import org.jahia.community.contentgovernance.api.ServerInspector;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.community.contentgovernance.api.Target;
+import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
 public class GeoSiteInspector implements ServerInspector {
@@ -30,9 +29,22 @@ public class GeoSiteInspector implements ServerInspector {
     static final String ROBOTS_PRESENT = "robotsPresent";
     static final String NAMED_IN_ROBOTS = "namedInRobots";
     static final String LLMS_PRESENT = "llmsPresent";
-    static final List<String> AI_CRAWLERS = List.of("gptbot", "chatgpt-user", "oai-searchbot", "claudebot",
-            "claude-searchbot", "claude-user", "anthropic-ai", "perplexitybot", "google-extended", "ccbot",
-            "applebot-extended", "bytespider", "meta-externalagent", "amazonbot", "mistralai-user");
+    static final List<String> AI_CRAWLERS = List.of(
+            "gptbot",
+            "chatgpt-user",
+            "oai-searchbot",
+            "claudebot",
+            "claude-searchbot",
+            "claude-user",
+            "anthropic-ai",
+            "perplexitybot",
+            "google-extended",
+            "ccbot",
+            "applebot-extended",
+            "bytespider",
+            "meta-externalagent",
+            "amazonbot",
+            "mistralai-user");
     private static final int MAX_BODY = 512 * 1024;
 
     private static final IssueMessages MESSAGES = Common.messages(GeoSiteInspector.class, "messages.geoSite");
@@ -108,7 +120,8 @@ public class GeoSiteInspector implements ServerInspector {
     }
 
     private static Map<String, String> missing(String url, SitemapInspector.Fetched fetched) {
-        return fetched.status() == 0 ? Map.of(Common.PROBLEM, "unreachable", "url", url)
+        return fetched.status() == 0
+                ? Map.of(Common.PROBLEM, "unreachable", "url", url)
                 : Map.of(Common.PROBLEM, "status", "url", url, "status", String.valueOf(fetched.status()));
     }
 
@@ -155,12 +168,17 @@ public class GeoSiteInspector implements ServerInspector {
     }
 
     private static SitemapInspector.Fetched get(String url) throws IOException, InterruptedException {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NORMAL).build();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url)).timeout(Duration.ofSeconds(10)).GET().build();
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(Duration.ofSeconds(5))
+                .followRedirects(HttpClient.Redirect.NORMAL)
+                .build();
+        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
+                .timeout(Duration.ofSeconds(10))
+                .GET()
+                .build();
         HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
         String body = response.body();
-        return new SitemapInspector.Fetched(response.statusCode(),
-                body.length() > MAX_BODY ? body.substring(0, MAX_BODY) : body);
+        return new SitemapInspector.Fetched(
+                response.statusCode(), body.length() > MAX_BODY ? body.substring(0, MAX_BODY) : body);
     }
 }

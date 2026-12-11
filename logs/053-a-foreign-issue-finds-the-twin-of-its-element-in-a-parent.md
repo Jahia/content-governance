@@ -35,8 +35,7 @@ Open:
 
 - A twin can be another element with the same markup, when the element itself is not in the edit frame, such
   as a link that a script copied. We live with it, as with the selector.
-- A parent with no twin still stands for the element on its tag only: 7 of the 94 issues of the 4 pages of
-  048. The 4 images of the slider of Digitall home, which the edit frame renders as an editor, land on the
+- A parent with no twin still stands for the element on its tag only: 7 of the 94 issues of the 4 pages of 048. The 4 images of the slider of Digitall home, which the edit frame renders as an editor, land on the
   slider, and 3 images of the Luxe blog on the main resource.
 
 ## Implemented (2026-12-11)
@@ -53,14 +52,14 @@ Open:
 Measured on 2026-12-11 on Jahia 8.2.2 and jContent 3.8.2, from the panel in jContent, with the rules that
 the module seeds, on the 4 pages of 048 and the Luxe home, 119 issues of an element:
 
-| Page | Issues of an element | Selector | Twin | Parent | Moved |
-|---|---|---|---|---|---|
-| Digitall home | 53 | 25 | 24 | 4 | 19 |
-| Digitall About | 11 | 11 | 0 | 0 | 0 |
-| Digitall newsroom | 17 | 11 | 6 | 0 | 3 |
-| Luxe blog | 13 | 10 | 0 | 3 | 0 |
-| Luxe home | 25 | 22 | 0 | 3 | 0 |
-| Total | 119 | 79 | 30 | 10 | 22 |
+| Page              | Issues of an element | Selector | Twin | Parent | Moved |
+| ----------------- | -------------------- | -------- | ---- | ------ | ----- |
+| Digitall home     | 53                   | 25       | 24   | 4      | 19    |
+| Digitall About    | 11                   | 11       | 0    | 0      | 0     |
+| Digitall newsroom | 17                   | 11       | 6    | 0      | 3     |
+| Luxe blog         | 13                   | 10       | 0    | 3      | 0     |
+| Luxe home         | 25                   | 22       | 0    | 3      | 0     |
+| Total             | 119                  | 79       | 30   | 10     | 22    |
 
 - 22 issues moved, each to the node of the marker around its twin. None moved to the node of another
   element.

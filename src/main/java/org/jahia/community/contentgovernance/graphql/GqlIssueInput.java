@@ -3,10 +3,9 @@ package org.jahia.community.contentgovernance.graphql;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.util.List;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Target;
-
-import java.util.List;
 
 @GraphQLName("ContentGovernanceIssueInput")
 public class GqlIssueInput {
@@ -19,7 +18,8 @@ public class GqlIssueInput {
     private final List<GqlEntryInput> locator;
     private final List<GqlEntryInput> data;
 
-    public GqlIssueInput(@GraphQLName("ruleUuid") @GraphQLNonNull String ruleUuid,
+    public GqlIssueInput(
+            @GraphQLName("ruleUuid") @GraphQLNonNull String ruleUuid,
             @GraphQLName("checkId") @GraphQLNonNull String checkId,
             @GraphQLName("nodeUuid") @GraphQLNonNull String nodeUuid,
             @GraphQLName("property") String property,
@@ -36,7 +36,10 @@ public class GqlIssueInput {
     }
 
     Issue toIssue() {
-        return new Issue(ruleUuid, checkId, new Target(nodeUuid, property, language, GqlEntryInput.toMap(locator)),
+        return new Issue(
+                ruleUuid,
+                checkId,
+                new Target(nodeUuid, property, language, GqlEntryInput.toMap(locator)),
                 GqlEntryInput.toMap(data));
     }
 

@@ -1,6 +1,7 @@
 # 037 — The browser rates a main resource as relevant, outdated or not audited
 
-**Status:** accepted (2026-12-10); revised by [045](045-the-api-rates-and-the-browser-presents.md): the state moves to the API
+**Status:** accepted (2026-12-10); revised by [045](045-the-api-rates-and-the-browser-presents.md): the state moves to the API;
+by [057](057-the-panel-reads-quietly.md): the chip Outdated is grey
 
 ## Decision
 

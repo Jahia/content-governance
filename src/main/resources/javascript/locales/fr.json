@@ -43,17 +43,19 @@
     "more": "Afficher {{count}} problème de plus",
     "more_plural": "Afficher {{count}} problèmes de plus",
     "highlight": "Montrer dans la page",
+    "show": "Montrer",
     "notFound": "Introuvable dans Page Builder : ouvrez cette page dans Page Builder, ou auditez-la à nouveau.",
     "contained": "Pas directement visible, mais contenu dans l’élément mis en évidence.",
     "edit": "Modifier",
     "mainResource": "{{name}} (page affichée)",
     "noSiteRules": "Aucune règle de site ne s’applique à ce site.",
     "siteNotAudited": "Les règles du site n’ont pas encore été exécutées.",
-    "siteNone": "Les règles du site n’ont trouvé aucun problème.",
+    "siteNone": "Les règles du site n’ont rien trouvé à corriger.",
     "auditSite": "Auditer les règles du site",
     "audited": "{{audited}} sur {{count}} audité",
     "audited_plural": "{{audited}} sur {{count}} audités",
     "search": "Filtrer par chemin",
+    "noMatchTitle": "Aucun résultat",
     "noMatch": "Aucune page ni ressource principale ne correspond.",
     "running": "Un audit est en cours",
     "open": "Ouvrir dans jContent",
@@ -70,10 +72,12 @@
       "of": "sur"
     },
     "times": "{{message}} (×{{count}})",
+    "fieldMessage": "{{field}} : {{message}}",
     "noIssue": "Aucun problème",
-    "noRules": "Aucune règle ne s’applique à ce site. Une règle du site système s’applique aux sites qu’elle nomme ; une règle dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
+    "noRules": "Aucune règle ne s’applique à ce site. Une règle du site système s’applique à tous les sites sauf aux sites qu’elle exclut ; une règle dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
     "createRule": "Créer une règle dans les dossiers de contenu",
     "showEmpty": "Afficher les vérifications sans problème",
+    "pageOrder": "Conserver l’ordre de la page",
     "expandAll": "Tout déplier",
     "collapseAll": "Tout replier"
   },
@@ -99,12 +103,12 @@
     "failedRules": "Ces règles n’ont pas pu s’exécuter et gardent leurs problèmes précédents : {{rules}}.",
     "foreignError": "Les problèmes trouvés dans le navigateur ont été refusés : {{error}}",
     "auditError": "L’audit a échoué : {{error}}",
-    "none": "Aucun problème : le dernier audit n’a rien trouvé à corriger."
+    "none": "Le dernier audit n’a rien trouvé à corriger."
   },
   "domains": {
     "label": "Domaines",
     "other": "Autres règles",
-    "none": "Aucun problème dans ce domaine."
+    "none": "Le dernier audit n’a rien trouvé à corriger dans ce domaine."
   },
   "properties": {
     "jcr_title": "Titre"

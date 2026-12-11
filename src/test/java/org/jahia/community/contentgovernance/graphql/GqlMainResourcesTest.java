@@ -1,5 +1,11 @@
 package org.jahia.community.contentgovernance.graphql;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -11,13 +17,6 @@ import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.core.MainResourcePath;
 import org.jahia.community.contentgovernance.core.StoredCounts;
 import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.stream.Collectors;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class GqlMainResourcesTest {
 
@@ -48,11 +47,14 @@ class GqlMainResourcesTest {
         }
     };
 
-    private static final List<Rule> RULES = List.of(rule("seo", List.of("seo", "tags")),
-            rule("a11y", List.of("accessibility")), rule("loose", List.of()));
+    private static final List<Rule> RULES = List.of(
+            rule("seo", List.of("seo", "tags")), rule("a11y", List.of("accessibility")), rule("loose", List.of()));
 
-    private static final List<MainResourcePath> ROWS = List.of(path("a", "/sites/s/home/About"),
-            path("b", "/sites/s/home/blog"), path("c", "/sites/s/home/contact"), path("d", "/sites/s/home/docs"));
+    private static final List<MainResourcePath> ROWS = List.of(
+            path("a", "/sites/s/home/About"),
+            path("b", "/sites/s/home/blog"),
+            path("c", "/sites/s/home/contact"),
+            path("d", "/sites/s/home/docs"));
 
     private static final List<IssueCount> COUNTS = List.of(
             count("a", "seo", "minor", 3),
@@ -64,8 +66,8 @@ class GqlMainResourcesTest {
             count("d", "gone", "major", 5));
 
     private static Rule rule(String uuid, List<String> domain) {
-        return new Rule(uuid, INSPECTOR, Map.of("major", Severity.MAJOR, "minor", Severity.MINOR), List.of(), Map.of(),
-                domain, null);
+        return new Rule(
+                uuid, INSPECTOR, Map.of("major", Severity.MAJOR, "minor", Severity.MINOR), Map.of(), domain, null);
     }
 
     private static MainResourcePath path(String uuid, String path) {
@@ -77,8 +79,13 @@ class GqlMainResourcesTest {
     }
 
     private static GqlMainResources page(String pathContains, String domain, int offset, int limit) {
-        return new GqlMainResources(new StoredCounts(RULES, ROWS, COUNTS, Set.of("a", "b", "c", "x")), "en",
-                pathContains, domain, offset, limit);
+        return new GqlMainResources(
+                new StoredCounts(RULES, ROWS, COUNTS, Set.of("a", "b", "c", "x")),
+                "en",
+                pathContains,
+                domain,
+                offset,
+                limit);
     }
 
     private static List<String> uuids(GqlMainResources page) {
@@ -86,8 +93,8 @@ class GqlMainResourcesTest {
     }
 
     private static Map<String, List<Integer>> counts(List<GqlCounts> counts) {
-        return counts.stream().collect(Collectors.toMap(GqlCounts::getDomain,
-                c -> List.of(c.getMajor(), c.getMinor())));
+        return counts.stream()
+                .collect(Collectors.toMap(GqlCounts::getDomain, c -> List.of(c.getMajor(), c.getMinor())));
     }
 
     @Test
@@ -123,7 +130,8 @@ class GqlMainResourcesTest {
 
     @Test
     void countsTheSiteByDomainWithoutDisabledChecksOrRulesThatAreGone() {
-        assertEquals(Map.of("seo", List.of(1, 3), "accessibility", List.of(2, 1), "", List.of(0, 1)),
+        assertEquals(
+                Map.of("seo", List.of(1, 3), "accessibility", List.of(2, 1), "", List.of(0, 1)),
                 counts(page("blog", null, 0, 10).getCounts()));
     }
 }

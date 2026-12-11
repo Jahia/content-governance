@@ -41,9 +41,10 @@ The design starts with a prototype in four parts ([001](logs/001-prototype-first
 
 ## Development environment
 
-You need Docker and a Jahia license file.
+You need Docker, [mise](https://mise.jdx.dev/) and a Jahia license file.
 
 ```bash
+mise install                      # installs Node.js and palantir-java-format, from mise.toml
 dev/jahia.sh init <license.xml>   # writes .env, which git ignores
 dev/jahia.sh up                   # starts Jahia and MariaDB, then waits until Jahia answers
 mvn clean install
@@ -67,6 +68,9 @@ the module keeps it disabled.
 
 `dev/jahia.sh down` stops the containers and keeps the data. `dev/jahia.sh reset` removes the
 containers and their data.
+
+`yarn format` formats the files with dprint, and `yarn format:check` checks them. dprint formats
+Java with `palantir-java-format`, which `mise install` puts on the `PATH`.
 
 ## Credits
 

@@ -2,12 +2,15 @@
 
 **Status:** accepted (2026-12-10); revised by [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md): the next step is chosen;
 by [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md): a box marks the element, and the markup is short;
-by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): when Show in the page shows, and a hidden element marks its container
+by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): when Show in the page shows, and a hidden element marks its container;
+by [057](057-the-panel-reads-quietly.md): the progress is a line with a loader, and the gap beside the panel resizes it;
+by [060](060-an-issue-reads-the-same-in-both-views.md): Show in the page reads "Show", and the buttons of an issue sit at the right of its top line
 
 ## Decision
 
 - **Docked.** The panel opens under the header of jContent, on the right of its content area, and the
-  content area narrows by the width of the panel, 440 pixels, as the preview of jContent does. The header,
+  content area narrows by the width of the panel, 440 pixels, as the preview of jContent does. Since
+  [057](057-the-panel-reads-quietly.md), the contributor drags the width, 560 pixels by default. The header,
   its search, its preview and its publication buttons stay usable. On a screen too narrow to keep 480
   pixels of content, the panel covers the content area instead. This replaces the fixed column of
   [028](028-the-panel-audits-the-main-resource-in-jcontent.md).
@@ -24,11 +27,13 @@ by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md
   seconds, and reads the issues again once no audit runs.
 - **Edit.** A group by content that points to a content has an **Edit** button, which opens Content Editor
   on it (`CE_API.edit`). Since [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md),
-  each issue line of By check has the Edit button of its node. When the contributor closes Content Editor, the panel reads the issues again. The
+  each issue line of By check has the Edit button of its node; since [060](060-an-issue-reads-the-same-in-both-views.md), at the right of its top line,
+  which names the node. When the contributor closes Content Editor, the panel reads the issues again. The
   button does not focus the field: Content Editor offers no way to.
 - **Show in the page.** An issue of a foreign rule, and a group that points to a content of the main
   resource, have a **Show in the page** button. Since [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md), an issue has it only
-  when it points to an element. It marks the element in Page Builder with a red outline
+  when it points to an element. Since [060](060-an-issue-reads-the-same-in-both-views.md), the button reads "Show", and "Show in the page" is its
+  accessible name. It marks the element in Page Builder with a red outline
   and scrolls to it, when Page Builder shows this main resource in this language:
   - an issue with a selector, such as an axe-core issue, marks the first element that the selector finds
     in Page Builder, outside its own layer (`#jahia-portal-root`); since
@@ -41,7 +46,9 @@ by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md
 
 Declined:
 
-- **Width resizing, as v1 does.** A fixed width is enough for a first docked panel.
+- **Width resizing, as v1 does.** A fixed width is enough for a first docked panel. Since
+  [057](057-the-panel-reads-quietly.md), the gap between Page Builder and the panel resizes it, and the browser
+  keeps the width.
 - **Matching the elements of the preview in Page Builder**, as v1 does (`locateInFrame`). Page Builder
   adds its own markup around each content, so a selector of the rendered page can miss its element. The
   next step is to resolve the element to its content when the issue is stored

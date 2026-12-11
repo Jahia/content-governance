@@ -1,7 +1,9 @@
+/* At the right of the toolbar, also when it wraps under the Audit button. */
 .switch {
   display: flex;
   flex: none;
   gap: var(--spacing-nano);
+  margin-left: auto;
 }
 
 .counts {
@@ -56,16 +58,29 @@
   flex-direction: column;
   gap: var(--spacing-nano, 4px);
   padding: var(--spacing-small, 8px);
-  border-left: 3px solid var(--color-gray_light40);
   background: var(--color-gray_light20);
+  border-radius: var(--moon-radius, 4px);
 }
 
-.issueMajor {
+/* Site audit has no top line: a border on the left tells the severity. */
+.issue:not(.headed) {
+  border-left: 3px solid var(--color-gray_light40);
+}
+
+.issueMajor:not(.headed) {
   border-left-color: var(--color-danger);
 }
 
-.issueMinor {
+.issueMinor:not(.headed) {
   border-left-color: var(--color-warning);
+}
+
+.issueMajor > .issueHead {
+  background: var(--moon-color-danger_plain20);
+}
+
+.issueMinor > .issueHead {
+  background: var(--moon-color-warning_plain20);
 }
 
 .srOnly {
@@ -112,11 +127,40 @@
   align-self: flex-start;
 }
 
+/* One line that scrolls; its top padding keeps the focus ring of a tab, 2 pixels out at 2 pixels. */
+.domainBar {
+  --fade: 24px;
+  padding-top: var(--spacing-nano);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.domainBar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A side that hides tabs fades out: useScrollingBar sets data-hidden, and reveals a tab past the fade. */
+.domainBar[data-hidden="start"] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+
+.domainBar[data-hidden="end"] {
+  mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+}
+
+.domainBar[data-hidden="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
 .domains.domains {
-  flex: none;
-  flex-wrap: wrap;
   justify-content: flex-start;
-  width: auto;
   padding: 0;
 }
 
@@ -151,6 +195,11 @@
 
 .row > div:last-child:not([hidden]) {
   padding: 0 0 var(--spacing-small) var(--spacing-large);
+}
+
+/* A card spans from the left edge of the head of its row, over the indent of the content. */
+.row .issues {
+  margin-left: calc(-1 * var(--spacing-large));
 }
 
 .row > button > span {
@@ -239,6 +288,8 @@
 
 .groupActions {
   top: calc(var(--head) - var(--spacing-medium));
+  justify-content: flex-end;
+  margin-left: calc(-1 * var(--spacing-large));
 }
 
 /* Moonstone marks the button of a Collapsible whose top has scrolled away. */
@@ -254,14 +305,42 @@
   padding: var(--spacing-small) var(--spacing-small) var(--spacing-small) 36px;
 }
 
-.issueHead {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--spacing-nano) var(--spacing-small);
+.emptyRow > :first-child {
   min-width: 0;
 }
 
+.emptyRow > :last-child {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+/* Across the width of the card, over its padding. */
+.issueHead {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  min-width: 0;
+  margin: calc(-1 * var(--spacing-small)) calc(-1 * var(--spacing-small)) var(--spacing-nano);
+  padding: var(--spacing-nano) var(--spacing-small);
+  border-radius: var(--moon-radius, 4px) var(--moon-radius, 4px) 0 0;
+}
+
+.issueHead > .actions {
+  margin-left: auto;
+}
+
 .trail {
-  max-width: 100%;
+  flex: 1;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-nano);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.noteLine {
+  flex-basis: 100%;
 }

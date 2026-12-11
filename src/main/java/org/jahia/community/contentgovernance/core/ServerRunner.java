@@ -1,15 +1,5 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Replacement;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.ServerInspector;
-import org.jahia.community.contentgovernance.api.Stamp;
-import org.jahia.community.contentgovernance.api.StoredAudit;
-import org.jahia.community.contentgovernance.api.Subject;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
@@ -19,6 +9,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.Replacement;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.ServerInspector;
+import org.jahia.community.contentgovernance.api.Stamp;
+import org.jahia.community.contentgovernance.api.StoredAudit;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 final class ServerRunner {
 
@@ -34,13 +33,15 @@ final class ServerRunner {
         }
 
         DraftIssues draft(List<Rule> rules, String nodeUuid) {
-            return new DraftIssues(rules,
-                    issues.stream().filter(issue -> Objects.equals(issue.target().nodeUuid(), nodeUuid)).toList());
+            return new DraftIssues(
+                    rules,
+                    issues.stream()
+                            .filter(issue -> Objects.equals(issue.target().nodeUuid(), nodeUuid))
+                            .toList());
         }
     }
 
-    private ServerRunner() {
-    }
+    private ServerRunner() {}
 
     static Run run(Collection<Rule> rules, List<Subject> subjects) {
         Map<ServerInspector, List<Rule>> byInspector = new LinkedHashMap<>();
@@ -68,9 +69,11 @@ final class ServerRunner {
     private static List<Issue> enabled(List<Rule> batch, List<Issue> issues) {
         Map<String, Rule> byUuid = new HashMap<>();
         batch.forEach(rule -> byUuid.put(rule.uuid(), rule));
-        return issues.stream().filter(issue -> {
-            Rule rule = byUuid.get(issue.ruleUuid());
-            return rule != null && rule.isEnabled(issue.checkId());
-        }).toList();
+        return issues.stream()
+                .filter(issue -> {
+                    Rule rule = byUuid.get(issue.ruleUuid());
+                    return rule != null && rule.isEnabled(issue.checkId());
+                })
+                .toList();
     }
 }

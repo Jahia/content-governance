@@ -9,8 +9,7 @@ import org.jahia.modules.graphql.provider.dxm.DXGraphQLProvider;
 @GraphQLTypeExtension(DXGraphQLProvider.Mutation.class)
 public final class MutationExtension {
 
-    private MutationExtension() {
-    }
+    private MutationExtension() {}
 
     @GraphQLField
     @GraphQLName("contentGovernance")

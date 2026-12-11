@@ -3,6 +3,9 @@ package org.jahia.community.contentgovernance.inspectors;
 import com.google.re2j.Matcher;
 import com.google.re2j.Pattern;
 import com.google.re2j.PatternSyntaxException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 import org.jahia.community.contentgovernance.api.BundleMessages;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -16,10 +19,6 @@ import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-
 @Component(service = Inspector.class)
 public class RegexpInspector implements ServerInspector {
 
@@ -29,11 +28,10 @@ public class RegexpInspector implements ServerInspector {
     static final String PROBLEM = "problem";
     static final String MISSING = "missing";
 
-    private static final IssueMessages MESSAGES = BundleMessages.of(RegexpInspector.class, "messages.regexp",
-            issue -> {
-                String problem = issue.data().get(PROBLEM);
-                return problem == null || problem.isEmpty() ? issue.checkId() : issue.checkId() + "." + problem;
-            });
+    private static final IssueMessages MESSAGES = BundleMessages.of(RegexpInspector.class, "messages.regexp", issue -> {
+        String problem = issue.data().get(PROBLEM);
+        return problem == null || problem.isEmpty() ? issue.checkId() : issue.checkId() + "." + problem;
+    });
     private static final Logger logger = LoggerFactory.getLogger(RegexpInspector.class);
 
     @Override
@@ -89,7 +87,9 @@ public class RegexpInspector implements ServerInspector {
                 Matcher matcher = pattern.matcher(value);
                 if (mustMatch) {
                     if (!matcher.find()) {
-                        issues.add(new Issue(rule.uuid(), MATCH,
+                        issues.add(new Issue(
+                                rule.uuid(),
+                                MATCH,
                                 Target.property(subject.nodeUuid(), property, subject.language()),
                                 Map.of(PROBLEM, MISSING)));
                     }
@@ -99,10 +99,17 @@ public class RegexpInspector implements ServerInspector {
                     if (matcher.group().isEmpty()) {
                         continue;
                     }
-                    issues.add(new Issue(rule.uuid(), MATCH,
+                    issues.add(new Issue(
+                            rule.uuid(),
+                            MATCH,
                             Target.property(subject.nodeUuid(), property, subject.language()),
-                            Map.of("match", matcher.group(), "start", String.valueOf(matcher.start()),
-                                    "end", String.valueOf(matcher.end()))));
+                            Map.of(
+                                    "match",
+                                    matcher.group(),
+                                    "start",
+                                    String.valueOf(matcher.start()),
+                                    "end",
+                                    String.valueOf(matcher.end()))));
                 }
             }
         }

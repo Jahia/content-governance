@@ -1,5 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Function;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -9,11 +13,6 @@ import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 import org.osgi.service.component.annotations.Component;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.function.Function;
 
 @Component(service = Inspector.class)
 public class SeoMetadataInspector implements ServerInspector {
@@ -27,9 +26,12 @@ public class SeoMetadataInspector implements ServerInspector {
 
     private static final IssueMessages MESSAGES = Common.messages(SeoMetadataInspector.class, "messages.seoMetadata");
 
-    private record Length(Function<Subject, String> property, String tooShort, String minSetting, String tooLong,
-            String maxSetting) {
-    }
+    private record Length(
+            Function<Subject, String> property,
+            String tooShort,
+            String minSetting,
+            String tooLong,
+            String maxSetting) {}
 
     private final List<Length> lengths;
 
@@ -40,8 +42,12 @@ public class SeoMetadataInspector implements ServerInspector {
     SeoMetadataInspector(TextFields fields) {
         lengths = List.of(
                 new Length(fields::title, TITLE_TOO_SHORT, "minTitle", TITLE_TOO_LONG, "maxTitle"),
-                new Length(SeoMetadataInspector::description, DESCRIPTION_TOO_SHORT, "minDescription",
-                        DESCRIPTION_TOO_LONG, "maxDescription"));
+                new Length(
+                        SeoMetadataInspector::description,
+                        DESCRIPTION_TOO_SHORT,
+                        "minDescription",
+                        DESCRIPTION_TOO_LONG,
+                        "maxDescription"));
     }
 
     private static String description(Subject subject) {
@@ -87,11 +93,17 @@ public class SeoMetadataInspector implements ServerInspector {
                     long min = Common.setting(rule, length.minSetting());
                     long max = Common.setting(rule, length.maxSetting());
                     if (rule.isEnabled(length.tooShort()) && size < min) {
-                        issues.add(new Issue(rule.uuid(), length.tooShort(), target,
+                        issues.add(new Issue(
+                                rule.uuid(),
+                                length.tooShort(),
+                                target,
                                 Map.of("length", String.valueOf(size), "min", String.valueOf(min))));
                     }
                     if (rule.isEnabled(length.tooLong()) && size > max) {
-                        issues.add(new Issue(rule.uuid(), length.tooLong(), target,
+                        issues.add(new Issue(
+                                rule.uuid(),
+                                length.tooLong(),
+                                target,
                                 Map.of("length", String.valueOf(size), "max", String.valueOf(max))));
                     }
                 }

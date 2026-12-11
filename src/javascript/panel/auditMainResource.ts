@@ -5,6 +5,7 @@ import {
   nodesByPathQuery,
   SUBMIT_FOREIGN_ISSUES_MUTATION,
 } from "./panel.gql.ts";
+import { editFrameUrl } from "./editFrame.ts";
 import { runForeignRules } from "./runForeignRules.ts";
 
 const POLL_INTERVAL = 2000;
@@ -66,7 +67,7 @@ export async function auditMainResource(
     onPhase({ step: "foreign", rules: rules.length });
     const url = `${contextPath}/cms/render/default/${language}${path}.html`;
     const outcome = await runForeignRules(url, rules, foreignAudit.mainResourceUuid, language, {
-      editFrameUrl: `${contextPath}/cms/editframe/default/${language}${path}.html?redirect=false`,
+      editFrameUrl: editFrameUrl(path, language),
       uuids: (paths) => nodeUuids(client, paths),
     });
     failedRuleUuids = outcome.failedRuleUuids;

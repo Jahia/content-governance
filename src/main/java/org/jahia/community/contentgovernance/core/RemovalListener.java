@@ -1,5 +1,14 @@
 package org.jahia.community.contentgovernance.core;
 
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import javax.jcr.RepositoryException;
+import javax.jcr.observation.Event;
+import javax.jcr.observation.EventIterator;
 import org.jahia.community.contentgovernance.api.IssueStore;
 import org.jahia.services.content.DefaultEventListener;
 import org.jahia.services.content.JCRTemplate;
@@ -10,23 +19,14 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.RepositoryException;
-import javax.jcr.observation.Event;
-import javax.jcr.observation.EventIterator;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
 @Component(service = RemovalListener.class, immediate = true)
 public class RemovalListener extends DefaultEventListener {
 
     private static final Logger logger = LoggerFactory.getLogger(RemovalListener.class);
     private static final String WORKSPACE = "default";
-    private static final String[] NODE_TYPES = { JcrUtils.PAGE, JcrUtils.MAIN_RESOURCE, "jnt:virtualsite",
-            RuleLoader.RULE_TYPE };
+    private static final String[] NODE_TYPES = {
+        JcrUtils.PAGE, JcrUtils.MAIN_RESOURCE, "jnt:virtualsite", RuleLoader.RULE_TYPE
+    };
 
     @Reference
     private IssueStore store;
@@ -100,8 +100,9 @@ public class RemovalListener extends DefaultEventListener {
     public void activate() {
         try {
             JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, WORKSPACE, null, session -> {
-                session.getWorkspace().getObservationManager().addEventListener(this, getEventTypes(), getPath(),
-                        isDeep(), null, getNodeTypes(), false);
+                session.getWorkspace()
+                        .getObservationManager()
+                        .addEventListener(this, getEventTypes(), getPath(), isDeep(), null, getNodeTypes(), false);
                 return null;
             });
         } catch (RepositoryException e) {

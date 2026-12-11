@@ -1,14 +1,13 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.junit.jupiter.api.Test;
-
-import javax.jcr.observation.Event;
-import java.util.List;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Map;
+import javax.jcr.observation.Event;
+import org.junit.jupiter.api.Test;
 
 class RemovalListenerTest {
 
@@ -57,12 +56,20 @@ class RemovalListenerTest {
 
     @Test
     void keepsTheIssuesOfAMovedPage() throws Exception {
-        List<Event> events = List.of(event(Event.NODE_REMOVED, "moved"), event(Event.NODE_ADDED, "moved"),
+        List<Event> events = List.of(
+                event(Event.NODE_REMOVED, "moved"),
+                event(Event.NODE_ADDED, "moved"),
                 event(Event.NODE_MOVED, "moved"),
-                event(Event.NODE_REMOVED, "deleted"), event(Event.NODE_REMOVED, "child-of-deleted"),
+                event(Event.NODE_REMOVED, "deleted"),
+                event(Event.NODE_REMOVED, "child-of-deleted"),
                 event(Event.NODE_ADDED, "created"));
-        assertEquals(Map.of("deleted", "/sites/digitall/home/deleted",
-                "child-of-deleted", "/sites/digitall/home/child-of-deleted"), RemovalListener.removed(events));
+        assertEquals(
+                Map.of(
+                        "deleted",
+                        "/sites/digitall/home/deleted",
+                        "child-of-deleted",
+                        "/sites/digitall/home/child-of-deleted"),
+                RemovalListener.removed(events));
     }
 
     @Test

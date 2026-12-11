@@ -12,29 +12,99 @@ import java.util.Set;
 /** A tolerant parser for the HTML of a rich text: elements, attributes and text, no CSS and no script. */
 final class Html {
 
-    private static final Set<String> VOID = Set.of("area", "base", "br", "col", "embed", "hr", "img", "input", "link",
-            "meta", "param", "source", "track", "wbr");
+    private static final Set<String> VOID = Set.of(
+            "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track",
+            "wbr");
     private static final Set<String> RAW = Set.of("script", "style", "textarea", "title");
-    private static final Set<String> BLOCKS = Set.of("address", "article", "aside", "blockquote", "caption", "dd",
-            "details", "div", "dl", "dt", "figcaption", "figure", "footer", "form", "h1", "h2", "h3", "h4", "h5", "h6",
-            "header", "hr", "li", "main", "nav", "ol", "p", "pre", "section", "summary", "table", "tbody", "td",
-            "tfoot", "th", "thead", "tr", "ul");
-    private static final Map<String, String> ENTITIES = Map.ofEntries(Map.entry("amp", "&"), Map.entry("lt", "<"),
-            Map.entry("gt", ">"), Map.entry("quot", "\""), Map.entry("apos", "'"), Map.entry("nbsp", " "),
-            Map.entry("rsquo", "’"), Map.entry("lsquo", "‘"), Map.entry("rdquo", "”"), Map.entry("ldquo", "“"),
-            Map.entry("laquo", "«"), Map.entry("raquo", "»"), Map.entry("hellip", "…"), Map.entry("ndash", "–"),
-            Map.entry("mdash", "—"), Map.entry("copy", "©"), Map.entry("reg", "®"), Map.entry("euro", "€"),
-            Map.entry("oelig", "œ"), Map.entry("aelig", "æ"), Map.entry("szlig", "ß"), Map.entry("ccedil", "ç"),
-            Map.entry("ntilde", "ñ"), Map.entry("agrave", "à"), Map.entry("aacute", "á"), Map.entry("acirc", "â"),
-            Map.entry("auml", "ä"), Map.entry("atilde", "ã"), Map.entry("egrave", "è"), Map.entry("eacute", "é"),
-            Map.entry("ecirc", "ê"), Map.entry("euml", "ë"), Map.entry("igrave", "ì"), Map.entry("iacute", "í"),
-            Map.entry("icirc", "î"), Map.entry("iuml", "ï"), Map.entry("ograve", "ò"), Map.entry("oacute", "ó"),
-            Map.entry("ocirc", "ô"), Map.entry("ouml", "ö"), Map.entry("otilde", "õ"), Map.entry("ugrave", "ù"),
-            Map.entry("uacute", "ú"), Map.entry("ucirc", "û"), Map.entry("uuml", "ü"), Map.entry("yuml", "ÿ"));
+    private static final Set<String> BLOCKS = Set.of(
+            "address",
+            "article",
+            "aside",
+            "blockquote",
+            "caption",
+            "dd",
+            "details",
+            "div",
+            "dl",
+            "dt",
+            "figcaption",
+            "figure",
+            "footer",
+            "form",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "header",
+            "hr",
+            "li",
+            "main",
+            "nav",
+            "ol",
+            "p",
+            "pre",
+            "section",
+            "summary",
+            "table",
+            "tbody",
+            "td",
+            "tfoot",
+            "th",
+            "thead",
+            "tr",
+            "ul");
+    private static final Map<String, String> ENTITIES = Map.ofEntries(
+            Map.entry("amp", "&"),
+            Map.entry("lt", "<"),
+            Map.entry("gt", ">"),
+            Map.entry("quot", "\""),
+            Map.entry("apos", "'"),
+            Map.entry("nbsp", " "),
+            Map.entry("rsquo", "’"),
+            Map.entry("lsquo", "‘"),
+            Map.entry("rdquo", "”"),
+            Map.entry("ldquo", "“"),
+            Map.entry("laquo", "«"),
+            Map.entry("raquo", "»"),
+            Map.entry("hellip", "…"),
+            Map.entry("ndash", "–"),
+            Map.entry("mdash", "—"),
+            Map.entry("copy", "©"),
+            Map.entry("reg", "®"),
+            Map.entry("euro", "€"),
+            Map.entry("oelig", "œ"),
+            Map.entry("aelig", "æ"),
+            Map.entry("szlig", "ß"),
+            Map.entry("ccedil", "ç"),
+            Map.entry("ntilde", "ñ"),
+            Map.entry("agrave", "à"),
+            Map.entry("aacute", "á"),
+            Map.entry("acirc", "â"),
+            Map.entry("auml", "ä"),
+            Map.entry("atilde", "ã"),
+            Map.entry("egrave", "è"),
+            Map.entry("eacute", "é"),
+            Map.entry("ecirc", "ê"),
+            Map.entry("euml", "ë"),
+            Map.entry("igrave", "ì"),
+            Map.entry("iacute", "í"),
+            Map.entry("icirc", "î"),
+            Map.entry("iuml", "ï"),
+            Map.entry("ograve", "ò"),
+            Map.entry("oacute", "ó"),
+            Map.entry("ocirc", "ô"),
+            Map.entry("ouml", "ö"),
+            Map.entry("otilde", "õ"),
+            Map.entry("ugrave", "ù"),
+            Map.entry("uacute", "ú"),
+            Map.entry("ucirc", "û"),
+            Map.entry("uuml", "ü"),
+            Map.entry("yuml", "ÿ"));
     private static final int SNIPPET = 200;
 
-    private Html() {
-    }
+    private Html() {}
 
     static final class Element {
         final String tag;
@@ -97,19 +167,20 @@ final class Html {
 
         String opening() {
             StringBuilder tag = new StringBuilder("<").append(this.tag);
-            attributes.forEach((name, value) -> tag.append(' ').append(name).append("=\"").append(value).append('"'));
+            attributes.forEach((name, value) ->
+                    tag.append(' ').append(name).append("=\"").append(value).append('"'));
             tag.append('>');
             return tag.length() > SNIPPET ? tag.substring(0, SNIPPET - 1) + "…" : tag.toString();
         }
 
         int level() {
             return tag.length() == 2 && tag.charAt(0) == 'h' && tag.charAt(1) >= '1' && tag.charAt(1) <= '6'
-                    ? tag.charAt(1) - '0' : 0;
+                    ? tag.charAt(1) - '0'
+                    : 0;
         }
     }
 
-    record Block(String tag, String text) {
-    }
+    record Block(String tag, String text) {}
 
     static Element parse(String html) {
         Element root = new Element("#root", Map.of());
@@ -131,7 +202,8 @@ final class Html {
                 i = end < 0 ? length : end + 3;
             } else if (html.startsWith("</", lt)) {
                 int end = html.indexOf('>', lt);
-                String name = (end < 0 ? html.substring(lt + 2) : html.substring(lt + 2, end)).strip()
+                String name = (end < 0 ? html.substring(lt + 2) : html.substring(lt + 2, end))
+                        .strip()
                         .toLowerCase(Locale.ROOT);
                 close(open, name);
                 i = end < 0 ? length : end + 1;
@@ -152,7 +224,10 @@ final class Html {
         int length = html.length();
         int i = lt + 1;
         int nameStart = i;
-        while (i < length && !Character.isWhitespace(html.charAt(i)) && html.charAt(i) != '>' && html.charAt(i) != '/') {
+        while (i < length
+                && !Character.isWhitespace(html.charAt(i))
+                && html.charAt(i) != '>'
+                && html.charAt(i) != '/') {
             i++;
         }
         String name = html.substring(nameStart, i).toLowerCase(Locale.ROOT);
@@ -206,8 +281,10 @@ final class Html {
         if (RAW.contains(name)) {
             int end = html.toLowerCase(Locale.ROOT).indexOf("</" + name, i);
             end = end < 0 ? length : end;
-            element.children.add(name.equals("title") || name.equals("textarea") ? decode(html.substring(i, end))
-                    : html.substring(i, end));
+            element.children.add(
+                    name.equals("title") || name.equals("textarea")
+                            ? decode(html.substring(i, end))
+                            : html.substring(i, end));
             int close = html.indexOf('>', end);
             return close < 0 ? length : close + 1;
         }

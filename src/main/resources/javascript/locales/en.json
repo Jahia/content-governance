@@ -43,17 +43,19 @@
     "more": "Show {{count}} more issue",
     "more_plural": "Show {{count}} more issues",
     "highlight": "Show in the page",
+    "show": "Show",
     "notFound": "Not found in Page Builder: open this page in Page Builder, or audit it again.",
     "contained": "Not directly visible, but contained within the highlighted element.",
     "edit": "Edit",
     "mainResource": "{{name}} (rendered page)",
     "noSiteRules": "No site rule applies to this site.",
     "siteNotAudited": "The site rules have not run yet.",
-    "siteNone": "The site rules found no issue.",
+    "siteNone": "The site rules found nothing to fix.",
     "auditSite": "Audit the site rules",
     "audited": "{{audited}} of {{count}} audited",
     "audited_plural": "{{audited}} of {{count}} audited",
     "search": "Filter by path",
+    "noMatchTitle": "No results",
     "noMatch": "No page or main resource matches.",
     "running": "An audit is running",
     "open": "Open in jContent",
@@ -70,10 +72,12 @@
       "of": "of"
     },
     "times": "{{message}} (×{{count}})",
+    "fieldMessage": "{{field}}: {{message}}",
     "noIssue": "No issue",
-    "noRules": "No rule applies to this site. A rule of the system site applies to the sites it names; a rule in the content folders of this site applies to this site only.",
+    "noRules": "No rule applies to this site. A rule of the system site applies to every site except the sites it excludes; a rule in the content folders of this site applies to this site only.",
     "createRule": "Create a rule in the content folders",
     "showEmpty": "Show checks with no issue",
+    "pageOrder": "Preserve page order",
     "expandAll": "Expand all",
     "collapseAll": "Collapse all"
   },
@@ -99,12 +103,12 @@
     "failedRules": "These rules could not run and keep their previous issues: {{rules}}.",
     "foreignError": "The issues found in the browser were refused: {{error}}",
     "auditError": "The audit failed: {{error}}",
-    "none": "No issue: the last audit found nothing to fix."
+    "none": "The last audit found nothing to fix."
   },
   "domains": {
     "label": "Domains",
     "other": "Other rules",
-    "none": "No issue in this domain."
+    "none": "The last audit found nothing to fix in this domain."
   },
   "properties": {
     "jcr_title": "Title"

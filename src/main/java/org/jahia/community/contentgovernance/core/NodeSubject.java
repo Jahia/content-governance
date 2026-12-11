@@ -1,12 +1,11 @@
 package org.jahia.community.contentgovernance.core;
 
+import java.util.List;
+import java.util.Set;
+import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
-
-import javax.jcr.RepositoryException;
-import java.util.List;
-import java.util.Set;
 
 final class NodeSubject implements Subject {
 
@@ -58,8 +57,7 @@ final class NodeSubject implements Subject {
         collectChildren(mainResource, language, into);
     }
 
-    static void collectChildren(JCRNodeWrapper parent, String language, List<Subject> into)
-            throws RepositoryException {
+    static void collectChildren(JCRNodeWrapper parent, String language, List<Subject> into) throws RepositoryException {
         JCRNodeIteratorWrapper children = parent.getNodes();
         while (children.hasNext()) {
             JCRNodeWrapper child = (JCRNodeWrapper) children.nextNode();

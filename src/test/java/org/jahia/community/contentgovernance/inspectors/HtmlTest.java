@@ -1,10 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import java.util.List;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import org.junit.jupiter.api.Test;
 
 class HtmlTest {
 
@@ -22,7 +21,12 @@ class HtmlTest {
     @Test
     void splitsTheTextIntoBlocks() {
         Html.Element root = Html.parse("Intro<h2>Title</h2><p>One<br>line.</p><ul><li>Item</li></ul>");
-        assertEquals(List.of(new Html.Block("p", "Intro"), new Html.Block("h2", "Title"),
-                new Html.Block("p", "One line."), new Html.Block("li", "Item")), Html.blocks(root));
+        assertEquals(
+                List.of(
+                        new Html.Block("p", "Intro"),
+                        new Html.Block("h2", "Title"),
+                        new Html.Block("p", "One line."),
+                        new Html.Block("li", "Item")),
+                Html.blocks(root));
     }
 }

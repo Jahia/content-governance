@@ -3,7 +3,9 @@
 **Status:** accepted (2026-12-10), revised on 2026-12-10, and by [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md): by content groups by node, by rule is by check; by
 [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): only an issue of an element shows in the page, and a line of By check carries the buttons of its node;
 revised on 2026-12-11: the icon of the type of a node in the head of a group and before its name on a line;
-by [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row
+by [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row;
+by [059](059-by-content-can-follow-the-order-of-the-page.md): By content can follow the order of the page; by [060](060-an-issue-reads-the-same-in-both-views.md): an issue names its node or its rule on its
+top line, and Show is short
 
 ## Decision
 
@@ -19,16 +21,19 @@ by [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are 
   main resource, "Home (rendered page)". Since 2026-12-11, the head of a group shows the icon of the type of
   its node between its counts and its name
   ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)). Since [056](056-counts-are-standard-chips-in-their-own-columns.md), the counts
-  are chips at the right of the head.
+  are chips at the right of the head. Since [060](060-an-issue-reads-the-same-in-both-views.md), the label of the property starts the message of an
+  issue, as in "Body: …".
 - **By content**, on the site page: one row for each main resource
   ([039](039-the-site-view-is-a-table-of-the-main-resources.md)).
 - **By rule**: one group for each rule, then one for each check, as in
   [027](027-the-first-ui-lists-the-issues-of-a-site.md). On the site page, each issue also shows its main
   resource. Since 2026-12-11, a line that names a node other than its main resource shows the icon of the
-  type of the node before its name.
+  type of the node before its name. Since [060](060-an-issue-reads-the-same-in-both-views.md), each line of the panel names its node on its top line,
+  the main resource included, with the icon of its type.
 - **Major first.** A rule with a major issue comes before a rule with minor issues only, then the order of
   `rules(siteKey)`. In a rule, the major checks come first, then the checks with the most issues. A group
-  by content with the most major issues, then the most minor issues, comes first. Each group shows its
+  by content with the most major issues, then the most minor issues, comes first. Since [059](059-by-content-can-follow-the-order-of-the-page.md), the
+  checkbox "Preserve page order" sorts the groups by the order of the page instead. Each group shows its
   count of major and minor issues, and the panel shows the totals.
 - A group lists 5 issues and folds the rest under "Show N more issues", so a check with many issues on one
   page, such as color contrast, does not hide the next groups.
@@ -37,7 +42,8 @@ by [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are 
   as "… (×4)". Only a selector tells them apart, and the site page cannot show an element in the page. The
   panel keeps one line per issue, each with its markup, and its "Show in the page" button when it points to an
   element, or in By check to a node other than the main resource
-  ([051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md)).
+  ([051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md)). Since [060](060-an-issue-reads-the-same-in-both-views.md), the
+  button reads "Show", and "Show in the page" is its accessible name.
 - An issue message that repeats the label of its check is hidden when the line has a title or markup,
   as axe-core messages do.
 - A severity chip names what the severity means in a tooltip: "Major: must be fixed", "Minor: nice to

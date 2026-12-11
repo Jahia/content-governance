@@ -2,16 +2,6 @@ package org.jahia.community.contentgovernance.inspectors;
 
 import com.google.re2j.Pattern;
 import com.google.re2j.PatternSyntaxException;
-import org.jahia.services.content.JCRNodeWrapper;
-import org.jahia.services.content.decorator.validation.JCRNodeValidator;
-import org.jahia.services.content.decorator.validation.JCRNodeValidatorDefinition;
-import org.jahia.utils.i18n.JahiaLocaleContextHolder;
-import org.osgi.service.component.annotations.Component;
-
-import javax.validation.Constraint;
-import javax.validation.ConstraintValidator;
-import javax.validation.ConstraintValidatorContext;
-import javax.validation.Payload;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
@@ -19,6 +9,15 @@ import java.lang.annotation.Target;
 import java.util.Locale;
 import java.util.Map;
 import java.util.ResourceBundle;
+import javax.validation.Constraint;
+import javax.validation.ConstraintValidator;
+import javax.validation.ConstraintValidatorContext;
+import javax.validation.Payload;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.decorator.validation.JCRNodeValidator;
+import org.jahia.services.content.decorator.validation.JCRNodeValidatorDefinition;
+import org.jahia.utils.i18n.JahiaLocaleContextHolder;
+import org.osgi.service.component.annotations.Component;
 
 @RegexpRuleValidator.ValidPattern
 public class RegexpRuleValidator implements JCRNodeValidator {
@@ -65,7 +64,8 @@ public class RegexpRuleValidator implements JCRNodeValidator {
             context.disableDefaultConstraintViolation();
             // Jahia's interpolator reads a template as a key, and returns it as is when no bundle has it.
             context.buildConstraintViolationWithTemplate(message(error, JahiaLocaleContextHolder.getLocale()))
-                    .addPropertyNode(PATTERN).addConstraintViolation();
+                    .addPropertyNode(PATTERN)
+                    .addConstraintViolation();
             return false;
         }
     }
@@ -83,7 +83,9 @@ public class RegexpRuleValidator implements JCRNodeValidator {
     }
 
     static String message(String error, Locale locale) {
-        ResourceBundle bundle = ResourceBundle.getBundle("messages.regexp", locale == null ? Locale.ROOT : locale,
+        ResourceBundle bundle = ResourceBundle.getBundle(
+                "messages.regexp",
+                locale == null ? Locale.ROOT : locale,
                 RegexpRuleValidator.class.getClassLoader(),
                 ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES));
         return bundle.getString("invalidPattern").replace("{error}", error);

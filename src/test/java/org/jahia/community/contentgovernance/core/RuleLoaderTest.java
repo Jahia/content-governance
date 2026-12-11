@@ -1,52 +1,82 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.jahia.community.contentgovernance.api.Severity;
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import org.jahia.community.contentgovernance.api.Severity;
+import org.junit.jupiter.api.Test;
 
 class RuleLoaderTest {
 
     @Test
     void enablesTheMajorAndMinorChecksAndSkipsTheDisabledAndMissingOnes() {
-        Map<String, Severity> checks = RuleLoader.checks(List.of("a", "b", "c", "d"),
-                Map.of("a", List.of("major"), "b", List.of("minor"), "c", List.of("disabled"), "other", List.of("major")));
+        Map<String, Severity> checks = RuleLoader.checks(
+                List.of("a", "b", "c", "d"),
+                Map.of(
+                        "a",
+                        List.of("major"),
+                        "b",
+                        List.of("minor"),
+                        "c",
+                        List.of("disabled"),
+                        "other",
+                        List.of("major")));
 
         assertEquals(Map.of("a", Severity.MAJOR, "b", Severity.MINOR), checks);
     }
 
     @Test
     void aSettingTakesTheDefaultOfTheRuleTypeWhenTheRuleHasNone() {
-        Map<String, List<String>> settings = RuleLoader.settings(List.of("contentInInitialHtml"),
-                Map.of("minWords", List.of("50"), "maxFonts", List.of("2"), "contentInInitialHtml", List.of("minor"),
-                        "j:published", List.of("false")),
-                Map.of("maxFonts", List.of("4"), "sites", List.of("digitall"), "contentInInitialHtml", List.of("major"),
-                        "jcr:title", List.of("GEO")));
+        Map<String, List<String>> settings = RuleLoader.settings(
+                List.of("contentInInitialHtml"),
+                Map.of(
+                        "minWords",
+                        List.of("50"),
+                        "maxFonts",
+                        List.of("2"),
+                        "contentInInitialHtml",
+                        List.of("minor"),
+                        "j:published",
+                        List.of("false")),
+                Map.of(
+                        "maxFonts",
+                        List.of("4"),
+                        "excludedSites",
+                        List.of("digitall"),
+                        "contentInInitialHtml",
+                        List.of("major"),
+                        "jcr:title",
+                        List.of("GEO")));
 
         assertEquals(Map.of("minWords", List.of("50"), "maxFonts", List.of("4")), settings);
     }
 
     @Test
-    void aRuleOfTheSystemSiteAppliesToTheSitesItNamesOrToEverySite() {
-        assertEquals(List.of("digitall", "luxe"), RuleLoader.sites("systemsite", List.of("digitall", "luxe")));
-        assertEquals(List.of(), RuleLoader.sites("systemsite", List.of()));
+    void aRuleOfTheSystemSiteAppliesToEverySiteExceptTheSitesItExcludes() {
+        assertTrue(RuleLoader.appliesTo("systemsite", List.of(), "digitall"));
+        assertTrue(RuleLoader.appliesTo("systemsite", List.of(), "a-new-site"));
+        assertTrue(RuleLoader.appliesTo("systemsite", List.of("luxe"), "digitall"));
+        assertFalse(RuleLoader.appliesTo("systemsite", List.of("luxe"), "luxe"));
     }
 
     @Test
-    void aSiteRuleAppliesToItsOwnSiteWhateverSitesItNames() {
-        assertEquals(List.of("digitall"), RuleLoader.sites("digitall", List.of()));
-        assertEquals(List.of("digitall"), RuleLoader.sites("digitall", List.of("luxe")));
+    void aSiteRuleAppliesToItsOwnSiteOnlyWhateverSitesItExcludes() {
+        assertTrue(RuleLoader.appliesTo("digitall", List.of(), "digitall"));
+        assertTrue(RuleLoader.appliesTo("digitall", List.of("digitall"), "digitall"));
+        assertFalse(RuleLoader.appliesTo("digitall", List.of(), "luxe"));
     }
 
     @Test
     void readsTheRulesOfEveryContentFolderOfASite() {
-        assertEquals("SELECT * FROM [contentgovernance:rule] WHERE ISDESCENDANTNODE('/sites/digitall/contents')",
+        assertEquals(
+                "SELECT * FROM [contentgovernance:rule] WHERE ISDESCENDANTNODE('/sites/digitall/contents')",
                 RuleLoader.query("digitall"));
-        assertEquals("SELECT * FROM [contentgovernance:rule] WHERE ISDESCENDANTNODE('/sites/o''brien/contents')",
+        assertEquals(
+                "SELECT * FROM [contentgovernance:rule] WHERE ISDESCENDANTNODE('/sites/o''brien/contents')",
                 RuleLoader.query("o'brien"));
     }
 
@@ -62,10 +92,13 @@ class RuleLoaderTest {
     @Test
     void theDomainOfARuleIsItsFoldersUnderTheDomainRootOfItsSite() {
         assertEquals(List.of("seo"), RuleLoader.domainOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
-        assertEquals(List.of("accessibility", "forms"),
+        assertEquals(
+                List.of("accessibility", "forms"),
                 RuleLoader.domainOf("/sites/digitall/contents/content-governance/accessibility/forms/labels"));
-        assertEquals(List.of("accessibility", "forms", "labels", "aria"),
-                RuleLoader.domainOf("/sites/digitall/contents/content-governance/accessibility/forms/labels/aria/roles"));
+        assertEquals(
+                List.of("accessibility", "forms", "labels", "aria"),
+                RuleLoader.domainOf(
+                        "/sites/digitall/contents/content-governance/accessibility/forms/labels/aria/roles"));
     }
 
     @Test

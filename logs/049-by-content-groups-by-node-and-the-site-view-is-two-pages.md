@@ -6,17 +6,23 @@
 [043](043-domains-are-tabs-and-sections.md); revised by
 [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md): the head of an open group sticks;
 revised on 2026-12-11: the icon of the type of a node, and the label of Expand all; by
-[056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row
+[056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row; by
+[059](059-by-content-can-follow-the-order-of-the-page.md): the order of the page in By content; by
+[060](060-an-issue-reads-the-same-in-both-views.md): the top line of an issue; by
+[061](061-the-head-of-an-issue-carries-its-severity.md): the rule as plain text, the buttons of a group at the right
 
 ## Decision
 
 **The panel.**
 
 - **By content** has no tabs: one group for each node, whatever its property. The title, the description and
-  the rendered page of a page fall in one group.
+  the rendered page of a page fall in one group. Since [059](059-by-content-can-follow-the-order-of-the-page.md), the checkbox "Preserve page order" sorts
+  the groups by the order of the page.
 - Since 2026-12-11, the head of a group shows its counts, the icon of the primary type of its node, then the
   name of the node. Since [056](056-counts-are-standard-chips-in-their-own-columns.md), the icon, the name, then the counts as chips at the right.
 - An open group shows one Edit button above its issues, and "Show in the page" for a content inside the page.
+  Since [060](060-an-issue-reads-the-same-in-both-views.md), the button reads "Show". Since [061](061-the-head-of-an-issue-carries-its-severity.md), the
+  buttons sit at the right.
 - The panel lists the rules of main resources only. The site rules have their own page, Site audit: on a page,
   their checks would read as passing.
 - When one row only holds issues, a group in By content or a check in By check, it opens on its own, whether
@@ -25,9 +31,12 @@ revised on 2026-12-11: the icon of the type of a node, and the label of Expand a
   "Collapse all" otherwise, and a click does what it reads. A row inside a closed section does not show.
 - Each issue shows a badge with the domains and the title of its rule, such as "SEO & GEO › Title and meta
   description", then the property if any, then its message. The name of the check is gone: the message says
-  it.
+  it. Since [060](060-an-issue-reads-the-same-in-both-views.md), the badge stands on the top line of the issue, with Show at its right, and the label of
+  the property starts the message, as in "Body: …". Since [061](061-the-head-of-an-issue-carries-its-severity.md), the domains and the rule are plain
+  text, cut with an ellipsis, on a head colored by the severity.
 - Since 2026-12-11, in By check, a line that names the node of its issue shows the icon of the primary type
-  of the node before its name. A line of the main resource names no node, so it shows no icon.
+  of the node before its name. A line of the main resource names no node, so it shows no icon. Since
+  [060](060-an-issue-reads-the-same-in-both-views.md), every line names its node on its top line, the main resource with the icon of its type.
 - **By rule** becomes **By check**, which is what it lists. The domain tabs and their sections of
   [043](043-domains-are-tabs-and-sections.md) stay in By check only.
 - The switch is two `ButtonToggle`s of Moonstone. A stored choice of "By rule" reads as By content once.

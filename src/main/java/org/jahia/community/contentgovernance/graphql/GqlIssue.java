@@ -4,13 +4,12 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.util.List;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.core.AuditOutcome;
 import org.jahia.community.contentgovernance.core.DraftIssues;
 import org.jahia.community.contentgovernance.core.StoredIssues;
-
-import java.util.List;
 
 @GraphQLName("ContentGovernanceIssue")
 @GraphQLDescription("An issue; the stamp fields are null in a node audit of draft values, which stores nothing")
@@ -67,7 +66,8 @@ public class GqlIssue {
     @GraphQLField
     @GraphQLName("ruleFailed")
     @GraphQLNonNull
-    @GraphQLDescription("True when the rule could not run in the latest audit of this origin: the issue may be outdated")
+    @GraphQLDescription(
+            "True when the rule could not run in the latest audit of this origin: the issue may be outdated")
     public boolean getRuleFailed() {
         return rated.ruleFailed();
     }
@@ -75,10 +75,12 @@ public class GqlIssue {
     @GraphQLField
     @GraphQLName("message")
     @GraphQLNonNull
-    @GraphQLDescription("The text of the issue, which its inspector writes from its check and its data, in the interface"
-            + " language; in English when the inspector has no text in that language, and the check id when it has none")
-    public String getMessage(@GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;"
-            + " English by default") String interfaceLanguage) {
+    @GraphQLDescription(
+            "The text of the issue, which its inspector writes from its check and its data, in the interface language;"
+                    + " in English when the inspector has no text in that language, and the check id when it has none")
+    public String getMessage(
+            @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
+                    String interfaceLanguage) {
         try {
             return rated.rule().inspector().messages().message(issue, Access.interfaceLocale(interfaceLanguage));
         } catch (RuntimeException e) {

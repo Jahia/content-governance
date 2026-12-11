@@ -1,15 +1,14 @@
 package org.jahia.community.contentgovernance.core;
 
-import org.jahia.community.contentgovernance.api.Subject;
-import org.junit.jupiter.api.Test;
-
-import java.util.List;
-import java.util.Map;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.List;
+import java.util.Map;
+import org.jahia.community.contentgovernance.api.Subject;
+import org.junit.jupiter.api.Test;
 
 class DraftSubjectTest {
 
@@ -31,15 +30,23 @@ class DraftSubjectTest {
 
         @Override
         public List<String> values(String name) {
-            return Map.of("text", List.of("saved"), "title", List.of("kept"), "jcr:primaryType", List.of("jnt:text"),
-                    "jcr:mixinTypes", List.of("jmix:renderable")).getOrDefault(name, List.of());
+            return Map.of(
+                            "text",
+                            List.of("saved"),
+                            "title",
+                            List.of("kept"),
+                            "jcr:primaryType",
+                            List.of("jnt:text"),
+                            "jcr:mixinTypes",
+                            List.of("jmix:renderable"))
+                    .getOrDefault(name, List.of());
         }
     };
 
     @Test
     void readsTheDraftValuesOverTheSavedOnesAndAddsTheDraftTypes() {
-        Subject draft = new DraftSubject(saved, "en", null, List.of("jmix:tagged"), "jmix:tagged"::equals,
-                Map.of("text", List.of("draft")));
+        Subject draft = new DraftSubject(
+                saved, "en", null, List.of("jmix:tagged"), "jmix:tagged"::equals, Map.of("text", List.of("draft")));
 
         assertEquals("node", draft.nodeUuid());
         assertEquals("draft", draft.property("text"));
@@ -53,8 +60,8 @@ class DraftSubjectTest {
 
     @Test
     void readsOnlyTheDraftOfANewNode() {
-        Subject draft = new DraftSubject(null, "en", "jnt:text", List.of(), "jnt:text"::equals,
-                Map.of("text", List.of("draft")));
+        Subject draft = new DraftSubject(
+                null, "en", "jnt:text", List.of(), "jnt:text"::equals, Map.of("text", List.of("draft")));
 
         assertNull(draft.nodeUuid());
         assertEquals("draft", draft.property("text"));

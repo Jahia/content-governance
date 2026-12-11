@@ -1,12 +1,11 @@
 package org.jahia.community.contentgovernance.graphql;
 
-import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.Locale;
 import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
+import org.junit.jupiter.api.Test;
 
 class DomainsTest {
 
@@ -25,7 +24,9 @@ class DomainsTest {
         assertEquals(2, tree.folders.get("brand").rank());
         assertEquals(0, tree.folders.get("seo/titles").rank());
         assertEquals(0, tree.folders.get("seo/titles/length/max").rank());
-        assertEquals(Map.of("en", "Accessibility", "fr", "Accessibilité"), tree.folders.get("accessibility").titles());
+        assertEquals(
+                Map.of("en", "Accessibility", "fr", "Accessibilité"),
+                tree.folders.get("accessibility").titles());
     }
 
     @Test
@@ -34,7 +35,9 @@ class DomainsTest {
         tree.add("", "seo", Map.of("en", "SEO"));
         tree.add("", "seo", Map.of("en", "Search", "fr", "Référencement"));
 
-        assertEquals(Map.of("en", "SEO", "fr", "Référencement"), tree.folders.get("seo").titles());
+        assertEquals(
+                Map.of("en", "SEO", "fr", "Référencement"),
+                tree.folders.get("seo").titles());
     }
 
     @Test
@@ -43,8 +46,9 @@ class DomainsTest {
 
         assertEquals("Content health", Domains.title(folder, "health", Locale.FRENCH));
         assertEquals("Content health", Domains.title(folder, "health", Locale.GERMAN));
-        assertEquals("Santé", Domains.title(new Domains.Folder("health", 0, Map.of("fr", "Santé")), "health",
-                Locale.FRANCE));
+        assertEquals(
+                "Santé",
+                Domains.title(new Domains.Folder("health", 0, Map.of("fr", "Santé")), "health", Locale.FRANCE));
         assertEquals("health", Domains.title(null, "health", Locale.ENGLISH));
     }
 

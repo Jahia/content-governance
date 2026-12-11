@@ -11,16 +11,17 @@
   box-shadow: -2px 0 8px rgb(0 0 0 / 15%);
 }
 
-/* The rules of the Moonstone ResizableBox handle, mirrored to the left edge. */
+/* --dock-gap is the right padding of the content area of jContent, which useDock reads. */
 .handle {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -3px;
+  left: calc(-1 * var(--dock-gap, var(--spacing-large)));
   z-index: 1;
   display: flex;
   align-items: center;
-  width: 3px;
+  justify-content: center;
+  width: var(--dock-gap, var(--spacing-large));
   color: var(--color-gray);
   cursor: col-resize;
   touch-action: none;
@@ -32,14 +33,6 @@
 .handle:focus-visible {
   color: var(--color-accent);
   outline: none;
-}
-
-.handleIcon {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  margin: auto;
 }
 
 .header {

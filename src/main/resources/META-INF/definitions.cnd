@@ -7,7 +7,7 @@
 [contentgovernancemix:rules] > jmix:droppableContent mixin
 
 [contentgovernance:rule] > jnt:content, mix:title, jmix:editorialContent, contentgovernancemix:rules abstract
- - sites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
+ - excludedSites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
 
 [contentgovernance:regexpRule] > contentgovernance:rule
  - match (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated

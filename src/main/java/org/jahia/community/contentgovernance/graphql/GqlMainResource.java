@@ -4,6 +4,10 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.util.List;
+import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.api.RunningAudit;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.StoredAudit;
@@ -12,11 +16,6 @@ import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode.NodeTypesInput;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNodeImpl;
 import org.jahia.modules.graphql.provider.dxm.predicate.MulticriteriaEvaluation;
 import org.jahia.services.content.JCRNodeWrapper;
-
-import javax.jcr.RepositoryException;
-import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.util.List;
 
 @GraphQLName("ContentGovernanceMainResource")
 @GraphQLDescription("A row of the site view, a main resource or a page, or the site itself: its latest audits and its"
@@ -74,7 +73,9 @@ public class GqlMainResource {
     @GraphQLDescription("Where the main resource audit of this audit id stands, in this language: read it until it is"
             + " no longer RUNNING")
     public GqlAuditState getAuditState(@GraphQLName("auditId") @GraphQLNonNull String auditId) {
-        return GqlAuditState.of(auditId, row.stored().audits().stream().map(StoredAudit::stamp).toList(),
+        return GqlAuditState.of(
+                auditId,
+                row.stored().audits().stream().map(StoredAudit::stamp).toList(),
                 row.running().stream().map(RunningAudit::stamp).toList(),
                 row.expired().stream().map(RunningAudit::stamp).toList());
     }
@@ -92,8 +93,9 @@ public class GqlMainResource {
     @GraphQLDescription("The stored issues for each domain of the first level that holds one")
     public List<GqlCounts> getCounts() {
         DomainCounts counts = new DomainCounts(DomainCounts.byUuid(row.stored().rules()));
-        row.stored().audits().forEach(audit -> audit.issues()
-                .forEach(issue -> counts.add(issue.ruleUuid(), issue.checkId(), 1)));
+        row.stored()
+                .audits()
+                .forEach(audit -> audit.issues().forEach(issue -> counts.add(issue.ruleUuid(), issue.checkId(), 1)));
         return counts.toGql();
     }
 
@@ -108,11 +110,13 @@ public class GqlMainResource {
             return null;
         }
         try {
-            List<Stamp> stamps = row.stored().audits().stream().map(StoredAudit::stamp).toList();
+            List<Stamp> stamps =
+                    row.stored().audits().stream().map(StoredAudit::stamp).toList();
             if (stamps.isEmpty()) {
                 return GqlState.NOT_AUDITED;
             }
-            return GqlState.of(stamps, GqlState.lastChange(contentChanged(), row.stored().rules()));
+            return GqlState.of(
+                    stamps, GqlState.lastChange(contentChanged(), row.stored().rules()));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }
@@ -120,8 +124,9 @@ public class GqlMainResource {
 
     private Instant contentChanged() throws RepositoryException {
         JCRNodeWrapper node = Access.session(language).getNodeByIdentifier(row.uuid());
-        String date = new GqlJcrNodeImpl(node).getAggregatedLastModifiedDate(language,
-                new NodeTypesInput(MulticriteriaEvaluation.NONE, MAIN_RESOURCE_TYPES), null);
+        String date = new GqlJcrNodeImpl(node)
+                .getAggregatedLastModifiedDate(
+                        language, new NodeTypesInput(MulticriteriaEvaluation.NONE, MAIN_RESOURCE_TYPES), null);
         return date == null ? null : OffsetDateTime.parse(date).toInstant();
     }
 }

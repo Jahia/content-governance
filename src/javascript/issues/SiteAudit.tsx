@@ -1,4 +1,4 @@
-import { Button, Typography } from "@jahia/moonstone";
+import { Button, EmptyData, Typography } from "@jahia/moonstone";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
@@ -67,7 +67,9 @@ export default function SiteAudit({ siteKey, language }: Props) {
             ) : (
               <Typography>{t("issues.siteNotAudited")}</Typography>
             )}
-            {audited && groups.length === 0 && <Typography>{t("issues.siteNone")}</Typography>}
+            {audited && groups.length === 0 && (
+              <EmptyData title={t("issues.noIssue")} message={t("issues.siteNone")} />
+            )}
             <RuleGroups groups={groups} labels={site.labels} showPath={false} />
           </section>
         );

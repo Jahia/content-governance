@@ -14,8 +14,10 @@ class ResourceEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     long id;
+
     @Column(name = "main_resource_uuid", nullable = false, length = 36)
     String mainResourceUuid;
+
     @Column(name = "lang", nullable = false, length = 32)
     String language;
 }

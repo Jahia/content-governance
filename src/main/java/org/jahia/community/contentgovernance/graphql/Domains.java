@@ -1,19 +1,18 @@
 package org.jahia.community.contentgovernance.graphql;
 
-import org.jahia.community.contentgovernance.core.RuleLoader;
-import org.jahia.services.content.JCRNodeIteratorWrapper;
-import org.jahia.services.content.JCRNodeWrapper;
-import org.jahia.services.content.JCRTemplate;
-
-import javax.jcr.ItemNotFoundException;
-import javax.jcr.Node;
-import javax.jcr.NodeIterator;
-import javax.jcr.RepositoryException;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import javax.jcr.ItemNotFoundException;
+import javax.jcr.Node;
+import javax.jcr.NodeIterator;
+import javax.jcr.RepositoryException;
+import org.jahia.community.contentgovernance.core.RuleLoader;
+import org.jahia.services.content.JCRNodeIteratorWrapper;
+import org.jahia.services.content.JCRNodeWrapper;
+import org.jahia.services.content.JCRTemplate;
 
 /**
  * The domain folders of a site and of the system site, merged by path, and the texts of its rules, read once for one
@@ -25,8 +24,7 @@ final class Domains {
     static final String TITLE = "jcr:title";
 
     /** A domain folder: its rank among the folders of its parent, and its title by language. */
-    record Folder(String name, int rank, Map<String, String> titles) {
-    }
+    record Folder(String name, int rank, Map<String, String> titles) {}
 
     /** No name when the rule is gone. */
     record RuleTexts(String name, Map<String, String> titles) {
@@ -90,7 +88,8 @@ final class Domains {
         while (translations.hasNext()) {
             Node translation = translations.nextNode();
             if (translation.hasProperty("jcr:language") && translation.hasProperty(property)) {
-                values.put(translation.getProperty("jcr:language").getString(),
+                values.put(
+                        translation.getProperty("jcr:language").getString(),
                         translation.getProperty(property).getString());
             }
         }

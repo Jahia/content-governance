@@ -36,10 +36,7 @@ export function useStoredWidth(): [number, (width: number) => void] {
   ];
 }
 
-/**
- * The handle on the left edge of the panel, drawn like the one of the Moonstone ResizableBox, which
- * resizes from its right edge only.
- */
+/** The gap at the left of the panel: the Moonstone ResizableBox resizes from its right edge only. */
 export function ResizeHandle({
   width,
   onResize,
@@ -51,6 +48,9 @@ export function ResizeHandle({
   const drag = useRef<{ x: number; width: number } | null>(null);
 
   const start = (event: PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0) {
+      return;
+    }
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { x: event.clientX, width };
   };
@@ -86,7 +86,7 @@ export function ResizeHandle({
       onPointerCancel={stop}
       onKeyDown={key}
     >
-      <HandleResize size="big" className={styles.handleIcon} />
+      <HandleResize size="big" />
     </div>
   );
 }

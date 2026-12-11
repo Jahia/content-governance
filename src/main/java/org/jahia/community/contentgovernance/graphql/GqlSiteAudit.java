@@ -4,9 +4,8 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-import org.jahia.community.contentgovernance.core.AuditOutcome;
-
 import java.util.List;
+import org.jahia.community.contentgovernance.core.AuditOutcome;
 
 @GraphQLName("ContentGovernanceSiteAudit")
 public class GqlSiteAudit {

@@ -2,10 +2,9 @@ package org.jahia.community.contentgovernance.graphql;
 
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLName;
+import java.util.Collection;
 import org.jahia.community.contentgovernance.api.Origin;
 import org.jahia.community.contentgovernance.api.Stamp;
-
-import java.util.Collection;
 
 @GraphQLName("ContentGovernanceAuditState")
 @GraphQLDescription("Where a main resource audit stands, read by its audit id")
@@ -20,8 +19,8 @@ public enum GqlAuditState {
     LOST;
 
     /** Every main resource audit has a server half, and a foreign half only when it started a running audit. */
-    static GqlAuditState of(String auditId, Collection<Stamp> stored, Collection<Stamp> running,
-            Collection<Stamp> expired) {
+    static GqlAuditState of(
+            String auditId, Collection<Stamp> stored, Collection<Stamp> running, Collection<Stamp> expired) {
         if (expired.stream().anyMatch(stamp -> stamp.auditId().equals(auditId))) {
             return LOST;
         }
@@ -29,6 +28,7 @@ public enum GqlAuditState {
             return RUNNING;
         }
         return stored.stream().anyMatch(stamp -> stamp.auditId().equals(auditId) && stamp.origin() == Origin.SERVER)
-                ? STORED : LOST;
+                ? STORED
+                : LOST;
     }
 }

@@ -1,16 +1,15 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
-
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
 import static org.jahia.community.contentgovernance.inspectors.Shapes.LOCATOR_KEYS;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.isBlank;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.onlyKeys;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.require;
+
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.Rule;
 
 /**
  * The shape of the issues of one check of a foreign rule on the rendered page: whether they point to an element,

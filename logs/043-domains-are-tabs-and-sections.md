@@ -6,7 +6,8 @@
 [046](046-the-api-pages-sorts-and-counts-the-main-resources.md); its tabs by
 [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md): By check only, none on the site view; its
 counts by [056](056-counts-are-standard-chips-in-their-own-columns.md): chips; its seeded rules by
-[055](055-the-title-of-a-rule-says-what-to-do.md): the forbidden terms are two rules
+[055](055-the-title-of-a-rule-says-what-to-do.md): the forbidden terms are two rules; its tabs by
+[057](057-the-panel-reads-quietly.md): one line that scrolls
 
 ## Decision
 
@@ -27,7 +28,8 @@ the site:
 - The rules with no domain show in a last tab, **Other rules**. The issues of a rule that `rules(siteKey)`
   does not return show there too.
 - The label of a tab is its title and its counts: "Accessibility · 17 major · 4 minor". A tab with no issue
-  shows its title only.
+  shows its title only. Since [056](056-counts-are-standard-chips-in-their-own-columns.md), the counts are two
+  chips after the title, and a screen reader reads "Accessibility, 17 major issues, 4 minor issues".
 - The panel opens the first tab with a major issue, else the first tab with an issue. The choice of the
   contributor lasts until the panel or the page closes.
 
@@ -67,7 +69,9 @@ Open:
 - A tab shows no count while the panel waits for an audit, and the label of a tab is plain text: the counts
   have no color, unlike the chips of the totals. Settled by [056](056-counts-are-standard-chips-in-their-own-columns.md): a tab shows two
   chips.
-- Many tabs wrap on two or three lines in the 440-pixel panel.
+- Many tabs wrap on two or three lines in the 440-pixel panel. Settled on 2026-12-11 by
+  [057](057-the-panel-reads-quietly.md): the tabs stay on one line that scrolls sideways, and a side that
+  hides tabs fades out.
 
 ## The original
 

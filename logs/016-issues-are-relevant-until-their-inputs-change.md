@@ -61,7 +61,7 @@ item has its own row, as a page does: the audit of a page stops at the main reso
   holds the issues of a rule that failed since ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)). A main resource audited with no
   issue and one never audited therefore differ, and the server audit and the foreign audit of a main
   resource each have their own date, the time at which the audit started. A row also shows its running audits
-([021](021-the-halves-of-an-audit-meet-in-the-store.md)).
+  ([021](021-the-halves-of-an-audit-meet-in-the-store.md)).
 
 Open:
 

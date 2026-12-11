@@ -1,12 +1,11 @@
 package org.jahia.community.contentgovernance.graphql;
 
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
-
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Severity;
 
 /** The issues of a disabled check or of a rule that is gone count nowhere, as {@link RatedIssue} drops them. */
 final class DomainCounts {
@@ -58,6 +57,7 @@ final class DomainCounts {
 
     List<GqlCounts> toGql() {
         return byDomain.entrySet().stream()
-                .map(entry -> new GqlCounts(entry.getKey(), entry.getValue()[0], entry.getValue()[1])).toList();
+                .map(entry -> new GqlCounts(entry.getKey(), entry.getValue()[0], entry.getValue()[1]))
+                .toList();
     }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countSeverities, groupByContent, groupByRule } from "./groupIssues.ts";
+import { countSeverities, groupByContent, groupByRule, inPageOrder } from "./groupIssues.ts";
 import type { Issue } from "./model.ts";
 
 const issue = (
@@ -125,6 +125,77 @@ describe("groupByContent", () => {
     );
 
     expect(groups.map((group) => group.path)).toEqual(["/a", "/b"]);
+  });
+});
+
+describe("inPageOrder", () => {
+  const paths = new Map([
+    ["page", "/home"],
+    ["header", "/home/header"],
+    ["teaser", "/home/main/teaser"],
+    ["text", "/home/main/text"],
+    ["footer", "/home/footer"],
+    ["shared", "/sites/digitall/contents/shared"],
+  ]);
+  const on = (nodeUuid: string | null, severity = "MAJOR") =>
+    issue("r", "c", "/home", {
+      severity,
+      target: { nodeUuid, property: null, selector: null },
+    });
+
+  it("puts the main resource first, then the nodes in the order of the page, then the nodes out of it", () => {
+    const groups = groupByContent(
+      [],
+      [
+        on("shared"),
+        on("shared"),
+        on("footer"),
+        on("text"),
+        on("text"),
+        on("page", "MINOR"),
+        on(null, "MINOR"),
+        on("teaser"),
+        on("gone", "MINOR"),
+        on("header", "MINOR"),
+      ],
+      "page",
+    );
+    expect(groups.map((group) => group.nodeUuid)).toEqual([
+      "shared",
+      "text",
+      "footer",
+      "teaser",
+      "page",
+      "gone",
+      "header",
+    ]);
+
+    const ordered = inPageOrder(
+      groups,
+      ["/home/header", "/home/main", "/home/main/teaser", "/home/main/text", "/home/footer"],
+      (uuid) => paths.get(uuid),
+    );
+
+    expect(ordered.map((group) => group.nodeUuid)).toEqual([
+      "page",
+      "header",
+      "teaser",
+      "text",
+      "footer",
+      "shared",
+      "gone",
+    ]);
+    expect(ordered[0].issues).toHaveLength(2);
+  });
+
+  it("puts the main resource first and keeps the order of the others when the page gives none", () => {
+    const groups = groupByContent([], [on("text"), on("text"), on("footer"), on("page")], "page");
+
+    expect(inPageOrder(groups, [], (uuid) => paths.get(uuid)).map((g) => g.nodeUuid)).toEqual([
+      "page",
+      "text",
+      "footer",
+    ]);
   });
 });
 

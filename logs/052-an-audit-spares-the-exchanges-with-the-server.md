@@ -40,13 +40,13 @@ Open:
 Measured on 2026-12-11 on Jahia 8.2.2 and jContent 3.8.2, from the panel in jContent: every request that the
 browser sends from the click on Audit until the panel has loaded the new issues, before and after.
 
-| Page | Requests | Of the hidden frame | GraphQL requests of the panel | GraphQL operations of the panel | Paths: requests, operations |
-|---|---|---|---|---|---|
-| Digitall home | 86 → 86 | 76 | 6 → 6 | 6 → 6 | 1, 1 → 1, 1 (28 paths) |
-| Digitall About | 57 → 56 | 47 | 6 → 6 | 6 → 6 | 1, 1 → 1, 1 (2 paths) |
-| Digitall newsroom | 56 → 57 | 47 | 6 → 6 | 6 → 6 | 1, 1 → 1, 1 (6 paths) |
-| Luxe blog | 51 → 50 | 40 | 7 → 6 | 16 → 6 | 2, 11 → 1, 1 (10 paths) |
-| Luxe home | 55 → 54 | 44 | 7 → 6 | 20 → 6 | 2, 15 → 1, 1 (14 paths) |
+| Page              | Requests | Of the hidden frame | GraphQL requests of the panel | GraphQL operations of the panel | Paths: requests, operations |
+| ----------------- | -------- | ------------------- | ----------------------------- | ------------------------------- | --------------------------- |
+| Digitall home     | 86 → 86  | 76                  | 6 → 6                         | 6 → 6                           | 1, 1 → 1, 1 (28 paths)      |
+| Digitall About    | 57 → 56  | 47                  | 6 → 6                         | 6 → 6                           | 1, 1 → 1, 1 (2 paths)       |
+| Digitall newsroom | 56 → 57  | 47                  | 6 → 6                         | 6 → 6                           | 1, 1 → 1, 1 (6 paths)       |
+| Luxe blog         | 51 → 50  | 40                  | 7 → 6                         | 16 → 6                          | 2, 11 → 1, 1 (10 paths)     |
+| Luxe home         | 55 → 54  | 44                  | 7 → 6                         | 20 → 6                          | 2, 15 → 1, 1 (14 paths)     |
 
 - The Apollo client of jContent batches the operations sent within a few milliseconds into one HTTP request.
   Before, on Luxe, the browser sent `nodesByPath`, which failed, then one request that carried one

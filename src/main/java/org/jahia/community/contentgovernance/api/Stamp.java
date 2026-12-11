@@ -3,7 +3,13 @@ package org.jahia.community.contentgovernance.api;
 import java.time.Instant;
 import java.util.Objects;
 
-public record Stamp(String siteKey, String mainResourceUuid, String language, Origin origin, String user, String auditId,
+public record Stamp(
+        String siteKey,
+        String mainResourceUuid,
+        String language,
+        Origin origin,
+        String user,
+        String auditId,
         Instant timestamp) {
 
     public Stamp {

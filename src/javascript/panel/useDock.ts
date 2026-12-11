@@ -27,6 +27,7 @@ export function useDock(panel: RefObject<HTMLElement | null>, width: number) {
       }
       if (!area) {
         release();
+        element.style.removeProperty("--dock-gap");
         Object.assign(element.style, { top: "0px", bottom: "0px", right: "0px" });
         return;
       }
@@ -46,6 +47,7 @@ export function useDock(panel: RefObject<HTMLElement | null>, width: number) {
       } else {
         anchor.style.removeProperty("margin-right");
       }
+      element.style.setProperty("--dock-gap", getComputedStyle(area).paddingRight);
       Object.assign(element.style, {
         top: `${Math.max(top, box.top)}px`,
         bottom: `${Math.max(0, window.innerHeight - box.bottom)}px`,

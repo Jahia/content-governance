@@ -10,7 +10,7 @@ describe("toCounts", () => {
     ]);
 
     expect(Object.fromEntries(counts)).toEqual({
-      seo: { major: 2, minor: 1 },
+      "seo": { major: 2, minor: 1 },
       "": { major: 0, minor: 4 },
     });
     expect(totalCounts(counts)).toEqual({ major: 2, minor: 5 });

@@ -21,7 +21,9 @@ export const IS_MAIN_RESOURCE_QUERY = graphql(`
 export type NodesByPath = { jcr: Record<string, { uuid: string } | null> | null };
 
 /** One `nodeByPath` for each path: `n0` reads `$p0`, `n1` reads `$p1`, and so on. */
-export function nodesByPathQuery(count: number): TadaDocumentNode<NodesByPath, Record<string, string>> {
+export function nodesByPathQuery(
+  count: number,
+): TadaDocumentNode<NodesByPath, Record<string, string>> {
   const indexes = [...Array(count).keys()];
   return parse(`
     query ContentGovernanceNodesByPath(${indexes.map((index) => `$p${index}: String!`).join(", ")}) {

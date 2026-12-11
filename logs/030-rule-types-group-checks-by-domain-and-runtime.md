@@ -1,7 +1,8 @@
 # 030 — Rule types group the checks of v1 by domain and by runtime
 
 **Status:** accepted (2026-12-10); verified on Jahia 8.2.2 with the Digitall About page; revised by
-[055](055-the-title-of-a-rule-says-what-to-do.md): no advice, the forbidden terms are two rules
+[055](055-the-title-of-a-rule-says-what-to-do.md): no advice, the forbidden terms are two rules; revised by
+[058](058-a-system-rule-names-the-sites-it-skips.md): `excludedSites` replaces `sites`
 
 ## Decision
 
@@ -25,7 +26,8 @@ run in one place, on the server or in the browser, because an inspector is one o
 - `axeRule` declares the 96 axe-core rules of the list, 49 enabled and 47 `disabled`. The axe rule `label`
   is the check `fieldLabel`, because `label` is a property of every rule
   ([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)). `RuleTypesTest` refuses a check named
-  `sites`, `label` or `advice`. Since [055](055-the-title-of-a-rule-says-what-to-do.md), `sites` only.
+  `sites`, `label` or `advice`. Since [055](055-the-title-of-a-rule-says-what-to-do.md), `sites` only. Since
+  [058](058-a-system-rule-names-the-sites-it-skips.md), `excludedSites` only.
 - The heading outline check of GEO is the check `headingOutline` of `readabilityRule`: it reads the same
   texts.
 - The default of each check property is the severity that v1 ships. Each setting has the default of the v1

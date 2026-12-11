@@ -1,5 +1,17 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.TreeSet;
+import javax.jcr.ItemNotFoundException;
+import javax.jcr.Node;
+import javax.jcr.NodeIterator;
+import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -14,19 +26,6 @@ import org.jahia.services.content.decorator.JCRSiteNode;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import javax.jcr.ItemNotFoundException;
-import javax.jcr.Node;
-import javax.jcr.NodeIterator;
-import javax.jcr.RepositoryException;
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
-import java.util.TreeSet;
 
 @Component(service = Inspector.class)
 public class TranslationsInspector implements ServerInspector {
@@ -74,7 +73,11 @@ public class TranslationsInspector implements ServerInspector {
 
     @Override
     public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
-        List<String> uuids = subjects.stream().map(Subject::nodeUuid).filter(Objects::nonNull).distinct().toList();
+        List<String> uuids = subjects.stream()
+                .map(Subject::nodeUuid)
+                .filter(Objects::nonNull)
+                .distinct()
+                .toList();
         if (uuids.isEmpty()) {
             return List.of();
         }
@@ -86,7 +89,10 @@ public class TranslationsInspector implements ServerInspector {
                 continue;
             }
             for (Rule rule : rules) {
-                issues.add(new Issue(rule.uuid(), MISSING_TRANSLATIONS, Target.node(uuid),
+                issues.add(new Issue(
+                        rule.uuid(),
+                        MISSING_TRANSLATIONS,
+                        Target.node(uuid),
                         Map.of("languages", String.join(", ", new TreeSet<>(lacking)))));
             }
         }

@@ -1,30 +1,44 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-
 class SeoMetadataInspectorTest {
 
     private final SeoMetadataInspector inspector = new SeoMetadataInspector(Fixtures.fields(List.of(), List.of()));
-    private final Rule rule = rule("seo", inspector,
-            Map.of(SeoMetadataInspector.TITLE_TOO_SHORT, Severity.MAJOR, SeoMetadataInspector.TITLE_TOO_LONG,
-                    Severity.MINOR, SeoMetadataInspector.DESCRIPTION_TOO_SHORT, Severity.MAJOR,
-                    SeoMetadataInspector.DESCRIPTION_TOO_LONG, Severity.MINOR),
-            Map.of("minTitle", List.of("30"), "maxTitle", List.of("60"), "minDescription", List.of("10"),
-                    "maxDescription", List.of("20")));
+    private final Rule rule = rule(
+            "seo",
+            inspector,
+            Map.of(
+                    SeoMetadataInspector.TITLE_TOO_SHORT,
+                    Severity.MAJOR,
+                    SeoMetadataInspector.TITLE_TOO_LONG,
+                    Severity.MINOR,
+                    SeoMetadataInspector.DESCRIPTION_TOO_SHORT,
+                    Severity.MAJOR,
+                    SeoMetadataInspector.DESCRIPTION_TOO_LONG,
+                    Severity.MINOR),
+            Map.of(
+                    "minTitle",
+                    List.of("30"),
+                    "maxTitle",
+                    List.of("60"),
+                    "minDescription",
+                    List.of("10"),
+                    "maxDescription",
+                    List.of("20")));
 
     private static Subject page(String id, String title, String description) {
         Map<String, List<String>> properties = new HashMap<>();
@@ -39,23 +53,32 @@ class SeoMetadataInspectorTest {
 
     private List<String> found(Subject... pages) {
         return inspector.inspect(List.of(rule), List.of(pages)).stream()
-                .map(i -> i.target().nodeUuid() + ":" + i.checkId()).toList();
+                .map(i -> i.target().nodeUuid() + ":" + i.checkId())
+                .toList();
     }
 
     @Test
     void checksTheTitleAndTheDescriptionWithTheSettingsOrTheirDefaults() {
         String title = "A title of forty characters, or close to";
-        assertEquals(List.of("short:descriptionTooShort", "long:titleTooLong", "long:descriptionTooLong",
-                "missing:titleTooShort", "missing:descriptionTooShort"), found(
-                page("short", title, "Too short"),
-                page("long", title.repeat(2), "Much longer than twenty characters"),
-                page("missing", null, null),
-                page("fine", title, "Fifteen chars..")));
+        assertEquals(
+                List.of(
+                        "short:descriptionTooShort",
+                        "long:titleTooLong",
+                        "long:descriptionTooLong",
+                        "missing:titleTooShort",
+                        "missing:descriptionTooShort"),
+                found(
+                        page("short", title, "Too short"),
+                        page("long", title.repeat(2), "Much longer than twenty characters"),
+                        page("missing", null, null),
+                        page("fine", title, "Fifteen chars..")));
     }
 
     @Test
     void targetsThePropertyAndGivesTheLimit() {
-        Issue issue = inspector.inspect(List.of(rule), List.of(page("p", "Short", "Fifteen chars.."))).get(0);
+        Issue issue = inspector
+                .inspect(List.of(rule), List.of(page("p", "Short", "Fifteen chars..")))
+                .get(0);
         assertEquals("jcr:title", issue.target().property());
         assertEquals(Map.of("length", "5", "min", "30"), issue.data());
     }
@@ -64,7 +87,9 @@ class SeoMetadataInspectorTest {
     void readsTheTitleFromThePrimaryItemOfATypeWithoutJcrTitle() {
         Subject post = subject("post", Set.of("jmix:mainResource", "jmix:description"), Map.of("title", List.of("A")));
         List<Issue> issues = inspector.inspect(List.of(rule), List.of(post));
-        assertEquals(List.of("titleTooShort", "descriptionTooShort"), issues.stream().map(Issue::checkId).toList());
+        assertEquals(
+                List.of("titleTooShort", "descriptionTooShort"),
+                issues.stream().map(Issue::checkId).toList());
         assertEquals("title", issues.get(0).target().property());
     }
 

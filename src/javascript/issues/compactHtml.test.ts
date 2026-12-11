@@ -28,9 +28,9 @@ describe("compactHtml", () => {
     expect(compactHtml('<a href="/events.html">\n                    Upcoming</a>')).toBe(
       "<a>Upcoming</a>",
     );
-    expect(
-      compactHtml('<a class="navbar-brand" href="/">\n    <img src="logo.png">\n  </a>'),
-    ).toBe("<a><img></a>");
+    expect(compactHtml('<a class="navbar-brand" href="/">\n    <img src="logo.png">\n  </a>')).toBe(
+      "<a><img></a>",
+    );
     expect(compactHtml('<div\n  class="x"\n  id="y">ok</div>')).toBe("<div>ok</div>");
   });
 });

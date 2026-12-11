@@ -1,13 +1,5 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import org.jahia.services.content.JCRSessionWrapper;
-import org.jahia.services.content.JCRTemplate;
-import org.jahia.services.content.decorator.JCRSiteNode;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
-import javax.jcr.ItemNotFoundException;
-import javax.jcr.RepositoryException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.Inet4Address;
@@ -29,6 +21,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
+import javax.jcr.ItemNotFoundException;
+import javax.jcr.RepositoryException;
+import org.jahia.services.content.JCRSessionWrapper;
+import org.jahia.services.content.JCRTemplate;
+import org.jahia.services.content.decorator.JCRSiteNode;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 final class JcrLinkResolver implements LinksInspector.Resolver {
 
@@ -42,15 +41,14 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
     @Override
     public Set<String> siteHosts(String nodeUuid) {
         try {
-            return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, EDIT, null,
-                    session -> {
-                        JCRSiteNode site = session.getNodeByIdentifier(nodeUuid).getResolveSite();
-                        Set<String> hosts = new HashSet<>();
-                        if (site != null) {
-                            site.getAllServerNames().forEach(name -> hosts.add(name.toLowerCase(Locale.ROOT)));
-                        }
-                        return hosts;
-                    });
+            return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, EDIT, null, session -> {
+                JCRSiteNode site = session.getNodeByIdentifier(nodeUuid).getResolveSite();
+                Set<String> hosts = new HashSet<>();
+                if (site != null) {
+                    site.getAllServerNames().forEach(name -> hosts.add(name.toLowerCase(Locale.ROOT)));
+                }
+                return hosts;
+            });
         } catch (RepositoryException e) {
             logger.debug("No site for node {}", nodeUuid, e);
             return Set.of();
@@ -63,8 +61,7 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
             if (!exists(EDIT, pathOrUuid)) {
                 return LinksInspector.Reach.MISSING;
             }
-            return exists(LIVE, pathOrUuid) ? LinksInspector.Reach.FOUND
-                    : LinksInspector.Reach.NOT_PUBLISHED;
+            return exists(LIVE, pathOrUuid) ? LinksInspector.Reach.FOUND : LinksInspector.Reach.NOT_PUBLISHED;
         } catch (RepositoryException e) {
             logger.debug("Cannot resolve {}", pathOrUuid, e);
             return LinksInspector.Reach.FOUND;
@@ -72,8 +69,8 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
     }
 
     private static boolean exists(String workspace, String pathOrUuid) throws RepositoryException {
-        return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, workspace, null,
-                session -> exists(session, pathOrUuid));
+        return JCRTemplate.getInstance()
+                .doExecuteWithSystemSessionAsUser(null, workspace, null, session -> exists(session, pathOrUuid));
     }
 
     private static boolean exists(JCRSessionWrapper session, String pathOrUuid) throws RepositoryException {
@@ -94,8 +91,10 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
 
     @Override
     public Map<String, Integer> external(Set<String> urls) {
-        HttpClient client = HttpClient.newBuilder().connectTimeout(TIMEOUT)
-                .followRedirects(HttpClient.Redirect.NEVER).build();
+        HttpClient client = HttpClient.newBuilder()
+                .connectTimeout(TIMEOUT)
+                .followRedirects(HttpClient.Redirect.NEVER)
+                .build();
         ExecutorService pool = Executors.newFixedThreadPool(PARALLEL, runnable -> {
             Thread thread = new Thread(runnable, "content-governance-links");
             thread.setDaemon(true);
@@ -141,8 +140,11 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
     }
 
     private static int send(HttpClient client, URI uri, String method) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(uri).method(method, HttpRequest.BodyPublishers.noBody())
-                .timeout(TIMEOUT).header("User-Agent", "Jahia-Content-Governance").build();
+        HttpRequest request = HttpRequest.newBuilder(uri)
+                .method(method, HttpRequest.BodyPublishers.noBody())
+                .timeout(TIMEOUT)
+                .header("User-Agent", "Jahia-Content-Governance")
+                .build();
         HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
         response.body().close();
         return response.statusCode();
@@ -159,8 +161,11 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
     }
 
     static boolean isPublic(InetAddress address) {
-        if (address.isAnyLocalAddress() || address.isLoopbackAddress() || address.isLinkLocalAddress()
-                || address.isSiteLocalAddress() || address.isMulticastAddress()) {
+        if (address.isAnyLocalAddress()
+                || address.isLoopbackAddress()
+                || address.isLinkLocalAddress()
+                || address.isSiteLocalAddress()
+                || address.isMulticastAddress()) {
             return false;
         }
         byte[] bytes = address.getAddress();

@@ -4,7 +4,8 @@
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md) and
 [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md); revised by
 [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): a hidden element marks its container; by
-[053](053-a-foreign-issue-finds-the-twin-of-its-element-in-a-parent.md): a logo of the carousel marks its own element
+[053](053-a-foreign-issue-finds-the-twin-of-its-element-in-a-parent.md): a logo of the carousel marks its own element; by
+[060](060-an-issue-reads-the-same-in-both-views.md): Show in the page reads "Show"
 
 ## Decision
 
@@ -51,7 +52,8 @@ home. The panel adds a box to the body of the frame of Page Builder:
 - removed at the next Show in the page, and scrolled into view.
 
 **The title of Show in the page** is the selector that it tries first: `editFrameSelector`, else `selector`.
-The button of a group, which looks for a node, has no title.
+The button of a group, which looks for a node, has no title. Since [060](060-an-issue-reads-the-same-in-both-views.md), the button reads "Show", and
+"Show in the page" is its accessible name.
 
 **The head of an open group sticks.** In By content, the title of the group with its counts, then the row
 of Edit and Show in the page, stay at the top of the scroll area of the panel while the issues scroll under

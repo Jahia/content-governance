@@ -2,17 +2,16 @@ package org.jahia.community.contentgovernance.graphql;
 
 import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLName;
-import org.jahia.community.contentgovernance.api.Origin;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Scope;
-import org.jahia.community.contentgovernance.api.Stamp;
-
 import java.time.Instant;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Stream;
+import org.jahia.community.contentgovernance.api.Origin;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.Scope;
+import org.jahia.community.contentgovernance.api.Stamp;
 
 @GraphQLName("ContentGovernanceState")
 @GraphQLDescription("Whether the stored issues of a main resource still describe it")
@@ -29,8 +28,7 @@ public enum GqlState {
     /** The oldest of the latest stamp of each origin is the start of the last audit. */
     static GqlState of(Collection<Stamp> stamps, Instant lastChange) {
         Map<Origin, Instant> latest = new HashMap<>();
-        stamps.forEach(stamp -> latest.merge(stamp.origin(), stamp.timestamp(),
-                (a, b) -> b.isAfter(a) ? b : a));
+        stamps.forEach(stamp -> latest.merge(stamp.origin(), stamp.timestamp(), (a, b) -> b.isAfter(a) ? b : a));
         if (latest.isEmpty()) {
             return NOT_AUDITED;
         }
@@ -39,8 +37,13 @@ public enum GqlState {
     }
 
     static Instant lastChange(Instant contentChanged, Collection<Rule> rules) {
-        return Stream.concat(Stream.of(contentChanged), rules.stream()
-                        .filter(rule -> rule.inspector().scope() == Scope.MAIN_RESOURCE).map(Rule::lastModified))
-                .filter(Objects::nonNull).max(Instant::compareTo).orElse(null);
+        return Stream.concat(
+                        Stream.of(contentChanged),
+                        rules.stream()
+                                .filter(rule -> rule.inspector().scope() == Scope.MAIN_RESOURCE)
+                                .map(Rule::lastModified))
+                .filter(Objects::nonNull)
+                .max(Instant::compareTo)
+                .orElse(null);
     }
 }

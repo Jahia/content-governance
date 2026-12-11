@@ -1,5 +1,11 @@
 package org.jahia.community.contentgovernance.graphql;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Origin;
@@ -9,14 +15,8 @@ import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.Subject;
+import org.jahia.community.contentgovernance.core.RuleLoader;
 import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
 
 class GqlStateTest {
 
@@ -50,7 +50,12 @@ class GqlStateTest {
     }
 
     private static Rule rule(Scope scope, String lastModified) {
-        return new Rule("rule", inspector(scope), Map.of("a", Severity.MAJOR), List.of(), Map.of(), List.of(),
+        return new Rule(
+                "rule",
+                inspector(scope),
+                Map.of("a", Severity.MAJOR),
+                Map.of(),
+                List.of(),
                 lastModified == null ? null : Instant.parse(lastModified));
     }
 
@@ -74,8 +79,10 @@ class GqlStateTest {
 
     @Test
     void theAuditStartsAtTheOldestOfTheLatestStampOfEachOrigin() {
-        List<Stamp> stamps = List.of(stamp(Origin.SERVER, "2026-12-01T10:00:00Z"),
-                stamp(Origin.SERVER, "2026-12-10T10:00:00Z"), stamp(Origin.FOREIGN, "2026-12-10T10:05:00Z"));
+        List<Stamp> stamps = List.of(
+                stamp(Origin.SERVER, "2026-12-01T10:00:00Z"),
+                stamp(Origin.SERVER, "2026-12-10T10:00:00Z"),
+                stamp(Origin.FOREIGN, "2026-12-10T10:05:00Z"));
 
         assertEquals(GqlState.RELEVANT, GqlState.of(stamps, Instant.parse("2026-12-05T00:00:00Z")));
         assertEquals(GqlState.OUTDATED, GqlState.of(stamps, Instant.parse("2026-12-10T10:01:00Z")));
@@ -85,11 +92,31 @@ class GqlStateTest {
     void theLastChangeIsTheLatestOfTheContentAndOfTheRulesOfMainResources() {
         Instant content = Instant.parse("2026-12-08T10:00:00Z");
 
-        assertEquals(Instant.parse("2026-12-09T10:00:00Z"), GqlState.lastChange(content,
-                List.of(rule(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"), rule(Scope.MAIN_RESOURCE, null))));
+        assertEquals(
+                Instant.parse("2026-12-09T10:00:00Z"),
+                GqlState.lastChange(
+                        content,
+                        List.of(rule(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"), rule(Scope.MAIN_RESOURCE, null))));
         assertEquals(content, GqlState.lastChange(content, List.of(rule(Scope.SITE, "2026-12-09T10:00:00Z"))));
-        assertEquals(Instant.parse("2026-12-09T10:00:00Z"),
+        assertEquals(
+                Instant.parse("2026-12-09T10:00:00Z"),
                 GqlState.lastChange(null, List.of(rule(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"))));
         assertNull(GqlState.lastChange(null, List.of()));
+    }
+
+    @Test
+    void aSiteThatARuleNoLongerExcludesHasItsAuditOutdatedAndASiteThatItNewlyExcludesDoesNot() {
+        List<Stamp> audit = List.of(stamp(Origin.SERVER, "2026-12-10T10:00:00Z"));
+        Rule changed = rule(Scope.MAIN_RESOURCE, "2026-12-10T11:00:00Z");
+
+        assertEquals(
+                GqlState.OUTDATED, GqlState.of(audit, GqlState.lastChange(null, rulesOf("luxe", List.of(), changed))));
+        assertEquals(
+                GqlState.RELEVANT,
+                GqlState.of(audit, GqlState.lastChange(null, rulesOf("luxe", List.of("luxe"), changed))));
+    }
+
+    private static List<Rule> rulesOf(String siteKey, List<String> excludedSites, Rule rule) {
+        return RuleLoader.appliesTo(RuleLoader.SYSTEM_SITE, excludedSites, siteKey) ? List.of(rule) : List.of();
     }
 }

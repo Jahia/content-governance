@@ -4,17 +4,16 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-import org.jahia.community.contentgovernance.api.IssueCount;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.core.AuditService;
-import org.jahia.community.contentgovernance.core.MainResourcePath;
-import org.jahia.community.contentgovernance.core.StoredCounts;
-
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.IssueCount;
+import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.core.AuditService;
+import org.jahia.community.contentgovernance.core.MainResourcePath;
+import org.jahia.community.contentgovernance.core.StoredCounts;
 
 @GraphQLName("ContentGovernanceMainResources")
 @GraphQLDescription("One page of the rows of the site view, and the counts of the site")
@@ -26,8 +25,7 @@ public class GqlMainResources {
     private final List<MainResourcePath> page;
     private final int total;
 
-    GqlMainResources(StoredCounts stored, String language, String pathContains, String domain, int offset,
-            int limit) {
+    GqlMainResources(StoredCounts stored, String language, String pathContains, String domain, int offset, int limit) {
         this.stored = stored;
         this.language = language;
         Map<String, Rule> rules = DomainCounts.byUuid(stored.rules());
@@ -44,7 +42,8 @@ public class GqlMainResources {
                 .filter(row -> row.path().toLowerCase(Locale.ROOT).contains(needle))
                 .sorted(Comparator.comparingLong((MainResourcePath row) ->
                                 -byRow.getOrDefault(row.uuid(), none).major(domain))
-                        .thenComparingLong(row -> -byRow.getOrDefault(row.uuid(), none).minor(domain))
+                        .thenComparingLong(
+                                row -> -byRow.getOrDefault(row.uuid(), none).minor(domain))
                         .thenComparing(MainResourcePath::path))
                 .toList();
         total = matching.size();
@@ -61,7 +60,8 @@ public class GqlMainResources {
     public List<GqlMainResource> getRows() {
         try {
             return Access.service(AuditService.class).mainResources(stored.rules(), language, page).stream()
-                    .map(row -> new GqlMainResource(row, language)).toList();
+                    .map(row -> new GqlMainResource(row, language))
+                    .toList();
         } catch (RuntimeException e) {
             throw Access.fail(e);
         }
@@ -88,7 +88,9 @@ public class GqlMainResources {
     @GraphQLNonNull
     @GraphQLDescription("The number of those main resources with a stored audit in the language, whatever pathContains")
     public int getAuditedCount() {
-        return (int) stored.mainResources().stream().filter(row -> stored.audited().contains(row.uuid())).count();
+        return (int) stored.mainResources().stream()
+                .filter(row -> stored.audited().contains(row.uuid()))
+                .count();
     }
 
     @GraphQLField

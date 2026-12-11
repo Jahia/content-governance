@@ -128,13 +128,13 @@ Open:
 Measured on 2026-12-11 on Jahia 8.2.2 and jContent 3.8.2, from the panel in jContent, with the rules that
 the module seeds, on Digitall About, home and newsroom and the Luxe blog. 94 issues of an element:
 
-| Page | Issues of an element | Another node | Main resource, through `mainmodule` | Main resource, no match |
-|---|---|---|---|---|
-| Digitall About | 11 | 4 | 7 | 0 |
-| Digitall home | 53 | 47 | 6 | 0 |
-| Digitall newsroom | 17 | 7 | 10 | 0 |
-| Luxe blog | 13 | 8 | 5 | 0 |
-| Total | 94 | 66 (70%) | 28 (30%) | 0 |
+| Page              | Issues of an element | Another node | Main resource, through `mainmodule` | Main resource, no match |
+| ----------------- | -------------------- | ------------ | ----------------------------------- | ----------------------- |
+| Digitall About    | 11                   | 4            | 7                                   | 0                       |
+| Digitall home     | 53                   | 47           | 6                                   | 0                       |
+| Digitall newsroom | 17                   | 7            | 10                                  | 0                       |
+| Luxe blog         | 13                   | 8            | 5                                   | 0                       |
+| Total             | 94                   | 66 (70%)     | 28 (30%)                            | 0                       |
 
 - Every issue matched, against 83% for the selectors alone in the spike and 92% for the hidden frame. Of the
   37 axe issues whose markup the edit frame can be compared with, the selector of axe matched 27, and a

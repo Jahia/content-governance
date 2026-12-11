@@ -1,5 +1,11 @@
 package org.jahia.community.contentgovernance.core;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.time.Instant;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Origin;
@@ -12,13 +18,6 @@ import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 class ServerRunnerTest {
 
@@ -43,12 +42,14 @@ class ServerRunnerTest {
             if (fails) {
                 throw new IllegalStateException("broken");
             }
-            return rules.stream().map(rule -> new Issue(rule.uuid(), "check", Target.node("node"), Map.of())).toList();
+            return rules.stream()
+                    .map(rule -> new Issue(rule.uuid(), "check", Target.node("node"), Map.of()))
+                    .toList();
         }
     }
 
     private static Rule rule(String uuid, ServerInspector inspector) {
-        return new Rule(uuid, inspector, Map.of("check", Severity.MAJOR), List.of(), Map.of());
+        return new Rule(uuid, inspector, Map.of("check", Severity.MAJOR), Map.of());
     }
 
     @Test
@@ -56,8 +57,8 @@ class ServerRunnerTest {
         TestInspector working = new TestInspector("test:working", false);
         TestInspector broken = new TestInspector("test:broken", true);
 
-        ServerRunner.Run run = ServerRunner.run(
-                List.of(rule("ok", working), rule("ko-1", broken), rule("ko-2", broken)), List.of());
+        ServerRunner.Run run =
+                ServerRunner.run(List.of(rule("ok", working), rule("ko-1", broken), rule("ko-2", broken)), List.of());
 
         assertEquals(Set.of("ok"), run.ruleUuids());
         assertEquals(Set.of("ko-1", "ko-2"), run.failedRuleUuids());
@@ -68,8 +69,8 @@ class ServerRunnerTest {
     void theReplacementKeepsTheIssuesOfTheFailedRules() {
         ServerRunner.Run run = ServerRunner.run(List.of(rule("ko", new TestInspector("test:broken", true))), List.of());
 
-        Replacement replacement = run.replacement(
-                new Stamp("site", "page", "en", Origin.SERVER, "alice", "audit", Instant.EPOCH));
+        Replacement replacement =
+                run.replacement(new Stamp("site", "page", "en", Origin.SERVER, "alice", "audit", Instant.EPOCH));
 
         assertEquals(Set.of(), replacement.ruleUuids());
         assertEquals(Set.of("ko"), replacement.failedRuleUuids());

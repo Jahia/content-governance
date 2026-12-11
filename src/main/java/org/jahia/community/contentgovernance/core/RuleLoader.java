@@ -1,5 +1,16 @@
 package org.jahia.community.contentgovernance.core;
 
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import javax.jcr.RepositoryException;
+import javax.jcr.query.Query;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
@@ -12,18 +23,6 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import javax.jcr.RepositoryException;
-import javax.jcr.query.Query;
-import java.time.Instant;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.LinkedHashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
 @Component(service = RuleLoader.class)
 public class RuleLoader {
 
@@ -31,9 +30,10 @@ public class RuleLoader {
     public static final String RULE_TYPE = "contentgovernance:rule";
     public static final String DOMAIN_ROOT = "content-governance";
     static final String LAST_MODIFIED = "jcr:lastModified";
+    static final String EXCLUDED_SITES = "excludedSites";
 
     private static final Logger logger = LoggerFactory.getLogger(RuleLoader.class);
-    private static final Set<String> COMMON = Set.of("sites");
+    private static final Set<String> COMMON = Set.of(EXCLUDED_SITES);
     private static final Pattern IN_CONTENTS = Pattern.compile("/sites/([^/]+)/contents/.+");
     private static final Pattern IN_DOMAIN = Pattern.compile("/sites/[^/]+/contents/" + DOMAIN_ROOT + "/(.+)/[^/]+");
 
@@ -45,8 +45,8 @@ public class RuleLoader {
             List<Rule> rules = new ArrayList<>();
             for (String owner : new LinkedHashSet<>(List.of(SYSTEM_SITE, siteKey))) {
                 for (JCRNodeWrapper node : ruleNodes(session, owner)) {
-                    Rule rule = toRule(node, owner);
-                    if (rule != null && rule.appliesTo(siteKey)) {
+                    Rule rule = toRule(node, owner, siteKey);
+                    if (rule != null) {
                         rules.add(rule);
                     }
                 }
@@ -78,45 +78,54 @@ public class RuleLoader {
                 + contentsOf(siteKey).replace("'", "''") + "')";
     }
 
-    static List<String> sites(String owner, List<String> declared) {
-        return SYSTEM_SITE.equals(owner) ? declared : List.of(owner);
+    public static boolean appliesTo(String owner, List<String> excludedSites, String siteKey) {
+        return SYSTEM_SITE.equals(owner) ? !excludedSites.contains(siteKey) : owner.equals(siteKey);
     }
 
-    private static List<JCRNodeWrapper> ruleNodes(JCRSessionWrapper session, String owner)
-            throws RepositoryException {
+    private static List<JCRNodeWrapper> ruleNodes(JCRSessionWrapper session, String owner) throws RepositoryException {
         List<JCRNodeWrapper> nodes = new ArrayList<>();
         if (!session.nodeExists(contentsOf(owner))) {
             return nodes;
         }
-        JCRNodeIteratorWrapper iterator = session.getWorkspace().getQueryManager()
-                .createQuery(query(owner), Query.JCR_SQL2).execute().getNodes();
+        JCRNodeIteratorWrapper iterator = session.getWorkspace()
+                .getQueryManager()
+                .createQuery(query(owner), Query.JCR_SQL2)
+                .execute()
+                .getNodes();
         while (iterator.hasNext()) {
             nodes.add((JCRNodeWrapper) iterator.nextNode());
         }
         return nodes;
     }
 
-    private Rule toRule(JCRNodeWrapper node, String owner) throws RepositoryException {
+    private Rule toRule(JCRNodeWrapper node, String owner, String siteKey) throws RepositoryException {
         Inspector inspector = inspectors.get(node.getPrimaryNodeTypeName());
         if (inspector == null) {
             logger.debug("Rule {} has no inspector installed and is skipped", node.getPath());
             return null;
         }
         Map<String, List<String>> properties = JcrUtils.properties(node);
+        if (!appliesTo(owner, properties.getOrDefault(EXCLUDED_SITES, List.of()), siteKey)) {
+            return null;
+        }
         Map<String, Severity> checks = checks(inspector.checkIds(), properties);
         if (checks.isEmpty()) {
             return null;
         }
         Instant lastModified = node.hasProperty(LAST_MODIFIED)
-                ? node.getProperty(LAST_MODIFIED).getDate().toInstant() : null;
-        return new Rule(node.getIdentifier(), inspector, checks,
-                sites(owner, properties.getOrDefault("sites", List.of())),
+                ? node.getProperty(LAST_MODIFIED).getDate().toInstant()
+                : null;
+        return new Rule(
+                node.getIdentifier(),
+                inspector,
+                checks,
                 settings(inspector.checkIds(), JcrUtils.defaults(node.getPrimaryNodeType()), properties),
-                domainOf(node.getPath()), lastModified);
+                domainOf(node.getPath()),
+                lastModified);
     }
 
-    static Map<String, List<String>> settings(List<String> checkIds, Map<String, List<String>> defaults,
-            Map<String, List<String>> properties) {
+    static Map<String, List<String>> settings(
+            List<String> checkIds, Map<String, List<String>> defaults, Map<String, List<String>> properties) {
         Map<String, List<String>> settings = new HashMap<>(defaults);
         settings.putAll(properties);
         settings.keySet().removeIf(name -> name.contains(":") || COMMON.contains(name) || checkIds.contains(name));
