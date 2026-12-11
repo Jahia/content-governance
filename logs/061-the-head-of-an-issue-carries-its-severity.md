@@ -55,13 +55,20 @@ window of 1,600 pixels:
 - Digitall home: the note of a hidden element shows under the colored head, on the background of the body.
 
 Added on 2026-12-11: a card spans the full width of its list, from the left edge of the head of its row
-(`.row .issues` takes the negative margin of the indent), at every level; the type icon and the buttons
+(a row of issues, `.checkRow` or `.contentRow`, has no indent, so the line of its rule and the bar of its
+buttons start there too), at every level; the type icon and the buttons
 center on the text block of the top line (`.place` aligns its items at the center); the card has a radius of
 `--moon-radius` (4 px), and the colored head follows it at its top corners. The bar of Edit and Show under the head of an
-open group spans the same width (`.groupActions`), so that its white band and its shadow cover the cards that
-scroll under it. The rows of By check and of By content share one separator, the color of the `Separator` of
+open group spans the same width, so that its white band and its shadow cover the cards that scroll under it. The rows of By check and of By content share one separator, the color of the `Separator` of
 Moonstone (`--color-gray20`), darker than the former `--color-gray_light40`; the last row of a section leaves its
 line to the section.
+
+Added on 2026-12-11: what groups an issue reads in bold, the rest of its line at the weight of the head. In By
+content, the domains of the top line (`Writing` in `Writing › Say what…`) and the label of the property that starts
+the message (`Text` in `Text: Forbidden term…`). In By check, the node of the top line (`Home` in
+`Home › Description`). `ruleTrail` returns the domains and the rule apart, and the bundle keeps only the separator
+between the property and the message (`issues.fieldSeparator`, `: ` and `:` in French), so no message is parsed
+as markup.
 
 ## The original
 

@@ -23,6 +23,7 @@ import {
   propertyLabel,
   ruleLabel,
   ruleTrail,
+  type Trail,
 } from "./labels.ts";
 import type { Issue, Rule } from "./model.ts";
 import { issueLocators, lineLocators, type Locators, type Marked } from "./showInPage.ts";
@@ -271,7 +272,10 @@ function NodePlace({
   return (
     <Typography variant="caption" weight="semiBold" className={styles.place}>
       <TypeIcon node={node} />
-      <span>{property ? `${node?.name ?? fallback} › ${property}` : (node?.name ?? fallback)}</span>
+      <span>
+        <strong>{node?.name ?? fallback}</strong>
+        {property && ` › ${property}`}
+      </span>
     </Typography>
   );
 }
@@ -345,7 +349,7 @@ function IssueItem({
   actions?: IssueActions;
   count?: number;
   /** By content: the domain and the rule of the issue, and the label of its property starts the message. */
-  trail?: string;
+  trail?: Trail;
   /** By check: the node of the issue and its buttons, as no head of a group names it. */
   nodeButtons?: boolean;
   /** The main resource, the node of an issue with no node of its own. */
@@ -362,8 +366,20 @@ function IssueItem({
     !trail && plain(issue.message) === plain(checkLabel(labels, issue.ruleUuid, issue.checkId));
   const message = count > 1 ? t("issues.times", { message: issue.message, count }) : issue.message;
   const head = trail ? (
-    <Typography variant="caption" weight="semiBold" isNowrap className={styles.trail} title={trail}>
-      {trail}
+    <Typography
+      variant="caption"
+      weight="semiBold"
+      isNowrap
+      className={styles.trail}
+      title={[...trail.domains, trail.rule].join(" › ")}
+    >
+      {trail.domains.length > 0 && (
+        <>
+          <strong>{trail.domains.join(" › ")}</strong>
+          {" › "}
+        </>
+      )}
+      {trail.rule}
     </Typography>
   ) : nodeButtons ? (
     <NodePlace
@@ -393,7 +409,13 @@ function IssueItem({
       <MarkNote marked={marked} />
       {!(repeats && issue.html) && (
         <Typography>
-          {trail && field ? t("issues.fieldMessage", { field, message }) : message}
+          {trail && field && (
+            <>
+              <strong>{field}</strong>
+              {t("issues.fieldSeparator")}
+            </>
+          )}
+          {message}
         </Typography>
       )}
       {where && <WhereLine where={where} />}

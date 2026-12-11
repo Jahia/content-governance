@@ -46,9 +46,11 @@ export const checkLabel = (labels: Labels, ruleUuid: string, checkId: string): s
 export const ruleLabel = (labels: Labels, ruleUuid: string): string =>
   labels.rules.get(ruleUuid)?.label ?? ruleUuid;
 
-export function ruleTrail(labels: Labels, rules: readonly Rule[], ruleUuid: string): string {
+export type Trail = { domains: string[]; rule: string };
+
+export function ruleTrail(labels: Labels, rules: readonly Rule[], ruleUuid: string): Trail {
   const levels = rules.find((rule) => rule.uuid === ruleUuid)?.domain?.levels ?? [];
-  return [...levels.map((level) => level.title), ruleLabel(labels, ruleUuid)].join(" › ");
+  return { domains: levels.map((level) => level.title), rule: ruleLabel(labels, ruleUuid) };
 }
 
 async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {

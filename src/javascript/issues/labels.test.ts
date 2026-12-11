@@ -68,10 +68,16 @@ describe("ruleTrail", () => {
   const labels = { ...NO_LABELS, rules: new Map([["labels", { label: "Labels of fields" }]]) };
 
   it("reads the folders of the domain, then the title of the rule", () => {
-    expect(ruleTrail(labels, rules, "labels")).toBe("Accessibility › Forms › Labels of fields");
+    expect(ruleTrail(labels, rules, "labels")).toEqual({
+      domains: ["Accessibility", "Forms"],
+      rule: "Labels of fields",
+    });
   });
 
   it("reads the title alone for a rule with no domain", () => {
-    expect(ruleTrail({ ...labels, rules: new Map([["x", { label: "X" }]]) }, rules, "x")).toBe("X");
+    expect(ruleTrail({ ...labels, rules: new Map([["x", { label: "X" }]]) }, rules, "x")).toEqual({
+      domains: [],
+      rule: "X",
+    });
   });
 });

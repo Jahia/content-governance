@@ -202,9 +202,10 @@
   padding: 0 0 var(--spacing-small) var(--spacing-large);
 }
 
-/* A card spans from the left edge of the head of its row, over the indent of the content. */
-.row .issues {
-  margin-left: calc(-1 * var(--spacing-large));
+/* A row of issues has no indent: its text and its cards start at the left edge of its head. */
+.checkRow > div:last-child:not([hidden]),
+.contentRow > div:last-child:not([hidden]) {
+  padding-left: 0;
 }
 
 .row > button > span {
@@ -293,7 +294,6 @@
 .groupActions {
   top: calc(var(--head) - var(--spacing-medium));
   justify-content: flex-end;
-  margin-left: calc(-1 * var(--spacing-large));
 }
 
 /* Moonstone marks the button of a Collapsible whose top has scrolled away. */

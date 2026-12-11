@@ -72,7 +72,7 @@
       "of": "of"
     },
     "times": "{{message}} (×{{count}})",
-    "fieldMessage": "{{field}}: {{message}}",
+    "fieldSeparator": ": ",
     "noIssue": "No issue",
     "noRules": "No rule applies to this site. A rule of the system site applies to every site except the sites it excludes; a rule in the content folders of this site applies to this site only.",
     "createRule": "Create a rule in the content folders",

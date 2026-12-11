@@ -72,7 +72,7 @@
       "of": "sur"
     },
     "times": "{{message}} (×{{count}})",
-    "fieldMessage": "{{field}} : {{message}}",
+    "fieldSeparator": " : ",
     "noIssue": "Aucun problème",
     "noRules": "Aucune règle ne s’applique à ce site. Une règle du site système s’applique à tous les sites sauf aux sites qu’elle exclut ; une règle dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
     "createRule": "Créer une règle dans les dossiers de contenu",
