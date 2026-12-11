@@ -15,6 +15,16 @@
       "minor": "{{count}} minor",
       "minor_plural": "{{count}} minor"
     },
+    "spoken": {
+      "major": "{{count}} major issue",
+      "major_plural": "{{count}} major issues",
+      "minor": "{{count}} minor issue",
+      "minor_plural": "{{count}} minor issues"
+    },
+    "severityHelp": {
+      "major": "Major: must be fixed",
+      "minor": "Minor: nice to fix"
+    },
     "view": {
       "label": "Group the issues",
       "content": "By content",
@@ -34,6 +44,7 @@
     "more_plural": "Show {{count}} more issues",
     "highlight": "Show in the page",
     "notFound": "Not found in Page Builder: open this page in Page Builder, or audit it again.",
+    "contained": "Not directly visible, but contained within the highlighted element.",
     "edit": "Edit",
     "mainResource": "{{name}} (rendered page)",
     "noSiteRules": "No site rule applies to this site.",

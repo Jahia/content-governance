@@ -3,8 +3,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { LastAudit, Notice, type NoticeProps, StateChip } from "../issues/AuditSummary.tsx";
-import { checkTree, defaultTab, domainTabs } from "../issues/domains.ts";
-import { countSeverities, groupByContent } from "../issues/groupIssues.ts";
+import { checkTree, defaultTab, domainTabs, treeKeys } from "../issues/domains.ts";
+import { groupByContent } from "../issues/groupIssues.ts";
 import {
   CheckTree,
   ContentGroups,
@@ -12,12 +12,11 @@ import {
   DomainTabs,
   type IssueActions,
   SeverityCounts,
-  treeKeys,
   ViewSwitch,
 } from "../issues/IssueList.tsx";
 import { ruleLabel } from "../issues/labels.ts";
 import type { Client } from "../issues/loadIssues.ts";
-import { toStamps } from "../issues/model.ts";
+import { toStamps, totalCounts } from "../issues/model.ts";
 import { useExpansion } from "../issues/useExpansion.ts";
 import { useStoredView } from "../issues/useStoredView.ts";
 import { type AuditPhase, auditMainResource } from "./auditMainResource.ts";
@@ -132,7 +131,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
         : undefined,
       highlight: (target) => {
         const doc = editFrameDocument(path, language);
-        return doc ? highlight(doc, target) : false;
+        return doc ? highlight(doc, target) : null;
       },
     }),
     [siteKey, language, path, reload],
@@ -144,7 +143,10 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     () => data?.rules.filter((rule) => rule.scope === "MAIN_RESOURCE") ?? [],
     [data],
   );
-  const tabs = useMemo(() => (data ? domainTabs(rules, data.row.issues) : []), [data, rules]);
+  const tabs = useMemo(
+    () => (data ? domainTabs(rules, data.row.issues, data.counts) : []),
+    [data, rules],
+  );
   const tab = tabs.find((candidate) => candidate.key === tabKey) ?? defaultTab(tabs);
   const audited = data !== undefined && data.state !== "NOT_AUDITED";
   const rows = useMemo(
@@ -162,7 +164,8 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     ? rows.content.map(contentKey)
     : (rows?.tree ?? []).filter((node) => node.major + node.minor > 0).map((node) => node.key);
   const expansion = useExpansion(new Set(topKeys.length === 1 ? topKeys : []));
-  const allOpen = rowKeys.length > 0 && rowKeys.every(expansion.isOpen);
+  const shownKeys = rows?.tree ? treeKeys(rows.tree, expansion.isOpen) : rowKeys;
+  const allClosed = shownKeys.every((key) => !expansion.isOpen(key));
   const name = data?.labels.nodes.get(data.row.uuid)?.name;
 
   return (
@@ -177,7 +180,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
             <Typography variant="caption" className={styles.path} title={path}>
               {name ? `${name} · ${path}` : path}
             </Typography>
-            {data && <SeverityCounts {...countSeverities(data.row.issues)} />}
+            {data && <SeverityCounts {...totalCounts(data.counts)} />}
           </div>
         </div>
         <Button variant="ghost" icon={<Close />} aria-label={t("panel.close")} onClick={onClose} />
@@ -251,8 +254,8 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
                 <Button
                   variant="ghost"
                   size="small"
-                  label={t(allOpen ? "issues.collapseAll" : "issues.expandAll")}
-                  onClick={() => expansion.setAll(rowKeys, !allOpen)}
+                  label={t(allClosed ? "issues.expandAll" : "issues.collapseAll")}
+                  onClick={() => expansion.setAll(rowKeys, allClosed)}
                 />
               )}
             </div>
@@ -275,6 +278,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
                   labels={data.labels}
                   expansion={expansion}
                   actions={actions}
+                  pageUuid={data.row.uuid}
                 />
               )}
             </div>

@@ -7,6 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { createPortal } from "react-dom";
+import { MODULE } from "../i18n.ts";
 import { IS_MAIN_RESOURCE_QUERY } from "./panel.gql.ts";
 
 const Panel = lazy(() => import("./Panel.tsx"));
@@ -36,7 +37,7 @@ export function PanelAction({ path, language, render: Render, ...rest }: Props) 
   const pagePath = path ?? jcontentPath;
   const contentLanguage = language ?? reduxLanguage;
   const client = globalThis.jahia?.apolloClient;
-  const [mainResource, setMainResource] = useState<{ path: string; is: boolean }>();
+  const [mainResource, setMainResource] = useState<{ path: string; shows: boolean }>();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -44,9 +45,15 @@ export function PanelAction({ path, language, render: Render, ...rest }: Props) 
       return;
     }
     client.query({ query: IS_MAIN_RESOURCE_QUERY, variables: { path: pagePath } }).then(
-      ({ data }) =>
-        setMainResource({ path: pagePath, is: data.jcr.nodeByPath?.isNodeType ?? false }),
-      () => setMainResource({ path: pagePath, is: false }),
+      ({ data }) => {
+        const node = data.jcr.nodeByPath;
+        const modules = node?.site?.installedModulesWithAllDependencies ?? [];
+        setMainResource({
+          path: pagePath,
+          shows: Boolean(node?.isNodeType) && modules.includes(MODULE),
+        });
+      },
+      () => setMainResource({ path: pagePath, shows: false }),
     );
   }, [client, pagePath]);
 
@@ -56,7 +63,7 @@ export function PanelAction({ path, language, render: Render, ...rest }: Props) 
     !contentLanguage ||
     !siteKey ||
     mainResource?.path !== pagePath ||
-    !mainResource.is
+    !mainResource.shows
   ) {
     return null;
   }

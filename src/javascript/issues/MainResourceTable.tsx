@@ -1,33 +1,35 @@
 import { Button, Input, OpenInNew, Pagination, Typography } from "@jahia/moonstone";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { StateChip } from "./AuditSummary.tsx";
-import { type AuditState, latestStamps } from "./auditState.ts";
-import { countsByDomain, domainColumns } from "./domainColumns.ts";
-import { tabKeys } from "./domains.ts";
-import { bySeverity, countSeverities } from "./groupIssues.ts";
-import { CountPill, countsText } from "./IssueList.tsx";
+import { latestStamps } from "./auditState.ts";
+import type { DomainTab } from "./domains.ts";
+import { CountColumns } from "./IssueList.tsx";
 import { loadNodeLabels, type NodeLabel } from "./labels.ts";
-import { type Client, loadStates, type Row } from "./loadIssues.ts";
+import type { Client, TableRow } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
-import type { Rule } from "./model.ts";
 
-const PAGE_SIZES = [25, 50, 100];
+export const PAGE_SIZES = [25, 50, 100];
 
 type Props = {
   client: Client;
   siteKey: string;
   language: string;
-  rows: readonly Row[];
-  /** The rules of main resources. */
-  rules: readonly Rule[];
+  rows: readonly TableRow[];
+  /** The rows that match the search, on every page. */
+  total: number;
+  columns: readonly DomainTab[];
+  search: string;
+  onSearch: (search: string) => void;
+  page: number;
+  onPage: (page: number) => void;
+  size: number;
+  onSize: (size: number) => void;
   /** Undefined while an audit runs. */
-  onAudit?: (row: Row) => void;
+  onAudit?: (row: TableRow) => void;
   auditing?: string;
 };
-
-type Details = { names: Map<string, NodeLabel>; states: Map<string, AuditState> };
 
 const contextPath = () => window.contextJsParameters?.contextPath ?? "";
 
@@ -39,45 +41,21 @@ export function jcontentUrl(siteKey: string, language: string, path: string): st
 }
 
 export function MainResourceTable(props: Props) {
-  const { client, siteKey, language, rows, rules, onAudit, auditing } = props;
+  const { client, siteKey, language, rows, total, columns, onAudit, auditing } = props;
+  const { search, onSearch, page, onPage, size, onSize } = props;
   const { t, i18n } = useTranslation(NAMESPACE);
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(1);
-  const [size, setSize] = useState(PAGE_SIZES[0]);
-  const [details, setDetails] = useState<Details>();
+  const [names, setNames] = useState<Map<string, NodeLabel>>();
+  const uuids = rows.map((row) => row.uuid).join(",");
 
-  const keys = useMemo(() => tabKeys(rules), [rules]);
-  const columns = useMemo(
-    () =>
-      domainColumns(
-        rules,
-        rows.flatMap((row) => row.issues),
-      ),
-    [rules, rows],
-  );
-  const sorted = useMemo(() => {
-    const needle = search.trim().toLowerCase();
-    return rows
-      .filter((row) => !needle || row.path.toLowerCase().includes(needle))
-      .map((row) => ({ row, counts: countSeverities(row.issues) }))
-      .sort((a, b) => bySeverity(a.counts, b.counts) || a.row.path.localeCompare(b.row.path));
-  }, [rows, search]);
-  const visible = sorted.slice((page - 1) * size, page * size);
-  const uuids = visible.map(({ row }) => row.uuid).join(",");
-
-  // Names and states cost a read of each main resource: only the rows shown read them.
   useEffect(() => {
-    const list = uuids ? uuids.split(",") : [];
-    const shown = rows.filter((row) => list.includes(row.uuid));
     let live = true;
-    Promise.all([
-      loadNodeLabels(client, list, [], language, i18n.language),
-      loadStates(client, shown, language),
-    ]).then(([names, states]) => live && setDetails({ names, states }));
+    loadNodeLabels(client, uuids ? uuids.split(",") : [], [], language, i18n.language).then(
+      (labels) => live && setNames(labels),
+    );
     return () => {
       live = false;
     };
-  }, [client, rows, uuids, language, i18n.language]);
+  }, [client, uuids, language, i18n.language]);
 
   return (
     <div className={styles.table}>
@@ -86,11 +64,8 @@ export function MainResourceTable(props: Props) {
         className={styles.search}
         placeholder={t("issues.search")}
         value={search}
-        onChange={(event) => {
-          setSearch(event.target.value);
-          setPage(1);
-        }}
-        onClear={() => setSearch("")}
+        onChange={(event) => onSearch(event.target.value)}
+        onClear={() => onSearch("")}
       />
       <table>
         <thead>
@@ -105,11 +80,9 @@ export function MainResourceTable(props: Props) {
           </tr>
         </thead>
         <tbody>
-          {visible.map(({ row }) => {
-            const name = details?.names.get(row.uuid)?.name;
+          {rows.map((row) => {
+            const name = names?.get(row.uuid)?.name;
             const [latest] = latestStamps(row.stamps.audits);
-            const state = details?.states.get(row.uuid);
-            const byDomain = countsByDomain(keys, row.issues);
             return (
               <tr key={row.uuid}>
                 <td className={styles.name}>
@@ -123,7 +96,7 @@ export function MainResourceTable(props: Props) {
                   )}
                 </td>
                 <td>
-                  <StateChip state={state} />
+                  <StateChip state={row.state} />
                   {row.stamps.running.length > 0 && (
                     <Typography variant="caption" className={styles.note}>
                       {t("issues.running")}
@@ -131,10 +104,10 @@ export function MainResourceTable(props: Props) {
                   )}
                 </td>
                 {columns.map((column) => {
-                  const counts = byDomain.get(column.key);
+                  const counts = row.counts.get(column.key);
                   return (
                     <td key={column.key}>
-                      {counts && <CountPill {...counts} title={countsText(t, counts)} isSpoken />}
+                      {counts && <CountColumns counts={counts} />}
                     </td>
                   );
                 })}
@@ -171,18 +144,15 @@ export function MainResourceTable(props: Props) {
           })}
         </tbody>
       </table>
-      {sorted.length === 0 && <Typography>{t("issues.noMatch")}</Typography>}
-      {sorted.length > PAGE_SIZES[0] && (
+      {total === 0 && <Typography>{t("issues.noMatch")}</Typography>}
+      {total > PAGE_SIZES[0] && (
         <Pagination
-          totalOfItems={sorted.length}
+          totalOfItems={total}
           currentPage={page}
           itemsPerPage={size}
           itemsPerPageOptions={PAGE_SIZES}
-          onPageChange={setPage}
-          onItemsPerPageChange={(next) => {
-            setSize(next);
-            setPage(1);
-          }}
+          onPageChange={onPage}
+          onItemsPerPageChange={onSize}
           label={{ itemsPerPage: t("issues.pagination.perPage"), of: t("issues.pagination.of") }}
         />
       )}

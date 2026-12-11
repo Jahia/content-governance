@@ -47,9 +47,7 @@ class RuleTypesTest {
     @Test
     void noCheckTakesTheNameOfAPropertyOfEveryRule() {
         for (Inspector inspector : MessagesTest.INSPECTORS) {
-            for (String reserved : List.of("sites", "advice")) {
-                assertTrue(!inspector.checkIds().contains(reserved), inspector.ruleNodeType() + " has a check " + reserved);
-            }
+            assertTrue(!inspector.checkIds().contains("sites"), inspector.ruleNodeType() + " has a check sites");
         }
     }
 

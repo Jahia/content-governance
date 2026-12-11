@@ -44,6 +44,20 @@ class GqlAuditStateTest {
     }
 
     @Test
+    void aHalfThatALaterAuditReplacedIsLostWhileTheLaterAuditRunsThenStores() {
+        List<Stamp> replaced = List.of(foreign("a"));
+        assertEquals(GqlAuditState.LOST,
+                GqlAuditState.of("a", List.of(server("a")), List.of(server("b"), foreign("b")), replaced));
+        assertEquals(GqlAuditState.RUNNING,
+                GqlAuditState.of("b", List.of(server("a")), List.of(server("b"), foreign("b")), replaced));
+
+        assertEquals(GqlAuditState.LOST,
+                GqlAuditState.of("a", List.of(server("b"), foreign("b")), List.of(), replaced));
+        assertEquals(GqlAuditState.STORED,
+                GqlAuditState.of("b", List.of(server("b"), foreign("b")), List.of(), replaced));
+    }
+
+    @Test
     void isLostWhenTheServerHalfNeitherRunsNorStored() {
         assertEquals(GqlAuditState.LOST,
                 GqlAuditState.of("a", List.of(foreign("a"), server("newer")), List.of(), List.of()));

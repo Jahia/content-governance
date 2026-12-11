@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import static org.jahia.community.contentgovernance.inspectors.Shapes.LOCATOR_KEYS;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.isBlank;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.onlyKeys;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.require;
@@ -37,7 +38,7 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         require(!isBlank(issue.target().nodeUuid()), "no node");
         if (shape.selector()) {
             require(!isBlank(issue.target().extra().get("selector")), "no selector");
-            onlyKeys(issue.target().extra(), Set.of("selector"), MAX_LENGTH, "target");
+            onlyKeys(issue.target().extra(), LOCATOR_KEYS, MAX_LENGTH, "target");
         } else {
             require(issue.target().extra().isEmpty(), "an issue of the page has no locator");
         }

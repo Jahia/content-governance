@@ -1,6 +1,7 @@
 # 007 — Issues trace back to a node, a property or a DOM element
 
-**Status:** direction accepted (2026-12-04); part 4 of the prototype refines it
+**Status:** direction accepted (2026-12-04); part 4 of the prototype refines it; tier 2 settled by
+[048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md)
 
 ## Decision
 

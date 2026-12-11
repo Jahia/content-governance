@@ -1,6 +1,6 @@
 # 019 — A rule type is a node type and an inspector that agree on names
 
-**Status:** accepted (2026-12-08); two checks open
+**Status:** accepted (2026-12-08); two checks open; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no `advice`
 
 ## Decision
 
@@ -14,6 +14,7 @@ contract. Whoever writes a rule type writes both halves to these rules.
   governance finds the inspector of a rule from the primary type of the rule node.
 - It extends `contentgovernance:rule` and nothing else
   ([017](017-the-inspector-decides-the-scope.md)), which gives every rule `sites`, `label` and `advice`.
+  Since [055](055-the-title-of-a-rule-says-what-to-do.md), no `advice`.
 - A rule whose node type has no inspector installed does not load, and no audit runs it.
 
 **The checks**
@@ -45,7 +46,8 @@ contract. Whoever writes a rule type writes both halves to these rules.
 - JCR checks the declared type when a contributor saves the rule, so an inspector parses a `long` setting
   without guarding against text. A missing setting reads as `null` or an empty list.
 - These names are never settings: a name with a namespace prefix (`jcr:`, `j:` and the like), `sites`,
-  `label`, `advice`, and the ids of the checks. A setting never takes the name of a check.
+  `label`, `advice`, and the ids of the checks. A setting never takes the name of a check. Since [055](055-the-title-of-a-rule-says-what-to-do.md),
+  `advice` is free: `RuleTypesTest` and `dev/rule-forms.mjs` reserve `sites` only.
 - A setting is not translated: rules load with no language, so an `i18n` property never reaches the
   inspector. A binary property never reaches it either.
 
@@ -61,7 +63,7 @@ Open:
   check disabled on every rule, with no error. The registry could compare the ids with the node type when
   it binds an inspector.
 - That a session with no locale hides the translated properties, `label` and `advice`, is not yet
-  verified on a running Jahia. If it does not, they show as settings.
+  verified on a running Jahia. If it does not, they show as settings. Since [055](055-the-title-of-a-rule-says-what-to-do.md), no `advice`.
 
 ## The original
 

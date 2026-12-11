@@ -1,13 +1,15 @@
 # 040 — The form of a rule reads Rule, Settings, Checks, and every field explains itself
 
-**Status:** accepted (2026-12-10), verified in Content Editor on jContent 3.8.2
+**Status:** accepted (2026-12-10), verified in Content Editor on jContent 3.8.2; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): no
+`advice` field
 
 ## Decision
 
 **The layout.** Content Editor shows every rule type in three sections, in this order:
 
 1. **Rule**, the `content` section relabelled: a fieldset "What contributors read" with `label` and
-   `advice`, then a fieldset "Where the rule applies" with `sites`, whose description states the rules of
+   `advice` (since [055](055-the-title-of-a-rule-says-what-to-do.md), `jcr:title` only, whose description says how to write it), then a
+   fieldset "Where the rule applies" with `sites`, whose description states the rules of
    [029](029-rules-live-in-the-content-folders-of-each-site.md) and that the folder of a rule is its domain.
 2. **Settings**: the settings of the rule type, such as `pattern` or `maxBytes`, in the order of the CND.
 3. **Checks**: one choice list per check. Its fieldset description states what major, minor and disabled
@@ -85,4 +87,5 @@ Open:
 - `nodeTypes` of the regexp rule type could be a choice list of the content types, through the `nodetypes`
   initializer of Jahia, so that a contributor picks a type instead of typing it.
 - Content Editor reads the labels in the language of the interface, and the system site has its own
-  languages for `label` and `advice` ([015](015-every-text-is-translated.md)).
+  languages for `label` and `advice` ([015](015-every-text-is-translated.md)). Since [055](055-the-title-of-a-rule-says-what-to-do.md), no
+  `advice`.

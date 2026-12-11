@@ -15,6 +15,16 @@
       "minor": "{{count}} mineur",
       "minor_plural": "{{count}} mineurs"
     },
+    "spoken": {
+      "major": "{{count}} problème majeur",
+      "major_plural": "{{count}} problèmes majeurs",
+      "minor": "{{count}} problème mineur",
+      "minor_plural": "{{count}} problèmes mineurs"
+    },
+    "severityHelp": {
+      "major": "Majeure : à corriger",
+      "minor": "Mineure : à corriger si possible"
+    },
     "view": {
       "label": "Regrouper les problèmes",
       "content": "Par contenu",
@@ -34,6 +44,7 @@
     "more_plural": "Afficher {{count}} problèmes de plus",
     "highlight": "Montrer dans la page",
     "notFound": "Introuvable dans Page Builder : ouvrez cette page dans Page Builder, ou auditez-la à nouveau.",
+    "contained": "Pas directement visible, mais contenu dans l’élément mis en évidence.",
     "edit": "Modifier",
     "mainResource": "{{name}} (page affichée)",
     "noSiteRules": "Aucune règle de site ne s’applique à ce site.",

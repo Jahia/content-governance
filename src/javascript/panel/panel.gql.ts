@@ -1,4 +1,4 @@
-import { graphql } from "gql.tada";
+import { graphql, parse, type TadaDocumentNode } from "gql.tada";
 import { IssueFields, RuleFields, StampFields } from "../issues/issues.gql.ts";
 
 export const IS_MAIN_RESOURCE_QUERY = graphql(`
@@ -8,10 +8,29 @@ export const IS_MAIN_RESOURCE_QUERY = graphql(`
         uuid
         workspace
         isNodeType(type: { types: ["jnt:page", "jmix:mainResource"] })
+        site {
+          uuid
+          workspace
+          installedModulesWithAllDependencies
+        }
       }
     }
   }
 `);
+
+export type NodesByPath = { jcr: Record<string, { uuid: string } | null> | null };
+
+/** One `nodeByPath` for each path: `n0` reads `$p0`, `n1` reads `$p1`, and so on. */
+export function nodesByPathQuery(count: number): TadaDocumentNode<NodesByPath, Record<string, string>> {
+  const indexes = [...Array(count).keys()];
+  return parse(`
+    query ContentGovernanceNodesByPath(${indexes.map((index) => `$p${index}: String!`).join(", ")}) {
+      jcr {
+        ${indexes.map((index) => `n${index}: nodeByPath(path: $p${index}) { uuid }`).join("\n")}
+      }
+    }
+  `);
+}
 
 export const MAIN_RESOURCE_QUERY = graphql(
   `
@@ -30,6 +49,11 @@ export const MAIN_RESOURCE_QUERY = graphql(
           path
           state
           ...StampFields
+          counts {
+            domain
+            major
+            minor
+          }
           issues {
             ...IssueFields
             data {

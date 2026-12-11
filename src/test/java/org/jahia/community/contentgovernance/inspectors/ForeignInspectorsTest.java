@@ -45,6 +45,21 @@ class ForeignInspectorsTest {
     }
 
     @Test
+    void anElementMayAlsoPointIntoTheEditFrame() {
+        PageHtmlInspector inspector = new PageHtmlInspector();
+        Rule rule = all(inspector, Map.of());
+        Map<String, String> count = Map.of("count", "2");
+        accepts(inspector, rule, "headingH1Multiple",
+                Map.of("selector", "main > h1", "editFrameSelector", "body > div > div:nth-of-type(2) > h1"), count);
+        rejects(inspector, rule, "headingH1Multiple", Map.of("editFrameSelector", "body > div > h1"), count);
+        rejects(inspector, rule, "headingH1Multiple",
+                Map.of("selector", "h1", "editFrameSelector", "h".repeat(ForeignShape.MAX_LENGTH + 1)), count);
+        rejects(inspector, rule, "headingH1Multiple", Map.of("selector", "h1", "nodePath", "/sites/a"), count);
+        SeoTagsInspector seoTags = new SeoTagsInspector();
+        rejects(seoTags, all(seoTags, Map.of()), "canonical", Map.of("editFrameSelector", "head"), Map.of());
+    }
+
+    @Test
     void seoTagIssuesNameTheirProblem() {
         SeoTagsInspector inspector = new SeoTagsInspector();
         Rule rule = all(inspector, Map.of());

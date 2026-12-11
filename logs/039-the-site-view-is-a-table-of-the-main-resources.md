@@ -1,6 +1,7 @@
 # 039 — The site view is a table of the main resources, not a matrix of the checks
 
-**Status:** accepted (2026-12-10); revised by [046](046-the-api-pages-sorts-and-counts-the-main-resources.md): the API pages, sorts and counts
+**Status:** accepted (2026-12-10); revised by [046](046-the-api-pages-sorts-and-counts-the-main-resources.md): the API pages, sorts and counts; by
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md): two pages, Page overview and Site audit
 
 ## Decision
 
@@ -24,8 +25,8 @@ The "Content governance" page of the Additional accordion
   One audit runs at a time, and the page reads the issues again when it ends
   ([016](016-issues-are-relevant-until-their-inputs-change.md): a contributor starts the audit of one main
   resource at a time).
-- The page still reads every row of the site, 1000 at a time, to sort the rows and count the issues. It
-  reads the name and the date of change of the rows it shows only.
+- The page reads one page of rows at a time: the API filters, sorts and counts them
+  ([046](046-the-api-pages-sorts-and-counts-the-main-resources.md)). The page reads the names of those rows.
 
 Declined:
 
@@ -33,15 +34,14 @@ Declined:
   enabled check. The rules to port hold about 125 checks, and other modules add more: a column for each is
   wider than any screen, and most cells are empty. The counts of a row and the grouping by rule answer the
   same questions. The matrix stays the model of the API.
-- **Paging through the API.** `mainResources` sorts by creation date and returns no count, so a page of
-  rows from the API cannot show the main resources with the most issues first.
+- **Paging through the API.** `mainResources` sorted by creation date and returned no count, so a page of
+  rows from the API could not show the main resources with the most issues first. [046](046-the-api-pages-sorts-and-counts-the-main-resources.md)
+  gave the API the sort and the counts.
 - **Auditing every main resource of the site at once.** It would load the browser of the contributor and
   the server, as [016](016-issues-are-relevant-until-their-inputs-change.md) says.
 
 Open:
 
-- A site with many thousands of main resources needs counts and a sort in the API, so that the page reads
-  one page of rows at a time.
 - The link to jContent reloads the whole application.
 - The issues of a row show no name of their content: the page reads the names of the rows only.
 

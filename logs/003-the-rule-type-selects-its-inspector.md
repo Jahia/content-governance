@@ -1,11 +1,12 @@
 # 003 — The rule type selects its inspector
 
-**Status:** accepted (2026-12-04), revised on 2026-12-08
+**Status:** accepted (2026-12-04), revised on 2026-12-08; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice
 
 ## Decision
 
 Every rule is a JCR node whose type extends one abstract node type, `contentgovernance:rule`. That type holds
-the common properties: the sites the rule applies to, its label and its advice.
+the common properties: the sites the rule applies to, its label and its advice. Since [055](055-the-title-of-a-rule-says-what-to-do.md), a rule has no
+advice: its title says what to do.
 
 Each concrete node type is a rule type, and a node is a configured instance of it. The rule type selects the
 inspector: a regexp rule type is handled by the regexp inspector, and an AI classifier rule type by

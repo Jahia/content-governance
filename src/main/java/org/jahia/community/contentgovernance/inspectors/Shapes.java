@@ -5,6 +5,8 @@ import java.util.Set;
 
 final class Shapes {
 
+    static final Set<String> LOCATOR_KEYS = Set.of("selector", "editFrameSelector");
+
     private Shapes() {
     }
 

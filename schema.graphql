@@ -424,7 +424,7 @@ enum ContentGovernanceAuditState {
   STORED
 
   """
-  A half of the audit will not store its issues: it expired, or the server refused its issues. Also an audit whose server half a later audit replaced before it stored, and an audit id that the store does not know
+  A half of the audit will not store its issues: it expired, a later audit of its main resource replaced it, or the server refused its issues, or the store ignored them as older. Also an audit id that the store does not know
   """
   LOST
 }
@@ -440,6 +440,18 @@ type ContentGovernanceCheck {
     interfaceLanguage: String
   ): String
   severity: String!
+}
+
+"""
+The issues of one domain of the first level, by the severity that their rule gives their check now
+"""
+type ContentGovernanceCounts {
+  """
+  The path of the folder of the first level, such as seo; empty for the rules outside any domain
+  """
+  domain: String!
+  major: Int!
+  minor: Int!
 }
 
 """
@@ -539,6 +551,9 @@ type ContentGovernanceMainResource {
   The latest audit of each origin, and the older audits that still hold the issues of a rule that failed since; none when the main resource was never audited
   """
   audits: [ContentGovernanceAudit]!
+
+  """The stored issues for each domain of the first level that holds one"""
+  counts: [ContentGovernanceCounts]!
   issues: [ContentGovernanceIssue]!
   path: String!
 
@@ -552,6 +567,28 @@ type ContentGovernanceMainResource {
   """
   state: ContentGovernanceState
   uuid: String!
+}
+
+"""One page of the rows of the site view, and the counts of the site"""
+type ContentGovernanceMainResources {
+  """
+  The number of those main resources with a stored audit in the language, whatever pathContains
+  """
+  auditedCount: Int!
+
+  """
+  The issues of every main resource of the site that you can read, whatever pathContains, for each domain of the first level that holds one
+  """
+  counts: [ContentGovernanceCounts]!
+
+  """
+  The number of main resources of the site that you can read, whatever pathContains
+  """
+  mainResourceCount: Int!
+  rows: [ContentGovernanceMainResource]!
+
+  """The number of rows that match pathContains, on every page"""
+  total: Int!
 }
 
 type ContentGovernanceMutation {
@@ -609,18 +646,28 @@ type ContentGovernanceQuery {
   mainResource(path: String!, language: String!): ContentGovernanceMainResource!
 
   """
-  One page of the rows of the site view: the main resources of a site that you can read, pages included, each with its latest audits and its stored issues
+  One page of the rows of the site view: the main resources of a site that you can read, pages included, the most major issues first, then the most minor issues, then by path
   """
   mainResources(
     siteKey: String!
     language: String!
+
+    """
+    Keeps the rows whose path contains this text, in any case; every row when null or blank
+    """
+    pathContains: String
+
+    """
+    Sorts by the issues of this domain of the first level, such as seo, or empty for the rules outside any domain; by the issues of every domain when null
+    """
+    domain: String
 
     """The number of rows to skip; 0 by default"""
     offset: Int
 
     """The most rows to return, from 1 to 1000; 100 by default"""
     limit: Int
-  ): [ContentGovernanceMainResource]!
+  ): ContentGovernanceMainResources!
 
   """The rules that apply to a site, with their checks and their domain"""
   rules(siteKey: String!): [ContentGovernanceRule]!
@@ -632,14 +679,6 @@ type ContentGovernanceQuery {
 }
 
 type ContentGovernanceRule {
-  """
-  How to fix the issues of the rule, in the language of the reader, then in English; null when neither holds one
-  """
-  advice(
-    """The language of the reader; English by default"""
-    interfaceLanguage: String
-  ): String
-
   """The enabled checks of the rule, ordered by id"""
   checks: [ContentGovernanceCheck]!
 
@@ -6293,6 +6332,8 @@ enum MulticriteriaEvaluation {
 
 """Root mutation type"""
 type Mutation {
+  contentGovernance: ContentGovernanceMutation!
+
   """Generate a new JWT token"""
   jwtToken(
     """"""
@@ -6325,7 +6366,6 @@ type Mutation {
     """Should save"""
     save: Boolean = true
   ): JCRMutation
-  contentGovernance: ContentGovernanceMutation!
 }
 
 enum NodeNamingConflictResolutionStrategy {
@@ -6788,10 +6828,10 @@ type Query {
 
   """Main access field to the DX GraphQL Dashboard API"""
   dashboard: GqlDashboard
-  contentGovernance: ContentGovernanceQuery!
 
   """Admin Queries"""
   admin: AdminQuery!
+  contentGovernance: ContentGovernanceQuery!
 
   """Retrieves the number of active workflow tasks for the current user"""
   workflow: WorkflowService

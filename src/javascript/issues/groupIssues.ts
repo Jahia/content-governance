@@ -30,7 +30,7 @@ export function countSeverities(issues: readonly Issue[]): Counts {
   return { major, minor };
 }
 
-export const bySeverity = (a: Counts, b: Counts) => b.major - a.major || b.minor - a.minor;
+const bySeverity = (a: Counts, b: Counts) => b.major - a.major || b.minor - a.minor;
 
 const rankOf = (ruleUuids: readonly string[]) => (uuid: string) => {
   const index = ruleUuids.indexOf(uuid);

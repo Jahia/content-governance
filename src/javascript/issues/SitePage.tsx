@@ -53,6 +53,7 @@ export function useSiteIssues(siteKey: string, language: string) {
 
   return {
     client,
+    reads,
     data: result?.data,
     error: result?.request === request ? result.error : undefined,
     loading: !result?.data && !result?.error,

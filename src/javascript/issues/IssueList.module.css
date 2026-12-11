@@ -32,7 +32,7 @@
   text-overflow: ellipsis;
 }
 
-.advice {
+.ruleLine {
   color: var(--color-gray_dark60, #6b6b6b);
 }
 
@@ -120,33 +120,6 @@
   padding: 0;
 }
 
-.pill.pill {
-  display: inline-flex;
-  flex: none;
-  overflow: hidden;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 18px;
-}
-
-.pill > span {
-  min-width: 8px;
-  padding: 0 6px;
-  text-align: center;
-}
-
-.major {
-  background: var(--color-danger_plain20);
-  color: var(--color-danger_dark);
-}
-
-.minor {
-  background: var(--color-warning_plain20);
-  color: var(--color-warning_dark);
-}
-
 .section {
   display: flex;
   flex-direction: column;
@@ -155,8 +128,10 @@
   border-left: 3px solid var(--color-gray_light40);
 }
 
-.tabPill.tabPill {
+.tabCounts.tabCounts {
+  display: inline-flex;
   order: 1;
+  gap: var(--spacing-nano);
   margin: 0 0 0 var(--spacing-nano);
 }
 
@@ -179,6 +154,7 @@
 }
 
 .row > button > span {
+  flex: 1;
   min-width: 0;
 }
 
@@ -190,8 +166,36 @@
 }
 
 .rowTitle {
+  flex: 1;
   overflow: hidden;
+  text-align: start;
   text-overflow: ellipsis;
+}
+
+.countColumns {
+  display: flex;
+  flex: none;
+  gap: var(--spacing-small);
+  letter-spacing: normal;
+}
+
+/* Wide enough for a count of 3 digits. */
+.countColumn {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 40px;
+}
+
+.typeIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  vertical-align: top;
+}
+
+.note .typeIcon {
+  margin-right: var(--spacing-nano);
 }
 
 .folderRow.folderRow > button > span {
@@ -212,6 +216,34 @@
 .checkRow,
 .contentRow .row {
   border-bottom: none;
+}
+
+/* The head of an open group, its title then its buttons, sticks to the top of the panel's padding box. */
+.contentRow {
+  --head: 40px;
+}
+
+.contentRow.contentRow > button,
+.groupActions {
+  position: sticky;
+  z-index: 2;
+  background: var(--color-white);
+}
+
+/* The buttons leave with the last issue, before the title: they slide under it. */
+.contentRow.contentRow > button {
+  top: calc(-1 * var(--spacing-medium));
+  z-index: 3;
+  height: var(--head);
+}
+
+.groupActions {
+  top: calc(var(--head) - var(--spacing-medium));
+}
+
+/* Moonstone marks the button of a Collapsible whose top has scrolled away. */
+.contentRow:has(> :global(.moonstone-collapsible_button_sticky)) .groupActions {
+  box-shadow: 0 4px 4px -4px var(--color-gray60);
 }
 
 .emptyRow {

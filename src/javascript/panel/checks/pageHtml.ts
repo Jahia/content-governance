@@ -3,7 +3,7 @@ import {
   type ForeignIssue,
   type ForeignRule,
   issue,
-  opening,
+  markup,
   type Page,
 } from "./page.ts";
 
@@ -20,7 +20,7 @@ export function runPageHtml(rule: ForeignRule, page: Page): ForeignIssue[] {
           rule,
           "headingH1Multiple",
           page,
-          { count: headings.length, html: opening(heading) },
+          { count: headings.length, html: markup(heading) },
           heading,
         ),
       );

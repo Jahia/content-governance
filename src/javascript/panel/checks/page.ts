@@ -1,3 +1,5 @@
+import { collapseSpace } from "../../issues/compactHtml.ts";
+
 export type ForeignRule = {
   uuid: string;
   nodeType: string;
@@ -13,6 +15,8 @@ export type ForeignIssue = {
   nodeUuid: string;
   locator?: Entry[];
   data: Entry[];
+  /** The element in the preview: it finds the node in the edit frame, and is never sent. */
+  element?: Element;
 };
 
 export type Page = {
@@ -42,10 +46,87 @@ export function setting(rule: ForeignRule, key: string): number {
   return value;
 }
 
-export function opening(element: Element): string {
-  const html = element.outerHTML;
-  const end = html.indexOf(">");
-  return clip(end < 0 ? html : html.slice(0, end + 1), 200);
+// The characters of the markup that the panel shows, its tags without attributes, before the cut.
+export const MARKUP_LENGTH = 48;
+const ATTRIBUTE_LENGTH = 80;
+const START_TAG_LENGTH = 400;
+const VOID = new Set([
+  "area",
+  "base",
+  "br",
+  "col",
+  "embed",
+  "hr",
+  "img",
+  "input",
+  "link",
+  "meta",
+  "source",
+  "track",
+  "wbr",
+]);
+const CODE = new Set(["script", "style", "noscript", "template"]);
+
+/**
+ * The markup of an element as the panel shows it: its start tag with its attributes, which only the
+ * tooltip shows, then its content on one line, without attributes and comments, cut with … past
+ * MARKUP_LENGTH characters.
+ */
+export function markup(element: Element): string {
+  const compact = collapseSpace(compactOf(element, 2 * MARKUP_LENGTH));
+  const short = compact.length > MARKUP_LENGTH ? cut(compact, MARKUP_LENGTH) : compact;
+  return startTag(element) + short.slice(element.localName.length + 2);
+}
+
+function startTag(element: Element): string {
+  let tag = `<${element.localName}`;
+  for (const { name, value } of element.attributes) {
+    if (tag.length > START_TAG_LENGTH) {
+      tag += " …";
+      break;
+    }
+    const shown = clip(value.replace(/\s+/g, " "), ATTRIBUTE_LENGTH).replaceAll('"', "&quot;");
+    tag += value ? ` ${name}="${shown}"` : ` ${name}`;
+  }
+  return `${tag}>`;
+}
+
+// Stops past the limit: the whitespace of each text is collapsed already, so the rest is never shown.
+function compactOf(element: Element, limit: number): string {
+  let html = "";
+  const write = (node: Node) => {
+    if (html.length > limit) {
+      return;
+    }
+    if (node.nodeType === Node.TEXT_NODE) {
+      html += (node.nodeValue ?? "").replace(/\s+/g, " ").replaceAll("<", "&lt;");
+    } else if (node.nodeType === Node.ELEMENT_NODE) {
+      const tag = (node as Element).localName;
+      html += `<${tag}>`;
+      if (!VOID.has(tag)) {
+        if (!CODE.has(tag)) {
+          node.childNodes.forEach(write);
+        }
+        html += `</${tag}>`;
+      }
+    }
+  };
+  write(element);
+  return html;
+}
+
+// Before a tag that the bound splits, else at the last space of a word that it splits.
+function cut(html: string, max: number): string {
+  let end = max;
+  const tag = html.lastIndexOf("<", end - 1);
+  const text = html.lastIndexOf(">", end - 1);
+  if (tag > text) {
+    end = tag;
+  } else if (/[^\s<]/.test(html.charAt(end)) && /[^\s>]/.test(html.charAt(end - 1))) {
+    const space = html.lastIndexOf(" ", end - 1);
+    end = space > text ? space : end;
+  }
+  return `${html.slice(0, end).trimEnd()}…`;
 }
 
 export function cssPath(element: Element): string {
@@ -83,7 +164,7 @@ export function issue(
     ruleUuid: rule.uuid,
     checkId,
     nodeUuid: page.nodeUuid,
-    ...(element ? { locator: [{ key: "selector", value: cssPath(element) }] } : {}),
+    ...(element ? { locator: [{ key: "selector", value: cssPath(element) }], element } : {}),
     data: Object.entries(data).map(([key, value]) => ({ key, value: clip(String(value)) })),
   };
 }

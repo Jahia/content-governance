@@ -1,6 +1,7 @@
 # 025 — The issue store is a set of tables in the database of Jahia, on the stack of content-versioning
 
-**Status:** accepted (2026-12-09), checked on Jahia 8.2.2.9 with MariaDB; the comparison with a JCR store is open
+**Status:** accepted (2026-12-09), checked on Jahia 8.2.2.9 with MariaDB; the comparison with a JCR store is open;
+the table `running` revised by [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11)
 
 ## Decision
 
@@ -21,7 +22,9 @@ the content-versioning module, and none of its domain:
   - `resource`: one row per main resource and language. A writer locks it.
   - `audit`: one row per stamp, with its failed rules as a JSON array.
   - `issue`: one row per issue, with the id of its audit row, and the extra of its target and its data as JSON.
-  - `running`: one row per main resource, language and origin.
+  - `running`: one row per main resource, language and origin. Since [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11), one row per
+    audit and origin, unique with the main resource and language: a replaced running audit stays, expired, for
+    a day.
 - **A write is one transaction.** It locks the resource rows of its stamps with an `update` that changes nothing, in
   one order for every writer, and creates the missing ones. A `select … for update` takes only an update lock on
   Derby, which a reader does not wait for. A writer that loses the race to create a row, or that the database

@@ -87,6 +87,17 @@ public class GqlMainResource {
     }
 
     @GraphQLField
+    @GraphQLName("counts")
+    @GraphQLNonNull
+    @GraphQLDescription("The stored issues for each domain of the first level that holds one")
+    public List<GqlCounts> getCounts() {
+        DomainCounts counts = new DomainCounts(DomainCounts.byUuid(row.stored().rules()));
+        row.stored().audits().forEach(audit -> audit.issues()
+                .forEach(issue -> counts.add(issue.ruleUuid(), issue.checkId(), 1)));
+        return counts.toGql();
+    }
+
+    @GraphQLField
     @GraphQLName("state")
     @GraphQLDescription("Whether the stored issues still describe the main resource, computed when read: the start of"
             + " its last audit against the latest change of its content, in the content language and up to its"

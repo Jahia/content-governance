@@ -28,7 +28,7 @@ final class JcrUtils {
     }
 
     static String mainResourcesQuery(String sitePath) {
-        // The JCR-SQL2 of Jahia has no UNION and does not sort on jcr:path.
+        // The JCR-SQL2 of Jahia has no UNION.
         List<String> conditions = new ArrayList<>();
         conditions.add("n.[jcr:primaryType] = '" + PAGE + "'");
         for (ExtendedNodeType type : NodeTypeRegistry.getInstance().getAllNodeTypes()) {
@@ -38,7 +38,7 @@ final class JcrUtils {
         }
         conditions.add("n.[jcr:mixinTypes] = '" + MAIN_RESOURCE + "'");
         return "SELECT * FROM [nt:base] AS n WHERE ISDESCENDANTNODE(n, '" + sitePath + "') AND ("
-                + String.join(" OR ", conditions) + ") ORDER BY n.[jcr:created], n.[jcr:uuid]";
+                + String.join(" OR ", conditions) + ")";
     }
 
     static Map<String, List<String>> properties(JCRNodeWrapper node) throws RepositoryException {

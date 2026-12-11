@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-11); implemented (2026-12-11); revises
 [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) and extends
-[022](022-the-api-rates-what-the-core-stored.md)
+[022](022-the-api-rates-what-the-core-stored.md); revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice
 
 ## Decision
 
@@ -23,6 +23,7 @@ found these rules in the browser. Each one moves to the API:
   Jahia gives back as the name (`labels.ts`). It reads the title, the advice and the date of change of each
   rule with a query of the JCR, with its own fallback to the English title and to the name. The rule of
   the API returns its title, its advice and its date of change, and the browser keeps one label per check.
+  Since [055](055-the-title-of-a-rule-says-what-to-do.md), a rule has no advice.
 - **The defaults of the settings of a rule**. The CND, the inspectors and the browser hold the same
   defaults, such as `maxRequests` 70 or `minWords` 50 (`page.ts`, `ecodesign.ts`, `geoPage.ts`). The rules
   of a foreign audit come with the value of every setting, defaults included, and the browser holds none.
@@ -38,12 +39,17 @@ Open:
 
 - A foreign half whose submission never reaches the server, such as on a network failure, runs until its
   foreign audit expires, after 15 minutes: the server cannot tell it from a slow browser. The panel waits until
-  then, unless its next read of the state fails too and ends the audit in the panel with an error.
+  then, unless its next read of the state fails too and ends the audit in the panel with an error. The
+  developer accepted it on 2026-12-11: it happens, and the expiry ends it.
 - The store keeps one running audit per main resource, language and origin
   ([021](021-the-halves-of-an-audit-meet-in-the-store.md)), under a unique index. A later audit that replaces
   the foreign half of an earlier one leaves no trace of it, so the earlier audit reads as stored once its
   server half stored, even when the store then ignores its foreign issues as older. Keeping the replaced
-  running audit, expired, would need a change of the table.
+  running audit, expired, needs a change of the table. Accepted on 2026-12-11: the unique index covers the
+  audit id too, and `IssueStore.start` expires the running audit it replaces, as `expire` does, instead of
+  deleting it; the rule of the state then reads the replaced half as lost. `start` purges the running audits
+  expired for more than a day, and the lock on the main resource keeps one live running audit per origin.
+  Settled on 2026-12-11: implemented, see **The replaced running audit** below.
 
 ## Implemented
 
@@ -58,13 +64,13 @@ Open:
     drop it. A failed walk fails the field, and no state shows.
   - The field is null for the row of the site (`site`): the state of the site rules stays open
     ([037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md)).
-  - Until [046](046-the-api-pages-sorts-and-counts-the-main-resources.md) pages the rows on the server, the
-    site view asks `mainResource(path) { state }` once for each row it shows.
 - **The labels**: `ContentGovernanceRule.title(interfaceLanguage): String!`, in the language of the reader,
   then in English, then the node name as words; `advice(interfaceLanguage): String`, with the same fallback
   and no name; `lastModified: String`, ISO-8601. The browser reads no node type and no rule node: a check is
   labelled by `ContentGovernanceCheck.label`, else by its id as words. A rule always has a title, so no label
-  of a rule type shows.
+  of a rule type shows. The titles and the advice of the rules are read with the domain folders, once for
+  one request (`Domains`), as [043](043-domains-are-tabs-and-sections.md) reads the folders. Since
+  [055](055-the-title-of-a-rule-says-what-to-do.md), the field `advice` is gone, and `Domains` reads the titles only.
 - `checkTree` no longer shows the issues of a check that its rule does not enable: the API returns none.
 - **The end of an audit**: `ContentGovernanceMainResource.auditState(auditId: String!)`, of the enum
   `ContentGovernanceAuditState`: `RUNNING`, `STORED` or `LOST`, read on the row of the main resource in the
@@ -73,6 +79,8 @@ Open:
   - The server reads the store only. A half is lost when its running audit expired, and runs while its running
     audit has not. With no half lost or running, the audit is stored when its server half stored, and lost
     otherwise: a later audit replaced its server half. An audit id that the store does not know is lost.
+    Since the change of **The replaced running audit** below, a replaced half reads as lost through its
+    expired running audit, and the last case is an audit whose running audits the store purged after a day.
   - Every audit has a server half, and a foreign half only when `auditPage` starts its running audit, which it
     does when the site has foreign rules. So the server needs no record of the halves of an audit.
   - A lost half wins over a running one. The panel stops at once, and shows the server half among the running
@@ -97,6 +105,36 @@ Open:
     fails its rules, the browser reports the rule as failed, and the foreign runner refuses an issue that it
     cannot check. The flags `mustMatch` and `checkExternalLinks` follow the same rule.
   - `RuleTypesTest` checks that every `long` or `boolean` property of a rule type has a default.
+- **The replaced running audit** (2026-12-11), the second open point:
+  - The unique index of `jahia_content_governance_running` covers the audit id: `(main_resource_uuid, lang,
+    origin, audit_id)`, in the six `01-content-governance-schema.resolved.sql`, which are written by hand. The
+    module is not released, so the first script changed, and no script was added. The patcher runs a script
+    once, so a Jahia that ran the former script keeps the former index, and the second start of a main
+    resource fails there with a duplicate key: reset it. The development Jahia was reset on 2026-12-11.
+  - `IssueStore.start` expires each running audit of its main resource, language and origin that is still
+    live at its own start: the expiry of the replaced audit becomes its start, as `expire` does. The rule of
+    the state needs no change: a lost half wins, so the replaced audit reads `LOST` from the later start on.
+  - A replacement that the store ignores as older expires the running audit of its half, instead of deleting
+    it, so a replaced half that submits late stays lost. A replacement that the store keeps deletes it, as
+    before: its issues are stored, and its audit can read as stored.
+  - `start` deletes the running audits of every main resource that expired more than a day before the start
+    of the new audit. The store reads no clock: the day counts from that start.
+  - The lock on the resource row, which `start` already takes, makes the expiry and the insert one step, so a
+    main resource keeps one live running audit per language and origin. `findRunning` returns the expired
+    ones too, ordered by main resource, origin, then the order in which they started.
+    `AuditService.mainResources` splits them by their expiry, so `running` and the site view show the live
+    one only, and `auditState` reads both.
+  - Tested: `DatabaseIssueStoreTest` (a later start, a replaced half that submits late, the purge, on Derby),
+    `GqlAuditStateTest` (the replaced half `LOST` while the later audit is `RUNNING`, then `STORED`), and
+    three checks of `dev/store-contract.groovy`: the 50 checks pass on MariaDB.
+  - Measured on 2026-12-11 on the store of the development Jahia, MariaDB 10.11, on
+    `/sites/digitall/home/about`: audit A started, and its server half stored at once. Audit B started 0.1
+    second later, before A submitted its foreign half. A read `LOST` at once, and B `RUNNING`. Once the
+    foreign half of B stored, B read `STORED`. The foreign half of A then submitted: the store ignored it as
+    older, and A still read `LOST`. Its row stays with `expires_at` equal to `started_at`. Before the
+    change, read in the code, A read `STORED` from the start of B on.
+  - The contract dates its running audits on 2026-12-07, more than a day ago: an audit that starts during a
+    run of the contract purges them, and its checks of the running audits fail.
 
 ## The original
 

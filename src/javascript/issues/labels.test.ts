@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkLabel, humanize, NO_LABELS, ruleTrail, shorten } from "./labels.ts";
+import { checkLabel, humanize, iconUrl, NO_LABELS, ruleTrail, shorten } from "./labels.ts";
 
 describe("humanize", () => {
   it("reads an id with no label as words", () => {
@@ -28,6 +28,17 @@ describe("checkLabel", () => {
   });
 });
 
+describe("iconUrl", () => {
+  it("adds the extension to the path that the API gives, context path included", () => {
+    expect(iconUrl("/modules/assets/icons/jnt_page")).toBe("/modules/assets/icons/jnt_page.png");
+    expect(iconUrl("/dx/modules/assets/icons/jnt_page")).toBe(
+      "/dx/modules/assets/icons/jnt_page.png",
+    );
+    expect(iconUrl("/modules/luxe/icons/luxe_card.png")).toBe("/modules/luxe/icons/luxe_card.png");
+    expect(iconUrl(null)).toBeUndefined();
+  });
+});
+
 describe("shorten", () => {
   it("keeps a short name", () => {
     expect(shorten("About")).toBe("About");
@@ -47,7 +58,6 @@ describe("ruleTrail", () => {
       nodeType: "contentgovernance:axeRule",
       scope: "MAIN_RESOURCE",
       title: "Labels of fields",
-      advice: null,
       domain: {
         path: "accessibility/forms",
         levels: [level("accessibility", "Accessibility"), level("accessibility/forms", "Forms")],

@@ -1,14 +1,17 @@
 # 028 — The panel lists the issues of the main resource in jContent and audits it
 
-**Status:** accepted (2026-12-09); revised (2026-12-10) by [035](035-issues-group-by-content-or-by-rule-major-first.md), [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md), [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) and [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md)
+**Status:** accepted (2026-12-09); revised (2026-12-10) by [035](035-issues-group-by-content-or-by-rule-major-first.md), [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md), [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) and [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md); revised by
+[054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md): the button shows only on a site
+where the module is enabled
 
 ## Decision
 
 - The panel opens from a button in the header of jContent, like v1: an `action` with the target
   `headerPrimaryActions:890`, labelled "Content governance". The button shows when the path that jContent
   shows, or the `path` that the header gives the action, is a `jnt:page` or a `jmix:mainResource`, such as
-  a news item. It follows that path and the content language of jContent, and a click opens or closes the
-  panel.
+  a news item. Since [054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md), only on a
+  site where the module is enabled. It follows that path and the content language of jContent, and a click
+  opens or closes the panel.
 - The panel is a fixed column on the right of the screen, in a portal under `document.body`, with a close
   button. A change of the main resource or of its language starts a new panel.
 - The panel reads `mainResource(path, language)` and shows its stored issues, grouped by rule in the order

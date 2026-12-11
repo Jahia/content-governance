@@ -1,4 +1,4 @@
-import type { AxeResults, RunOptions } from "axe-core";
+import type { AxeResults, NodeResult, RunOptions } from "axe-core";
 import { runEcodesign } from "./checks/ecodesign.ts";
 import { runGeoPage } from "./checks/geoPage.ts";
 import {
@@ -6,19 +6,25 @@ import {
   enabledChecks,
   type ForeignIssue,
   type ForeignRule,
+  markup,
   type Page,
 } from "./checks/page.ts";
 import { runPageHtml } from "./checks/pageHtml.ts";
 import { runSeoTags } from "./checks/seoTags.ts";
 import { runTemplateLabels } from "./checks/templateLabels.ts";
+import { findNodes, type NodeUuids } from "./editFrame.ts";
 
 export type { ForeignIssue, ForeignRule } from "./checks/page.ts";
 
+export type SentIssue = Omit<ForeignIssue, "element">;
+
 export type ForeignOutcome = {
-  issues: ForeignIssue[];
+  issues: SentIssue[];
   ranRuleUuids: string[];
   failedRuleUuids: string[];
 };
+
+export type Nodes = { editFrameUrl: string; uuids: NodeUuids };
 
 type AxeWindow = Window & {
   axe?: { run: (context: Document, options: RunOptions) => Promise<AxeResults> };
@@ -30,6 +36,7 @@ const MAX_ISSUES = 1000;
 
 // The axe rule label would take the name of the label of every rule, so its check is fieldLabel.
 const FIELD_LABEL = "fieldLabel";
+const HEADING_ORDER = "headingOrder";
 
 export const toAxeId = (checkId: string) =>
   checkId === FIELD_LABEL ? "label" : checkId.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
@@ -56,8 +63,11 @@ export async function runForeignRules(
   rules: readonly ForeignRule[],
   mainResourceUuid: string,
   language: string,
+  nodes?: Nodes,
 ): Promise<ForeignOutcome> {
-  const outcome: ForeignOutcome = { issues: [], ranRuleUuids: [], failedRuleUuids: [] };
+  let issues: ForeignIssue[] = [];
+  const ranRuleUuids: string[] = [];
+  const failedRuleUuids: string[] = [];
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
@@ -78,11 +88,18 @@ export async function runForeignRules(
         if (!run) {
           throw new Error(`No foreign runner for ${rule.nodeType}`);
         }
-        outcome.issues.push(...(await run(rule, page)));
-        outcome.ranRuleUuids.push(rule.uuid);
+        issues.push(...(await run(rule, page)));
+        ranRuleUuids.push(rule.uuid);
       } catch (error) {
         console.warn(`Content governance: foreign rule ${rule.uuid} could not run`, error);
-        outcome.failedRuleUuids.push(rule.uuid);
+        failedRuleUuids.push(rule.uuid);
+      }
+    }
+    if (nodes) {
+      try {
+        issues = await findNodes(issues, nodes.editFrameUrl, nodes.uuids);
+      } catch (error) {
+        console.warn("Content governance: the issues stay on the main resource", error);
       }
     }
   } catch (error) {
@@ -91,7 +108,17 @@ export async function runForeignRules(
   } finally {
     frame.remove();
   }
-  return withinBounds(outcome);
+  return withinBounds({
+    issues: issues.map(({ ruleUuid, checkId, nodeUuid, locator, data }) => ({
+      ruleUuid,
+      checkId,
+      nodeUuid,
+      ...(locator ? { locator } : {}),
+      data,
+    })),
+    ranRuleUuids,
+    failedRuleUuids,
+  });
 }
 
 function load(frame: HTMLIFrameElement, url: string): Promise<AxeWindow> {
@@ -142,15 +169,39 @@ async function runAxe(rule: ForeignRule, page: Page): Promise<ForeignIssue[]> {
   return results.violations.flatMap((violation) => {
     const checkId = toCheckId(violation.id);
     return checkIds.includes(checkId)
-      ? violation.nodes.map((node) => ({
-          ruleUuid: rule.uuid,
-          checkId,
-          nodeUuid: page.nodeUuid,
-          locator: [{ key: "selector", value: clip(node.target.flat().join(" ")) }],
-          data: [{ key: "html", value: clip(node.html) }],
-        }))
+      ? violation.nodes.map((node) => {
+          const element = elementOf(page.doc, node.target[0]);
+          // In a shadow tree, the element is the host: the markup of axe is the one of the element.
+          const html = element && typeof node.target[0] === "string" ? markup(element) : node.html;
+          const previous = checkId === HEADING_ORDER ? previousHeading(page.doc, node) : null;
+          return {
+            ruleUuid: rule.uuid,
+            checkId,
+            nodeUuid: page.nodeUuid,
+            locator: [{ key: "selector", value: clip(node.target.flat().join(" ")) }],
+            data: [
+              { key: "html", value: clip(html) },
+              ...(previous ? [{ key: "previous", value: clip(markup(previous)) }] : []),
+            ],
+            element: element ?? undefined,
+          };
+        })
       : [];
   });
+}
+
+// axe relates an issue of heading-order to the heading before it, among the headings that it reads.
+const previousHeading = (doc: Document, node: NodeResult) =>
+  elementOf(doc, node.any.flatMap((check) => check.relatedNodes ?? [])[0]?.target[0]);
+
+// axe names an element of a shadow tree by the selectors from its host down: it resolves to the host.
+function elementOf(doc: Document, target: string | string[] | undefined): Element | null {
+  const selector = Array.isArray(target) ? target[0] : target;
+  try {
+    return selector ? doc.querySelector(selector) : null;
+  } catch {
+    return null;
+  }
 }
 
 function withinBounds(outcome: ForeignOutcome): ForeignOutcome {

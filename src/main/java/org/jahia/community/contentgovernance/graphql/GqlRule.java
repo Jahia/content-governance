@@ -63,19 +63,6 @@ public class GqlRule {
     }
 
     @GraphQLField
-    @GraphQLName("advice")
-    @GraphQLDescription("How to fix the issues of the rule, in the language of the reader, then in English; null when"
-            + " neither holds one")
-    public String getAdvice(@GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;"
-            + " English by default") String interfaceLanguage) {
-        try {
-            return Domains.title(texts().advices(), Access.interfaceLocale(interfaceLanguage));
-        } catch (RepositoryException | RuntimeException e) {
-            throw Access.fail(e);
-        }
-    }
-
-    @GraphQLField
     @GraphQLName("lastModified")
     @GraphQLDescription("The jcr:lastModified of the rule, which makes a main resource audited before it outdated;"
             + " null when the rule has none")

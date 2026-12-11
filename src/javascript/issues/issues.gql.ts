@@ -41,7 +41,6 @@ export const RuleFields = graphql(`
     nodeType
     scope
     title(interfaceLanguage: $interfaceLanguage)
-    advice(interfaceLanguage: $interfaceLanguage)
     checks {
       id
       severity
@@ -92,28 +91,47 @@ export const SITE_QUERY = graphql(
   [IssueFields, RuleFields, StampFields],
 );
 
-export const ROWS_QUERY = graphql(
+export const MAIN_RESOURCES_QUERY = graphql(
   `
-    query ContentGovernanceRows(
+    query ContentGovernanceMainResources(
       $siteKey: String!
       $language: String!
-      $interfaceLanguage: String
+      $pathContains: String
       $offset: Int
       $limit: Int
     ) {
       contentGovernance {
-        mainResources(siteKey: $siteKey, language: $language, offset: $offset, limit: $limit) {
-          uuid
-          path
-          ...StampFields
-          issues {
-            ...IssueFields
+        mainResources(
+          siteKey: $siteKey
+          language: $language
+          pathContains: $pathContains
+          offset: $offset
+          limit: $limit
+        ) {
+          total
+          mainResourceCount
+          auditedCount
+          counts {
+            domain
+            major
+            minor
+          }
+          rows {
+            uuid
+            path
+            state
+            ...StampFields
+            counts {
+              domain
+              major
+              minor
+            }
           }
         }
       }
     }
   `,
-  [IssueFields, StampFields],
+  [StampFields],
 );
 
 export const AUDIT_SITE_MUTATION = graphql(`
@@ -143,6 +161,7 @@ export const NODES_QUERY = graphql(`
         primaryNodeType {
           name
           displayName(language: $interfaceLanguage)
+          icon
         }
         properties(names: $properties, language: $language) {
           name
@@ -150,17 +169,6 @@ export const NODES_QUERY = graphql(`
             displayName(language: $interfaceLanguage)
           }
         }
-      }
-    }
-  }
-`);
-
-export const STATE_QUERY = graphql(`
-  query ContentGovernanceState($path: String!, $language: String!) {
-    contentGovernance {
-      mainResource(path: $path, language: $language) {
-        uuid
-        state
       }
     }
   }

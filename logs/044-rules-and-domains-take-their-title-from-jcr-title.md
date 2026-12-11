@@ -1,6 +1,7 @@
 # 044 — Rules and domains take their title from `jcr:title`
 
-**Status:** accepted (2026-12-10); revises [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md)
+**Status:** accepted (2026-12-10); revises [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md);
+revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a title says what to do, a rule has no advice
 
 ## Decision
 
@@ -19,7 +20,7 @@
   label comes from Jahia otherwise.
 - `dev/seed-rules.sh` gives every domain folder and every rule an English and a French title. A rule title
   names the rule within its domain, such as "Accessibility of the rendered page" in the domain
-  Accessibility.
+  Accessibility. Since [055](055-the-title-of-a-rule-says-what-to-do.md), a title says what to do, such as "Every visitor can read and use the page".
 - **The name of a rule type is short**, such as "Rich texts" or "Accessibility (axe)", so that the Type
   column of jContent shows it whole. The "New content" menu groups the rule types under "Content governance
   rules" ([029](029-rules-live-in-the-content-folders-of-each-site.md)), so their names drop the word "rule".
@@ -40,7 +41,7 @@ Declined:
 Open:
 
 - `advice` could become `jcr:description`, which `jnt:content` has through `jmix:description`. It was not
-  checked how jContent shows that property.
+  checked how jContent shows that property. Settled by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice.
 
 ## The original
 

@@ -303,7 +303,9 @@ try {
         store.start(runningClass.newInstance(stamp(site, mainResourceUuid, language, origin, auditId), expires))
     }
     def runningOf = { Collection uuids, String language ->
-        store.findRunning(uuids, language).collect { it.stamp().origin().name() + ":" + it.stamp().auditId() }.sort()
+        store.findRunning(uuids, language).collect {
+            it.stamp().origin().name() + ":" + it.stamp().auditId() + (it.expiresAt() == it.stamp().timestamp() ? " expired" : "")
+        }.sort()
     }
     running(p1, "en", "SERVER", "r1")
     running(p1, "en", "FOREIGN", "r1")
@@ -315,8 +317,8 @@ try {
                 "got " + runningOf([p1], "en") + " and " + runningOf([p1], "fr")
     }
     running(p1, "en", "SERVER", "r3")
-    check("a later start replaces the running audit of its main resource, language and origin") {
-        runningOf([p1], "en") == ["FOREIGN:r1", "SERVER:r3"] ?: "got " + runningOf([p1], "en")
+    check("a later start expires the running audit of its main resource, language and origin at its start") {
+        runningOf([p1], "en") == ["FOREIGN:r1", "SERVER:r1 expired", "SERVER:r3"] ?: "got " + runningOf([p1], "en")
     }
     put(site, p1, "en", [r1], [], "SERVER", "r1")
     check("the replacement of another audit leaves a running audit alone") {
@@ -341,6 +343,31 @@ try {
     store.deleteMainResources([p1])
     check("deleteMainResources deletes the running audits in every language") {
         runningOf([p1], "en").isEmpty() && runningOf([p1], "fr").isEmpty()
+    }
+
+    reset()
+    def newer = stampClass.newInstance(site, p1, "en", Enum.valueOf(originClass, "FOREIGN"), "tester", "newer",
+            at.plusSeconds(60))
+    running(p1, "en", "FOREIGN", "older")
+    store.start(runningClass.newInstance(newer, at.plusSeconds(960)))
+    store.replace([replacement(newer, [r1], [])])
+    put(site, p1, "en", [r1], [issue(r1, p1, "older")], "FOREIGN", "older")
+    check("a replaced running audit stays expired at its start when the store ignores its issues as older") {
+        (runningOf([p1], "en") == ["FOREIGN:older expired"] && issuesOf([p1], "en").isEmpty()) ?:
+                "got " + runningOf([p1], "en") + " and " + tags(issuesOf([p1], "en"))
+    }
+
+    reset()
+    def dayAfter = at.plusSeconds(86_400)
+    def recent = stampClass.newInstance(site, p2, "en", Enum.valueOf(originClass, "SERVER"), "tester", "recent",
+            dayAfter)
+    running(p1, "en", "SERVER", "stale")
+    store.start(runningClass.newInstance(recent, dayAfter.plusSeconds(900)))
+    store.start(runningClass.newInstance(stampClass.newInstance(site, p3, "en", Enum.valueOf(originClass, "SERVER"),
+            "tester", "purger", dayAfter.plusSeconds(3600)), dayAfter.plusSeconds(4500)))
+    check("a start purges the running audits of every main resource expired for more than a day") {
+        (runningOf([p1], "en").isEmpty() && runningOf([p2], "en") == ["SERVER:recent"]) ?:
+                "got " + runningOf([p1], "en") + " and " + runningOf([p2], "en")
     }
 
     reset()

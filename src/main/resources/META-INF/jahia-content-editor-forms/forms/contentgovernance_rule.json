@@ -17,8 +17,7 @@
               "rank": 1.0,
               "labelKey": "content-governance:contentgovernance.form.field.title",
               "descriptionKey": "content-governance:contentgovernance.form.field.title.description"
-            },
-            { "name": "advice", "rank": 2.0 }
+            }
           ]
         },
         {

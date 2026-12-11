@@ -1,7 +1,8 @@
 # 029 — Rules live in the content folders of the system site and of each site
 
 **Status:** accepted (2026-12-10); revises [004](004-rules-live-in-the-system-site.md), verified on Jahia 8.2.2.9
-with jContent 3.8.2; domains revised by [043](043-domains-are-tabs-and-sections.md)
+with jContent 3.8.2; domains revised by [043](043-domains-are-tabs-and-sections.md); a site where the module
+is off revised by [054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md)
 
 ## Decision
 
@@ -38,7 +39,9 @@ deletes nothing.
 - jContent offers a type, and Content Editor applies the form overrides of a module, only on a site where
   the module is on. The module now sets `Jahia-Deploy-On-Site: system`, so Jahia turns it on in the system
   site when it installs the module. A site that wants its own rules turns the module on, as for any
-  module. A site where it is off still gets the system rules that apply to it.
+  module. A site where it is off still gets the system rules that apply to it. Since
+  [054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md), only through the API: jContent
+  shows none of the entries of the module on that site, and turning the module off deletes the site rules.
 - The field `sites` is a choice list of the sites that the contributor can read, through the `nodes`
   initializer of Jahia (`/sites;jnt:virtualsite;name`), which stores the key of each site. A contributor
   no longer types a site key.

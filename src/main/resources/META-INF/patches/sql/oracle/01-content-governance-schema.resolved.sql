@@ -58,4 +58,4 @@ create table jahia_content_governance_running (
     primary key (id)
 );
 
-create unique index idx_jahia_content_governance_running_uq on jahia_content_governance_running(main_resource_uuid, lang, origin);
+create unique index idx_jahia_content_governance_running_uq on jahia_content_governance_running(main_resource_uuid, lang, origin, audit_id);

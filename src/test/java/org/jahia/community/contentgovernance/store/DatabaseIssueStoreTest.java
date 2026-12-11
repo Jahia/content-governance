@@ -4,6 +4,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueStore;
 import org.jahia.community.contentgovernance.api.Origin;
 import org.jahia.community.contentgovernance.api.Replacement;
@@ -189,12 +190,55 @@ class DatabaseIssueStoreTest {
         store.start(new RunningAudit(stamp(page, Origin.SERVER, "one"), expires));
         store.start(new RunningAudit(stamp(page, Origin.SERVER, "two"), expires));
         store.start(new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires));
-        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "two"), expires),
+        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "one"), AT),
+                new RunningAudit(stamp(page, Origin.SERVER, "two"), expires),
                 new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)), store.findRunning(List.of(page), "en"));
 
         store.replace(List.of(new Replacement(stamp(page, Origin.SERVER, "two"), Set.of(), Set.of(), List.of())));
-        assertEquals(List.of(new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)),
-                store.findRunning(List.of(page), "en"));
+        assertEquals(List.of(new RunningAudit(stamp(page, Origin.SERVER, "one"), AT),
+                new RunningAudit(stamp(page, Origin.FOREIGN, "two"), expires)), store.findRunning(List.of(page), "en"));
+    }
+
+    @Test
+    void aLaterAuditExpiresTheHalfItReplacesWhichStaysExpiredWhenItsIssuesAreIgnored() {
+        String page = uuid();
+        Instant later = AT.plusSeconds(60);
+        Stamp serverA = stamp(page, Origin.SERVER, "a");
+        Stamp foreignA = stamp(page, Origin.FOREIGN, "a");
+        Stamp serverB = new Stamp("site", page, "en", Origin.SERVER, "tester", "b", later);
+        Stamp foreignB = new Stamp("site", page, "en", Origin.FOREIGN, "tester", "b", later);
+        store.start(new RunningAudit(serverA, AT.plusSeconds(900)));
+        store.start(new RunningAudit(foreignA, AT.plusSeconds(900)));
+        put(serverA, Set.of("r1"), List.of());
+
+        store.start(new RunningAudit(serverB, later.plusSeconds(900)));
+        store.start(new RunningAudit(foreignB, later.plusSeconds(900)));
+        assertEquals(List.of(new RunningAudit(serverB, later.plusSeconds(900)), new RunningAudit(foreignA, AT),
+                new RunningAudit(foreignB, later.plusSeconds(900))), store.findRunning(List.of(page), "en"));
+
+        put(serverB, Set.of("r1"), List.of());
+        put(foreignB, Set.of("r2"), List.of());
+        put(foreignA, Set.of("r2"), List.of(issue("r2", page, "late")));
+        assertEquals(List.of(new RunningAudit(foreignA, AT)), store.findRunning(List.of(page), "en"));
+        assertEquals(Set.of("b"), auditIds(store.findByMainResources(List.of(page), "en")));
+    }
+
+    @Test
+    void aStartPurgesTheRunningAuditsExpiredForMoreThanADay() {
+        String old = uuid();
+        String recent = uuid();
+        String page = uuid();
+        Instant dayAfter = AT.plusSeconds(86_400);
+        Stamp recentStamp = new Stamp("site", recent, "en", Origin.SERVER, "tester", "recent", dayAfter);
+        store.start(new RunningAudit(stamp(old, Origin.SERVER, "old"), AT.plusSeconds(900)));
+        store.start(new RunningAudit(recentStamp, dayAfter.plusSeconds(900)));
+
+        store.start(new RunningAudit(new Stamp("site", page, "en", Origin.FOREIGN, "tester", "now",
+                dayAfter.plusSeconds(3600)), dayAfter.plusSeconds(4500)));
+
+        assertEquals(List.of(), store.findRunning(List.of(old), "en"));
+        assertEquals(List.of(new RunningAudit(recentStamp, dayAfter.plusSeconds(900))),
+                store.findRunning(List.of(recent), "en"));
     }
 
     @Test
@@ -286,6 +330,26 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
+    void countsTheIssuesOfEachMainResourceRuleAndCheckInOneLanguage() {
+        String page = uuid();
+        String clean = uuid();
+        String other = uuid();
+        put(stamp(page, Origin.SERVER, "s"), Set.of("r1", "r2"), List.of(issue("r1", page, "a"),
+                issue("r1", page, "b"), issue("r2", page, "c"),
+                new Issue("r2", "other", Target.node(page), Map.of())));
+        put(stamp(page, Origin.FOREIGN, "f"), Set.of("r3"), List.of(issue("r3", page, "d")));
+        put(stamp(page, "fr", Origin.SERVER, "fr"), Set.of("r1"), List.of(issue("r1", page, "fr")));
+        put(stamp(clean, Origin.SERVER, "c"), Set.of("r1"), List.of());
+        put(stamp(other, Origin.SERVER, "o"), Set.of("r1"), List.of(issue("r1", other, "o")));
+
+        assertEquals(Set.of(new IssueCount(page, "r1", "check", 2), new IssueCount(page, "r2", "check", 1),
+                        new IssueCount(page, "r2", "other", 1), new IssueCount(page, "r3", "check", 1)),
+                new HashSet<>(store.countIssues(List.of(page, clean, uuid()), "en")));
+        assertEquals(Set.of(page, clean), store.findAudited(List.of(page, clean, uuid()), "en"));
+        assertEquals(Set.of(page), store.findAudited(List.of(page, clean), "fr"));
+    }
+
+    @Test
     void anAuditThatCouldNotRunTwiceKeepsTheIssuesOfTheLastRunThatSucceeded() {
         String page = uuid();
         put(stamp(page, Origin.SERVER, "ok"), Set.of("r1", "r2"), List.of(issue("r1", page, "a")));
@@ -345,7 +409,7 @@ class DatabaseIssueStoreTest {
         List<StoredAudit> audits = store.findByMainResources(List.of(page), "en");
         assertEquals(Set.of("newer@r1", "foreign@r3"), new HashSet<>(tags(audits)));
         assertEquals(Set.of("newer", "foreign"), auditIds(audits));
-        assertEquals(List.of(), store.findRunning(List.of(page), "en"));
+        assertEquals(List.of(new RunningAudit(older, AT)), store.findRunning(List.of(page), "en"));
     }
 
     @Test

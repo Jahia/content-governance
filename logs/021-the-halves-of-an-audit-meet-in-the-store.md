@@ -1,6 +1,7 @@
 # 021 — The two halves of a main resource audit run apart and meet in the store
 
-**Status:** accepted (2026-12-09)
+**Status:** accepted (2026-12-09); the running audits revised by [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11): a later start expires
+the running audit it replaces
 
 ## Decision
 
@@ -13,9 +14,8 @@ which the browser runs ([009](009-foreign-issues-are-bound-to-an-audit.md)). Nei
 2. The server half runs in the background and stores its issues. At the same time, the browser runs the foreign
    rules and submits their issues (`submitForeignIssues`).
 3. Each half stores its issues under a stamp with the same audit id, which ends its running audit.
-4. The client reads the main resource (`mainResource`) until its audits list the audit id for each half that
-   runs. The
-   order in which the halves end does not matter.
+4. The client reads `mainResource { auditState(auditId) }` until it is no longer `RUNNING`
+   ([045](045-the-api-rates-and-the-browser-presents.md)). The order in which the halves end does not matter.
 
 The details:
 
@@ -23,7 +23,9 @@ The details:
   later start replaces it, and the issues of the same audit end it (`IssueStore.start`, `findRunning`). A running
   audit expires with its foreign audit. After that, a reader no longer shows it as running, so a server that
   stopped or a tab that closed leaves no audit that runs forever. The site view shows the running audits of each
-  row.
+  row. Since [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11), the store keeps one live running audit per main resource, language and
+  origin: a later start expires the one it replaces at its start instead of deleting it, so its audit reads as
+  lost, and an expired running audit stays a day.
 - **The newer audit wins.** The store ignores the issues of an audit that started before the stored audit of its
   main resource, language and origin, whichever ends last (`IssueStore.replace`). Two audits of one main resource
   may still run at once, and the work of the older one is lost. Refusing a second audit while one runs was

@@ -1,6 +1,9 @@
 # 035 — Issues group by content or by rule, major issues first
 
-**Status:** accepted (2026-12-10), revised on 2026-12-10
+**Status:** accepted (2026-12-10), revised on 2026-12-10, and by [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md): by content groups by node, by rule is by check; by
+[051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): only an issue of an element shows in the page, and a line of By check carries the buttons of its node;
+revised on 2026-12-11: the icon of the type of a node in the head of a group and before its name on a line;
+by [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row
 
 ## Decision
 
@@ -13,12 +16,16 @@
   as a regexp rule and the meta description rule on `jcr:description`. The title of a group is the label
   of the field and the name of the content, and each issue shows its severity, its check and its rule.
   An issue of a foreign rule, which points to an element of the rendered page, falls in the group of the
-  main resource, "Home (rendered page)".
+  main resource, "Home (rendered page)". Since 2026-12-11, the head of a group shows the icon of the type of
+  its node between its counts and its name
+  ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)). Since [056](056-counts-are-standard-chips-in-their-own-columns.md), the counts
+  are chips at the right of the head.
 - **By content**, on the site page: one row for each main resource
   ([039](039-the-site-view-is-a-table-of-the-main-resources.md)).
 - **By rule**: one group for each rule, then one for each check, as in
   [027](027-the-first-ui-lists-the-issues-of-a-site.md). On the site page, each issue also shows its main
-  resource.
+  resource. Since 2026-12-11, a line that names a node other than its main resource shows the icon of the
+  type of the node before its name.
 - **Major first.** A rule with a major issue comes before a rule with minor issues only, then the order of
   `rules(siteKey)`. In a rule, the major checks come first, then the checks with the most issues. A group
   by content with the most major issues, then the most minor issues, comes first. Each group shows its
@@ -28,7 +35,9 @@
 - A severity that the UI does not know counts as minor and shows its id.
 - On the site page, issues of one check with the same message at the same place show as one line, such
   as "… (×4)". Only a selector tells them apart, and the site page cannot show an element in the page. The
-  panel keeps one line per issue, each with its markup and its "Show in the page" button.
+  panel keeps one line per issue, each with its markup, and its "Show in the page" button when it points to an
+  element, or in By check to a node other than the main resource
+  ([051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md)).
 - An issue message that repeats the label of its check is hidden when the line has a title or markup,
   as axe-core messages do.
 - A severity chip names what the severity means in a tooltip: "Major: must be fixed", "Minor: nice to

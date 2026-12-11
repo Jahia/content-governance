@@ -1,13 +1,15 @@
 # 015 — Every text a contributor reads is translated
 
-**Status:** principle accepted (2026-12-07); messages implemented on 2026-12-08, the rest open
+**Status:** principle accepted (2026-12-07); messages implemented on 2026-12-08, the rest open; revised by
+[055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice
 
 ## Decision
 
 Every text that content governance shows a contributor comes in the language of their interface, whoever
 provides it:
 
-- **Jahia-provided rules.** Their labels, advice and messages ship in two languages or more.
+- **Jahia-provided rules.** Their labels, advice and messages ship in two languages or more. Since
+  [055](055-the-title-of-a-rule-says-what-to-do.md), a rule has no advice.
 - **Contributor-provided rules.** A contributor writes a rule in the language of their interface. Another
   contributor sees it in their own language when a translation exists, and otherwise in the language it was
   written in, never empty.
@@ -39,6 +41,7 @@ Open:
 
 - How a language added in a later version reaches the labels and the advice of the Jahia-provided rules
   already seeded, since an upgrade never changes an existing rule ([006](006-upgrades-only-add-rules.md)).
+  Since [055](055-the-title-of-a-rule-says-what-to-do.md), the title only: a rule has no advice.
 - jContent edits a translation in a language of the system site, which can differ from the language of the
   contributor's interface ([004](004-rules-live-in-the-system-site.md)).
 - The explanation that an AI rule writes is free text in one language (part 3).

@@ -1,6 +1,7 @@
 # 032 — The checks of the rendered page run in the browser
 
-**Status:** accepted (2026-12-10); verified on Jahia 8.2.2 with the Digitall About page
+**Status:** accepted (2026-12-10); verified on Jahia 8.2.2 with the Digitall About page; revised by
+[048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md): the issues of an element find their node
 
 ## Decision
 
@@ -34,5 +35,7 @@ In v1, these checks are rules of the accessibility, SEO, health, ecodesign and G
 
 ## Open
 
-- The frame renders in edit mode, so the timings and the tags can differ from the live site.
+- The frame renders the preview, `/cms/render/default`, so the timings and the tags can differ from the live
+  site, which may differ in its cache and its scripts. [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md)
+  keeps the preview.
 - The panel passes no language: it is parsed from the render URL.

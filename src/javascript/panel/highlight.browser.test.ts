@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it } from "vitest";
+import { highlight } from "./highlight.ts";
+
+afterEach(() => {
+  document.body.replaceChildren();
+  document.body.removeAttribute("style");
+});
+
+const box = (selector: string) =>
+  (document.querySelector(selector) as Element).getBoundingClientRect();
+
+const mark = () => document.getElementById("content-governance-highlight");
+
+const frame = () => {
+  const { left, top, width, height } = box("#content-governance-highlight");
+  return [left, top, width, height];
+};
+
+const around = (selector: string) => {
+  const { left, top, width, height } = box(selector);
+  return [left - 5, top - 5, width + 10, height + 10];
+};
+
+const color = () => getComputedStyle(mark() as Element).borderTopColor;
+
+describe("highlight", () => {
+  it("marks an element that an ancestor clips with a box of the body, and only the last one", () => {
+    document.body.style.cssText = "position:relative;margin:15px";
+    document.body.innerHTML = `<header style="overflow:hidden;height:40px;margin-top:30px">
+      <a id="logo" href="/" style="display:inline-block;width:120px;height:40px"><img alt=""></a>
+    </header><p id="next">Next</p>`;
+    expect(highlight(document, { selector: "#logo" })).toBe("element");
+    const marks = () => document.querySelectorAll("#content-governance-highlight");
+    expect(frame()).toEqual(around("#logo"));
+    expect(color()).toBe("rgb(224, 24, 45)");
+    expect(highlight(document, { selector: "#next" })).toBe("element");
+    expect(marks()).toHaveLength(1);
+    expect(highlight(document, { selector: "#missing" })).toBeNull();
+    expect(marks()).toHaveLength(0);
+  });
+
+  it("marks the part of an element that its ancestors show, without widening the page", () => {
+    document.body.innerHTML = `<div id="carousel" style="overflow:hidden;width:300px;height:50px;margin:20px">
+      <div id="wrapper" style="width:3000px;height:50px;margin-left:-100px"></div>
+    </div><header id="header" style="height:40px"></header>`;
+    const width = document.documentElement.scrollWidth;
+    expect(highlight(document, { selector: "#wrapper" })).toBe("element");
+    const carousel = box("#carousel");
+    const drawn = box("#content-governance-highlight");
+    expect([drawn.left, drawn.width]).toEqual([carousel.left - 5, carousel.width + 10]);
+    expect(highlight(document, { selector: "#header" })).toBe("element");
+    expect(box("#content-governance-highlight").right).toBe(width);
+    expect(document.documentElement.scrollWidth).toBe(width);
+  });
+
+  it("marks the nearest ancestor that shows an element of a collapsed menu, in another color", () => {
+    document.body.style.margin = "20px";
+    document.body.innerHTML = `<div jahiatype="mainmodule" path="/sites/digitall/home">
+      <header style="height:80px"><div id="container" style="height:60px">
+        <div style="display:none"><ul><li><a id="caret" href="#">&nbsp;<i></i></a></li></ul></div>
+      </div></header>
+    </div>`;
+    expect(highlight(document, { selector: "#caret" })).toBe("container");
+    expect(frame()).toEqual(around("#container"));
+    expect(color()).toBe("rgb(255, 187, 0)");
+  });
+
+  it("marks the part of its container that shows an element that ancestors clip entirely", () => {
+    document.body.style.margin = "20px";
+    document.body.innerHTML = `<div id="carousel" style="overflow:hidden;width:300px;height:50px">
+      <div style="display:flex;width:3000px;height:50px">
+        <div style="flex:none;width:300px"></div><div id="slide" style="flex:none;width:300px"></div>
+      </div>
+    </div>`;
+    expect(highlight(document, { selector: "#slide" })).toBe("container");
+    expect(frame()).toEqual(around("#carousel"));
+  });
+
+  it("marks what an element of no size shows, such as a link around a floated icon", () => {
+    document.body.style.margin = "20px";
+    document.body.innerHTML = `<div style="overflow:hidden"><a id="link" href="#"><i id="icon"
+      style="float:left;width:55px;height:55px"></i></a><p>How to use this demo</p></div>`;
+    expect(box("#link").width).toBe(0);
+    expect(highlight(document, { selector: "#link" })).toBe("element");
+    expect(frame()).toEqual(around("#icon"));
+  });
+
+  it("climbs no higher than the body or the marker of the main resource", () => {
+    document.body.innerHTML = `<nav style="display:none"><a id="top" href="#">Top</a></nav>
+      <div jahiatype="mainmodule" path="/sites/digitall/home"><p>Page</p>
+        <nav style="display:none"><a id="menu" href="#">Menu</a></nav>
+      </div>`;
+    expect(highlight(document, { selector: "#top" })).toBeNull();
+    expect(highlight(document, { selector: "#menu" })).toBeNull();
+    expect(mark()).toBeNull();
+  });
+
+  it("prefers a later match of the selector that shows to a first one that is hidden", () => {
+    document.body.style.margin = "20px";
+    document.body.innerHTML = `<nav style="display:none"><a class="more" href="#">More</a></nav>
+      <footer><a id="shown" class="more" href="#">More</a></footer>`;
+    expect(highlight(document, { selector: ".more" })).toBe("element");
+    expect(frame()).toEqual(around("#shown"));
+  });
+});

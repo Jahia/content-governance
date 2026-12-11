@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkTree, defaultTab, domainTabs, OTHER, type TreeNode } from "./domains.ts";
+import { checkTree, defaultTab, domainTabs, OTHER, type TreeNode, treeKeys } from "./domains.ts";
 import type { Issue, Rule } from "./model.ts";
 
 const level = (path: string, rank: number | null, title = path) => ({
@@ -14,7 +14,6 @@ const rule = (uuid: string, ...levels: ReturnType<typeof level>[]): Rule => ({
   nodeType: "contentgovernance:regexpRule",
   scope: "MAIN_RESOURCE",
   title: uuid,
-  advice: null,
   domain: levels.length > 0 ? { path: levels.at(-1)?.path ?? "", levels } : null,
   checks: [{ id: "match", severity: "MAJOR", label: null }],
 });
@@ -41,9 +40,16 @@ const rules = [
   rule("about"),
 ];
 
+const counts = (entries: Record<string, [number, number]>) =>
+  new Map(Object.entries(entries).map(([key, [major, minor]]) => [key, { major, minor }]));
+
 describe("domainTabs", () => {
   it("makes one tab for each folder of the first level, in the order of the folders, Other last", () => {
-    const tabs = domainTabs(rules, [issue("sitemap", "MINOR"), issue("labels"), issue("about")]);
+    const tabs = domainTabs(
+      rules,
+      [issue("sitemap", "MINOR"), issue("labels"), issue("about")],
+      counts({ accessibility: [1, 0], seo: [0, 1], [OTHER]: [1, 0] }),
+    );
 
     expect(tabs.map((tab) => [tab.key, tab.title, tab.major, tab.minor])).toEqual([
       ["accessibility", "Accessibility", 1, 0],
@@ -62,11 +68,29 @@ describe("domainTabs", () => {
     ]);
   });
 
+  it("takes the counts of a tab from the API, zero when it has none", () => {
+    const tabs = domainTabs(rules, [issue("sitemap")], counts({ seo: [3, 2] }));
+
+    expect(tabs.map((tab) => [tab.key, tab.major, tab.minor])).toEqual([
+      ["accessibility", 0, 0],
+      ["seo", 3, 2],
+      [OTHER, 0, 0],
+    ]);
+  });
+
   it("opens the first tab with a major issue, else the first with an issue", () => {
-    expect(defaultTab(domainTabs(rules, [issue("sitemap"), issue("axe", "MINOR")]))?.key).toBe(
-      "seo",
-    );
-    expect(defaultTab(domainTabs(rules, [issue("sitemap", "MINOR")]))?.key).toBe("seo");
+    expect(
+      defaultTab(
+        domainTabs(
+          rules,
+          [issue("sitemap"), issue("axe", "MINOR")],
+          counts({ seo: [1, 0], accessibility: [0, 1] }),
+        ),
+      )?.key,
+    ).toBe("seo");
+    expect(
+      defaultTab(domainTabs(rules, [issue("sitemap", "MINOR")], counts({ seo: [0, 1] })))?.key,
+    ).toBe("seo");
     expect(defaultTab(domainTabs(rules, []))?.key).toBe("accessibility");
   });
 });
@@ -132,6 +156,42 @@ describe("checkTree", () => {
       ["two/b", 1, 0],
       ["two/a", 0, 1],
       ["one/match", 0, 0],
+    ]);
+  });
+});
+
+describe("treeKeys", () => {
+  const labels = level("accessibility/forms/labels", 0, "Labels");
+  const tree = checkTree(
+    domainTabs(
+      [...rules, rule("names", accessibility, forms, labels)],
+      [issue("names"), issue("labels", "MINOR")],
+    ).find((tab) => tab.key === "accessibility")!,
+    { empty: false },
+  );
+
+  it("lists every folder and every check with an issue, at any depth", () => {
+    expect(treeKeys(tree)).toEqual([
+      "accessibility/forms",
+      "accessibility/forms/labels",
+      "names/match",
+      "labels/match",
+    ]);
+    expect(
+      treeKeys(
+        checkTree(domainTabs(rules, [issue("captions", "MINOR")])[0], { empty: true }),
+      ),
+    ).toEqual(["accessibility/media", "captions/match", "accessibility/forms"]);
+  });
+
+  it("leaves out the rows under a closed folder, whatever their own state", () => {
+    expect(treeKeys(tree, (key) => key !== "accessibility/forms")).toEqual([
+      "accessibility/forms",
+    ]);
+    expect(treeKeys(tree, (key) => key !== "accessibility/forms/labels")).toEqual([
+      "accessibility/forms",
+      "accessibility/forms/labels",
+      "labels/match",
     ]);
   });
 });

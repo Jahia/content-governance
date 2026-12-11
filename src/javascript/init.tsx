@@ -1,7 +1,7 @@
 import { Report } from "@jahia/moonstone";
 import { registry } from "@jahia/ui-extender";
 import { lazy, Suspense } from "react";
-import { i18n, NAMESPACE } from "./i18n.ts";
+import { i18n, MODULE, NAMESPACE } from "./i18n.ts";
 import { PanelAction } from "./panel/PanelAction.tsx";
 
 const PageOverview = lazy(() => import("./issues/PageOverview.tsx"));
@@ -34,17 +34,20 @@ export default function () {
         icon: <Report />,
         label: `${NAMESPACE}:issues.nav`,
         isSelectable: false,
+        requireModuleInstalledOnSite: MODULE,
       });
       registry.add("adminRoute", "contentGovernance/pages", {
         targets: ["jcontent-contentGovernance:10"],
         label: `${NAMESPACE}:issues.pageOverview`,
         isSelectable: true,
+        requireModuleInstalledOnSite: MODULE,
         render: sitePage(PageOverview),
       });
       registry.add("adminRoute", "contentGovernance/site", {
         targets: ["jcontent-contentGovernance:20"],
         label: `${NAMESPACE}:issues.siteAudit`,
         isSelectable: true,
+        requireModuleInstalledOnSite: MODULE,
         render: sitePage(SiteAudit),
       });
     },

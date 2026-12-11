@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Creates the domain folders and one rule of each rule type under the system site, through GraphQL, with the
+# Creates the domain folders and a rule of each rule type under the system site, through GraphQL, with the
 # severities that Jahia ships: the defaults of the check properties. Each folder and each rule has an English and a
 # French title. A node that exists is left as it is, so the script runs again safely; remove a rule to seed it again
 # with the checks of a newer rule type. The folders of the first level are the tabs of the panel, in this order.
@@ -44,13 +44,11 @@ title() {
         {name: "jcr:title", value: $titleFr, language: "fr"}]'
 }
 
-# rule <title> <advice> <French title> <French advice> [settings as a JSON array]
+# rule <title> <French title> [settings as a JSON array]
 rule() {
-    jq -nc --arg title "$1" --arg advice "$2" --arg titleFr "$3" --arg adviceFr "$4" --argjson more "${5:-[]}" '[
+    jq -nc --arg title "$1" --arg titleFr "$2" --argjson more "${3:-[]}" '[
         {name: "jcr:title", value: $title, language: "en"},
-        {name: "advice", value: $advice, language: "en"},
-        {name: "jcr:title", value: $titleFr, language: "fr"},
-        {name: "advice", value: $adviceFr, language: "fr"}] + $more'
+        {name: "jcr:title", value: $titleFr, language: "fr"}] + $more'
 }
 
 # folder <parent> <name> <title> <French title>
@@ -64,55 +62,54 @@ folder "$ROOT" seo-geo 'SEO & GEO' 'SEO et GEO'
 folder "$ROOT" accessibility 'Accessibility' 'Accessibilité'
 folder "$ROOT" performance 'Performance' 'Performance'
 
-props=$(rule 'Accessibility of the rendered page' 'Fix what axe-core reports, starting with the major issues.' \
-    'Accessibilité de la page rendue' 'Corrigez ce que signale axe-core, en commençant par les problèmes majeurs.')
+props=$(rule 'Every visitor can read and use the page' 'Chaque visiteur peut lire et utiliser la page')
 ensure "$ROOT/accessibility" axe contentgovernance:axeRule "$props"
-props=$(rule 'Headings and language of the page' 'Keep one h1 on the page, and make its lang attribute name the language of its content.' \
-    'Titres et langue de la page' 'Gardez un seul h1 sur la page, et faites nommer à son attribut lang la langue de son contenu.')
+props=$(rule 'The page has one h1 and names its language' 'La page a un seul h1 et nomme sa langue')
 ensure "$ROOT/accessibility" page-html contentgovernance:pageHtmlRule "$props"
-props=$(rule 'Accessible rich texts' 'Fix the images, links, frames, tables and headings of the rich texts.' \
-    'Textes riches accessibles' 'Corrigez les images, liens, cadres, tableaux et titres des textes riches.')
+props=$(rule 'Rich texts describe their images, links, frames and tables' \
+    'Les textes riches décrivent leurs images, liens, cadres et tableaux')
 ensure "$ROOT/accessibility" rich-text contentgovernance:richTextRule "$props"
 
-props=$(rule 'Title and meta description' 'Write a title of 30 to 60 characters and a meta description of 50 to 160 characters.' \
-    'Titre et méta-description' 'Écrivez un titre de 30 à 60 caractères et une méta-description de 50 à 160 caractères.')
+props=$(rule 'Titles have 30 to 60 characters, meta descriptions 50 to 160' \
+    'Les titres ont 30 à 60 caractères, les méta-descriptions 50 à 160')
 ensure "$ROOT/seo-geo" seo-metadata contentgovernance:seoMetadataRule "$props"
-props=$(rule 'Tags of the page' 'Forward the issues on the robots, Open Graph, canonical and JSON-LD tags to the developer of the template.' \
-    'Balises de la page' 'Transmettez les problèmes des balises robots, Open Graph, canonique et JSON-LD au développeur du template.')
+props=$(rule 'The page has its robots, Open Graph, canonical and JSON-LD tags' \
+    'La page a ses balises robots, Open Graph, canonique et JSON-LD')
 ensure "$ROOT/seo-geo" seo-tags contentgovernance:seoTagsRule "$props"
-props=$(rule 'Valid sitemap' 'Set the root URL of the site in its sitemap settings.' \
-    'Sitemap valide' 'Renseignez l’URL racine du site dans ses réglages de sitemap.')
+props=$(rule 'The site publishes a valid sitemap' 'Le site publie un sitemap valide')
 ensure "$ROOT/seo-geo" sitemap contentgovernance:sitemapRule "$props"
-props=$(rule 'robots.txt and llms.txt' 'Serve a robots.txt that names the AI crawlers, and an llms.txt.' \
-    'robots.txt et llms.txt' 'Servez un robots.txt qui nomme les robots d’IA, et un llms.txt.')
+props=$(rule 'The site serves an llms.txt, and a robots.txt that names the AI crawlers' \
+    'Le site sert un llms.txt, et un robots.txt qui nomme les robots d’IA')
 ensure "$ROOT/seo-geo" geo-site contentgovernance:geoSiteRule "$props"
-props=$(rule 'Page read by AI assistants' 'Render the text on the server and publish the modification date of the page.' \
-    'Page lue par les assistants IA' 'Rendez le texte côté serveur et publiez la date de modification de la page.')
+props=$(rule 'AI assistants can read the text and the date of the page' \
+    'Les assistants IA peuvent lire le texte et la date de la page')
 ensure "$ROOT/seo-geo" geo-page contentgovernance:geoPageRule "$props"
 
-props=$(rule 'Readable text' 'Write short sentences and paragraphs, split the text with h2 headings, and give the page enough text.' \
-    'Texte lisible' 'Écrivez des phrases et des paragraphes courts, découpez le texte par des titres h2, et donnez assez de texte à la page.')
+props=$(rule 'Write short sentences and paragraphs, under h2 headings' \
+    'Écrivez des phrases et des paragraphes courts, sous des titres h2')
 ensure "$ROOT/writing" readability contentgovernance:readabilityRule "$props"
-props=$(rule 'Forbidden terms' 'Replace a vague call to action with words that say where the link goes.' \
-    'Termes interdits' 'Remplacez un appel à l’action vague par des mots qui disent où mène le lien.' \
-    '[{"name": "properties", "values": ["text", "jcr:title"]}, {"name": "pattern", "value": "(?i)\\b(click here|read more|learn more|leading|innovative)\\b"}]')
-ensure "$ROOT/writing" forbidden-terms contentgovernance:regexpRule "$props"
-props=$(rule 'Placeholder text' 'Replace the placeholder text, such as lorem ipsum or TODO, with the final text.' \
-    'Texte provisoire' 'Remplacez le texte provisoire, comme lorem ipsum ou TODO, par le texte final.' \
+props=$(rule 'Links say where they go, never click here or read more' \
+    'Les liens disent où ils mènent, jamais click here ou read more' \
+    '[{"name": "properties", "values": ["text", "jcr:title"]}, {"name": "pattern", "value": "(?i)\\b(click here|read more|learn more)\\b"}]')
+ensure "$ROOT/writing" vague-calls-to-action contentgovernance:regexpRule "$props"
+props=$(rule 'Say what the product does, not that it is leading or innovative' \
+    'Dites ce que fait le produit, pas qu’il est leading ou innovative' \
+    '[{"name": "properties", "values": ["text", "jcr:title"]}, {"name": "pattern", "value": "(?i)\\b(leading|innovative)\\b"}]')
+ensure "$ROOT/writing" marketing-words contentgovernance:regexpRule "$props"
+props=$(rule 'Replace placeholder text, such as lorem ipsum or TODO, before publishing' \
+    'Remplacez le texte provisoire, comme lorem ipsum ou TODO, avant de publier' \
     '[{"name": "properties", "values": ["jcr:title", "jcr:description", "text", "teaser", "body", "intro"]}, {"name": "pattern", "value": "(?i:lorem ipsum)|\\bTODO\\b|\\bFIXME\\b"}]')
 ensure "$ROOT/writing" placeholder-text contentgovernance:regexpRule "$props"
-props=$(rule 'Complete translations' 'Translate the content of the page into every active language of the site.' \
-    'Traductions complètes' 'Traduisez le contenu de la page dans chaque langue active du site.')
+props=$(rule 'Translate the page into every language of the site' 'Traduisez la page dans chaque langue du site')
 ensure "$ROOT/writing" translations contentgovernance:translationsRule "$props"
 
-props=$(rule 'Working links' 'Fix the broken links, link to the pages of the site through Jahia, and use https://.' \
-    'Liens valides' 'Corrigez les liens cassés, liez les pages du site par Jahia, et utilisez https://.')
+props=$(rule 'Links work, link pages through Jahia and use https://' \
+    'Les liens fonctionnent, lient les pages par Jahia et utilisent https://')
 ensure "$ROOT/performance" links contentgovernance:linksRule "$props"
-props=$(rule 'Labels of the templates' 'Forward the technical keys that visitors see to the developer of the template.' \
-    'Libellés des templates' 'Transmettez les clés techniques que voient les visiteurs au développeur du template.')
+props=$(rule 'Visitors see no technical key of a template' 'Les visiteurs ne voient aucune clé technique d’un template')
 ensure "$ROOT/performance" template-labels contentgovernance:templateLabelsRule "$props"
-props=$(rule 'Light pages' 'Reduce what the page downloads and shows: images, embeds, scripts and fonts.' \
-    'Pages légères' 'Réduisez ce que la page télécharge et affiche : images, intégrations, scripts et polices.')
+props=$(rule 'The page downloads only the images, embeds, scripts and fonts it needs' \
+    'La page ne télécharge que les images, intégrations, scripts et polices dont elle a besoin')
 ensure "$ROOT/performance" ecodesign contentgovernance:ecodesignRule "$props"
 
 # A site rule applies to its own site only: one in Digitall, when the site exists. Its folder writing merges with the
@@ -122,8 +119,7 @@ body=$(jq -nc --arg q "$EXISTS" --arg p "$SITE" '{query: $q, variables: {p: $p}}
 if [ -n "$(gql "$body" | jq -r '.data.jcr.nodeByPath.uuid // empty')" ]; then
     folder "$SITE" content-governance 'Content governance' 'Gouvernance du contenu'
     folder "$SITE/content-governance" writing 'Writing' 'Rédaction'
-    props=$(rule 'Digitall: the word About in titles' 'Use a more specific title than About.' \
-        'Digitall : le mot About dans les titres' 'Utilisez un titre plus précis que About.' \
+    props=$(rule 'Digitall: a title says more than About' 'Digitall : un titre dit plus que About' \
         '[{"name": "match", "value": "major"}, {"name": "properties", "values": ["jcr:title"]}, {"name": "pattern", "value": "(?i)\\babout\\b"}]')
     ensure "$SITE/content-governance/writing" about-in-titles contentgovernance:regexpRule "$props"
 fi

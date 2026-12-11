@@ -1,10 +1,12 @@
 import { type FragmentOf, readFragment } from "gql.tada";
+import type { Counts } from "./groupIssues.ts";
 import { IssueFields, RuleFields, StampFields } from "./issues.gql.ts";
 
 export type Target = {
   nodeUuid: string | null;
   property: string | null;
   selector: string | null;
+  editFrameSelector?: string;
 };
 
 export type Issue = {
@@ -18,6 +20,8 @@ export type Issue = {
   path: string;
   /** The markup of the element of the issue, when a foreign rule found it in the rendered page. */
   html?: string;
+  /** The markup of the element that the check compared it with, such as the heading before it. */
+  previous?: string;
 };
 
 /** `rank` is its position among the folders of its parent. */
@@ -34,7 +38,6 @@ export type Rule = {
   nodeType: string;
   scope: string;
   title: string;
-  advice: string | null;
   domain: Domain | null;
   checks: Check[];
 };
@@ -54,14 +57,17 @@ export const toIssues = (
 ): Issue[] =>
   present(issues).map((fields) => {
     const { target, ...issue } = readFragment(IssueFields, fields);
-    const selector = present(target.locator).find((entry) => entry.key === "selector")?.value;
+    const locator = (key: string) =>
+      present(target.locator).find((entry) => entry.key === key)?.value ?? undefined;
+    const editFrameSelector = locator("editFrameSelector");
     return {
       ...issue,
       path,
       target: {
         nodeUuid: target.nodeUuid ?? null,
         property: target.property ?? null,
-        selector: selector ?? null,
+        selector: locator("selector") ?? null,
+        ...(editFrameSelector ? { editFrameSelector } : {}),
       },
     };
   });
@@ -71,7 +77,6 @@ export const toRules = (rules: readonly (FragmentOf<typeof RuleFields> | null)[]
     const { domain, checks, ...rule } = readFragment(RuleFields, fields);
     return {
       ...rule,
-      advice: rule.advice ?? null,
       domain: domain ? { path: domain.path, levels: present(domain.levels) } : null,
       checks: present(checks).map((check) => ({ ...check, label: check.label ?? null })),
     };
@@ -81,3 +86,16 @@ export const toStamps = (row: FragmentOf<typeof StampFields>): Stamps => {
   const { audits, running } = readFragment(StampFields, row);
   return { audits: present(audits), running: present(running) };
 };
+
+/** By the path of a domain of the first level, `OTHER` for the rules outside any domain. */
+export type DomainCounts = ReadonlyMap<string, Counts>;
+
+export const toCounts = (
+  counts: readonly ({ domain: string; major: number; minor: number } | null)[],
+): DomainCounts => new Map(present(counts).map(({ domain, major, minor }) => [domain, { major, minor }]));
+
+export const totalCounts = (counts: DomainCounts): Counts =>
+  [...counts.values()].reduce(
+    (sum, { major, minor }) => ({ major: sum.major + major, minor: sum.minor + minor }),
+    { major: 0, minor: 0 },
+  );

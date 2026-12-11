@@ -92,9 +92,14 @@ public class GqlQuery {
     @GraphQLName("mainResources")
     @GraphQLNonNull
     @GraphQLDescription("One page of the rows of the site view: the main resources of a site that you can read, pages"
-            + " included, each with its latest audits and its stored issues")
-    public List<GqlMainResource> mainResources(@GraphQLName("siteKey") @GraphQLNonNull String siteKey,
+            + " included, the most major issues first, then the most minor issues, then by path")
+    public GqlMainResources mainResources(@GraphQLName("siteKey") @GraphQLNonNull String siteKey,
             @GraphQLName("language") @GraphQLNonNull String language,
+            @GraphQLName("pathContains") @GraphQLDescription("Keeps the rows whose path contains this text, in any case;"
+                    + " every row when null or blank") String pathContains,
+            @GraphQLName("domain") @GraphQLDescription("Sorts by the issues of this domain of the first level, such as"
+                    + " seo, or empty for the rules outside any domain; by the issues of every domain when null")
+                    String domain,
             @GraphQLName("offset") @GraphQLDescription("The number of rows to skip; 0 by default") Integer offset,
             @GraphQLName("limit") @GraphQLDescription("The most rows to return, from 1 to " + MAX_LIMIT + "; "
                     + DEFAULT_LIMIT + " by default") Integer limit) {
@@ -106,8 +111,8 @@ public class GqlQuery {
             }
             Access.session(language);
             readSite(siteKey);
-            return Access.service(AuditService.class).mainResources(siteKey, language, from, size).stream()
-                    .map(row -> new GqlMainResource(row, language)).toList();
+            return new GqlMainResources(Access.service(AuditService.class).mainResourceCounts(siteKey, language),
+                    language, pathContains, domain, from, size);
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

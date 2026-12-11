@@ -12,6 +12,7 @@ import org.osgi.service.component.annotations.Component;
 import java.util.List;
 import java.util.Set;
 
+import static org.jahia.community.contentgovernance.inspectors.Shapes.LOCATOR_KEYS;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.isBlank;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.onlyKeys;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.require;
@@ -44,6 +45,8 @@ public class AxeInspector implements ForeignInspector {
             "landmarkOneMain", "landmarkUnique", "region", "bypass", "skipLink", "roleImgAlt", "svgImgAlt",
             "frameTested", "frameFocusableContent", "hiddenContent");
     static final int MAX_LENGTH = 2000;
+    private static final Set<String> DATA = Set.of("html");
+    private static final Set<String> HEADING_ORDER_DATA = Set.of("html", "previous");
 
     @Override
     public String ruleNodeType() {
@@ -69,7 +72,7 @@ public class AxeInspector implements ForeignInspector {
     public void validate(Rule rule, Issue issue) {
         require(!isBlank(issue.target().nodeUuid()), "no node");
         require(!isBlank(issue.target().extra().get("selector")), "no selector");
-        onlyKeys(issue.target().extra(), Set.of("selector"), MAX_LENGTH, "target");
-        onlyKeys(issue.data(), Set.of("html"), MAX_LENGTH, "data");
+        onlyKeys(issue.target().extra(), LOCATOR_KEYS, MAX_LENGTH, "target");
+        onlyKeys(issue.data(), "headingOrder".equals(issue.checkId()) ? HEADING_ORDER_DATA : DATA, MAX_LENGTH, "data");
     }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { compactHtml } from "./compactHtml.ts";
+import { collapseSpace, compactHtml } from "./compactHtml.ts";
 
 describe("compactHtml", () => {
   it("drops the attributes of every opening tag", () => {
@@ -21,6 +21,27 @@ describe("compactHtml", () => {
     expect(compactHtml('<table align="center" border="1">')).toBe("<table>");
     expect(compactHtml('<a href="/fees.html" title="Luxe …')).toBe(
       '<a href="/fees.html" title="Luxe …',
+    );
+  });
+
+  it("reads the indented markup of axe on one line", () => {
+    expect(compactHtml('<a href="/events.html">\n                    Upcoming</a>')).toBe(
+      "<a>Upcoming</a>",
+    );
+    expect(
+      compactHtml('<a class="navbar-brand" href="/">\n    <img src="logo.png">\n  </a>'),
+    ).toBe("<a><img></a>");
+    expect(compactHtml('<div\n  class="x"\n  id="y">ok</div>')).toBe("<div>ok</div>");
+  });
+});
+
+describe("collapseSpace", () => {
+  it("keeps one space between words and between inline elements", () => {
+    expect(collapseSpace("<p>Read\n\t the  <b>terms</b>  now </p>")).toBe(
+      "<p>Read the <b>terms</b> now</p>",
+    );
+    expect(collapseSpace("<ul> <li>a</li> <li>b</li> </ul>")).toBe(
+      "<ul><li>a</li> <li>b</li></ul>",
     );
   });
 });

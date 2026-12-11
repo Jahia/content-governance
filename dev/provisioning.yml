@@ -1,5 +1,6 @@
-# The modules and the demo sites of the development Jahia. dev/jahia.sh provision posts it, with luxe.zip
-# attached. Every version is pinned, so that every developer gets the same content.
+# The modules and the demo sites of the development Jahia. dev/jahia.sh provision posts it, with luxe.zip, the
+# module that mvn install built and enable-on-sites.groovy attached. Every version is pinned, so that every developer
+# gets the same content.
 
 # app-shell 4 and jContent 3.8, the baseline of content-governance 2. Jahia 8.2.2.9 ships app-shell 3.3.0
 # and jContent 3.6.2.
@@ -55,3 +56,10 @@
 # luxe-prepackaged-website holds the export one zip deeper, which an address cannot reach: the script
 # extracts it and attaches it.
 - importSite: "luxe.zip"
+
+# The module, enabled on Digitall and Luxe here only: dev/jahia.sh deploy keeps the sites where the developer
+# disabled it.
+- installBundle: "content-governance.jar"
+  autoStart: true
+  uninstallPreviousVersion: true
+- executeScript: "enable-on-sites.groovy"

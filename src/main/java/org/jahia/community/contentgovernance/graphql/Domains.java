@@ -23,15 +23,14 @@ final class Domains {
 
     static final String FOLDER_TYPE = "jnt:contentFolder";
     static final String TITLE = "jcr:title";
-    static final String ADVICE = "advice";
 
     /** A domain folder: its rank among the folders of its parent, and its title by language. */
     record Folder(String name, int rank, Map<String, String> titles) {
     }
 
     /** No name when the rule is gone. */
-    record RuleTexts(String name, Map<String, String> titles, Map<String, String> advices) {
-        static final RuleTexts NONE = new RuleTexts(null, Map.of(), Map.of());
+    record RuleTexts(String name, Map<String, String> titles) {
+        static final RuleTexts NONE = new RuleTexts(null, Map.of());
     }
 
     private final String siteKey;
@@ -65,7 +64,7 @@ final class Domains {
             texts = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
                 try {
                     JCRNodeWrapper rule = session.getNodeByIdentifier(uuid);
-                    return new RuleTexts(rule.getName(), translations(rule, TITLE), translations(rule, ADVICE));
+                    return new RuleTexts(rule.getName(), translations(rule, TITLE));
                 } catch (ItemNotFoundException e) {
                     return RuleTexts.NONE;
                 }

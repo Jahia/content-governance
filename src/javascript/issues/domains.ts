@@ -1,5 +1,5 @@
 import { countSeverities, type Counts } from "./groupIssues.ts";
-import type { Issue, Rule } from "./model.ts";
+import type { DomainCounts, Issue, Rule } from "./model.ts";
 
 /** The key of the tab of the rules outside any domain folder. */
 export const OTHER = "";
@@ -16,13 +16,18 @@ export type DomainTab = Counts & {
 const byRank = (a: { rank: number | null }, b: { rank: number | null }) =>
   (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER);
 
-export const tabKeys = (rules: readonly Rule[]): ReadonlyMap<string, string> =>
+const tabKeys = (rules: readonly Rule[]): ReadonlyMap<string, string> =>
   new Map(rules.map((rule) => [rule.uuid, rule.domain?.levels[0]?.path ?? OTHER]));
 
-export const tabKeyOf = (keys: ReadonlyMap<string, string>, issue: Issue) =>
+const tabKeyOf = (keys: ReadonlyMap<string, string>, issue: Issue) =>
   keys.get(issue.ruleUuid) ?? OTHER;
 
-export function domainTabs(rules: readonly Rule[], issues: readonly Issue[]): DomainTab[] {
+/** The counts of a tab are those of the API, not of `issues`. */
+export function domainTabs(
+  rules: readonly Rule[],
+  issues: readonly Issue[],
+  counts: DomainCounts = new Map(),
+): DomainTab[] {
   const keys = tabKeys(rules);
   const tabs = new Map<string, { rank: number | null; tab: DomainTab }>();
   const tabOf = (key: string, title: string | undefined, rank: number | null) => {
@@ -42,7 +47,7 @@ export function domainTabs(rules: readonly Rule[], issues: readonly Issue[]): Do
   }
   return [...tabs.values()]
     .sort((a, b) => Number(a.tab.key === OTHER) - Number(b.tab.key === OTHER) || byRank(a, b))
-    .map(({ tab }) => ({ ...tab, ...countSeverities(tab.issues) }));
+    .map(({ tab }) => ({ ...tab, ...(counts.get(tab.key) ?? { major: 0, minor: 0 }) }));
 }
 
 export const defaultTab = (tabs: readonly DomainTab[]): DomainTab | undefined =>
@@ -110,6 +115,19 @@ const finish = (folder: Draft): TreeNode[] => {
     .map((entry) => entry.node);
   return [...folders, ...checks];
 };
+
+/** The keys of the rows that open and close; with `isOpen`, of those that show: none under a closed folder. */
+export const treeKeys = (
+  nodes: readonly TreeNode[],
+  isOpen: (key: string) => boolean = () => true,
+): string[] =>
+  nodes.flatMap((node) =>
+    node.kind === "folder"
+      ? [node.key, ...(isOpen(node.key) ? treeKeys(node.children, isOpen) : [])]
+      : node.issues.length > 0
+        ? [node.key]
+        : [],
+  );
 
 /** The API returns no issue of a disabled check. */
 export function checkTree(tab: DomainTab, { empty }: { empty: boolean }): TreeNode[] {

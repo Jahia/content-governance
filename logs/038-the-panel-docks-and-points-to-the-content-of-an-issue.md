@@ -1,6 +1,8 @@
 # 038 — The panel docks beside the page and points to the content of each issue
 
-**Status:** accepted (2026-12-10)
+**Status:** accepted (2026-12-10); revised by [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md): the next step is chosen;
+by [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md): a box marks the element, and the markup is short;
+by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): when Show in the page shows, and a hidden element marks its container
 
 ## Decision
 
@@ -21,13 +23,17 @@
   tab or another contributor, the panel shows who started it and when, reads `mainResource` every 2
   seconds, and reads the issues again once no audit runs.
 - **Edit.** A group by content that points to a content has an **Edit** button, which opens Content Editor
-  on it (`CE_API.edit`). When the contributor closes Content Editor, the panel reads the issues again. The
+  on it (`CE_API.edit`). Since [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md),
+  each issue line of By check has the Edit button of its node. When the contributor closes Content Editor, the panel reads the issues again. The
   button does not focus the field: Content Editor offers no way to.
 - **Show in the page.** An issue of a foreign rule, and a group that points to a content of the main
-  resource, have a **Show in the page** button. It marks the element in Page Builder with a red outline
+  resource, have a **Show in the page** button. Since [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md), an issue has it only
+  when it points to an element. It marks the element in Page Builder with a red outline
   and scrolls to it, when Page Builder shows this main resource in this language:
   - an issue with a selector, such as an axe-core issue, marks the first element that the selector finds
-    in Page Builder, outside its own layer (`#jahia-portal-root`);
+    in Page Builder, outside its own layer (`#jahia-portal-root`); since
+    [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md), the first that shows, else
+    the nearest container that shows it;
   - a content marks the module of Page Builder whose `path` is the path of the content.
     When nothing matches, the issue says so, and asks to open the page in Page Builder or to audit it again.
 - **Markup.** An issue of a foreign rule shows the markup of its element, its `html` data, cut to 3 lines,

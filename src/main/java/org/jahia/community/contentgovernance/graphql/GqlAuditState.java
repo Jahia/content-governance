@@ -14,9 +14,9 @@ public enum GqlAuditState {
     RUNNING,
     @GraphQLDescription("Each half of the audit stored its issues")
     STORED,
-    @GraphQLDescription("A half of the audit will not store its issues: it expired, or the server refused its issues."
-            + " Also an audit whose server half a later audit replaced before it stored, and an audit id that the"
-            + " store does not know")
+    @GraphQLDescription("A half of the audit will not store its issues: it expired, a later audit of its main"
+            + " resource replaced it, or the server refused its issues, or the store ignored them as older. Also an"
+            + " audit id that the store does not know")
     LOST;
 
     /** Every main resource audit has a server half, and a foreign half only when it started a running audit. */

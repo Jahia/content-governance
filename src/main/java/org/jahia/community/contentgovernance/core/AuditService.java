@@ -195,46 +195,44 @@ public class AuditService {
         if (!JcrUtils.isMainResource(mainResource)) {
             throw new IllegalArgumentException("Not a page or a main resource: " + mainResource.getPath());
         }
-        return rows(mainResource.getResolveSite().getSiteKey(), language, List.of(mainResource)).get(0);
+        return mainResources(ruleLoader.rulesFor(mainResource.getResolveSite().getSiteKey()), language,
+                List.of(new MainResourcePath(mainResource.getIdentifier(), mainResource.getPath()))).get(0);
     }
 
     public MainResourceIssues site(JCRSiteNode site, String language) throws RepositoryException {
-        return rows(site.getSiteKey(), language, List.of(site)).get(0);
+        return mainResources(ruleLoader.rulesFor(site.getSiteKey()), language,
+                List.of(new MainResourcePath(site.getIdentifier(), site.getPath()))).get(0);
     }
 
-    public List<MainResourceIssues> mainResources(String siteKey, String language, int offset, int limit)
-            throws RepositoryException {
+    public StoredCounts mainResourceCounts(String siteKey, String language) throws RepositoryException {
         JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default",
                 LanguageCodeConverters.languageCodeToLocale(language));
         String sql = JcrUtils.mainResourcesQuery(session.getNode("/sites/" + siteKey).getPath());
-        Query query = session.getWorkspace().getQueryManager().createQuery(sql, Query.JCR_SQL2);
-        query.setOffset(offset);
-        query.setLimit(limit);
-        List<JCRNodeWrapper> mainResources = new ArrayList<>();
-        NodeIterator iterator = query.execute().getNodes();
+        List<MainResourcePath> mainResources = new ArrayList<>();
+        NodeIterator iterator = session.getWorkspace().getQueryManager().createQuery(sql, Query.JCR_SQL2).execute()
+                .getNodes();
         while (iterator.hasNext()) {
-            mainResources.add((JCRNodeWrapper) iterator.nextNode());
+            JCRNodeWrapper node = (JCRNodeWrapper) iterator.nextNode();
+            mainResources.add(new MainResourcePath(node.getIdentifier(), node.getPath()));
         }
-        return rows(siteKey, language, mainResources);
+        List<String> uuids = mainResources.stream().map(MainResourcePath::uuid).toList();
+        return new StoredCounts(ruleLoader.rulesFor(siteKey), mainResources, store.countIssues(uuids, language),
+                store.findAudited(uuids, language));
     }
 
-    private List<MainResourceIssues> rows(String siteKey, String language, List<JCRNodeWrapper> mainResources)
-            throws RepositoryException {
-        List<String> uuids = new ArrayList<>();
-        for (JCRNodeWrapper mainResource : mainResources) {
-            uuids.add(mainResource.getIdentifier());
-        }
+    public List<MainResourceIssues> mainResources(List<Rule> rules, String language,
+            List<MainResourcePath> mainResources) {
+        List<String> uuids = mainResources.stream().map(MainResourcePath::uuid).toList();
         Map<String, List<StoredAudit>> audits = store.findByMainResources(uuids, language).stream()
                 .collect(Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid()));
         Instant now = clock.instant();
         Map<Boolean, Map<String, List<RunningAudit>>> running = store.findRunning(uuids, language).stream()
                 .collect(Collectors.partitioningBy(audit -> audit.expiresAt().isAfter(now),
                         Collectors.groupingBy(audit -> audit.stamp().mainResourceUuid())));
-        List<Rule> rules = ruleLoader.rulesFor(siteKey);
         List<MainResourceIssues> rows = new ArrayList<>();
-        for (JCRNodeWrapper mainResource : mainResources) {
-            String uuid = mainResource.getIdentifier();
-            rows.add(new MainResourceIssues(uuid, mainResource.getPath(),
+        for (MainResourcePath mainResource : mainResources) {
+            String uuid = mainResource.uuid();
+            rows.add(new MainResourceIssues(uuid, mainResource.path(),
                     new StoredIssues(rules, audits.getOrDefault(uuid, List.of())),
                     running.get(true).getOrDefault(uuid, List.of()),
                     running.get(false).getOrDefault(uuid, List.of())));

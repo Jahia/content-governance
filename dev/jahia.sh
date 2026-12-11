@@ -3,9 +3,9 @@
 #
 #   dev/jahia.sh init <license.xml>   writes .env: the license, base64-encoded, and the root password
 #   dev/jahia.sh up                   starts Jahia and MariaDB, and waits until Jahia answers
-#   dev/jahia.sh provision            installs app-shell 4 and jContent 3.8.2, imports Digitall and Luxe (once)
-#   dev/jahia.sh deploy               installs the module that mvn install built, enables it on Digitall and
-#                                     Luxe, and seeds the rules
+#   dev/jahia.sh provision            installs app-shell 4 and jContent 3.8.2, imports Digitall and Luxe, installs
+#                                     the module that mvn install built and enables it on Digitall and Luxe (once)
+#   dev/jahia.sh deploy               installs the module that mvn install built, and seeds the rules
 #   dev/jahia.sh down                 stops the containers and keeps the data
 #   dev/jahia.sh reset                removes the containers and their data
 set -euo pipefail
@@ -16,6 +16,13 @@ LUXE_JAR_URL='https://devtools.jahia.com/nexus/content/groups/public/org/jahia/m
 JAHIA_URL="${JAHIA_URL:-http://localhost:8080}"
 
 compose() { docker compose --project-directory "$ROOT" "$@"; }
+
+module_jar() {
+    local jar
+    jar="$(ls "$ROOT"/target/content-governance-*.jar 2>/dev/null | grep -v -- '-sources\.jar$' | head -1)"
+    [ -n "$jar" ] || { echo "No module in target/: mvn install first" >&2; exit 1; }
+    printf '%s' "$jar"
+}
 
 password() {
     # shellcheck disable=SC1091
@@ -52,6 +59,7 @@ case "${1:-}" in
         wait_for_jahia
         ;;
     provision)
+        jar="$(module_jar)"
         mkdir -p "$CACHE"
         if [ ! -f "$CACHE/luxe.zip" ]; then
             echo "Downloading the export of Luxe ..."
@@ -60,23 +68,23 @@ case "${1:-}" in
             unzip -o -q "$CACHE/META-INF/prepackagedSites/luxe.zip" luxe.zip -d "$CACHE"
         fi
         wait_for_jahia
-        echo "Provisioning app-shell, jContent, Digitall and Luxe: a few minutes ..."
+        echo "Provisioning app-shell, jContent, Digitall, Luxe and $(basename "$jar"): a few minutes ..."
         password | curl -fsS --max-time 1800 -u "root:$(cat)" \
             -F "script=@$ROOT/dev/provisioning.yml;type=text/yaml" \
             -F "file=@$CACHE/luxe.zip" \
+            -F "file=@$jar;filename=content-governance.jar" \
+            -F "file=@$ROOT/dev/enable-on-sites.groovy" \
             "$JAHIA_URL/modules/api/provisioning"
         echo
         echo "Provisioned."
         ;;
     deploy)
-        jar="$(ls "$ROOT"/target/content-governance-*.jar 2>/dev/null | grep -v -- '-sources\.jar$' | head -1)"
-        [ -n "$jar" ] || { echo "No module in target/: mvn install first" >&2; exit 1; }
+        jar="$(module_jar)"
         wait_for_jahia
         echo "Deploying $(basename "$jar") ..."
         password | curl -fsS --max-time 600 -u "root:$(cat)" \
             -F "script=@$ROOT/dev/deploy.yml;type=text/yaml" \
             -F "file=@$jar;filename=content-governance.jar" \
-            -F "file=@$ROOT/dev/enable-on-sites.groovy" \
             "$JAHIA_URL/modules/api/provisioning"
         echo
         JAHIA_PASSWORD="$(password)" "$ROOT/dev/seed-rules.sh" "$JAHIA_URL"
@@ -89,7 +97,7 @@ case "${1:-}" in
         compose down -v
         ;;
     *)
-        sed -n '2,9p' "$0"
+        sed -n '2,10p' "$0"
         exit 1
         ;;
 esac

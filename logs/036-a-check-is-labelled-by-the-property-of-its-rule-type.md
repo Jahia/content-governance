@@ -1,6 +1,6 @@
 # 036 — A check is labelled by the property of its rule type
 
-**Status:** accepted (2026-12-10), revised on 2026-12-10
+**Status:** accepted (2026-12-10), revised on 2026-12-10; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice
 
 ## Decision
 
@@ -19,7 +19,7 @@
   reads "Image alt". A check with no label yet still reads well, in English.
 - The label of a rule is its `label` property, in the interface language, then in English, then its node
   name as words. The **advice** of the rule, its `advice` property read the same way, shows under the rule
-  in the grouping by rule.
+  in the grouping by rule. Since [055](055-the-title-of-a-rule-says-what-to-do.md), a rule has no advice.
 - The label of a content is its `displayName` in the content language, and the label of a field is the
   label of the property definition, read from the content in the interface language. A property that the
   content does not hold, such as an empty `jcr:description`, shows its name as words.

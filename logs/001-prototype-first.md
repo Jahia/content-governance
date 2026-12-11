@@ -1,6 +1,6 @@
 # 001 — Build a prototype in four parts before the product
 
-**Status:** accepted (2026-12-04)
+**Status:** accepted (2026-12-04); revised (2026-12-11): part 4 comes before part 3
 
 ## Decision
 
@@ -39,3 +39,8 @@ came from that growth, not from a plan.
 
 The constraints are now known. A small prototype tests the decisions that are expensive to change (rule
 model, inspector contract, issue model, locators) before the catalog depends on them.
+
+## Revision (2026-12-11): part 4 before part 3
+
+The targets and the locators come before the AI integration ([048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md)).
+A fixer needs to know which content it fixes, and a foreign issue only pointed to its main resource.

@@ -17,7 +17,7 @@ const LEVELS = [
   ["aaa", /^wcag2\d?aaa$/u, false],
 ];
 const BEST_PRACTICE = ["bestPractice", null, false];
-const RESERVED = new Set(["sites", "advice"]);
+const RESERVED = new Set(["sites"]);
 
 function ruleTypes() {
   const types = [];

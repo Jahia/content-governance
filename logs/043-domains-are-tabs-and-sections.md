@@ -3,7 +3,10 @@
 **Status:** accepted (2026-12-10); revises [005](005-the-tree-is-the-layout.md),
 [029](029-rules-live-in-the-content-folders-of-each-site.md) and
 [035](035-issues-group-by-content-or-by-rule-major-first.md); its counts revised by
-[046](046-the-api-pages-sorts-and-counts-the-main-resources.md)
+[046](046-the-api-pages-sorts-and-counts-the-main-resources.md); its tabs by
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md): By check only, none on the site view; its
+counts by [056](056-counts-are-standard-chips-in-their-own-columns.md): chips; its seeded rules by
+[055](055-the-title-of-a-rule-says-what-to-do.md): the forbidden terms are two rules
 
 ## Decision
 
@@ -62,7 +65,8 @@ Open:
   and the Ordering field of Content Editor lists no folder. The order changes through the API, such as the
   `reorderChildren` mutation of the GraphQL API of Jahia.
 - A tab shows no count while the panel waits for an audit, and the label of a tab is plain text: the counts
-  have no color, unlike the chips of the totals.
+  have no color, unlike the chips of the totals. Settled by [056](056-counts-are-standard-chips-in-their-own-columns.md): a tab shows two
+  chips.
 - Many tabs wrap on two or three lines in the 440-pixel panel.
 
 ## The original
@@ -90,6 +94,8 @@ lines in 440 pixels. `dev/seed-rules.sh` now creates four domains, each with sec
 | SEO & GEO     | Tags and metadata, Site files, Content for crawlers | SEO metadata, SEO tags; sitemap, robots.txt and llms.txt; page read by AI assistants |
 | Writing       | Readability, Wording, Translations                  | readability; forbidden terms, placeholder text; translations                         |
 | Site health   | Links, Templates, Ecodesign                         | links; labels of the templates; ecodesign                                            |
+
+Since [055](055-the-title-of-a-rule-says-what-to-do.md), the forbidden terms are two rules: vague calls to action and marketing words.
 
 v1 had three domains: Page quality (Jahia health, links, accessibility, vitals, ecodesign), SEO & GEO and
 Compliance (readability, terms, glossary, writing). v2 keeps SEO & GEO and its sections, minus those with no

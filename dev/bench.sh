@@ -16,11 +16,14 @@ trap 'rm -f "$OUT"' EXIT
 
 ISSUE='ruleUuid checkId severity message origin target { nodeUuid property locator { key value } } data { key value }'
 SITE_AUDIT='mutation($site:String!,$lang:String!){contentGovernance{auditSite(siteKey:$site,language:$lang){auditId issues{ruleUuid} failedRuleUuids}}}'
-ROW_PATHS='query($site:String!,$lang:String!,$offset:Int,$limit:Int){contentGovernance{mainResources(siteKey:$site,language:$lang,offset:$offset,limit:$limit){path}}}'
+ROW_PATHS='query($site:String!,$lang:String!,$offset:Int,$limit:Int){contentGovernance{mainResources(siteKey:$site,language:$lang,offset:$offset,limit:$limit){rows{path}}}}'
 CLOSE="mutation(\$audit:String!,\$token:String!,\$failed:[String]){contentGovernance{submitForeignIssues(auditId:\$audit,token:\$token,issues:[],ranRuleUuids:[],failedRuleUuids:\$failed){ruleUuid}}}"
 PAGES='query($q:String!){jcr{nodesByQuery(query:$q,limit:3){nodes{path}}}}'
 ROW="query(\$path:String!,\$lang:String!){contentGovernance{mainResource(path:\$path,language:\$lang){running{origin auditId} audits{origin auditId} issues{$ISSUE}}}}"
-MAIN_RESOURCES="query(\$site:String!,\$lang:String!,\$offset:Int,\$limit:Int){contentGovernance{mainResources(siteKey:\$site,language:\$lang,offset:\$offset,limit:\$limit){uuid path audits{origin timestamp} issues{$ISSUE}}}}"
+COUNTS='total mainResourceCount auditedCount counts{domain major minor}'
+SITE_VIEW="query(\$site:String!,\$lang:String!,\$path:String,\$domain:String,\$offset:Int,\$limit:Int){contentGovernance{mainResources(siteKey:\$site,language:\$lang,pathContains:\$path,domain:\$domain,offset:\$offset,limit:\$limit){$COUNTS rows{uuid path state audits{origin auditId user timestamp} running{origin auditId user startedAt} counts{domain major minor}}}}}"
+COUNTS_ONLY="query(\$site:String!,\$lang:String!){contentGovernance{mainResources(siteKey:\$site,language:\$lang,limit:1){$COUNTS}}}"
+TABLE_PAGE=25
 PAGE=1000
 PAGE_AUDIT='mutation($path:String!,$lang:String!){contentGovernance{auditPage(path:$path,language:$lang){auditId foreignAudit{id token mainResourceUuid rules{uuid nodeType}}}}}'
 SUBMIT="mutation(\$audit:String!,\$token:String!,\$issues:[InputContentGovernanceIssueInput]!,\$ran:[String]!){contentGovernance{submitForeignIssues(auditId:\$audit,token:\$token,issues:\$issues,ranRuleUuids:\$ran){$ISSUE}}}"
@@ -80,10 +83,10 @@ audit_every_row() {
         v=$(vars --arg site "$SITE" --arg lang "$LANGUAGE" --argjson offset "$offset" --argjson limit "$PAGE" \
             '{site: $site, lang: $lang, offset: $offset, limit: $limit}')
         gql "$ROW_PATHS" "$v" >/dev/null
-        n=$(jq '.data.contentGovernance.mainResources | length' "$OUT")
+        n=$(jq '.data.contentGovernance.mainResources.rows | length' "$OUT")
         while IFS= read -r path; do
             paths+=("$path")
-        done < <(jq -r '.data.contentGovernance.mainResources[].path' "$OUT")
+        done < <(jq -r '.data.contentGovernance.mainResources.rows[].path' "$OUT")
         [ "$n" -lt "$PAGE" ] && break
     done
     start=$(now)
@@ -116,24 +119,26 @@ for page in $pages; do
     report "mainResource ${page#/sites/"$SITE"}" "$t" "$(jq -r '.data.contentGovernance.mainResource.issues | length' "$OUT") issues"
 done
 
-v=$(vars --arg site "$SITE" --arg lang "$LANGUAGE" '{site: $site, lang: $lang, offset: 0, limit: 100}')
-t=$(gql "$MAIN_RESOURCES" "$v")
-report "mainResources first 100 rows" "$t" "$(jq -r '.data.contentGovernance.mainResources | "\(length) rows, \([.[].issues | length] | add // 0) issues"' "$OUT")"
+# site_view <label> <variables as JSON>: times one page of the table of the site view
+site_view() {
+    t=$(gql "$SITE_VIEW" "$2")
+    report "$1" "$t" "$(jq -r '.data.contentGovernance.mainResources | "\(.rows | length) of \(.total) rows, \(.auditedCount) of \(.mainResourceCount) audited"' "$OUT")"
+}
 
-elapsed=0
-rows=0
-issues=0
-for ((offset = 0; ; offset += PAGE)); do
-    v=$(vars --arg site "$SITE" --arg lang "$LANGUAGE" --argjson offset "$offset" --argjson limit "$PAGE" \
-        '{site: $site, lang: $lang, offset: $offset, limit: $limit}')
-    t=$(gql "$MAIN_RESOURCES" "$v")
-    elapsed=$(awk -v a="$elapsed" -v b="$t" 'BEGIN { printf "%.6f", a + b }')
-    n=$(jq '.data.contentGovernance.mainResources | length' "$OUT")
-    rows=$((rows + n))
-    issues=$((issues + $(jq '[.data.contentGovernance.mainResources[].issues | length] | add // 0' "$OUT")))
-    [ "$n" -lt "$PAGE" ] && break
-done
-report "mainResources every row, $PAGE at a time" "$elapsed" "$rows rows, $issues issues"
+v=$(vars --arg site "$SITE" --arg lang "$LANGUAGE" '{site: $site, lang: $lang}')
+t=$(gql "$COUNTS_ONLY" "$v")
+report "mainResources counts, no row" "$t" "$(jq -r '.data.contentGovernance.mainResources | "\([.counts[] | .major + .minor] | add // 0) issues"' "$OUT")"
+domain=$(jq -r '.data.contentGovernance.mainResources.counts | max_by(.major) | .domain // ""' "$OUT")
+total=$(jq -r '.data.contentGovernance.mainResources.total' "$OUT")
+site_view "mainResources first $TABLE_PAGE rows" "$(vars --arg site "$SITE" --arg lang "$LANGUAGE" \
+    --argjson limit "$TABLE_PAGE" '{site: $site, lang: $lang, limit: $limit}')"
+site_view "mainResources last $TABLE_PAGE rows" "$(vars --arg site "$SITE" --arg lang "$LANGUAGE" \
+    --argjson limit "$TABLE_PAGE" --argjson offset "$((total - total % TABLE_PAGE))" \
+    '{site: $site, lang: $lang, offset: $offset, limit: $limit}')"
+site_view "mainResources first $TABLE_PAGE rows of $domain" "$(vars --arg site "$SITE" --arg lang "$LANGUAGE" \
+    --arg domain "$domain" --argjson limit "$TABLE_PAGE" '{site: $site, lang: $lang, domain: $domain, limit: $limit}')"
+site_view "mainResources first $TABLE_PAGE rows with p00" "$(vars --arg site "$SITE" --arg lang "$LANGUAGE" \
+    --argjson limit "$TABLE_PAGE" '{site: $site, lang: $lang, path: "P00", limit: $limit}')"
 
 audit_every_row "auditPage on every row again"
 

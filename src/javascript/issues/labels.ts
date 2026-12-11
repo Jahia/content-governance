@@ -5,12 +5,14 @@ import { present, type Rule } from "./model.ts";
 
 export type Client = ApolloClient<NormalizedCacheObject>;
 
-export type RuleLabel = { label: string; advice?: string };
+export type RuleLabel = { label: string };
 
 export type NodeLabel = {
   path: string;
   name: string;
   type: string;
+  /** The URL of the icon of the primary type. */
+  icon: string | undefined;
   properties: ReadonlyMap<string, string>;
 };
 
@@ -61,6 +63,10 @@ async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {
 const isLabel = (name: string, label: string | null | undefined): label is string =>
   Boolean(label) && label !== name && label !== name.replace(":", "_");
 
+/** The API gives the icon of a type with the context path already, and without its extension. */
+export const iconUrl = (icon: string | null | undefined): string | undefined =>
+  icon ? (icon.endsWith(".png") ? icon : `${icon}.png`) : undefined;
+
 export function propertyLabel(labels: Labels, nodeUuid: string | null, property: string): string {
   return (nodeUuid && labels.nodes.get(nodeUuid)?.properties.get(property)) ?? humanize(property);
 }
@@ -95,6 +101,7 @@ export async function loadNodeLabels(
           path: node.path,
           name: shorten(node.displayName ?? node.path),
           type: node.primaryNodeType.displayName ?? node.primaryNodeType.name ?? "",
+          icon: iconUrl(node.primaryNodeType.icon),
           properties: new Map(
             present(node.properties ?? []).flatMap((property): [string, string][] => {
               const label = property.definition?.displayName;
@@ -130,12 +137,7 @@ export async function loadLabels(
     interfaceLanguage,
   );
   return {
-    rules: new Map(
-      rules.map((rule): [string, RuleLabel] => [
-        rule.uuid,
-        { label: rule.title, advice: rule.advice ?? undefined },
-      ]),
-    ),
+    rules: new Map(rules.map((rule): [string, RuleLabel] => [rule.uuid, { label: rule.title }])),
     ruleChecks: new Map(
       rules.flatMap((rule) =>
         rule.checks.flatMap((check) =>

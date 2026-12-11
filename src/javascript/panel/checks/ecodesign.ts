@@ -3,7 +3,7 @@ import {
   type ForeignIssue,
   type ForeignRule,
   issue,
-  opening,
+  markup,
   type Page,
   setting,
 } from "./page.ts";
@@ -91,7 +91,7 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
   for (const media of doc.querySelectorAll(
     "video[autoplay], audio[autoplay], iframe[src*='autoplay=1']",
   )) {
-    add("autoplay", { html: opening(media) }, media);
+    add("autoplay", { html: markup(media) }, media);
   }
   for (const image of doc.querySelectorAll("img")) {
     const url = image.currentSrc || image.src;

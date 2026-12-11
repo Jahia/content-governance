@@ -23,9 +23,26 @@ class AxeInspectorTest {
     }
 
     @Test
+    void acceptsTheSelectorOfTheElementInTheEditFrame() {
+        assertDoesNotThrow(() -> inspector.validate(rule, foreignIssue("axe", "imageAlt",
+                Map.of("selector", "main > img", "editFrameSelector", "body > div > div:nth-of-type(3) > img"),
+                Map.of("html", "<img src=\"a.png\">"))));
+    }
+
+    @Test
     void rejectsAnIssueWithNoSelector() {
         assertThrows(IllegalArgumentException.class,
                 () -> inspector.validate(rule, foreignIssue("axe", "imageAlt", Map.of(), Map.of())));
+        assertThrows(IllegalArgumentException.class, () -> inspector.validate(rule,
+                foreignIssue("axe", "imageAlt", Map.of("editFrameSelector", "body > img"), Map.of())));
+    }
+
+    @Test
+    void rejectsAnOversizedOrUnknownLocator() {
+        assertThrows(IllegalArgumentException.class, () -> inspector.validate(rule, foreignIssue("axe", "imageAlt",
+                Map.of("selector", "img", "editFrameSelector", "i".repeat(AxeInspector.MAX_LENGTH + 1)), Map.of())));
+        assertThrows(IllegalArgumentException.class, () -> inspector.validate(rule,
+                foreignIssue("axe", "imageAlt", Map.of("selector", "img", "xpath", "//img"), Map.of())));
     }
 
     @Test
@@ -34,5 +51,19 @@ class AxeInspectorTest {
                 foreignIssue("axe", "imageAlt", Map.of("selector", "img"), Map.of("script", "x"))));
         assertThrows(IllegalArgumentException.class, () -> inspector.validate(rule,
                 foreignIssue("axe", "imageAlt", Map.of("selector", "img"), Map.of("html", "x".repeat(AxeInspector.MAX_LENGTH + 1)))));
+    }
+
+    @Test
+    void acceptsThePreviousHeadingOfAHeadingOrderIssue() {
+        assertDoesNotThrow(() -> inspector.validate(rule, foreignIssue("axe", "headingOrder", Map.of("selector", "h3"),
+                Map.of("html", "<h3 class=\"lead\">Digitall is a global…", "previous", "<h1>We are a global…"))));
+    }
+
+    @Test
+    void rejectsAPreviousElementOnAnotherCheckOrOversized() {
+        assertThrows(IllegalArgumentException.class, () -> inspector.validate(rule,
+                foreignIssue("axe", "imageAlt", Map.of("selector", "img"), Map.of("html", "<img>", "previous", "<h1>"))));
+        assertThrows(IllegalArgumentException.class, () -> inspector.validate(rule, foreignIssue("axe", "headingOrder",
+                Map.of("selector", "h3"), Map.of("html", "<h3>", "previous", "h".repeat(AxeInspector.MAX_LENGTH + 1)))));
     }
 }

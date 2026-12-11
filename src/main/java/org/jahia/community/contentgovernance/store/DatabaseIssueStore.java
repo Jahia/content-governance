@@ -11,6 +11,7 @@ import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.exception.LockAcquisitionException;
 import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueStore;
 import org.jahia.community.contentgovernance.api.Replacement;
 import org.jahia.community.contentgovernance.api.RunningAudit;
@@ -24,6 +25,7 @@ import org.osgi.service.component.annotations.Deactivate;
 
 import javax.persistence.LockModeType;
 import java.sql.SQLException;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -49,6 +51,7 @@ public class DatabaseIssueStore implements IssueStore {
             RunningEntity.class);
 
     private static final int MAX_WRITE_ATTEMPTS = 10;
+    private static final Duration KEEP_EXPIRED = Duration.ofDays(1);
     // Oracle refuses more than 1000 values in one IN list.
     private static final int CHUNK = 500;
     // Deadlock or lock timeout: 40001 on SQL Server, MySQL, MariaDB and Derby, 40P01 on PostgreSQL, 40XL1 and 40XL2 on Derby.
@@ -125,6 +128,10 @@ public class DatabaseIssueStore implements IssueStore {
             lock(session, resources);
             for (Replacement replacement : replacements) {
                 Stamp stamp = replacement.stamp();
+                if (newerStored(session, stamp)) {
+                    expire(session, stamp);
+                    continue;
+                }
                 session.createQuery("delete from RunningEntity r where r.stamp.mainResourceUuid = :uuid"
                                 + " and r.stamp.language = :language and r.stamp.origin = :origin"
                                 + " and r.stamp.auditId = :auditId")
@@ -133,9 +140,6 @@ public class DatabaseIssueStore implements IssueStore {
                         .setParameter("origin", stamp.origin())
                         .setParameter("auditId", stamp.auditId())
                         .executeUpdate();
-                if (newerStored(session, stamp)) {
-                    continue;
-                }
                 if (!replacement.ruleUuids().isEmpty()) {
                     session.createQuery("delete from IssueEntity i where i.mainResourceUuid = :uuid"
                                     + " and i.language = :language and i.ruleUuid in (:rules)")
@@ -158,7 +162,7 @@ public class DatabaseIssueStore implements IssueStore {
 
     @Override
     public List<StoredAudit> findByMainResources(Collection<String> mainResourceUuids, String language) {
-        List<Object[]> rows = read(mainResourceUuids, language, (session, chunk) -> session
+        List<Object[]> rows = read(mainResourceUuids, language, true, (session, chunk) -> session
                 .createQuery("select a, i from AuditEntity a left join IssueEntity i on i.auditRowId = a.id"
                         + " where a.stamp.mainResourceUuid in (:uuids) and a.stamp.language = :language", Object[].class)
                 .setParameterList("uuids", chunk)
@@ -183,15 +187,43 @@ public class DatabaseIssueStore implements IssueStore {
     }
 
     @Override
+    public List<IssueCount> countIssues(Collection<String> mainResourceUuids, String language) {
+        return read(mainResourceUuids, language, false, (session, chunk) -> session
+                .createQuery("select i.mainResourceUuid, i.ruleUuid, i.checkId, count(i) from IssueEntity i"
+                        + " where i.mainResourceUuid in (:uuids) and i.language = :language"
+                        + " group by i.mainResourceUuid, i.ruleUuid, i.checkId", Object[].class)
+                .setParameterList("uuids", chunk)
+                .setParameter("language", language)
+                .list()).stream()
+                .map(row -> new IssueCount((String) row[0], (String) row[1], (String) row[2], (Long) row[3]))
+                .toList();
+    }
+
+    @Override
+    public Set<String> findAudited(Collection<String> mainResourceUuids, String language) {
+        return new HashSet<>(read(mainResourceUuids, language, false, (session, chunk) -> session
+                .createQuery("select distinct a.stamp.mainResourceUuid from AuditEntity a"
+                        + " where a.stamp.mainResourceUuid in (:uuids) and a.stamp.language = :language", String.class)
+                .setParameterList("uuids", chunk)
+                .setParameter("language", language)
+                .list()));
+    }
+
+    @Override
     public void start(RunningAudit audit) {
         Stamp stamp = audit.stamp();
         write(session -> {
             lock(session, List.of(Resource.of(stamp)));
-            session.createQuery("delete from RunningEntity r where r.stamp.mainResourceUuid = :uuid"
-                            + " and r.stamp.language = :language and r.stamp.origin = :origin")
+            session.createQuery("delete from RunningEntity r where r.expiresAt < :purgedBefore")
+                    .setParameter("purgedBefore", stamp.timestamp().minus(KEEP_EXPIRED))
+                    .executeUpdate();
+            session.createQuery("update RunningEntity r set r.expiresAt = r.stamp.startedAt"
+                            + " where r.stamp.mainResourceUuid = :uuid and r.stamp.language = :language"
+                            + " and r.stamp.origin = :origin and r.expiresAt > :startedAt")
                     .setParameter("uuid", stamp.mainResourceUuid())
                     .setParameter("language", stamp.language())
                     .setParameter("origin", stamp.origin())
+                    .setParameter("startedAt", stamp.timestamp())
                     .executeUpdate();
             RunningEntity running = new RunningEntity();
             running.stamp = StampColumns.of(stamp);
@@ -204,29 +236,34 @@ public class DatabaseIssueStore implements IssueStore {
     public void expire(Stamp stamp) {
         write(session -> {
             lock(session, List.of(Resource.of(stamp)));
-            session.createQuery("update RunningEntity r set r.expiresAt = :startedAt"
-                            + " where r.stamp.mainResourceUuid = :uuid and r.stamp.language = :language"
-                            + " and r.stamp.origin = :origin and r.stamp.auditId = :auditId"
-                            + " and r.expiresAt > :startedAt")
-                    .setParameter("uuid", stamp.mainResourceUuid())
-                    .setParameter("language", stamp.language())
-                    .setParameter("origin", stamp.origin())
-                    .setParameter("auditId", stamp.auditId())
-                    .setParameter("startedAt", stamp.timestamp())
-                    .executeUpdate();
+            expire(session, stamp);
         });
+    }
+
+    private static void expire(Session session, Stamp stamp) {
+        session.createQuery("update RunningEntity r set r.expiresAt = :startedAt"
+                        + " where r.stamp.mainResourceUuid = :uuid and r.stamp.language = :language"
+                        + " and r.stamp.origin = :origin and r.stamp.auditId = :auditId"
+                        + " and r.expiresAt > :startedAt")
+                .setParameter("uuid", stamp.mainResourceUuid())
+                .setParameter("language", stamp.language())
+                .setParameter("origin", stamp.origin())
+                .setParameter("auditId", stamp.auditId())
+                .setParameter("startedAt", stamp.timestamp())
+                .executeUpdate();
     }
 
     @Override
     public List<RunningAudit> findRunning(Collection<String> mainResourceUuids, String language) {
-        List<RunningEntity> running = read(mainResourceUuids, language, (session, chunk) -> session
+        List<RunningEntity> running = read(mainResourceUuids, language, true, (session, chunk) -> session
                 .createQuery("select r from RunningEntity r where r.stamp.mainResourceUuid in (:uuids)"
                         + " and r.stamp.language = :language", RunningEntity.class)
                 .setParameterList("uuids", chunk)
                 .setParameter("language", language)
                 .list());
         running.sort(Comparator.comparing((RunningEntity r) -> r.stamp.mainResourceUuid)
-                .thenComparing(r -> r.stamp.origin));
+                .thenComparing(r -> r.stamp.origin)
+                .thenComparingLong(r -> r.id));
         return running.stream().map(r -> new RunningAudit(r.stamp.toStamp(), r.expiresAt)).toList();
     }
 
@@ -401,20 +438,23 @@ public class DatabaseIssueStore implements IssueStore {
         }
     }
 
-    /** Reads under a shared lock on the resource rows, so that a replacement in progress shows whole or not at all. */
-    private <T> List<T> read(Collection<String> mainResourceUuids, String language, ChunkQuery<T> query) {
+    /** A locked read shows a replacement in progress whole or not at all. */
+    private <T> List<T> read(Collection<String> mainResourceUuids, String language, boolean locked,
+            ChunkQuery<T> query) {
         List<String> uuids = List.copyOf(new TreeSet<>(mainResourceUuids));
         if (uuids.isEmpty()) {
             return new ArrayList<>();
         }
         return transaction(session -> {
-            for (List<String> chunk : chunks(uuids)) {
-                session.createQuery("select r from ResourceEntity r where r.mainResourceUuid in (:uuids)"
-                                + " and r.language = :language order by r.mainResourceUuid", ResourceEntity.class)
-                        .setParameterList("uuids", chunk)
-                        .setParameter("language", language)
-                        .setLockMode(LockModeType.PESSIMISTIC_READ)
-                        .list();
+            if (locked) {
+                for (List<String> chunk : chunks(uuids)) {
+                    session.createQuery("select r from ResourceEntity r where r.mainResourceUuid in (:uuids)"
+                                    + " and r.language = :language order by r.mainResourceUuid", ResourceEntity.class)
+                            .setParameterList("uuids", chunk)
+                            .setParameter("language", language)
+                            .setLockMode(LockModeType.PESSIMISTIC_READ)
+                            .list();
+                }
             }
             List<T> result = new ArrayList<>();
             for (List<String> chunk : chunks(uuids)) {

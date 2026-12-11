@@ -16,15 +16,23 @@ import type { DomainTab, TreeNode } from "./domains.ts";
 import type { ContentGroup, Counts, RuleGroup } from "./groupIssues.ts";
 import { compactHtml } from "./compactHtml.ts";
 import styles from "./IssueList.module.css";
-import { checkLabel, type Labels, propertyLabel, ruleLabel, ruleTrail } from "./labels.ts";
+import {
+  checkLabel,
+  type Labels,
+  type NodeLabel,
+  propertyLabel,
+  ruleLabel,
+  ruleTrail,
+} from "./labels.ts";
 import type { Issue, Rule } from "./model.ts";
+import { issueLocators, lineLocators, type Locators, type Marked } from "./showInPage.ts";
 import type { Expansion } from "./useExpansion.ts";
 
 export type View = "content" | "check";
 
 export type IssueActions = {
   edit?: (nodeUuid: string) => void;
-  highlight?: (target: { selector?: string | null; nodePath?: string | null }) => boolean;
+  highlight?: (target: Locators) => Marked;
 };
 
 const FOLDED = 5;
@@ -45,31 +53,51 @@ export function ViewSwitch({ view, onChange }: { view: View; onChange: (view: Vi
   );
 }
 
-export function countsText(
+function spokenCounts(
   t: (key: string, options: { count: number }) => string,
   { major, minor }: Counts,
 ) {
   return [
-    ...(major > 0 ? [t("issues.count.major", { count: major })] : []),
-    ...(minor > 0 ? [t("issues.count.minor", { count: minor })] : []),
+    ...(major > 0 ? [t("issues.spoken.major", { count: major })] : []),
+    ...(minor > 0 ? [t("issues.spoken.minor", { count: minor })] : []),
   ].join(", ");
 }
 
-export function CountPill({
-  major,
-  minor,
-  title,
-  className,
-  isSpoken = false,
-}: Counts & { title: string; className?: string; isSpoken?: boolean }) {
+const CHIP_COLORS = { major: "danger", minor: "warning" } as const;
+
+function CountChip({ severity, count }: { severity: keyof typeof CHIP_COLORS; count: number }) {
+  const { t } = useTranslation(NAMESPACE);
   return (
-    <>
-      <span className={`${styles.pill} ${className ?? ""}`} title={title} aria-hidden>
-        {major > 0 && <span className={styles.major}>{major}</span>}
-        {minor > 0 && <span className={styles.minor}>{minor}</span>}
-      </span>
-      {isSpoken && <span className={styles.srOnly}>{title}</span>}
-    </>
+    <Chip
+      color={CHIP_COLORS[severity]}
+      label={String(count)}
+      title={t(`issues.severityHelp.${severity}`)}
+      aria-hidden
+    />
+  );
+}
+
+function TabCounts({ major, minor, className }: Counts & { className?: string }) {
+  return (
+    <span className={`${styles.tabCounts} ${className ?? ""}`}>
+      {major > 0 && <CountChip severity="major" count={major} />}
+      {minor > 0 && <CountChip severity="minor" count={minor} />}
+    </span>
+  );
+}
+
+export function CountColumns({ counts, prefix = "" }: { counts: Counts; prefix?: string }) {
+  const { t } = useTranslation(NAMESPACE);
+  const spoken = spokenCounts(t, counts);
+  return (
+    <span className={styles.countColumns}>
+      {(["major", "minor"] as const).map((severity) => (
+        <span key={severity} className={styles.countColumn}>
+          {counts[severity] > 0 && <CountChip severity={severity} count={counts[severity]} />}
+        </span>
+      ))}
+      {spoken && <span className={styles.srOnly}>{`${prefix}${spoken}`}</span>}
+    </span>
   );
 }
 
@@ -87,25 +115,16 @@ export function DomainTabs({
     <Tab className={styles.domains} role="tablist" aria-label={t("domains.label")}>
       {tabs.map((tab) => {
         const title = tab.title ?? t("domains.other");
-        const counts = countsText(t, tab);
+        const spoken = spokenCounts(t, tab);
         return (
           <TabItem
             key={tab.key}
             role="tab"
             aria-selected={selected === tab.key}
-            aria-label={counts ? `${title}, ${counts}` : title}
+            aria-label={spoken ? `${title}, ${spoken}` : title}
             label={title}
-            // TabItem takes a string label: the pill goes in its icon slot, moved after the label.
-            icon={
-              counts ? (
-                <CountPill
-                  major={tab.major}
-                  minor={tab.minor}
-                  title={counts}
-                  className={styles.tabPill}
-                />
-              ) : undefined
-            }
+            // TabItem takes a string label: the chips go in its icon slot, moved after the label.
+            icon={spoken ? <TabCounts major={tab.major} minor={tab.minor} /> : undefined}
             isSelected={selected === tab.key}
             onClick={() => onChange(tab.key)}
           />
@@ -119,8 +138,20 @@ export function SeverityCounts({ major, minor }: Counts) {
   const { t } = useTranslation(NAMESPACE);
   return (
     <span className={styles.counts}>
-      {major > 0 && <Chip color="danger" label={t("issues.count.major", { count: major })} />}
-      {minor > 0 && <Chip color="warning" label={t("issues.count.minor", { count: minor })} />}
+      {major > 0 && (
+        <Chip
+          color="danger"
+          label={t("issues.count.major", { count: major })}
+          title={t("issues.severityHelp.major")}
+        />
+      )}
+      {minor > 0 && (
+        <Chip
+          color="warning"
+          label={t("issues.count.minor", { count: minor })}
+          title={t("issues.severityHelp.minor")}
+        />
+      )}
     </span>
   );
 }
@@ -151,18 +182,10 @@ function Folded<T>({
   );
 }
 
-function Highlight({
-  actions,
-  selector,
-  nodePath,
-}: {
-  actions?: IssueActions;
-  selector?: string | null;
-  nodePath?: string | null;
-}) {
+function Highlight({ actions, target }: { actions?: IssueActions; target: Locators | null }) {
   const { t } = useTranslation(NAMESPACE);
-  const [missing, setMissing] = useState(false);
-  if (!actions?.highlight || (!selector && !nodePath)) {
+  const [marked, setMarked] = useState<Marked>();
+  if (!actions?.highlight || !target) {
     return null;
   }
   const { highlight } = actions;
@@ -173,9 +196,15 @@ function Highlight({
         size="small"
         icon={<Visibility />}
         label={t("issues.highlight")}
-        onClick={() => setMissing(!highlight({ selector, nodePath }))}
+        title={target.editFrameSelector || target.selector || undefined}
+        onClick={() => setMarked(highlight(target))}
       />
-      {missing && (
+      {marked === "container" && (
+        <Typography variant="caption" className={styles.note}>
+          {t("issues.contained")}
+        </Typography>
+      )}
+      {marked === null && (
         <Typography variant="caption" className={styles.note}>
           {t("issues.notFound")}
         </Typography>
@@ -201,22 +230,53 @@ function EditButton({ actions, nodeUuid }: { actions?: IssueActions; nodeUuid: s
   );
 }
 
-function whereOf(labels: Labels, issue: Issue, showPath: boolean): string | undefined {
-  const { nodeUuid, property } = issue.target;
-  const node = nodeUuid ? labels.nodes.get(nodeUuid) : undefined;
-  const parts = [
-    ...(showPath ? [issue.path] : []),
-    ...(node && node.path !== issue.path ? [node.name] : []),
-    ...(property ? [propertyLabel(labels, nodeUuid, property)] : []),
-  ];
-  return parts.length > 0 ? parts.join(" · ") : undefined;
+function TypeIcon({ node }: { node: NodeLabel | undefined }) {
+  return node?.icon ? <img className={styles.typeIcon} src={node.icon} alt="" /> : null;
 }
 
+type Where = { path?: string; node?: NodeLabel; property?: string };
+
+function whereOf(labels: Labels, issue: Issue, showPath: boolean): Where {
+  const { nodeUuid, property } = issue.target;
+  const node = nodeUuid ? labels.nodes.get(nodeUuid) : undefined;
+  return {
+    path: showPath ? issue.path : undefined,
+    node: node && node.path !== issue.path ? node : undefined,
+    property: property ? propertyLabel(labels, nodeUuid, property) : undefined,
+  };
+}
+
+const whereText = ({ path, node, property }: Where) =>
+  [path, node?.name, property].filter(Boolean).join(" · ");
+
+function WhereLine({ where: { path, node, property } }: { where: Where }) {
+  const parts: ReactNode[] = [
+    ...(path ? [path] : []),
+    ...(node
+      ? [
+          <span key="node">
+            <TypeIcon node={node} />
+            {node.name}
+          </span>,
+        ]
+      : []),
+    ...(property ? [property] : []),
+  ];
+  return parts.length > 0 ? (
+    <Typography variant="caption" className={styles.note}>
+      {parts.flatMap((part, index) => (index === 0 ? [part] : [" · ", part]))}
+    </Typography>
+  ) : null;
+}
+
+const markupOf = ({ html = "", previous }: Issue, show: (html: string) => string) =>
+  previous ? `${show(previous)} → ${show(html)}` : show(html);
+
 /** Issues with the same text at the same place, which only a selector tells apart, as one line. */
-function collapse(issues: readonly Issue[], whereOf: (issue: Issue) => string | undefined) {
+function collapse(issues: readonly Issue[], whereOf: (issue: Issue) => Where) {
   const lines = new Map<string, { issue: Issue; count: number }>();
   for (const issue of issues) {
-    const key = [issue.message, whereOf(issue), issue.html ?? ""].join("\n");
+    const key = [issue.message, whereText(whereOf(issue)), issue.html ?? ""].join("\n");
     const line = lines.get(key);
     if (line) {
       line.count++;
@@ -235,16 +295,22 @@ function IssueItem({
   count = 1,
   trail,
   field,
+  nodeButtons = false,
+  pageUuid = null,
 }: {
   issue: Issue;
   labels: Labels;
-  where?: string;
+  where?: Where;
   actions?: IssueActions;
   count?: number;
   /** The domain and the rule of the issue, when the list mixes rules. */
   trail?: string;
   /** The label of the property of the issue, when the list mixes properties. */
   field?: string;
+  /** The buttons of the node of the issue, when no head of a group carries them. */
+  nodeButtons?: boolean;
+  /** The node of an issue of the rendered page with no node of its own. */
+  pageUuid?: string | null;
 }) {
   const { t } = useTranslation(NAMESPACE);
   const nodePath = issue.target.nodeUuid ? labels.nodes.get(issue.target.nodeUuid)?.path : null;
@@ -274,14 +340,10 @@ function IssueItem({
           {count > 1 ? t("issues.times", { message: issue.message, count }) : issue.message}
         </Typography>
       )}
-      {where && (
-        <Typography variant="caption" className={styles.note}>
-          {where}
-        </Typography>
-      )}
+      {where && <WhereLine where={where} />}
       {issue.html && (
-        <code className={styles.snippet} title={issue.html}>
-          {compactHtml(issue.html)}
+        <code className={styles.snippet} title={markupOf(issue, (html) => html)}>
+          {markupOf(issue, compactHtml)}
         </code>
       )}
       {issue.ruleFailed && (
@@ -290,10 +352,12 @@ function IssueItem({
         </Typography>
       )}
       <div className={styles.actions}>
+        {nodeButtons && (
+          <EditButton actions={actions} nodeUuid={issue.target.nodeUuid ?? pageUuid} />
+        )}
         <Highlight
           actions={actions}
-          selector={issue.target.selector}
-          nodePath={issue.target.selector || issue.target.property ? null : nodePath}
+          target={(nodeButtons ? lineLocators : issueLocators)(issue, nodePath)}
         />
       </div>
     </li>
@@ -311,45 +375,37 @@ export function RuleGroups({
   showPath: boolean;
   actions?: IssueActions;
 }) {
-  return groups.map((rule) => {
-    const advice = labels.rules.get(rule.ruleUuid)?.advice;
-    return (
-      <section key={rule.ruleUuid} className={styles.group}>
-        <Typography variant="heading" weight="bold">
-          {ruleLabel(labels, rule.ruleUuid)}
-        </Typography>
-        {advice && (
-          <Typography variant="caption" className={styles.advice}>
-            {advice}
+  return groups.map((rule) => (
+    <section key={rule.ruleUuid} className={styles.group}>
+      <Typography variant="heading" weight="bold">
+        {ruleLabel(labels, rule.ruleUuid)}
+      </Typography>
+      {rule.checks.map((check) => (
+        <div key={check.checkId} className={styles.check}>
+          <Typography variant="subheading" weight="semiBold">
+            {checkLabel(labels, check.ruleUuid, check.checkId)} ({check.issues.length})
           </Typography>
-        )}
-        {rule.checks.map((check) => (
-          <div key={check.checkId} className={styles.check}>
-            <Typography variant="subheading" weight="semiBold">
-              {checkLabel(labels, check.ruleUuid, check.checkId)} ({check.issues.length})
-            </Typography>
-            <Folded
-              items={
-                actions
-                  ? check.issues.map((issue) => ({ issue, count: 1 }))
-                  : collapse(check.issues, (issue) => whereOf(labels, issue, showPath))
-              }
-              render={({ issue, count }, index) => (
-                <IssueItem
-                  key={`${issue.path}/${index}`}
-                  issue={issue}
-                  labels={labels}
-                  where={whereOf(labels, issue, showPath)}
-                  actions={actions}
-                  count={count}
-                />
-              )}
-            />
-          </div>
-        ))}
-      </section>
-    );
-  });
+          <Folded
+            items={
+              actions
+                ? check.issues.map((issue) => ({ issue, count: 1 }))
+                : collapse(check.issues, (issue) => whereOf(labels, issue, showPath))
+            }
+            render={({ issue, count }, index) => (
+              <IssueItem
+                key={`${issue.path}/${index}`}
+                issue={issue}
+                labels={labels}
+                where={whereOf(labels, issue, showPath)}
+                actions={actions}
+                count={count}
+              />
+            )}
+          />
+        </div>
+      ))}
+    </section>
+  ));
 }
 
 type RowVariant = "folder" | "content" | "check";
@@ -366,6 +422,7 @@ function Row({
   counts,
   variant,
   expansion,
+  icon,
   children,
 }: {
   rowKey: string;
@@ -373,17 +430,16 @@ function Row({
   counts: Counts;
   variant: RowVariant;
   expansion: Expansion;
+  icon?: ReactNode;
   children: ReactNode;
 }) {
-  const { t } = useTranslation(NAMESPACE);
-  const words = countsText(t, counts);
   const label = (
     <span className={styles.rowLabel}>
-      {words && <CountPill major={counts.major} minor={counts.minor} title={words} />}
+      {icon}
       <span className={styles.rowTitle} title={title}>
         {title}
       </span>
-      {words && <span className={styles.srOnly}>{`, ${words}`}</span>}
+      <CountColumns counts={counts} prefix=", " />
     </span>
   );
   return (
@@ -400,15 +456,6 @@ function Row({
   );
 }
 
-export const treeKeys = (nodes: readonly TreeNode[]): string[] =>
-  nodes.flatMap((node) =>
-    node.kind === "folder"
-      ? [node.key, ...treeKeys(node.children)]
-      : node.issues.length > 0
-        ? [node.key]
-        : [],
-  );
-
 function RuleLine({
   labels,
   ruleUuid,
@@ -419,16 +466,11 @@ function RuleLine({
   checkId: string;
 }) {
   const rule = ruleLabel(labels, ruleUuid);
-  const advice = labels.rules.get(ruleUuid)?.advice;
-  const lines = [
-    ...(rule === checkLabel(labels, ruleUuid, checkId) ? [] : [rule]),
-    ...(advice ? [advice] : []),
-  ];
-  return lines.length > 0 ? (
-    <Typography variant="caption" className={styles.advice}>
-      {lines.join(" · ")}
+  return rule === checkLabel(labels, ruleUuid, checkId) ? null : (
+    <Typography variant="caption" className={styles.ruleLine}>
+      {rule}
     </Typography>
-  ) : null;
+  );
 }
 
 export function CheckTree({
@@ -436,11 +478,13 @@ export function CheckTree({
   labels,
   expansion,
   actions,
+  pageUuid = null,
 }: {
   nodes: readonly TreeNode[];
   labels: Labels;
   expansion: Expansion;
   actions?: IssueActions;
+  pageUuid?: string | null;
 }) {
   const { t } = useTranslation(NAMESPACE);
   return nodes.map((node) => {
@@ -459,6 +503,7 @@ export function CheckTree({
             labels={labels}
             expansion={expansion}
             actions={actions}
+            pageUuid={pageUuid}
           />
         </Row>
       );
@@ -494,6 +539,8 @@ export function CheckTree({
                 labels={labels}
                 where={whereOf(labels, issue, false)}
                 actions={actions}
+                nodeButtons
+                pageUuid={pageUuid}
               />
             )}
           />
@@ -529,11 +576,15 @@ export function ContentGroups({
         counts={group}
         variant="content"
         expansion={expansion}
+        icon={<TypeIcon node={node} />}
       >
         <div className={styles.check}>
-          <div className={styles.actions}>
+          <div className={`${styles.actions} ${styles.groupActions}`}>
             <EditButton actions={actions} nodeUuid={group.nodeUuid} />
-            {!isMainResource && <Highlight actions={actions} nodePath={node?.path} />}
+            <Highlight
+              actions={actions}
+              target={isMainResource ? null : { nodePath: node?.path }}
+            />
           </div>
           <Folded
             items={group.issues}

@@ -1,7 +1,16 @@
 import type { AuditState } from "../issues/auditState.ts";
 import { type Labels, loadLabels } from "../issues/labels.ts";
 import type { Client, Row } from "../issues/loadIssues.ts";
-import { type Issue, present, type Rule, toIssues, toRules, toStamps } from "../issues/model.ts";
+import {
+  type DomainCounts,
+  type Issue,
+  present,
+  type Rule,
+  toCounts,
+  toIssues,
+  toRules,
+  toStamps,
+} from "../issues/model.ts";
 import { MAIN_RESOURCE_QUERY } from "./panel.gql.ts";
 
 export type MainResourceIssues = {
@@ -9,6 +18,7 @@ export type MainResourceIssues = {
   row: Row;
   labels: Labels;
   state: AuditState | undefined;
+  counts: DomainCounts;
 };
 
 export async function loadMainResource(
@@ -25,10 +35,15 @@ export async function loadMainResource(
   });
   const rules = toRules(data.contentGovernance.rules);
   const { mainResource } = data.contentGovernance;
-  const issues: Issue[] = present(mainResource.issues).map((fields) => ({
-    ...toIssues(mainResource.path, [fields])[0],
-    html: present(fields.data).find((entry) => entry.key === "html")?.value ?? undefined,
-  }));
+  const issues: Issue[] = present(mainResource.issues).map((fields) => {
+    const data = (key: string) =>
+      present(fields.data).find((entry) => entry.key === key)?.value ?? undefined;
+    return {
+      ...toIssues(mainResource.path, [fields])[0],
+      html: data("html"),
+      previous: data("previous"),
+    };
+  });
   const stamps = toStamps(mainResource);
   const labels = await loadLabels(
     client,
@@ -42,5 +57,6 @@ export async function loadMainResource(
     row: { uuid: mainResource.uuid, path: mainResource.path, stamps, issues },
     labels,
     state: mainResource.state ?? undefined,
+    counts: toCounts(mainResource.counts),
   };
 }
