@@ -1,3 +1,4 @@
+import { useApolloClient } from "@apollo/client";
 import { Header, LayoutContent, Loader, Typography } from "@jahia/moonstone";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -13,7 +14,7 @@ type Audit = (client: Client, signal: AbortSignal) => Promise<NoticeProps | unde
 export function useSiteIssues(siteKey: string, language: string) {
   const { t, i18n } = useTranslation(NAMESPACE);
   const interfaceLanguage = i18n.language;
-  const client = globalThis.jahia?.apolloClient;
+  const client = useApolloClient();
   const [reads, setReads] = useState(0);
   const request = `${siteKey}/${language}/${interfaceLanguage}/${reads}`;
   const [result, setResult] = useState<Result>();
@@ -32,9 +33,6 @@ export function useSiteIssues(siteKey: string, language: string) {
   useEffect(() => () => stop.current?.abort(), []);
 
   const audit = (key: string, run: Audit) => {
-    if (!client) {
-      return;
-    }
     const controller = new AbortController();
     stop.current = controller;
     setAuditing(key);

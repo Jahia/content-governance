@@ -25,14 +25,11 @@ export type SiteIssues = {
 };
 
 export async function loadIssues(
-  client: Client | undefined,
+  client: Client,
   siteKey: string,
   language: string,
   interfaceLanguage: string,
 ): Promise<SiteIssues> {
-  if (!client) {
-    throw new Error("The Apollo client of Jahia is missing");
-  }
   const { data } = await client.query({
     query: SITE_QUERY,
     variables: { siteKey, language, interfaceLanguage, sitePath: `/sites/${siteKey}` },

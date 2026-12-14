@@ -1,9 +1,9 @@
-import type { ApolloClient, NormalizedCacheObject } from "@apollo/client";
+import type { ApolloClient } from "@apollo/client";
 import { i18n, NAMESPACE } from "../i18n.ts";
 import { NODES_QUERY } from "./issues.gql.ts";
 import { present, type Rule } from "./model.ts";
 
-export type Client = ApolloClient<NormalizedCacheObject>;
+export type Client = ApolloClient<object>;
 
 export type RuleLabel = { label: string };
 

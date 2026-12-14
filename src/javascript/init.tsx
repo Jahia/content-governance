@@ -1,22 +1,25 @@
 import { Report } from "@jahia/moonstone";
 import { registry } from "@jahia/ui-extender";
 import { lazy, Suspense } from "react";
+import { useSelector } from "react-redux";
 import { i18n, MODULE, NAMESPACE } from "./i18n.ts";
+import type { JahiaState } from "./jahiaState.ts";
 import { PanelAction } from "./panel/PanelAction.tsx";
 
 const PageOverview = lazy(() => import("./issues/PageOverview.tsx"));
 const SiteAudit = lazy(() => import("./issues/SiteAudit.tsx"));
 
-const sitePage = (Page: typeof PageOverview) => () => {
-  const state = globalThis.jahia?.reduxStore?.getState();
-  const siteKey = state?.site ?? "";
-  const language = state?.language ?? "";
+function SiteRoute({ Page }: { Page: typeof PageOverview }) {
+  const siteKey = useSelector((state: JahiaState) => state.site) ?? "";
+  const language = useSelector((state: JahiaState) => state.language) ?? "";
   return (
     <Suspense fallback={null}>
       <Page key={`${siteKey}/${language}`} siteKey={siteKey} language={language} />
     </Suspense>
   );
-};
+}
+
+const sitePage = (Page: typeof PageOverview) => () => <SiteRoute Page={Page} />;
 
 export default function () {
   registry.add("callback", "content-governance", {

@@ -1,27 +1,12 @@
-import {
-  type ComponentType,
-  lazy,
-  Suspense,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { useApolloClient } from "@apollo/client";
+import { type ComponentType, lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { useSelector } from "react-redux";
 import { MODULE } from "../i18n.ts";
+import type { JahiaState } from "../jahiaState.ts";
 import { IS_MAIN_RESOURCE_QUERY } from "./panel.gql.ts";
 
 const Panel = lazy(() => import("./Panel.tsx"));
-
-type State = ReturnType<NonNullable<NonNullable<typeof jahia>["reduxStore"]>["getState"]>;
-
-const noSubscription = () => () => {};
-
-function useRedux<T>(select: (state: State) => T): T | undefined {
-  const store = globalThis.jahia?.reduxStore;
-  return useSyncExternalStore(store?.subscribe ?? noSubscription, () =>
-    store ? select(store.getState()) : undefined,
-  );
-}
 
 type Props = {
   path?: string;
@@ -31,17 +16,17 @@ type Props = {
 };
 
 export function PanelAction({ path, language, render: Render, ...rest }: Props) {
-  const jcontentPath = useRedux((state) => state.jcontent?.path);
-  const reduxLanguage = useRedux((state) => state.language);
-  const siteKey = useRedux((state) => state.site);
+  const jcontentPath = useSelector((state: JahiaState) => state.jcontent?.path);
+  const reduxLanguage = useSelector((state: JahiaState) => state.language);
+  const siteKey = useSelector((state: JahiaState) => state.site);
   const pagePath = path ?? jcontentPath;
   const contentLanguage = language ?? reduxLanguage;
-  const client = globalThis.jahia?.apolloClient;
+  const client = useApolloClient();
   const [mainResource, setMainResource] = useState<{ path: string; shows: boolean }>();
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (!client || !pagePath) {
+    if (!pagePath) {
       return;
     }
     client.query({ query: IS_MAIN_RESOURCE_QUERY, variables: { path: pagePath } }).then(
@@ -58,7 +43,6 @@ export function PanelAction({ path, language, render: Render, ...rest }: Props) 
   }, [client, pagePath]);
 
   if (
-    !client ||
     !pagePath ||
     !contentLanguage ||
     !siteKey ||

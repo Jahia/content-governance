@@ -37,9 +37,6 @@ export default function PageOverview({ siteKey, language }: Props) {
   }, [search]);
 
   useEffect(() => {
-    if (!client) {
-      return;
-    }
     let live = true;
     const offset = (page - 1) * size;
     loadMainResources(client, siteKey, language, { pathContains, offset, limit: size }).then(
@@ -100,7 +97,7 @@ export default function PageOverview({ siteKey, language }: Props) {
                 <SeverityCounts {...totalCounts(rows.counts)} />
               </div>
             )}
-            {client && rows && (
+            {rows && (
               <MainResourceTable
                 client={client}
                 siteKey={siteKey}
