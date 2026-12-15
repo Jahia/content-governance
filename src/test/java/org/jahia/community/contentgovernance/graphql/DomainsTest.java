@@ -53,7 +53,7 @@ class DomainsTest {
     }
 
     @Test
-    void aRuleTitleFallsBackToEnglishThenToNull() {
+    void aGroupTitleFallsBackToEnglishThenToNull() {
         Map<String, String> titles = Map.of("en", "About in titles", "fr", "« À propos » dans les titres", "de", "");
 
         assertEquals("« À propos » dans les titres", Domains.title(titles, Locale.FRANCE));

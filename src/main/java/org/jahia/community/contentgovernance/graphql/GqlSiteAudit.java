@@ -31,10 +31,10 @@ public class GqlSiteAudit {
     }
 
     @GraphQLField
-    @GraphQLName("failedRuleUuids")
+    @GraphQLName("failedGroupUuids")
     @GraphQLNonNull
-    @GraphQLDescription("The site rules that could not run: their stored issues stay, and may be outdated")
-    public List<String> getFailedRuleUuids() {
-        return outcome.audit().failedRuleUuids().stream().sorted().toList();
+    @GraphQLDescription("The site groups that could not run: their stored issues stay, and may be outdated")
+    public List<String> getFailedGroupUuids() {
+        return outcome.audit().failedGroupUuids().stream().sorted().toList();
     }
 }

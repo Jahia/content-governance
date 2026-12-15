@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:readabilityRule",
+  "nodeType": "contentgovernance:readability",
   "priority": 2,
   "sections": [
     {
@@ -7,7 +7,7 @@
       "fieldSets": [
         {
           "name": "contentGovernanceChecks_flesch",
-          "labelKey": "content-governance:contentgovernance_readabilityRule.flesch",
+          "labelKey": "content-governance:contentgovernance_readability.flesch",
           "fields": [
             {
               "name": "fleschMinor",
@@ -21,7 +21,7 @@
         },
         {
           "name": "contentGovernanceChecks_longParagraphs",
-          "labelKey": "content-governance:contentgovernance_readabilityRule.longParagraphs",
+          "labelKey": "content-governance:contentgovernance_readability.longParagraphs",
           "fields": [
             {
               "name": "longParagraphsMinor",
@@ -35,7 +35,7 @@
         },
         {
           "name": "contentGovernanceChecks_longSentences",
-          "labelKey": "content-governance:contentgovernance_readabilityRule.longSentences",
+          "labelKey": "content-governance:contentgovernance_readability.longSentences",
           "fields": [
             {
               "name": "longSentencesMinor",
@@ -49,7 +49,7 @@
         },
         {
           "name": "contentGovernanceChecks_thinContent",
-          "labelKey": "content-governance:contentgovernance_readabilityRule.thinContent",
+          "labelKey": "content-governance:contentgovernance_readability.thinContent",
           "fields": [
             {
               "name": "thinContentMinor",
@@ -63,7 +63,7 @@
         },
         {
           "name": "contentGovernanceChecks_headingOutline",
-          "labelKey": "content-governance:contentgovernance_readabilityRule.headingOutline",
+          "labelKey": "content-governance:contentgovernance_readability.headingOutline",
           "fields": [
             {
               "name": "headingOutlineMinor",

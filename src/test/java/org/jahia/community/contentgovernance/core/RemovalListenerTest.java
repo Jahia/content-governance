@@ -73,10 +73,10 @@ class RemovalListenerTest {
     }
 
     @Test
-    void takesANodeInTheContentFoldersOfASiteForAPossibleRule() {
-        assertTrue(RemovalListener.mayBeRule("/sites/systemsite/contents/content-governance/seo/meta-description"));
-        assertTrue(RemovalListener.mayBeRule("/sites/digitall/contents/forbidden-terms"));
-        assertFalse(RemovalListener.mayBeRule("/sites/digitall/contents"));
-        assertFalse(RemovalListener.mayBeRule("/sites/digitall/home/about"));
+    void takesANodeInTheContentFoldersOfASiteForAPossibleGroup() {
+        assertTrue(RemovalListener.mayBeGroup("/sites/systemsite/contents/content-governance/seo/meta-description"));
+        assertTrue(RemovalListener.mayBeGroup("/sites/digitall/contents/forbidden-terms"));
+        assertFalse(RemovalListener.mayBeGroup("/sites/digitall/contents"));
+        assertFalse(RemovalListener.mayBeGroup("/sites/digitall/home/about"));
     }
 }

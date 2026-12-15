@@ -7,8 +7,9 @@ import graphql.annotations.annotationTypes.GraphQLNonNull;
 import org.jahia.community.contentgovernance.core.PageAuditReport;
 
 @GraphQLName("ContentGovernancePageAudit")
-@GraphQLDescription("A main resource audit that started: the server rules run in the background, and the foreign rules"
-        + " run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING")
+@GraphQLDescription(
+        "A main resource audit that started: the server groups run in the background, and the foreign groups"
+                + " run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING")
 public class GqlPageAudit {
 
     private final PageAuditReport report;
@@ -29,6 +30,6 @@ public class GqlPageAudit {
     @GraphQLName("foreignAudit")
     @GraphQLNonNull
     public GqlForeignAudit getForeignAudit() {
-        return new GqlForeignAudit(report.foreignAudit(), report.foreignRules());
+        return new GqlForeignAudit(report.foreignAudit(), report.foreignGroups());
     }
 }

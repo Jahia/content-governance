@@ -46,7 +46,6 @@
   `pageHasHeadingOne` still reports a page with none, so Page HTML goes without a gap.
 - **Missing translation is Minor.** The test site had disabled it, and the type made it Major.
 
-
 ## The original
 
 The module starts empty and ships no rule. The rules of the test site Digitall were written by hand: 13 rules,
@@ -94,12 +93,12 @@ not apply.
 
 ### SEO metadata and tags, 11 checks
 
-| Check | Minor | Major |
-| ----- | ----- | ----- |
-| Title too short (`titleTooShort`) | < 30 | off |
-| Title too long (`titleTooLong`) | off | > 60 |
-| Meta description too short (`descriptionTooShort`) | off | < 50 |
-| Meta description too long (`descriptionTooLong`) | > 160 | off |
+| Check                                              | Minor | Major |
+| -------------------------------------------------- | ----- | ----- |
+| Title too short (`titleTooShort`)                  | < 30  | off   |
+| Title too long (`titleTooLong`)                    | off   | > 60  |
+| Meta description too short (`descriptionTooShort`) | off   | < 50  |
+| Meta description too long (`descriptionTooLong`)   | > 160 | off   |
 
 - **Major:** `indexable`, `canonical`, `structuredDataValid`.
 - **Minor:** `followLinks`, `openGraph`, `structuredData`, `dateModified`.
@@ -111,14 +110,13 @@ not apply.
 
 ### Readability, 5 checks
 
-| Check | Minor | Major |
-| ----- | ----- | ----- |
-| Low reading ease (`flesch`) | off | < 50 |
-| Long paragraphs (`longParagraphs`) | > 80 words on average | off |
-| Long sentence (`longSentences`) | > 40 words | off |
-| Too few words (`thinContent`) | < 300 words | off |
-| Long sections with no heading (`headingOutline`) | > 300 words between two h2 | off |
-
+| Check                                            | Minor                      | Major |
+| ------------------------------------------------ | -------------------------- | ----- |
+| Low reading ease (`flesch`)                      | off                        | < 50  |
+| Long paragraphs (`longParagraphs`)               | > 80 words on average      | off   |
+| Long sentence (`longSentences`)                  | > 40 words                 | off   |
+| Too few words (`thinContent`)                    | < 300 words                | off   |
+| Long sections with no heading (`headingOutline`) | > 300 words between two h2 | off   |
 
 ### Links, 3 checks
 
@@ -132,14 +130,14 @@ not apply.
 
 ### Ecodesign, 11 checks
 
-| Check | Minor | Major |
-| ----- | ----- | ----- |
-| Page too heavy (`pageWeight`) | > 1500 KB | > 5000 KB |
-| Too many requests (`requests`) | > 100 requests | > 200 requests |
-| Too many third-party hosts (`thirdParty`) | > 10 hosts | > 20 hosts |
-| Too many HTML elements (`domSize`) | > 1500 elements | > 2500 elements |
-| Heavy script or stylesheet (`heavyAssets`) | > 300 KB | > 500 KB |
-| Too many font files (`webFonts`) | > 5 font files | > 10 font files |
+| Check                                      | Minor           | Major           |
+| ------------------------------------------ | --------------- | --------------- |
+| Page too heavy (`pageWeight`)              | > 1500 KB       | > 5000 KB       |
+| Too many requests (`requests`)             | > 100 requests  | > 200 requests  |
+| Too many third-party hosts (`thirdParty`)  | > 10 hosts      | > 20 hosts      |
+| Too many HTML elements (`domSize`)         | > 1500 elements | > 2500 elements |
+| Heavy script or stylesheet (`heavyAssets`) | > 300 KB        | > 500 KB        |
+| Too many font files (`webFonts`)           | > 5 font files  | > 10 font files |
 
 - **Minor:** `oversizedImages`, `autoplay`, `imageDimensions`, `lazyLoading`.
 - **Disabled:** `imageFormats`.

@@ -1,7 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
 import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -9,8 +9,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.junit.jupiter.api.Test;
 
 class TranslationsInspectorTest {
@@ -19,10 +19,10 @@ class TranslationsInspectorTest {
     void reportsEachNodeThatLacksAnActiveLanguage() {
         TranslationsInspector inspector =
                 new TranslationsInspector(uuids -> Map.of("a", Set.of("fr", "de"), "b", Set.of()));
-        Rule rule =
-                rule("t", inspector, Map.of(TranslationsInspector.MISSING_TRANSLATIONS, new Fixed(MAJOR)), Map.of());
+        CheckGroup group =
+                group("t", inspector, Map.of(TranslationsInspector.MISSING_TRANSLATIONS, new Fixed(MAJOR)), Map.of());
         List<Issue> issues = inspector.inspect(
-                List.of(rule),
+                List.of(group),
                 List.of(
                         subject("a", Set.of(), Map.of()),
                         subject("b", Set.of(), Map.of()),

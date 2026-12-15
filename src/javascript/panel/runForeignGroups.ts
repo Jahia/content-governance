@@ -5,21 +5,21 @@ import {
   clip,
   enabledChecks,
   type ForeignIssue,
-  type ForeignRule,
+  type ForeignCheckGroup,
   markup,
   type Page,
 } from "./checks/page.ts";
 import { runSeoTags } from "./checks/seoTags.ts";
 import { findNodes, type NodeUuids } from "./editFrame.ts";
 
-export type { ForeignIssue, ForeignRule } from "./checks/page.ts";
+export type { ForeignIssue, ForeignCheckGroup } from "./checks/page.ts";
 
 export type SentIssue = Omit<ForeignIssue, "element">;
 
 export type ForeignOutcome = {
   issues: SentIssue[];
-  ranRuleUuids: string[];
-  failedRuleUuids: string[];
+  ranGroupUuids: string[];
+  failedGroupUuids: string[];
 };
 
 export type Nodes = { editFrameUrl: string; uuids: NodeUuids };
@@ -32,7 +32,7 @@ const LOAD_TIMEOUT = 60_000;
 // The bound of ForeignRunner on the server.
 const MAX_ISSUES = 1000;
 
-// The axe rule label would take the name of the label of every rule, so its check is fieldLabel.
+// The axe rule label would take the name of the label of every group of checks, so its check is fieldLabel.
 const FIELD_LABEL = "fieldLabel";
 const HEADING_ORDER = "headingOrder";
 
@@ -43,31 +43,31 @@ export const toCheckId = (axeId: string) =>
 
 const RUNNERS: Record<
   string,
-  (rule: ForeignRule, page: Page) => ForeignIssue[] | Promise<ForeignIssue[]>
+  (group: ForeignCheckGroup, page: Page) => ForeignIssue[] | Promise<ForeignIssue[]>
 > = {
-  "contentgovernance:wcagARule": runAxe,
-  "contentgovernance:wcagAARule": runAxe,
-  "contentgovernance:a11yBestPracticesRule": runAxe,
-  "contentgovernance:seoBestPracticesRule": runAxe,
-  "contentgovernance:writingBestPracticesRule": runAxe,
-  "contentgovernance:seoTagsRule": runSeoTags,
-  "contentgovernance:ecodesignRule": runEcodesign,
-  "contentgovernance:geoPageRule": runGeoPage,
+  "contentgovernance:wcagA": runAxe,
+  "contentgovernance:wcagAA": runAxe,
+  "contentgovernance:a11yBestPractices": runAxe,
+  "contentgovernance:seoBestPractices": runAxe,
+  "contentgovernance:writingBestPractices": runAxe,
+  "contentgovernance:seoTags": runSeoTags,
+  "contentgovernance:ecodesign": runEcodesign,
+  "contentgovernance:geoPage": runGeoPage,
 };
 
 /** The content language of a render URL, such as fr in /cms/render/default/fr/sites/digitall/home.html. */
 export const languageOf = (url: string) => /\/render\/[^/]+\/([^/]+)\//.exec(url)?.[1] ?? "";
 
-export async function runForeignRules(
+export async function runForeignGroups(
   url: string,
-  rules: readonly ForeignRule[],
+  groups: readonly ForeignCheckGroup[],
   mainResourceUuid: string,
   language: string,
   nodes?: Nodes,
 ): Promise<ForeignOutcome> {
   let issues: ForeignIssue[] = [];
-  const ranRuleUuids: string[] = [];
-  const failedRuleUuids: string[] = [];
+  const ranGroupUuids: string[] = [];
+  const failedGroupUuids: string[] = [];
   const frame = document.createElement("iframe");
   frame.setAttribute("aria-hidden", "true");
   frame.tabIndex = -1;
@@ -82,17 +82,17 @@ export async function runForeignRules(
       language,
       nodeUuid: mainResourceUuid,
     };
-    for (const rule of rules) {
+    for (const group of groups) {
       try {
-        const run = RUNNERS[rule.nodeType];
+        const run = RUNNERS[group.nodeType];
         if (!run) {
-          throw new Error(`No foreign runner for ${rule.nodeType}`);
+          throw new Error(`No foreign runner for ${group.nodeType}`);
         }
-        issues.push(...(await run(rule, page)));
-        ranRuleUuids.push(rule.uuid);
+        issues.push(...(await run(group, page)));
+        ranGroupUuids.push(group.uuid);
       } catch (error) {
-        console.warn(`Content governance: foreign rule ${rule.uuid} could not run`, error);
-        failedRuleUuids.push(rule.uuid);
+        console.warn(`Content governance: foreign group ${group.uuid} could not run`, error);
+        failedGroupUuids.push(group.uuid);
       }
     }
     if (nodes) {
@@ -103,21 +103,24 @@ export async function runForeignRules(
       }
     }
   } catch (error) {
-    console.warn("Content governance: the page could not be rendered for the foreign rules", error);
-    return { issues: [], ranRuleUuids: [], failedRuleUuids: rules.map((rule) => rule.uuid) };
+    console.warn(
+      "Content governance: the page could not be rendered for the foreign groups",
+      error,
+    );
+    return { issues: [], ranGroupUuids: [], failedGroupUuids: groups.map((group) => group.uuid) };
   } finally {
     frame.remove();
   }
   return withinBounds({
-    issues: issues.map(({ ruleUuid, checkId, nodeUuid, locator, data }) => ({
-      ruleUuid,
+    issues: issues.map(({ groupUuid, checkId, nodeUuid, locator, data }) => ({
+      groupUuid,
       checkId,
       nodeUuid,
       ...(locator ? { locator } : {}),
       data,
     })),
-    ranRuleUuids,
-    failedRuleUuids,
+    ranGroupUuids,
+    failedGroupUuids,
   });
 }
 
@@ -146,8 +149,8 @@ function load(frame: HTMLIFrameElement, url: string): Promise<AxeWindow> {
   });
 }
 
-async function runAxe(rule: ForeignRule, page: Page): Promise<ForeignIssue[]> {
-  const checkIds = enabledChecks(rule);
+async function runAxe(group: ForeignCheckGroup, page: Page): Promise<ForeignIssue[]> {
+  const checkIds = enabledChecks(group);
   if (checkIds.length === 0) {
     return [];
   }
@@ -175,7 +178,7 @@ async function runAxe(rule: ForeignRule, page: Page): Promise<ForeignIssue[]> {
           const html = element && typeof node.target[0] === "string" ? markup(element) : node.html;
           const previous = checkId === HEADING_ORDER ? previousHeading(page.doc, node) : null;
           return {
-            ruleUuid: rule.uuid,
+            groupUuid: group.uuid,
             checkId,
             nodeUuid: page.nodeUuid,
             locator: [{ key: "selector", value: clip(node.target.flat().join(" ")) }],
@@ -208,10 +211,10 @@ function withinBounds(outcome: ForeignOutcome): ForeignOutcome {
   if (outcome.issues.length <= MAX_ISSUES) {
     return outcome;
   }
-  const tooMany = new Set(outcome.issues.map((issue) => issue.ruleUuid));
+  const tooMany = new Set(outcome.issues.map((issue) => issue.groupUuid));
   return {
     issues: [],
-    ranRuleUuids: outcome.ranRuleUuids.filter((uuid) => !tooMany.has(uuid)),
-    failedRuleUuids: [...outcome.failedRuleUuids, ...tooMany],
+    ranGroupUuids: outcome.ranGroupUuids.filter((uuid) => !tooMany.has(uuid)),
+    failedGroupUuids: [...outcome.failedGroupUuids, ...tooMany],
   };
 }

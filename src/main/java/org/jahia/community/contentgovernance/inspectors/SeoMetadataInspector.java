@@ -5,11 +5,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
@@ -19,7 +19,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = Inspector.class)
 public class SeoMetadataInspector implements ServerInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:seoMetadataRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:seoMetadata";
     static final String TITLE_TOO_SHORT = "titleTooShort";
     static final String TITLE_TOO_LONG = "titleTooLong";
     static final String DESCRIPTION_TOO_SHORT = "descriptionTooShort";
@@ -57,8 +57,8 @@ public class SeoMetadataInspector implements ServerInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -86,7 +86,7 @@ public class SeoMetadataInspector implements ServerInspector {
     }
 
     @Override
-    public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+    public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
         List<Issue> issues = new ArrayList<>();
         for (Subject subject : subjects) {
             if (!Common.isMainResource(subject)) {
@@ -100,19 +100,19 @@ public class SeoMetadataInspector implements ServerInspector {
                 String value = subject.property(property);
                 int size = value == null ? 0 : value.strip().length();
                 Target target = Target.property(subject.nodeUuid(), property, subject.language());
-                for (Rule rule : rules) {
-                    long min = Common.setting(rule, length.minSetting());
-                    long max = Common.setting(rule, length.maxSetting());
-                    if (rule.isEnabled(length.tooShort()) && size < min) {
+                for (CheckGroup group : groups) {
+                    long min = Common.setting(group, length.minSetting());
+                    long max = Common.setting(group, length.maxSetting());
+                    if (group.isEnabled(length.tooShort()) && size < min) {
                         issues.add(new Issue(
-                                rule.uuid(),
+                                group.uuid(),
                                 length.tooShort(),
                                 target,
                                 Map.of("length", String.valueOf(size), "min", String.valueOf(min))));
                     }
-                    if (rule.isEnabled(length.tooLong()) && size > max) {
+                    if (group.isEnabled(length.tooLong()) && size > max) {
                         issues.add(new Issue(
-                                rule.uuid(),
+                                group.uuid(),
                                 length.tooLong(),
                                 target,
                                 Map.of("length", String.valueOf(size), "max", String.valueOf(max))));

@@ -34,7 +34,7 @@
   text-overflow: ellipsis;
 }
 
-.ruleLine {
+.groupLine {
   color: var(--color-gray_dark60, #6b6b6b);
 }
 

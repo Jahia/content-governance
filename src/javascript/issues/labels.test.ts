@@ -1,29 +1,27 @@
 import { describe, expect, it } from "vitest";
-import { checkLabel, humanize, iconUrl, NO_LABELS, ruleTrail, shorten } from "./labels.ts";
+import { checkLabel, humanize, iconUrl, NO_LABELS, groupTrail, shorten } from "./labels.ts";
 
 describe("humanize", () => {
   it("reads an id with no label as words", () => {
     expect(humanize("tooShort")).toBe("Too short");
     expect(humanize("image-alt")).toBe("Image alt");
     expect(humanize("jcr:description")).toBe("Description");
-    expect(humanize("contentgovernance:metaDescriptionLengthRule")).toBe(
-      "Meta description length rule",
-    );
+    expect(humanize("contentgovernance:metaDescriptionLength")).toBe("Meta description length");
   });
 });
 
 describe("checkLabel", () => {
   const labels = {
     ...NO_LABELS,
-    ruleChecks: new Map([["rule/imageAlt", "Images have a text alternative"]]),
+    groupChecks: new Map([["group/imageAlt", "Images have a text alternative"]]),
   };
 
   it("takes the label that the API gives the check", () => {
-    expect(checkLabel(labels, "rule", "imageAlt")).toBe("Images have a text alternative");
+    expect(checkLabel(labels, "group", "imageAlt")).toBe("Images have a text alternative");
   });
 
-  it("falls back to the id of a check with no label, or of an unknown rule", () => {
-    expect(checkLabel(labels, "rule", "linkName")).toBe("Link name");
+  it("falls back to the id of a check with no label, or of an unknown group", () => {
+    expect(checkLabel(labels, "group", "linkName")).toBe("Link name");
     expect(checkLabel(labels, "unknown", "imageAlt")).toBe("Image alt");
   });
 });
@@ -50,12 +48,12 @@ describe("shorten", () => {
   });
 });
 
-describe("ruleTrail", () => {
+describe("groupTrail", () => {
   const level = (path: string, title: string) => ({ name: path, path, rank: 0, title });
-  const rules = [
+  const groups = [
     {
       uuid: "labels",
-      nodeType: "contentgovernance:wcagARule",
+      nodeType: "contentgovernance:wcagA",
       scope: "MAIN_RESOURCE",
       title: "Labels of fields",
       domain: {
@@ -65,19 +63,21 @@ describe("ruleTrail", () => {
       checks: [],
     },
   ];
-  const labels = { ...NO_LABELS, rules: new Map([["labels", { label: "Labels of fields" }]]) };
+  const labels = { ...NO_LABELS, groups: new Map([["labels", { label: "Labels of fields" }]]) };
 
-  it("reads the folders of the domain, then the title of the rule", () => {
-    expect(ruleTrail(labels, rules, "labels")).toEqual({
+  it("reads the folders of the domain, then the title of the group", () => {
+    expect(groupTrail(labels, groups, "labels")).toEqual({
       domains: ["Accessibility", "Forms"],
-      rule: "Labels of fields",
+      group: "Labels of fields",
     });
   });
 
-  it("reads the title alone for a rule with no domain", () => {
-    expect(ruleTrail({ ...labels, rules: new Map([["x", { label: "X" }]]) }, rules, "x")).toEqual({
+  it("reads the title alone for a group with no domain", () => {
+    expect(
+      groupTrail({ ...labels, groups: new Map([["x", { label: "X" }]]) }, groups, "x"),
+    ).toEqual({
       domains: [],
-      rule: "X",
+      group: "X",
     });
   });
 });

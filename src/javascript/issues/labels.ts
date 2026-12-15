@@ -1,11 +1,11 @@
 import type { ApolloClient } from "@apollo/client";
 import { i18n, NAMESPACE } from "../i18n.ts";
 import { NODES_QUERY } from "./issues.gql.ts";
-import { present, type Rule } from "./model.ts";
+import { present, type CheckGroup } from "./model.ts";
 
 export type Client = ApolloClient<object>;
 
-export type RuleLabel = { label: string };
+export type GroupLabel = { label: string };
 
 export type NodeLabel = {
   path: string;
@@ -17,15 +17,15 @@ export type NodeLabel = {
 };
 
 export type Labels = {
-  rules: ReadonlyMap<string, RuleLabel>;
-  /** By `<rule uuid>/<check id>`. */
-  ruleChecks: ReadonlyMap<string, string>;
+  groups: ReadonlyMap<string, GroupLabel>;
+  /** By `<group uuid>/<check id>`. */
+  groupChecks: ReadonlyMap<string, string>;
   nodes: ReadonlyMap<string, NodeLabel>;
 };
 
 export const NO_LABELS: Labels = {
-  rules: new Map(),
-  ruleChecks: new Map(),
+  groups: new Map(),
+  groupChecks: new Map(),
   nodes: new Map(),
 };
 
@@ -40,17 +40,21 @@ export function humanize(id: string): string {
   return words.charAt(0).toUpperCase() + words.slice(1);
 }
 
-export const checkLabel = (labels: Labels, ruleUuid: string, checkId: string): string =>
-  labels.ruleChecks.get(`${ruleUuid}/${checkId}`) ?? humanize(checkId);
+export const checkLabel = (labels: Labels, groupUuid: string, checkId: string): string =>
+  labels.groupChecks.get(`${groupUuid}/${checkId}`) ?? humanize(checkId);
 
-export const ruleLabel = (labels: Labels, ruleUuid: string): string =>
-  labels.rules.get(ruleUuid)?.label ?? ruleUuid;
+export const groupLabel = (labels: Labels, groupUuid: string): string =>
+  labels.groups.get(groupUuid)?.label ?? groupUuid;
 
-export type Trail = { domains: string[]; rule: string };
+export type Trail = { domains: string[]; group: string };
 
-export function ruleTrail(labels: Labels, rules: readonly Rule[], ruleUuid: string): Trail {
-  const levels = rules.find((rule) => rule.uuid === ruleUuid)?.domain?.levels ?? [];
-  return { domains: levels.map((level) => level.title), rule: ruleLabel(labels, ruleUuid) };
+export function groupTrail(
+  labels: Labels,
+  groups: readonly CheckGroup[],
+  groupUuid: string,
+): Trail {
+  const levels = groups.find((group) => group.uuid === groupUuid)?.domain?.levels ?? [];
+  return { domains: levels.map((level) => level.title), group: groupLabel(labels, groupUuid) };
 }
 
 async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {
@@ -126,7 +130,7 @@ export async function loadNodeLabels(
 
 export async function loadLabels(
   client: Client,
-  rules: readonly Rule[],
+  groups: readonly CheckGroup[],
   targets: readonly { nodeUuid: string | null; property: string | null }[],
   language: string,
   interfaceLanguage: string,
@@ -139,11 +143,13 @@ export async function loadLabels(
     interfaceLanguage,
   );
   return {
-    rules: new Map(rules.map((rule): [string, RuleLabel] => [rule.uuid, { label: rule.title }])),
-    ruleChecks: new Map(
-      rules.flatMap((rule) =>
-        rule.checks.flatMap((check) =>
-          check.label ? [[`${rule.uuid}/${check.id}`, check.label] as const] : [],
+    groups: new Map(
+      groups.map((group): [string, GroupLabel] => [group.uuid, { label: group.title }]),
+    ),
+    groupChecks: new Map(
+      groups.flatMap((group) =>
+        group.checks.flatMap((check) =>
+          check.label ? [[`${group.uuid}/${check.id}`, check.label] as const] : [],
         ),
       ),
     ),

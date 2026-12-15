@@ -1,7 +1,7 @@
 import { countSeverities, type Counts } from "./groupIssues.ts";
-import type { DomainCounts, Issue, Rule } from "./model.ts";
+import type { DomainCounts, Issue, CheckGroup } from "./model.ts";
 
-/** The key of the tab of the rules outside any domain folder. */
+/** The key of the tab of the groups outside any domain folder. */
 export const OTHER = "";
 
 export type DomainTab = Counts & {
@@ -9,38 +9,38 @@ export type DomainTab = Counts & {
   key: string;
   /** Undefined for `OTHER`. */
   title: string | undefined;
-  rules: Rule[];
+  groups: CheckGroup[];
   issues: Issue[];
 };
 
 const byRank = (a: { rank: number | null }, b: { rank: number | null }) =>
   (a.rank ?? Number.MAX_SAFE_INTEGER) - (b.rank ?? Number.MAX_SAFE_INTEGER);
 
-const tabKeys = (rules: readonly Rule[]): ReadonlyMap<string, string> =>
-  new Map(rules.map((rule) => [rule.uuid, rule.domain?.levels[0]?.path ?? OTHER]));
+const tabKeys = (groups: readonly CheckGroup[]): ReadonlyMap<string, string> =>
+  new Map(groups.map((group) => [group.uuid, group.domain?.levels[0]?.path ?? OTHER]));
 
 const tabKeyOf = (keys: ReadonlyMap<string, string>, issue: Issue) =>
-  keys.get(issue.ruleUuid) ?? OTHER;
+  keys.get(issue.groupUuid) ?? OTHER;
 
 /** The counts of a tab are those of the API, not of `issues`. */
 export function domainTabs(
-  rules: readonly Rule[],
+  groups: readonly CheckGroup[],
   issues: readonly Issue[],
   counts: DomainCounts = new Map(),
 ): DomainTab[] {
-  const keys = tabKeys(rules);
+  const keys = tabKeys(groups);
   const tabs = new Map<string, { rank: number | null; tab: DomainTab }>();
   const tabOf = (key: string, title: string | undefined, rank: number | null) => {
     const entry = tabs.get(key) ?? {
       rank,
-      tab: { key, title, rules: [], issues: [], major: 0, minor: 0 },
+      tab: { key, title, groups: [], issues: [], major: 0, minor: 0 },
     };
     tabs.set(key, entry);
     return entry.tab;
   };
-  for (const rule of rules) {
-    const level = rule.domain?.levels[0];
-    tabOf(level?.path ?? OTHER, level?.title, level?.rank ?? null).rules.push(rule);
+  for (const group of groups) {
+    const level = group.domain?.levels[0];
+    tabOf(level?.path ?? OTHER, level?.title, level?.rank ?? null).groups.push(group);
   }
   for (const issue of issues) {
     tabOf(tabKeyOf(keys, issue), undefined, null).issues.push(issue);
@@ -55,9 +55,9 @@ export const defaultTab = (tabs: readonly DomainTab[]): DomainTab | undefined =>
 
 export type CheckNode = Counts & {
   kind: "check";
-  /** `<rule uuid>/<check id>`. */
+  /** `<group uuid>/<check id>`. */
   key: string;
-  ruleUuid: string;
+  groupUuid: string;
   checkId: string;
   issues: Issue[];
 };
@@ -133,29 +133,29 @@ export const treeKeys = (
 export function checkTree(tab: DomainTab, { empty }: { empty: boolean }): TreeNode[] {
   const found = new Map<string, Issue[]>();
   for (const issue of tab.issues) {
-    const key = `${issue.ruleUuid}/${issue.checkId}`;
+    const key = `${issue.groupUuid}/${issue.checkId}`;
     found.set(key, [...(found.get(key) ?? []), issue]);
   }
   const root = draft("", "", null);
-  const folderOf = (rule: Rule) => {
+  const folderOf = (group: CheckGroup) => {
     let folder = root;
-    for (const level of rule.domain?.levels.slice(1) ?? []) {
+    for (const level of group.domain?.levels.slice(1) ?? []) {
       const next = folder.folders.get(level.path) ?? draft(level.path, level.title, level.rank);
       folder.folders.set(level.path, next);
       folder = next;
     }
     return folder;
   };
-  tab.rules.forEach((rule, order) => {
-    for (const check of rule.checks) {
-      const key = `${rule.uuid}/${check.id}`;
+  tab.groups.forEach((group, order) => {
+    for (const check of group.checks) {
+      const key = `${group.uuid}/${check.id}`;
       const issues = found.get(key) ?? [];
       if (issues.length > 0 || empty) {
-        folderOf(rule).checks.push({
+        folderOf(group).checks.push({
           node: {
             kind: "check",
             key,
-            ruleUuid: rule.uuid,
+            groupUuid: group.uuid,
             checkId: check.id,
             issues,
             ...countSeverities(issues),

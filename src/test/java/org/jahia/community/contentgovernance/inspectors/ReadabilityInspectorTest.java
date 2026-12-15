@@ -2,7 +2,7 @@ package org.jahia.community.contentgovernance.inspectors;
 
 import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.fields;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -13,8 +13,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +22,7 @@ class ReadabilityInspectorTest {
 
     private final ReadabilityInspector inspector =
             new ReadabilityInspector(fields(List.of("text"), List.of("teaser"), List.of("jcr:title")));
-    private final Rule rule = rule(
+    private final CheckGroup group = group(
             "read",
             inspector,
             Map.of(
@@ -55,7 +55,7 @@ class ReadabilityInspectorTest {
     }
 
     private List<String> found(Subject... subjects) {
-        return inspector.inspect(List.of(rule), List.of(subjects)).stream()
+        return inspector.inspect(List.of(group), List.of(subjects)).stream()
                 .map(i -> i.target().nodeUuid() + ":" + i.checkId())
                 .toList();
     }
@@ -81,7 +81,7 @@ class ReadabilityInspectorTest {
         String sentence = "Sharing truthful and well researched media about the state of the world, its oceans, its"
                 + " forests and the people who live in it is one of the many ways in which we can all help in"
                 + " protecting our natural resources.";
-        Issue issue = inspector.inspect(List.of(rule), List.of(PAGE, text("text", "<p>" + sentence + "</p>"))).stream()
+        Issue issue = inspector.inspect(List.of(group), List.of(PAGE, text("text", "<p>" + sentence + "</p>"))).stream()
                 .filter(i -> i.checkId().equals(ReadabilityInspector.LONG_SENTENCES))
                 .findFirst()
                 .orElseThrow();
@@ -115,7 +115,7 @@ class ReadabilityInspectorTest {
     @Test
     void reportsTheAverageLengthOfTheParagraphs() {
         String paragraph = "<p>" + "One two three four five six seven eight nine ten. ".repeat(9) + "</p>";
-        Issue issue = inspector.inspect(List.of(rule), List.of(PAGE, text("text", paragraph))).stream()
+        Issue issue = inspector.inspect(List.of(group), List.of(PAGE, text("text", paragraph))).stream()
                 .filter(i -> i.checkId().equals(ReadabilityInspector.LONG_PARAGRAPHS))
                 .findFirst()
                 .orElseThrow();

@@ -3,5 +3,5 @@ package org.jahia.community.contentgovernance.api;
 import java.util.List;
 
 public non-sealed interface ServerInspector extends Inspector {
-    List<Issue> inspect(List<Rule> rules, List<Subject> subjects);
+    List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects);
 }

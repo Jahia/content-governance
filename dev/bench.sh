@@ -10,14 +10,14 @@ BASE="${1:?usage: dev/bench.sh <base-url> <site-key>}"
 BASE="${BASE%/}"
 SITE="${2:?usage: dev/bench.sh <base-url> <site-key>}"
 LANGUAGE=en
-RULES=/sites/systemsite/contents/content-governance
+GROUPS=/sites/systemsite/contents/content-governance
 OUT=$(mktemp)
 trap 'rm -f "$OUT"' EXIT
 
-ISSUE='ruleUuid checkId severity message origin target { nodeUuid property locator { key value } } data { key value }'
-SITE_AUDIT='mutation($site:String!,$lang:String!){contentGovernance{auditSite(siteKey:$site,language:$lang){auditId issues{ruleUuid} failedRuleUuids}}}'
+ISSUE='groupUuid checkId severity message origin target { nodeUuid property locator { key value } } data { key value }'
+SITE_AUDIT='mutation($site:String!,$lang:String!){contentGovernance{auditSite(siteKey:$site,language:$lang){auditId issues{groupUuid} failedGroupUuids}}}'
 ROW_PATHS='query($site:String!,$lang:String!,$offset:Int,$limit:Int){contentGovernance{mainResources(siteKey:$site,language:$lang,offset:$offset,limit:$limit){rows{path}}}}'
-CLOSE="mutation(\$audit:String!,\$token:String!,\$failed:[String]){contentGovernance{submitForeignIssues(auditId:\$audit,token:\$token,issues:[],ranRuleUuids:[],failedRuleUuids:\$failed){ruleUuid}}}"
+CLOSE="mutation(\$audit:String!,\$token:String!,\$failed:[String]){contentGovernance{submitForeignIssues(auditId:\$audit,token:\$token,issues:[],ranGroupUuids:[],failedGroupUuids:\$failed){groupUuid}}}"
 PAGES='query($q:String!){jcr{nodesByQuery(query:$q,limit:3){nodes{path}}}}'
 ROW="query(\$path:String!,\$lang:String!){contentGovernance{mainResource(path:\$path,language:\$lang){running{origin auditId} audits{origin auditId} issues{$ISSUE}}}}"
 COUNTS='total mainResourceCount auditedCount counts{domain major minor}'
@@ -25,8 +25,8 @@ SITE_VIEW="query(\$site:String!,\$lang:String!,\$path:String,\$domain:String,\$o
 COUNTS_ONLY="query(\$site:String!,\$lang:String!){contentGovernance{mainResources(siteKey:\$site,language:\$lang,limit:1){$COUNTS}}}"
 TABLE_PAGE=25
 PAGE=1000
-PAGE_AUDIT='mutation($path:String!,$lang:String!){contentGovernance{auditPage(path:$path,language:$lang){auditId foreignAudit{id token mainResourceUuid rules{uuid nodeType}}}}}'
-SUBMIT="mutation(\$audit:String!,\$token:String!,\$issues:[InputContentGovernanceIssueInput]!,\$ran:[String]!){contentGovernance{submitForeignIssues(auditId:\$audit,token:\$token,issues:\$issues,ranRuleUuids:\$ran){$ISSUE}}}"
+PAGE_AUDIT='mutation($path:String!,$lang:String!){contentGovernance{auditPage(path:$path,language:$lang){auditId foreignAudit{id token mainResourceUuid groups{uuid nodeType}}}}}'
+SUBMIT="mutation(\$audit:String!,\$token:String!,\$issues:[InputContentGovernanceIssueInput]!,\$ran:[String]!){contentGovernance{submitForeignIssues(auditId:\$audit,token:\$token,issues:\$issues,ranGroupUuids:\$ran){$ISSUE}}}"
 WAIT_LIMIT=120
 
 # gql <query> <variables as JSON>: writes the answer to $OUT, prints the wall time in seconds
@@ -76,7 +76,7 @@ server_issues() {
 }
 
 # audit_every_row <label>: audits every row of the site view, one at a time until its server half ends, and reports
-# the total wall time. It ends each foreign half with its rules failed, which keeps their stored issues.
+# the total wall time. It ends each foreign half with its groups failed, which keeps their stored issues.
 audit_every_row() {
     local paths=() offset n path start audit elapsed issues=0
     for ((offset = 0; ; offset += PAGE)); do
@@ -94,7 +94,7 @@ audit_every_row() {
         v=$(vars --arg path "$path" --arg lang "$LANGUAGE" '{path: $path, lang: $lang}')
         gql "$PAGE_AUDIT" "$v" >/dev/null
         audit=$(jq -r '.data.contentGovernance.auditPage.auditId' "$OUT")
-        failed=$(jq -c '[.data.contentGovernance.auditPage.foreignAudit.rules[].uuid]' "$OUT")
+        failed=$(jq -c '[.data.contentGovernance.auditPage.foreignAudit.groups[].uuid]' "$OUT")
         if [ "$failed" != "[]" ]; then
             token=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.token' "$OUT")
             v=$(vars --arg audit "$audit" --arg token "$token" --argjson failed "$failed" \
@@ -144,24 +144,24 @@ audit_every_row "auditPage on every row again"
 
 v=$(vars --arg site "$SITE" --arg lang "$LANGUAGE" '{site: $site, lang: $lang}')
 t=$(gql "$SITE_AUDIT" "$v")
-report "auditSite" "$t" "$(jq -r '.data.contentGovernance.auditSite | "\(.issues | length) site issues, \(.failedRuleUuids | length) failed rules"' "$OUT")"
+report "auditSite" "$t" "$(jq -r '.data.contentGovernance.auditSite | "\(.issues | length) site issues, \(.failedGroupUuids | length) failed groups"' "$OUT")"
 
 home="/sites/$SITE/home"
 v=$(vars --arg path "$home" --arg lang "$LANGUAGE" '{path: $path, lang: $lang}')
 t=$(gql "$PAGE_AUDIT" "$v")
 report "auditPage /home, until it returns" "$t" ""
-ran=$(jq -c '[.data.contentGovernance.auditPage.foreignAudit.rules[].uuid]' "$OUT")
+ran=$(jq -c '[.data.contentGovernance.auditPage.foreignAudit.groups[].uuid]' "$OUT")
 audit=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.id' "$OUT")
 token=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.token' "$OUT")
 page=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.mainResourceUuid' "$OUT")
-axe=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:wcagARule") | .uuid' "$OUT")
-weight=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:ecodesignRule") | .uuid' "$OUT")
+axe=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.groups[] | select(.nodeType == "contentgovernance:wcagA") | .uuid' "$OUT")
+weight=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.groups[] | select(.nodeType == "contentgovernance:ecodesign") | .uuid' "$OUT")
 
 issues=$(vars --arg axe "$axe" --arg weight "$weight" --arg page "$page" '[
-    (range(1; 4) as $i | {ruleUuid: $axe, checkId: "imageAlt", nodeUuid: $page,
+    (range(1; 4) as $i | {groupUuid: $axe, checkId: "imageAlt", nodeUuid: $page,
       locator: [{key: "selector", value: "main > img:nth-of-type(\($i))"}],
       data: [{key: "html", value: "<img src=\"/files/hero.jpg\">"}]}),
-    {ruleUuid: $weight, checkId: "pageWeight", nodeUuid: $page,
+    {groupUuid: $weight, checkId: "pageWeight", nodeUuid: $page,
      data: [{key: "totalBytes", value: "2516582"}, {key: "requests", value: "48"}]}]')
 start=$(now)
 await_server "$home" "$audit"

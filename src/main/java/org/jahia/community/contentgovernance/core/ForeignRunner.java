@@ -19,9 +19,9 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Target;
 
 final class ForeignRunner {
@@ -50,7 +50,7 @@ final class ForeignRunner {
             String mainResourceUuid,
             String language,
             String version,
-            Collection<Rule> rules) {
+            Collection<CheckGroup> groups) {
         Instant now = clock.instant();
         audits.values().removeIf(audit -> audit.expiresAt().isBefore(now));
         byte[] token = new byte[32];
@@ -63,7 +63,7 @@ final class ForeignRunner {
                 mainResourceUuid,
                 language,
                 version,
-                rules.stream().map(Rule::uuid).collect(Collectors.toUnmodifiableSet()),
+                groups.stream().map(CheckGroup::uuid).collect(Collectors.toUnmodifiableSet()),
                 now,
                 now.plus(LIFETIME));
         audits.put(audit.id(), audit);
@@ -90,9 +90,9 @@ final class ForeignRunner {
             String user,
             String version,
             List<Issue> issues,
-            Set<String> ranRuleUuids,
-            Set<String> failedRuleUuids,
-            Collection<Rule> rules) {
+            Set<String> ranGroupUuids,
+            Set<String> failedGroupUuids,
+            Collection<CheckGroup> groups) {
         ForeignAudit audit = authenticate(auditId, token, user);
         if (clock.instant().isAfter(audit.expiresAt())) {
             audits.remove(auditId);
@@ -104,47 +104,47 @@ final class ForeignRunner {
         if (issues.size() > MAX_ISSUES) {
             throw new ForeignAuditRejectedException("More than " + MAX_ISSUES + " issues");
         }
-        for (String reported : union(ranRuleUuids, failedRuleUuids)) {
-            if (!audit.ruleUuids().contains(reported)) {
-                throw new ForeignAuditRejectedException("The foreign audit does not expect rule " + reported);
+        for (String reported : union(ranGroupUuids, failedGroupUuids)) {
+            if (!audit.groupUuids().contains(reported)) {
+                throw new ForeignAuditRejectedException("The foreign audit does not expect group " + reported);
             }
-            if (ranRuleUuids.contains(reported) && failedRuleUuids.contains(reported)) {
-                throw new ForeignAuditRejectedException("Rule " + reported + " both ran and failed");
+            if (ranGroupUuids.contains(reported) && failedGroupUuids.contains(reported)) {
+                throw new ForeignAuditRejectedException("CheckGroup " + reported + " both ran and failed");
             }
         }
-        for (String expected : audit.ruleUuids()) {
-            if (!ranRuleUuids.contains(expected) && !failedRuleUuids.contains(expected)) {
+        for (String expected : audit.groupUuids()) {
+            if (!ranGroupUuids.contains(expected) && !failedGroupUuids.contains(expected)) {
                 throw new ForeignAuditRejectedException(
-                        "Rule " + expected + " is reported neither as ran nor as failed");
+                        "CheckGroup " + expected + " is reported neither as ran nor as failed");
             }
         }
-        Map<String, Rule> current = new HashMap<>();
-        rules.forEach(rule -> current.put(rule.uuid(), rule));
+        Map<String, CheckGroup> current = new HashMap<>();
+        groups.forEach(group -> current.put(group.uuid(), group));
         List<Issue> accepted = new ArrayList<>();
         for (Issue issue : issues) {
             checkBounds(issue);
-            if (!audit.ruleUuids().contains(issue.ruleUuid())) {
-                throw new ForeignAuditRejectedException("The foreign audit does not expect rule " + issue.ruleUuid());
+            if (!audit.groupUuids().contains(issue.groupUuid())) {
+                throw new ForeignAuditRejectedException("The foreign audit does not expect group " + issue.groupUuid());
             }
-            if (!ranRuleUuids.contains(issue.ruleUuid())) {
-                throw new ForeignAuditRejectedException("Rule " + issue.ruleUuid() + " failed and has issues");
+            if (!ranGroupUuids.contains(issue.groupUuid())) {
+                throw new ForeignAuditRejectedException("CheckGroup " + issue.groupUuid() + " failed and has issues");
             }
-            Rule rule = current.get(issue.ruleUuid());
-            if (rule == null) {
-                throw new ForeignAuditRejectedException("Rule " + issue.ruleUuid() + " no longer exists");
+            CheckGroup group = current.get(issue.groupUuid());
+            if (group == null) {
+                throw new ForeignAuditRejectedException("CheckGroup " + issue.groupUuid() + " no longer exists");
             }
-            if (!rule.isEnabled(issue.checkId())) {
+            if (!group.isEnabled(issue.checkId())) {
                 throw new ForeignAuditRejectedException(
-                        "Check " + issue.checkId() + " of rule " + rule.uuid() + " is not enabled");
+                        "Check " + issue.checkId() + " of group " + group.uuid() + " is not enabled");
             }
-            if (!(rule.inspector() instanceof ForeignInspector inspector)) {
-                throw new ForeignAuditRejectedException("No foreign inspector for rule " + rule.uuid());
+            if (!(group.inspector() instanceof ForeignInspector inspector)) {
+                throw new ForeignAuditRejectedException("No foreign inspector for group " + group.uuid());
             }
             try {
-                inspector.validate(rule, issue);
+                inspector.validate(group, issue);
             } catch (IllegalArgumentException e) {
                 throw new ForeignAuditRejectedException(
-                        "Malformed issue of rule " + rule.uuid() + ": " + e.getMessage());
+                        "Malformed issue of group " + group.uuid() + ": " + e.getMessage());
             }
             accepted.add(issue);
         }
@@ -174,7 +174,7 @@ final class ForeignRunner {
                 || !fits(target.language(), MAX_LANGUAGE)
                 || !fits(target.extra())
                 || !fits(issue.data())) {
-            throw new ForeignAuditRejectedException("An issue of rule " + issue.ruleUuid() + " is too long: at most "
+            throw new ForeignAuditRejectedException("An issue of group " + issue.groupUuid() + " is too long: at most "
                     + MAX_KEY + " characters of check, " + MAX_PROPERTY + " of property, " + MAX_LANGUAGE
                     + " of language, and " + MAX_ENTRIES + " locator or data entries with keys of " + MAX_KEY
                     + " and values of " + MAX_VALUE);

@@ -10,7 +10,7 @@ const stamp = (origin: string, timestamp: string): Stamp => ({
 });
 
 describe("latestStamps", () => {
-  it("reads the latest stamp of an origin, not an older one that holds a failed rule", () => {
+  it("reads the latest stamp of an origin, not an older one that holds a failed group", () => {
     const audits = [
       stamp("SERVER", "2026-12-01T10:00:00Z"),
       stamp("SERVER", "2026-12-10T10:00:00Z"),

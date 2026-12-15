@@ -1,7 +1,7 @@
 // The contract of IssueStore, checked on the active store service. dev/store-contract.sh <base-url> runs it.
 // It writes synthetic issues under fake site keys and deletes them at the end. It deactivates and activates the store
 // component once. The last checks exercise the removal listener of content governance on temporary nodes under
-// /sites/digitall/home and the rule root.
+// /sites/digitall/home and the group root.
 import org.jahia.osgi.FrameworkService
 import org.jahia.services.content.JCRCallback
 import org.jahia.services.content.JCRTemplate
@@ -83,24 +83,24 @@ def movedSite = "cg2-contract-moved"
 def at = Instant.parse("2026-12-07T10:00:00.123Z")
 def id = { int n -> String.format("c9000000-0000-0000-0000-%012d", n) }
 def p1 = id(1), p2 = id(2), p3 = id(3), p4 = id(4), p5 = id(5), p6 = id(6), p7 = id(7)
-def r1 = "cgc-rule-1", r2 = "cgc-rule-2", r3 = "cgc-rule-3", r4 = "cgc-rule-4"
+def r1 = "cgc-group-1", r2 = "cgc-group-2", r3 = "cgc-group-3", r4 = "cgc-group-4"
 def home = "/sites/digitall/home"
-def ruleRoot = "/sites/systemsite/contents/content-governance"
-def tmpPaths = [home + "/cg2-contract-tmp", home + "/cg2-contract-moved", ruleRoot + "/cg2-contract-domain"]
+def groupRoot = "/sites/systemsite/contents/content-governance"
+def tmpPaths = [home + "/cg2-contract-tmp", home + "/cg2-contract-moved", groupRoot + "/cg2-contract-domain"]
 def mainResourceUuids = [p1, p2, p3, p4, p5, p6, p7]
 
 def stamp = { String siteKey, String mainResourceUuid, String language, String origin, String auditId ->
     stampClass.newInstance(siteKey, mainResourceUuid, language, Enum.valueOf(originClass, origin), "tester", auditId, at)
 }
-def issue = { String ruleUuid, String nodeUuid, String tag, Map extra = [:], Map data = [:], String checkId = "c" ->
-    issueClass.newInstance(ruleUuid, checkId, targetClass.newInstance(nodeUuid, "text", "en", extra), data + [tag: tag])
+def issue = { String groupUuid, String nodeUuid, String tag, Map extra = [:], Map data = [:], String checkId = "c" ->
+    issueClass.newInstance(groupUuid, checkId, targetClass.newInstance(nodeUuid, "text", "en", extra), data + [tag: tag])
 }
-def replacement = { st, Collection ruleUuids, List issues ->
-    replacementClass.newInstance(st, ruleUuids as Set, [] as Set, issues)
+def replacement = { st, Collection groupUuids, List issues ->
+    replacementClass.newInstance(st, groupUuids as Set, [] as Set, issues)
 }
-def put = { String siteKey, String mainResourceUuid, String language, Collection ruleUuids, List issues,
+def put = { String siteKey, String mainResourceUuid, String language, Collection groupUuids, List issues,
             String origin = "SERVER", String auditId = "audit" ->
-    store.replace([replacement(stamp(siteKey, mainResourceUuid, language, origin, auditId), ruleUuids, issues)])
+    store.replace([replacement(stamp(siteKey, mainResourceUuid, language, origin, auditId), groupUuids, issues)])
 }
 class Stored {
     final stamp
@@ -120,7 +120,7 @@ def issuesOf = { Collection uuids, String language ->
 }
 def stampsOf = { Collection uuids, String language -> store.findByMainResources(uuids, language)*.stamp() }
 def tags = { list -> list.collect { it.issue().data().tag } }
-def rulesOf = { list -> list.collect { it.issue().ruleUuid() }.sort() }
+def groupsOf = { list -> list.collect { it.issue().groupUuid() }.sort() }
 def originsOf = { list -> list.collectEntries { [(it.origin().name()): it.auditId()] } }
 def reset = { store.deleteMainResources(mainResourceUuids) }
 def jcr = { Closure body ->
@@ -148,10 +148,10 @@ try {
                                    issue(r2, p1, "other")])
     def got = issuesOf([p1], "en")
     check("duplicates on one target are kept") {
-        (got.size() == 3 && got.count { it.issue().ruleUuid() == r1 } == 2) ?: "got " + tags(got)
+        (got.size() == 3 && got.count { it.issue().groupUuid() == r1 } == 2) ?: "got " + tags(got)
     }
     check("the target, the data and every stamp field round trip") {
-        def f = got.find { it.issue().ruleUuid() == r1 }
+        def f = got.find { it.issue().groupUuid() == r1 }
         def t = f.issue().target()
         def s = f.stamp()
         (t.nodeUuid() == p1 && t.property() == "text" && t.language() == "en" && t.extra() == odd
@@ -163,17 +163,17 @@ try {
 
     put(site, p1, "en", [r3], [issue(r3, p1, "foreign")], "FOREIGN", "audit2")
     got = issuesOf([p1], "en")
-    check("a replacement leaves the other rules alone, foreign issues beside server issues") {
-        (rulesOf(got) == [r1, r1, r2, r3]
-                && got.find { it.issue().ruleUuid() == r3 }.stamp().origin().name() == "FOREIGN"
-                && got.find { it.issue().ruleUuid() == r1 }.stamp().origin().name() == "SERVER") ?: "got " + rulesOf(got)
+    check("a replacement leaves the other groups alone, foreign issues beside server issues") {
+        (groupsOf(got) == [r1, r1, r2, r3]
+                && got.find { it.issue().groupUuid() == r3 }.stamp().origin().name() == "FOREIGN"
+                && got.find { it.issue().groupUuid() == r1 }.stamp().origin().name() == "SERVER") ?: "got " + groupsOf(got)
     }
 
     put(site, p1, "en", [r1, r2], [issue(r1, p1, "once")], "SERVER", "audit3")
     got = issuesOf([p1], "en")
-    check("a new audit replaces the issues of its rules, and a rule that passes keeps none") {
-        (rulesOf(got) == [r1, r3] && got.find { it.issue().ruleUuid() == r1 }.stamp().auditId() == "audit3") ?:
-                "got " + rulesOf(got)
+    check("a new audit replaces the issues of its groups, and a group that passes keeps none") {
+        (groupsOf(got) == [r1, r3] && got.find { it.issue().groupUuid() == r1 }.stamp().auditId() == "audit3") ?:
+                "got " + groupsOf(got)
     }
 
     put(site, p1, "en", [r1, r3], [])
@@ -194,7 +194,7 @@ try {
             replacement(stamp(site, p1, "en", "SERVER", "a"), [r1, r3], [issue(r1, p1, "first"), issue(r3, p1, "kept")]),
             replacement(stamp(site, p1, "en", "SERVER", "b"), [r1, r2], [issue(r1, p1, "second"), issue(r2, p1, "third")])])
     got = issuesOf([p1], "en")
-    check("a later replacement in one call wins, for its own rules only") {
+    check("a later replacement in one call wins, for its own groups only") {
         tags(got).sort() == ["kept", "second", "third"] ?: "got " + tags(got)
     }
     check("an older audit that keeps issues still shows, apart from the later one") {
@@ -228,10 +228,10 @@ try {
     reset()
     put(site, p1, "en", [r1, r2], [issue(r1, p1, "a"), issue(r2, p1, "b")])
     put(site, p2, "fr", [r1, r2], [issue(r1, p2, "c"), issue(r2, p2, "d")])
-    store.deleteRules([r1, r4])
-    check("deleteRules covers every main resource and language, and only its rules") {
-        def en = rulesOf(issuesOf([p1], "en"))
-        def fr = rulesOf(issuesOf([p2], "fr"))
+    store.deleteGroups([r1, r4])
+    check("deleteGroups covers every main resource and language, and only its groups") {
+        def en = groupsOf(issuesOf([p1], "en"))
+        def fr = groupsOf(issuesOf([p2], "fr"))
         (en == [r2] && fr == [r2]) ?: "got " + en + " and " + fr
     }
 
@@ -243,7 +243,7 @@ try {
     put(site, p1, "en", [r1, r2], [issue(r2, p1, "p1-r2-0"), issue(r1, p1, "p1-r1-0"), issue(r1, p1, "p1-r1-1")])
     put(movedSite, p4, "en", [r1], [issue(r1, p4, "elsewhere")])
     def rows = tags(issuesOf([p3, p1, p2], "en"))
-    check("findByMainResources orders by main resource, then the issues of an audit by rule, then as replaced") {
+    check("findByMainResources orders by main resource, then the issues of an audit by group, then as replaced") {
         rows == ["p1-r1-0", "p1-r1-1", "p1-r2-0", "p2-r1-0", "p2-r3-0", "p2-r3-1", "p2-r3-2", "p3-r2-0"] ?:
                 "got " + rows
     }
@@ -269,8 +269,8 @@ try {
     check("findByMainResources leaves out a main resource never audited") {
         stampsOf([p2, id(99)], "en").isEmpty()
     }
-    store.deleteRules([r1, r2])
-    check("deleteRules keeps the stamps") { originsOf(stampsOf([p1], "en")) == [SERVER: "s2", FOREIGN: "f1"] }
+    store.deleteGroups([r1, r2])
+    check("deleteGroups keeps the stamps") { originsOf(stampsOf([p1], "en")) == [SERVER: "s2", FOREIGN: "f1"] }
     store.deleteMainResources([p1])
     check("deleteMainResources deletes the stamps in every language") {
         stampsOf([p1], "en").isEmpty() && stampsOf([p1], "fr").isEmpty()
@@ -281,20 +281,20 @@ try {
     store.replace([replacementClass.newInstance(stamp(site, p5, "en", "SERVER", "ko"), [r2] as Set, [r1] as Set,
             [issue(r2, p5, "new-r2")])])
     def failedAudits = store.findByMainResources([p5], "en")
-    check("a failed rule keeps its issues under their older stamp") {
+    check("a failed group keeps its issues under their older stamp") {
         def kept = issuesOf([p5], "en").collect { it.issue().data().tag + "@" + it.stamp().auditId() }.sort()
         kept == ["new-r2@ko", "old-r1@ok1"] ?: "got " + kept
     }
-    check("the stamp of the audit records its failed rules") {
+    check("the stamp of the audit records its failed groups") {
         def ko = failedAudits.find { it.stamp().auditId() == "ko" }
-        (ko != null && ko.failedRuleUuids() == [r1] as Set) ?:
-                "got " + failedAudits.collect { [it.stamp().auditId(), it.failedRuleUuids()] }
+        (ko != null && ko.failedGroupUuids() == [r1] as Set) ?:
+                "got " + failedAudits.collect { [it.stamp().auditId(), it.failedGroupUuids()] }
     }
     put(site, p5, "en", [r1, r2], [], "SERVER", "ok2")
-    check("a later run of the rule replaces its issues and clears the failure") {
+    check("a later run of the group replaces its issues and clears the failure") {
         def latest = store.findByMainResources([p5], "en")
         (issuesOf([p5], "en").isEmpty() && latest*.stamp()*.auditId() == ["ok2"]
-                && latest[0].failedRuleUuids().isEmpty()) ?: "got " + latest.collect { it.stamp().auditId() }
+                && latest[0].failedGroupUuids().isEmpty()) ?: "got " + latest.collect { it.stamp().auditId() }
     }
 
     reset()
@@ -441,13 +441,13 @@ try {
         (stored.size() == 1 && stored[0].issue() == longMatch) ?: "got " + stored.size() + " issues"
     }
 
-    // More main resources and rules than one IN list of a database takes.
+    // More main resources and groups than one IN list of a database takes.
     reset()
     def bulk = (0..<1201).collect { id(10000 + it) }
     mainResourceUuids.addAll(bulk)
-    def bulkRule = { String mainResourceUuid -> "cgc-bulk-" + mainResourceUuid.substring(24) }
+    def bulkGroup = { String mainResourceUuid -> "cgc-bulk-" + mainResourceUuid.substring(24) }
     bulk.each { u ->
-        put(site, u, "en", [r1, bulkRule(u)], [issue(r1, u, u), issue(bulkRule(u), u, "gone")])
+        put(site, u, "en", [r1, bulkGroup(u)], [issue(r1, u, u), issue(bulkGroup(u), u, "gone")])
         store.start(runningClass.newInstance(stamp(site, u, "en", "FOREIGN", "bulk"), at.plusSeconds(900)))
     }
     check("reads return every one of 1201 main resources") {
@@ -457,10 +457,10 @@ try {
                 && runs.size() == 1201 && runs*.stamp()*.mainResourceUuid().toSet() == bulk.toSet()) ?:
                 "got " + audits.size() + " audits and " + runs.size() + " running audits"
     }
-    store.deleteRules(bulk.collect { bulkRule(it) })
-    check("deleteRules removes the issues of every one of 1201 rules, and only those") {
+    store.deleteGroups(bulk.collect { bulkGroup(it) })
+    check("deleteGroups removes the issues of every one of 1201 groups, and only those") {
         def left = issuesOf(bulk, "en")
-        (left.size() == 1201 && left.every { it.issue().ruleUuid() == r1 }) ?: "got " + left.size() + " issues"
+        (left.size() == 1201 && left.every { it.issue().groupUuid() == r1 }) ?: "got " + left.size() + " issues"
     }
     store.deleteMainResources(bulk)
     check("deleteMainResources removes every one of 1201 main resources") {
@@ -501,7 +501,7 @@ try {
     check("both halves of an audit in 4 languages stored at once all keep their issues") {
         def wrong = languages.findAll { String language ->
             def halves = issuesOf([p4], language)
-            halves.collect { it.issue().ruleUuid() + ":" + it.issue().data().tag + "@" + it.stamp().auditId() }.sort() !=
+            halves.collect { it.issue().groupUuid() + ":" + it.issue().data().tag + "@" + it.stamp().auditId() }.sort() !=
                     ["FOREIGN", "FOREIGN", "SERVER", "SERVER"].collect { it + ":" + language + "9@" + language + "-9" }
         }
         (halfErrors.isEmpty() && wrong.isEmpty()) ?:
@@ -544,7 +544,7 @@ try {
         }
     }
     deleteTasks.deleteMainResources = { 25.times { store.deleteMainResources([p7]) } }
-    deleteTasks.deleteRules = { 25.times { store.deleteRules([r3]) } }
+    deleteTasks.deleteGroups = { 25.times { store.deleteGroups([r3]) } }
     deleteTasks.start = {
         (0..<25).each { int round ->
             store.start(runningClass.newInstance(stamp(site, p7, "en", "SERVER", "run" + round), at.plusSeconds(900)))
@@ -588,7 +588,7 @@ try {
     reset()
     removeTmp()
     def hasHome = jcr { it.nodeExists(home) }
-    def hasRuleRoot = jcr { it.nodeExists(ruleRoot) }
+    def hasGroupRoot = jcr { it.nodeExists(groupRoot) }
     if (!hasHome) {
         lines << "SKIP removal listener on pages: no " + home
     } else {
@@ -630,25 +630,25 @@ try {
             eventually { issuesOf([ids[2]], "en").isEmpty() }
         }
     }
-    if (!hasRuleRoot) {
-        lines << "SKIP removal listener on rules: no " + ruleRoot + ", run dev/seed-rules.sh"
+    if (!hasGroupRoot) {
+        lines << "SKIP removal listener on groups: no " + groupRoot + ", run dev/seed-rules.sh"
     } else {
-        def ruleUuid = jcr { session ->
-            def rule = session.getNode(ruleRoot).addNode("cg2-contract-domain", "jnt:contentFolder")
-                    .addNode("rule", "contentgovernance:siteRule")
-            rule.setProperty("excludedSites", session.getNode("/sites").getNodes().collect { it.getName() } as String[])
+        def groupUuid = jcr { session ->
+            def group = session.getNode(groupRoot).addNode("cg2-contract-domain", "jnt:contentFolder")
+                    .addNode("group", "contentgovernance:site")
+            group.setProperty("excludedSites", session.getNode("/sites").getNodes().collect { it.getName() } as String[])
             session.save()
-            rule.getIdentifier()
+            group.getIdentifier()
         }
-        put(site, p7, "en", [ruleUuid, r1], [issue(ruleUuid, p7, "of a removed rule"), issue(r1, p7, "kept")])
+        put(site, p7, "en", [groupUuid, r1], [issue(groupUuid, p7, "of a removed group"), issue(r1, p7, "kept")])
         jcr { session ->
-            session.getNode(ruleRoot + "/cg2-contract-domain").remove()
+            session.getNode(groupRoot + "/cg2-contract-domain").remove()
             session.save()
             null
         }
-        check("removal listener: removing a domain folder deletes the issues of its rules, and only those") {
-            eventually { rulesOf(issuesOf([p7], "en")) == [r1] } ?:
-                    "got " + rulesOf(issuesOf([p7], "en"))
+        check("removal listener: removing a domain folder deletes the issues of its groups, and only those") {
+            eventually { groupsOf(issuesOf([p7], "en")) == [r1] } ?:
+                    "got " + groupsOf(issuesOf([p7], "en"))
         }
     }
 } catch (Throwable e) {
@@ -657,7 +657,7 @@ try {
     try {
         removeTmp()
         store.deleteMainResources(mainResourceUuids)
-        store.deleteRules([r1, r2, r3, r4])
+        store.deleteGroups([r1, r2, r3, r4])
     } catch (Throwable e) {
         lines << "FAIL the cleanup stopped: " + e
     }

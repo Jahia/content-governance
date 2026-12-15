@@ -2,24 +2,24 @@ package org.jahia.community.contentgovernance.inspectors;
 
 import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.foreignIssue;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
-import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.junit.jupiter.api.Test;
 
 class AxeInspectorTest {
 
     private final AxeInspector inspector = new AxeInspector();
-    private final Rule rule = rule("axe", new AxeInspector(), Map.of("imageAlt", new Fixed(MAJOR)), Map.of());
+    private final CheckGroup group = group("axe", new AxeInspector(), Map.of("imageAlt", new Fixed(MAJOR)), Map.of());
 
     @Test
     void acceptsAnElementWithItsSelector() {
         assertDoesNotThrow(() -> inspector.validate(
-                rule,
+                group,
                 foreignIssue(
                         "axe", "imageAlt", Map.of("selector", "main > img"), Map.of("html", "<img src=\"a.png\">"))));
     }
@@ -27,7 +27,7 @@ class AxeInspectorTest {
     @Test
     void acceptsTheSelectorOfTheElementInTheEditFrame() {
         assertDoesNotThrow(() -> inspector.validate(
-                rule,
+                group,
                 foreignIssue(
                         "axe",
                         "imageAlt",
@@ -39,11 +39,11 @@ class AxeInspectorTest {
     void rejectsAnIssueWithNoSelector() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> inspector.validate(rule, foreignIssue("axe", "imageAlt", Map.of(), Map.of())));
+                () -> inspector.validate(group, foreignIssue("axe", "imageAlt", Map.of(), Map.of())));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule, foreignIssue("axe", "imageAlt", Map.of("editFrameSelector", "body > img"), Map.of())));
+                        group, foreignIssue("axe", "imageAlt", Map.of("editFrameSelector", "body > img"), Map.of())));
     }
 
     @Test
@@ -51,7 +51,7 @@ class AxeInspectorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule,
+                        group,
                         foreignIssue(
                                 "axe",
                                 "imageAlt",
@@ -60,7 +60,7 @@ class AxeInspectorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule, foreignIssue("axe", "imageAlt", Map.of("selector", "img", "xpath", "//img"), Map.of())));
+                        group, foreignIssue("axe", "imageAlt", Map.of("selector", "img", "xpath", "//img"), Map.of())));
     }
 
     @Test
@@ -68,11 +68,11 @@ class AxeInspectorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule, foreignIssue("axe", "imageAlt", Map.of("selector", "img"), Map.of("script", "x"))));
+                        group, foreignIssue("axe", "imageAlt", Map.of("selector", "img"), Map.of("script", "x"))));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule,
+                        group,
                         foreignIssue(
                                 "axe",
                                 "imageAlt",
@@ -83,7 +83,7 @@ class AxeInspectorTest {
     @Test
     void acceptsThePreviousHeadingOfAHeadingOrderIssue() {
         assertDoesNotThrow(() -> inspector.validate(
-                rule,
+                group,
                 foreignIssue(
                         "axe",
                         "headingOrder",
@@ -100,7 +100,7 @@ class AxeInspectorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule,
+                        group,
                         foreignIssue(
                                 "axe",
                                 "imageAlt",
@@ -109,7 +109,7 @@ class AxeInspectorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        rule,
+                        group,
                         foreignIssue(
                                 "axe",
                                 "headingOrder",

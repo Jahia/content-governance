@@ -17,7 +17,7 @@ compatibility with v1 (`../content-governance`). The project is building its pro
 | [`dev/jahia.sh`](dev/jahia.sh)                                  | The script that starts, provisions, deploys to, stops and resets the development Jahia.                                                                       |
 | [`dev/provisioning.yml`](dev/provisioning.yml)                  | The modules, the demo sites, and the module with `dev/enable-on-sites.groovy`, which enables it on Digitall and Luxe, that `dev/jahia.sh provision` installs. |
 | [`dev/deploy.yml`](dev/deploy.yml)                              | The module that `dev/jahia.sh deploy` installs.                                                                                                               |
-| [`dev/seed-rules.sh`](dev/seed-rules.sh)                        | Creates the domain folders and one rule of each rule type in the system site: `dev/seed-rules.sh <base-url>`.                                                 |
+| [`dev/seed-rules.sh`](dev/seed-rules.sh)                        | Creates the domain folders and one group of checks of each group type in the system site: `dev/seed-rules.sh <base-url>`.                                     |
 | [`dev/bench.sh`](dev/bench.sh)                                  | Times an audit of every row of a site, the reads, a second run, a site audit and a foreign audit: `dev/bench.sh <base-url> <site-key>`.                       |
 | [`dev/make-bench-pages.sh`](dev/make-bench-pages.sh)            | Creates the bench pages in Digitall, the same dataset for every store: `dev/make-bench-pages.sh <base-url> [count]`.                                          |
 | [`dev/store-contract.groovy`](dev/store-contract.groovy)        | The checks of the contract of the issue store (`IssueStore`), which run on the active store, inside Jahia.                                                    |
@@ -49,7 +49,7 @@ dev/jahia.sh init <license.xml>   # writes .env, which git ignores
 dev/jahia.sh up                   # starts Jahia and MariaDB, then waits until Jahia answers
 mvn clean install
 dev/jahia.sh provision            # run once, on a new environment
-dev/jahia.sh deploy               # installs the module, seeds the rules
+dev/jahia.sh deploy               # installs the module, seeds the groups of checks
 ```
 
 Jahia answers at http://localhost:8080 with the user `root` and the password `root1234`. The Java
@@ -74,31 +74,31 @@ Java with `palantir-java-format`, which `mise install` puts on the `PATH`.
 
 ## Credits
 
-The icons of the rule types are in [`src/main/resources/icons/`](src/main/resources/icons/).
+The icons of the group types are in [`src/main/resources/icons/`](src/main/resources/icons/).
 
-The icon of a rule type that checks the standard of an external project is the official logo of
+The icon of a group type that checks the standard of an external project is the official logo of
 that project, when its license allows commercial use.
 
 The axe logo is a trademark of Deque Systems, Inc. Its
 [trademark policy](https://www.deque.com/legal/trademarks/) requires written permission to use the
-logo, so the axe rule types use other icons. The icons of WCAG A and WCAG AA show the level in
+logo, so the axe group types use other icons. The icons of WCAG A and WCAG AA show the level in
 white on green, and were drawn for the module.
 
 The other icons come from [Flaticon](https://www.flaticon.com): the Basic Rounded Flat family of
 Magnific, and the accessibility icon of Stockio. The [Flaticon license](https://www.flaticon.com/legal)
 allows personal and commercial use, with this attribution:
 
-| Icon                                             | Node type                                    | Attribution                                                                                                                       |
-| ------------------------------------------------ | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `contentgovernancemix_rules.png`                 | `contentgovernancemix:rules`                 | [Shield icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/shield)                                         |
-| `contentgovernance_a11yBestPracticesRule.png`    | `contentgovernance:a11yBestPracticesRule`    | [Accessability icons created by Stockio - Flaticon](https://www.flaticon.com/free-icons/accessability)                            |
-| `contentgovernance_geoPageRule.png`              | `contentgovernance:geoPageRule`              | [Robot icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/robot)                                           |
-| `contentgovernance_ecodesignRule.png`            | `contentgovernance:ecodesignRule`            | [Leaf icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/leaf)                                             |
-| `contentgovernance_linksRule.png`                | `contentgovernance:linksRule`                | [Link icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/link)                                             |
-| `contentgovernance_readabilityRule.png`          | `contentgovernance:readabilityRule`          | [Study icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/study)                                           |
-| `contentgovernance_writingBestPracticesRule.png` | `contentgovernance:writingBestPracticesRule` | [Study icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/study)                                           |
-| `contentgovernance_seoMetadataRule.png`          | `contentgovernance:seoMetadataRule`          | [Search engine icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/search-engine)                           |
-| `contentgovernance_seoBestPracticesRule.png`     | `contentgovernance:seoBestPracticesRule`     | [Search engine icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/search-engine)                           |
-| `contentgovernance_seoTagsRule.png`              | `contentgovernance:seoTagsRule`              | [Web development icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/web-development)                       |
-| `contentgovernance_siteRule.png`                 | `contentgovernance:siteRule`                 | [Sitemap icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/sitemap)                                       |
-| `contentgovernance_translationsRule.png`         | `contentgovernance:translationsRule`         | [Extensible markup language icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/extensible-markup-language) |
+| Icon                                         | Node type                                | Attribution                                                                                                                       |
+| -------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `contentgovernancemix_checkGroups.png`       | `contentgovernancemix:checkGroups`       | [Shield icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/shield)                                         |
+| `contentgovernance_a11yBestPractices.png`    | `contentgovernance:a11yBestPractices`    | [Accessability icons created by Stockio - Flaticon](https://www.flaticon.com/free-icons/accessability)                            |
+| `contentgovernance_geoPage.png`              | `contentgovernance:geoPage`              | [Robot icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/robot)                                           |
+| `contentgovernance_ecodesign.png`            | `contentgovernance:ecodesign`            | [Leaf icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/leaf)                                             |
+| `contentgovernance_links.png`                | `contentgovernance:links`                | [Link icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/link)                                             |
+| `contentgovernance_readability.png`          | `contentgovernance:readability`          | [Study icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/study)                                           |
+| `contentgovernance_writingBestPractices.png` | `contentgovernance:writingBestPractices` | [Study icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/study)                                           |
+| `contentgovernance_seoMetadata.png`          | `contentgovernance:seoMetadata`          | [Search engine icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/search-engine)                           |
+| `contentgovernance_seoBestPractices.png`     | `contentgovernance:seoBestPractices`     | [Search engine icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/search-engine)                           |
+| `contentgovernance_seoTags.png`              | `contentgovernance:seoTags`              | [Web development icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/web-development)                       |
+| `contentgovernance_site.png`                 | `contentgovernance:site`                 | [Sitemap icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/sitemap)                                       |
+| `contentgovernance_translations.png`         | `contentgovernance:translations`         | [Extensible markup language icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/extensible-markup-language) |

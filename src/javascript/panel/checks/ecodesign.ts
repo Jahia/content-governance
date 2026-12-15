@@ -1,7 +1,7 @@
 import {
   enabledChecks,
   type ForeignIssue,
-  type ForeignRule,
+  type ForeignCheckGroup,
   issue,
   markup,
   type Page,
@@ -37,8 +37,8 @@ const extensionOf = (url: string) => {
   }
 };
 
-export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
-  const checks = new Set(enabledChecks(rule));
+export function runEcodesign(group: ForeignCheckGroup, page: Page): ForeignIssue[] {
+  const checks = new Set(enabledChecks(group));
   const { win, doc } = page;
   const navigation = win.performance.getEntriesByType("navigation") as PerformanceResourceTiming[];
   const resources = win.performance.getEntriesByType("resource") as PerformanceResourceTiming[];
@@ -49,14 +49,14 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
     const count = counts.get(checkId) ?? 0;
     if (checks.has(checkId) && count < MAX_PER_CHECK) {
       counts.set(checkId, count + 1);
-      issues.push(issue(rule, checkId, page, data, element));
+      issues.push(issue(group, checkId, page, data, element));
     }
   };
   const totalBytes = all.reduce((sum, entry) => sum + sizeOf(entry), 0);
-  if (totalBytes > setting(rule, "maxBytes")) {
+  if (totalBytes > setting(group, "maxBytes")) {
     add("pageWeight", { totalBytes, requests: all.length });
   }
-  const maxRequests = setting(rule, "maxRequests");
+  const maxRequests = setting(group, "maxRequests");
   if (all.length > maxRequests) {
     add("requests", { requests: all.length, max: maxRequests });
   }
@@ -64,16 +64,16 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
   const thirdParty = [...new Set(resources.map((entry) => hostOf(entry.name)))].filter(
     (host) => host && host !== pageHost,
   );
-  const maxHosts = setting(rule, "maxThirdPartyHosts");
+  const maxHosts = setting(group, "maxThirdPartyHosts");
   if (thirdParty.length > maxHosts) {
     add("thirdParty", { hosts: thirdParty.length, max: maxHosts, names: thirdParty.join(", ") });
   }
   const elements = doc.getElementsByTagName("*").length;
-  const maxElements = setting(rule, "maxElements");
+  const maxElements = setting(group, "maxElements");
   if (elements > maxElements) {
     add("domSize", { elements, max: maxElements });
   }
-  const maxAsset = setting(rule, "maxAssetBytes");
+  const maxAsset = setting(group, "maxAssetBytes");
   for (const entry of resources) {
     if (
       ["script", "link", "css"].includes(entry.initiatorType) &&
@@ -84,7 +84,7 @@ export function runEcodesign(rule: ForeignRule, page: Page): ForeignIssue[] {
     }
   }
   const fonts = resources.filter((entry) => FONT.test(entry.name)).length;
-  const maxFonts = setting(rule, "maxFonts");
+  const maxFonts = setting(group, "maxFonts");
   if (fonts > maxFonts) {
     add("webFonts", { fonts, max: maxFonts });
   }

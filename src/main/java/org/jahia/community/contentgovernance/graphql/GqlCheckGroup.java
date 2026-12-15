@@ -9,21 +9,21 @@ import java.util.Locale;
 import java.util.Map;
 import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.api.Check;
-import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.graphql.Domains.RuleTexts;
+import org.jahia.community.contentgovernance.api.CheckGroup;
+import org.jahia.community.contentgovernance.graphql.Domains.GroupTexts;
 
-@GraphQLName("ContentGovernanceRule")
-public class GqlRule {
+@GraphQLName("ContentGovernanceCheckGroup")
+public class GqlCheckGroup {
 
-    private final Rule rule;
+    private final CheckGroup group;
     private final Domains domains;
 
-    GqlRule(Rule rule) {
-        this(rule, null);
+    GqlCheckGroup(CheckGroup group) {
+        this(group, null);
     }
 
-    GqlRule(Rule rule, Domains domains) {
-        this.rule = rule;
+    GqlCheckGroup(CheckGroup group, Domains domains) {
+        this.group = group;
         this.domains = domains;
     }
 
@@ -31,34 +31,34 @@ public class GqlRule {
     @GraphQLName("uuid")
     @GraphQLNonNull
     public String getUuid() {
-        return rule.uuid();
+        return group.uuid();
     }
 
     @GraphQLField
     @GraphQLName("nodeType")
     @GraphQLNonNull
     public String getNodeType() {
-        return rule.nodeType();
+        return group.nodeType();
     }
 
     @GraphQLField
     @GraphQLName("scope")
     @GraphQLNonNull
     public String getScope() {
-        return rule.inspector().scope().name();
+        return group.inspector().scope().name();
     }
 
     @GraphQLField
     @GraphQLName("title")
     @GraphQLNonNull
     @GraphQLDescription(
-            "The jcr:title of the rule in the language of the reader, then in English, then its node name as"
+            "The jcr:title of the group in the language of the reader, then in English, then its node name as"
                     + " words")
     public String getTitle(
             @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
                     String interfaceLanguage) {
         try {
-            return title(texts(), rule.uuid(), Access.interfaceLocale(interfaceLanguage));
+            return title(texts(), group.uuid(), Access.interfaceLocale(interfaceLanguage));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }
@@ -66,49 +66,50 @@ public class GqlRule {
 
     @GraphQLField
     @GraphQLName("lastModified")
-    @GraphQLDescription("The jcr:lastModified of the rule, which makes a main resource audited before it outdated;"
-            + " null when the rule has none")
+    @GraphQLDescription("The jcr:lastModified of the group, which makes a main resource audited before it outdated;"
+            + " null when the group has none")
     public String getLastModified() {
-        return rule.lastModified() == null ? null : rule.lastModified().toString();
+        return group.lastModified() == null ? null : group.lastModified().toString();
     }
 
     @GraphQLField
     @GraphQLName("checks")
     @GraphQLNonNull
-    @GraphQLDescription("The enabled checks of the rule, ordered by id")
+    @GraphQLDescription("The enabled checks of the group, ordered by id")
     public List<GqlCheck> getChecks() {
-        return rule.checks().entrySet().stream()
+        return group.checks().entrySet().stream()
                 .filter(e -> e.getValue() instanceof Check.Fixed)
                 .sorted(Map.Entry.comparingByKey())
-                .map(e -> new GqlCheck(e.getKey(), ((Check.Fixed) e.getValue()).severity(), rule))
+                .map(e -> new GqlCheck(e.getKey(), ((Check.Fixed) e.getValue()).severity(), group))
                 .toList();
     }
 
     @GraphQLField
     @GraphQLName("domain")
-    @GraphQLDescription("The domain of the rule, its folder under contents/content-governance; null for a rule"
+    @GraphQLDescription("The domain of the group, its folder under contents/content-governance; null for a group"
             + " outside any domain, and in a foreign audit")
     public GqlDomain getDomain() {
-        return domains == null || rule.domain().isEmpty() ? null : new GqlDomain(rule.domain(), domains);
+        return domains == null || group.domain().isEmpty() ? null : new GqlDomain(group.domain(), domains);
     }
 
     @GraphQLField
     @GraphQLName("properties")
     @GraphQLNonNull
-    @GraphQLDescription("The settings of the rule, each with the default of its rule type when the rule has no value;"
-            + " the values of a multiple setting are joined with commas")
+    @GraphQLDescription(
+            "The settings of the group, each with the default of its group type when the group has no value;"
+                    + " the values of a multiple setting are joined with commas")
     public List<GqlEntry> getProperties() {
-        return rule.properties().entrySet().stream()
+        return group.properties().entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .map(e -> new GqlEntry(e.getKey(), String.join(",", e.getValue())))
                 .toList();
     }
 
-    private RuleTexts texts() throws RepositoryException {
-        return (domains == null ? new Domains(null) : domains).ruleTexts(rule.uuid());
+    private GroupTexts texts() throws RepositoryException {
+        return (domains == null ? new Domains(null) : domains).groupTexts(group.uuid());
     }
 
-    static String title(RuleTexts texts, String uuid, Locale locale) {
+    static String title(GroupTexts texts, String uuid, Locale locale) {
         String title = Domains.title(texts.titles(), locale);
         if (title != null) {
             return title;

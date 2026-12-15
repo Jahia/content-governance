@@ -3,7 +3,7 @@ package org.jahia.community.contentgovernance.inspectors;
 import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.fields;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
@@ -47,10 +47,10 @@ class LinksInspectorTest {
     };
     private final LinksInspector inspector = new LinksInspector(fields(List.of("text"), List.of()), resolver);
 
-    private static Rule rule(Map<String, List<String>> settings) {
+    private static CheckGroup group(Map<String, List<String>> settings) {
         Map<String, List<String>> all = new HashMap<>(Map.of(LinksInspector.CHECK_EXTERNAL, List.of("true")));
         all.putAll(settings);
-        return Fixtures.rule(
+        return Fixtures.group(
                 "links",
                 new LinksInspector(),
                 Map.of(
@@ -67,8 +67,8 @@ class LinksInspectorTest {
         return subject("text", Set.of("jnt:bigText"), Map.of("text", List.of(html)));
     }
 
-    private List<String> found(Rule rule, Subject... subjects) {
-        return inspector.inspect(List.of(rule), List.of(subjects)).stream()
+    private List<String> found(CheckGroup group, Subject... subjects) {
+        return inspector.inspect(List.of(group), List.of(subjects)).stream()
                 .map(i -> i.checkId() + ":" + i.data().getOrDefault("problem", "") + ":"
                         + i.data().get("url"))
                 .toList();
@@ -84,7 +84,7 @@ class LinksInspectorTest {
                         "broken:status:https://example.org/missing",
                         "broken:unreachable:https://down.example.org/",
                         "mixedContent::http://cdn.example.org/a.png"),
-                found(rule(Map.of()), text("""
+                found(group(Map.of()), text("""
                     <a href="/cms/{mode}/{lang}/sites/acme/home/gone.html">Gone</a>
                     <a href="/cms/{mode}/{lang}/sites/acme/home/draft.html#top">Draft</a>
                     <a href="/cms/{mode}/{lang}/sites/acme/home/fine.html">Fine</a>
@@ -107,7 +107,7 @@ class LinksInspectorTest {
                         List.of("00000000-0000-0000-0000-000000000000"),
                         "j:url",
                         List.of("http://www.acme.com/x")));
-        List<Issue> issues = inspector.inspect(List.of(rule(Map.of())), List.of(link));
+        List<Issue> issues = inspector.inspect(List.of(group(Map.of())), List.of(link));
         assertEquals(
                 List.of("mixedContent:j:url", "hardcodedUrls:j:url", "broken:j:linknode"),
                 issues.stream()
@@ -116,9 +116,9 @@ class LinksInspectorTest {
     }
 
     @Test
-    void requestsNoExternalLinkWhenTheRuleSaysSo() {
+    void requestsNoExternalLinkWhenTheGroupSaysSo() {
         assertTrue(found(
-                        rule(Map.of("checkExternalLinks", List.of("false"))),
+                        group(Map.of("checkExternalLinks", List.of("false"))),
                         text("<a href=\"https://example.org/missing\">x</a>"))
                 .isEmpty());
         assertTrue(requested.isEmpty());

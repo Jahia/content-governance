@@ -4,48 +4,48 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.IssueCount;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 
-/** The issues that {@link RatedIssue} drops count nowhere: of a disabled check, of a rule that is gone, or hidden. */
+/** The issues that {@link RatedIssue} drops count nowhere: of a disabled check, of a group that is gone, or hidden. */
 final class DomainCounts {
 
     static final String NO_DOMAIN = "";
 
-    private final Map<String, Rule> rules;
+    private final Map<String, CheckGroup> groups;
     private final Map<String, long[]> byDomain = new TreeMap<>();
 
-    DomainCounts(Map<String, Rule> rules) {
-        this.rules = rules;
+    DomainCounts(Map<String, CheckGroup> groups) {
+        this.groups = groups;
     }
 
-    static Map<String, Rule> byUuid(Collection<Rule> rules) {
-        Map<String, Rule> byUuid = new TreeMap<>();
-        rules.forEach(rule -> byUuid.put(rule.uuid(), rule));
+    static Map<String, CheckGroup> byUuid(Collection<CheckGroup> groups) {
+        Map<String, CheckGroup> byUuid = new TreeMap<>();
+        groups.forEach(group -> byUuid.put(group.uuid(), group));
         return byUuid;
     }
 
-    static String domainOf(Rule rule) {
-        return rule.domain().isEmpty() ? NO_DOMAIN : rule.domain().get(0);
+    static String domainOf(CheckGroup group) {
+        return group.domain().isEmpty() ? NO_DOMAIN : group.domain().get(0);
     }
 
-    void add(String ruleUuid, String checkId, Map<String, String> data, long count) {
-        Rule rule = rules.get(ruleUuid);
-        add(rule, rule == null ? null : rule.severity(checkId, data), count);
+    void add(String groupUuid, String checkId, Map<String, String> data, long count) {
+        CheckGroup group = groups.get(groupUuid);
+        add(group, group == null ? null : group.severity(checkId, data), count);
     }
 
-    /** Takes the band of a graded check, and the severity of a fixed check from the rule. */
+    /** Takes the band of a graded check, and the severity of a fixed check from the group. */
     void add(IssueCount count) {
-        Rule rule = rules.get(count.ruleUuid());
-        if (rule != null && rule.isEnabled(count.checkId())) {
-            add(rule, count.band() != null ? count.band() : rule.severity(count.checkId(), Map.of()), count.count());
+        CheckGroup group = groups.get(count.groupUuid());
+        if (group != null && group.isEnabled(count.checkId())) {
+            add(group, count.band() != null ? count.band() : group.severity(count.checkId(), Map.of()), count.count());
         }
     }
 
-    private void add(Rule rule, Severity severity, long count) {
+    private void add(CheckGroup group, Severity severity, long count) {
         if (severity != null) {
-            byDomain.computeIfAbsent(domainOf(rule), domain -> new long[2])[severity == Severity.MAJOR ? 0 : 1] +=
+            byDomain.computeIfAbsent(domainOf(group), domain -> new long[2])[severity == Severity.MAJOR ? 0 : 1] +=
                     count;
         }
     }

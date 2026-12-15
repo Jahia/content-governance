@@ -17,7 +17,7 @@ public class InspectorRegistry {
 
     private static final Logger logger = LoggerFactory.getLogger(InspectorRegistry.class);
 
-    private final Map<String, Inspector> byRuleNodeType = new ConcurrentHashMap<>();
+    private final Map<String, Inspector> byGroupNodeType = new ConcurrentHashMap<>();
 
     @Reference(service = Inspector.class, cardinality = ReferenceCardinality.MULTIPLE, policy = ReferencePolicy.DYNAMIC)
     public void bindInspector(Inspector inspector) {
@@ -32,23 +32,23 @@ public class InspectorRegistry {
                     inspector.getClass().getName());
             return;
         }
-        for (String ruleNodeType : inspector.ruleNodeTypes()) {
-            Inspector previous = byRuleNodeType.put(ruleNodeType, inspector);
+        for (String groupNodeType : inspector.groupNodeTypes()) {
+            Inspector previous = byGroupNodeType.put(groupNodeType, inspector);
             if (previous != null && previous != inspector) {
                 logger.warn(
                         "{} replaces {} as the inspector of {}",
                         inspector.getClass().getName(),
                         previous.getClass().getName(),
-                        ruleNodeType);
+                        groupNodeType);
             }
         }
     }
 
     public void unbindInspector(Inspector inspector) {
-        inspector.ruleNodeTypes().forEach(ruleNodeType -> byRuleNodeType.remove(ruleNodeType, inspector));
+        inspector.groupNodeTypes().forEach(groupNodeType -> byGroupNodeType.remove(groupNodeType, inspector));
     }
 
-    public Inspector get(String ruleNodeType) {
-        return byRuleNodeType.get(ruleNodeType);
+    public Inspector get(String groupNodeType) {
+        return byGroupNodeType.get(groupNodeType);
     }
 }

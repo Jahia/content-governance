@@ -2,9 +2,9 @@ import type { Issue } from "./model.ts";
 
 export type Counts = { major: number; minor: number };
 
-export type CheckGroup = { ruleUuid: string; checkId: string; severity: string; issues: Issue[] };
+export type CheckIssues = { groupUuid: string; checkId: string; severity: string; issues: Issue[] };
 
-export type RuleGroup = Counts & { ruleUuid: string; checks: CheckGroup[] };
+export type GroupIssues = Counts & { groupUuid: string; checks: CheckIssues[] };
 
 export type ContentGroup = Counts & {
   key: string;
@@ -32,24 +32,27 @@ export function countSeverities(issues: readonly Issue[]): Counts {
 
 const bySeverity = (a: Counts, b: Counts) => b.major - a.major || b.minor - a.minor;
 
-const rankOf = (ruleUuids: readonly string[]) => (uuid: string) => {
-  const index = ruleUuids.indexOf(uuid);
-  return index === -1 ? ruleUuids.length : index;
+const rankOf = (groupUuids: readonly string[]) => (uuid: string) => {
+  const index = groupUuids.indexOf(uuid);
+  return index === -1 ? groupUuids.length : index;
 };
 
-export function groupByRule(ruleUuids: readonly string[], issues: readonly Issue[]): RuleGroup[] {
-  const byRule = new Map<string, Map<string, Issue[]>>();
+export function groupByCheckGroup(
+  groupUuids: readonly string[],
+  issues: readonly Issue[],
+): GroupIssues[] {
+  const byGroup = new Map<string, Map<string, Issue[]>>();
   for (const issue of issues) {
-    const byCheck = byRule.get(issue.ruleUuid) ?? new Map<string, Issue[]>();
-    byRule.set(issue.ruleUuid, byCheck);
+    const byCheck = byGroup.get(issue.groupUuid) ?? new Map<string, Issue[]>();
+    byGroup.set(issue.groupUuid, byCheck);
     byCheck.set(issue.checkId, [...(byCheck.get(issue.checkId) ?? []), issue]);
   }
-  const rank = rankOf(ruleUuids);
-  return [...byRule.entries()]
-    .map(([ruleUuid, byCheck]) => {
+  const rank = rankOf(groupUuids);
+  return [...byGroup.entries()]
+    .map(([groupUuid, byCheck]) => {
       const checks = [...byCheck.entries()]
         .map(([checkId, checkIssues]) => ({
-          ruleUuid,
+          groupUuid,
           checkId,
           severity: checkIssues[0].severity,
           issues: checkIssues,
@@ -60,15 +63,15 @@ export function groupByRule(ruleUuids: readonly string[], issues: readonly Issue
             b.issues.length - a.issues.length ||
             a.checkId.localeCompare(b.checkId),
         );
-      return { ruleUuid, checks, ...countSeverities(checks.flatMap((check) => check.issues)) };
+      return { groupUuid, checks, ...countSeverities(checks.flatMap((check) => check.issues)) };
     })
     .sort(
-      (a, b) => Number(b.major > 0) - Number(a.major > 0) || rank(a.ruleUuid) - rank(b.ruleUuid),
+      (a, b) => Number(b.major > 0) - Number(a.major > 0) || rank(a.groupUuid) - rank(b.groupUuid),
     );
 }
 
 export function groupByContent(
-  ruleUuids: readonly string[],
+  groupUuids: readonly string[],
   issues: readonly Issue[],
   pageUuid: string | null = null,
 ): ContentGroup[] {
@@ -77,7 +80,7 @@ export function groupByContent(
     const key = [issue.path, issue.target.nodeUuid ?? pageUuid ?? ""].join("|");
     groups.set(key, [...(groups.get(key) ?? []), issue]);
   }
-  const rank = rankOf(ruleUuids);
+  const rank = rankOf(groupUuids);
   return [...groups.entries()]
     .map(([key, groupIssues]) => ({
       key,
@@ -86,7 +89,7 @@ export function groupByContent(
       issues: [...groupIssues].sort(
         (a, b) =>
           severityRank(a.severity) - severityRank(b.severity) ||
-          rank(a.ruleUuid) - rank(b.ruleUuid) ||
+          rank(a.groupUuid) - rank(b.groupUuid) ||
           a.checkId.localeCompare(b.checkId),
       ),
       ...countSeverities(groupIssues),

@@ -14,10 +14,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
@@ -27,7 +27,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = Inspector.class)
 public class SiteInspector implements ServerInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:siteRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:site";
     static final String INVALID_SITEMAP = "invalidSitemap";
     static final String ROBOTS_PRESENT = "robotsPresent";
     static final String NAMED_IN_ROBOTS = "namedInRobots";
@@ -71,8 +71,8 @@ public class SiteInspector implements ServerInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -91,10 +91,10 @@ public class SiteInspector implements ServerInspector {
     }
 
     @Override
-    public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
-        boolean sitemap = rules.stream().anyMatch(r -> r.isEnabled(INVALID_SITEMAP));
-        boolean robots = rules.stream().anyMatch(r -> r.isEnabled(ROBOTS_PRESENT) || r.isEnabled(NAMED_IN_ROBOTS));
-        boolean llms = rules.stream().anyMatch(r -> r.isEnabled(LLMS_PRESENT));
+    public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
+        boolean sitemap = groups.stream().anyMatch(r -> r.isEnabled(INVALID_SITEMAP));
+        boolean robots = groups.stream().anyMatch(r -> r.isEnabled(ROBOTS_PRESENT) || r.isEnabled(NAMED_IN_ROBOTS));
+        boolean llms = groups.stream().anyMatch(r -> r.isEnabled(LLMS_PRESENT));
         List<Issue> issues = new ArrayList<>();
         for (Subject site : subjects) {
             String root = site.property(SITEMAP_ROOT_URL);
@@ -132,10 +132,10 @@ public class SiteInspector implements ServerInspector {
                     }
                 }
             }
-            for (Rule rule : rules) {
+            for (CheckGroup group : groups) {
                 found.forEach((checkId, data) -> {
-                    if (rule.isEnabled(checkId)) {
-                        issues.add(new Issue(rule.uuid(), checkId, Target.node(site.nodeUuid()), data));
+                    if (group.isEnabled(checkId)) {
+                        issues.add(new Issue(group.uuid(), checkId, Target.node(site.nodeUuid()), data));
                     }
                 });
             }
@@ -195,9 +195,9 @@ public class SiteInspector implements ServerInspector {
 
     static boolean namesAiCrawler(String robots) {
         for (String line : robots.split("\\R")) {
-            String rule = line.strip().toLowerCase(Locale.ROOT);
-            if (rule.startsWith("user-agent:")) {
-                String agent = rule.substring("user-agent:".length()).strip();
+            String group = line.strip().toLowerCase(Locale.ROOT);
+            if (group.startsWith("user-agent:")) {
+                String agent = group.substring("user-agent:".length()).strip();
                 if (AI_CRAWLERS.stream().anyMatch(agent::startsWith)) {
                     return true;
                 }

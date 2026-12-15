@@ -3,8 +3,8 @@ package org.jahia.community.contentgovernance.inspectors;
 import java.util.List;
 import java.util.Locale;
 import org.jahia.community.contentgovernance.api.BundleMessages;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Subject;
 
 final class Common {
@@ -25,19 +25,19 @@ final class Common {
         });
     }
 
-    static long setting(Rule rule, String name) {
-        return Long.parseLong(required(rule, name));
+    static long setting(CheckGroup group, String name) {
+        return Long.parseLong(required(group, name));
     }
 
-    static boolean flag(Rule rule, String name) {
-        return Boolean.parseBoolean(required(rule, name));
+    static boolean flag(CheckGroup group, String name) {
+        return Boolean.parseBoolean(required(group, name));
     }
 
-    /** The rule loader fills in the default of the rule type, so a missing setting fails the rule. */
-    private static String required(Rule rule, String name) {
-        String value = rule.property(name);
+    /** The group loader fills in the default of the group type, so a missing setting fails the group. */
+    private static String required(CheckGroup group, String name) {
+        String value = group.property(name);
         if (value == null || value.isBlank()) {
-            throw new IllegalArgumentException("Rule " + rule.uuid() + " has no setting " + name);
+            throw new IllegalArgumentException("CheckGroup " + group.uuid() + " has no setting " + name);
         }
         return value.strip();
     }

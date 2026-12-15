@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { languageOf, toAxeId, toCheckId } from "../runForeignRules.ts";
+import { languageOf, toAxeId, toCheckId } from "../runForeignGroups.ts";
 import { setting } from "./page.ts";
 import { missingProperties } from "./seoTags.ts";
 
@@ -41,19 +41,19 @@ describe("missingProperties", () => {
 });
 
 describe("setting", () => {
-  const rule = {
+  const group = {
     uuid: "r",
-    nodeType: "contentgovernance:geoPageRule",
+    nodeType: "contentgovernance:geoPage",
     checks: [],
     properties: [{ key: "minWords", value: "50" }, null, { key: "maxFonts", value: "" }],
   };
 
   it("reads a setting that the server sent", () => {
-    expect(setting(rule, "minWords")).toBe(50);
+    expect(setting(group, "minWords")).toBe(50);
   });
 
-  it("fails the rule on a setting that the server did not send", () => {
-    expect(() => setting(rule, "maxBytes")).toThrow("no setting maxBytes");
-    expect(() => setting(rule, "maxFonts")).toThrow("no setting maxFonts");
+  it("fails the group on a setting that the server did not send", () => {
+    expect(() => setting(group, "maxBytes")).toThrow("no setting maxBytes");
+    expect(() => setting(group, "maxFonts")).toThrow("no setting maxFonts");
   });
 });

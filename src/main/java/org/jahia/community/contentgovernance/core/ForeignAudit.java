@@ -11,6 +11,6 @@ public record ForeignAudit(
         String mainResourceUuid,
         String language,
         String version,
-        Set<String> ruleUuids,
+        Set<String> groupUuids,
         Instant startedAt,
         Instant expiresAt) {}

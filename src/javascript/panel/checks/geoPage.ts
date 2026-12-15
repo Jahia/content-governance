@@ -1,4 +1,10 @@
-import { enabledChecks, type ForeignIssue, type ForeignRule, issue, type Page } from "./page.ts";
+import {
+  enabledChecks,
+  type ForeignIssue,
+  type ForeignCheckGroup,
+  issue,
+  type Page,
+} from "./page.ts";
 
 const DATE_TAGS = [
   "meta[property='article:modified_time']",
@@ -31,10 +37,10 @@ function publishesDate(doc: Document): boolean {
   });
 }
 
-export function runGeoPage(rule: ForeignRule, page: Page): ForeignIssue[] {
+export function runGeoPage(group: ForeignCheckGroup, page: Page): ForeignIssue[] {
   const issues: ForeignIssue[] = [];
-  if (enabledChecks(rule).includes("dateModified") && !publishesDate(page.doc)) {
-    issues.push(issue(rule, "dateModified", page, {}));
+  if (enabledChecks(group).includes("dateModified") && !publishesDate(page.doc)) {
+    issues.push(issue(group, "dateModified", page, {}));
   }
   return issues;
 }

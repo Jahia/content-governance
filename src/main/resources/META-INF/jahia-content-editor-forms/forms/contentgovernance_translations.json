@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:translationsRule",
+  "nodeType": "contentgovernance:translations",
   "priority": 2,
   "sections": [
     {

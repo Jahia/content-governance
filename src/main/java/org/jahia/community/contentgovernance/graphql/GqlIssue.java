@@ -26,15 +26,15 @@ public class GqlIssue {
     }
 
     static List<GqlIssue> of(AuditOutcome outcome) {
-        return of(RatedIssue.rate(outcome.rules(), List.of(outcome.audit())));
+        return of(RatedIssue.rate(outcome.groups(), List.of(outcome.audit())));
     }
 
     static List<GqlIssue> of(DraftIssues draft) {
-        return of(RatedIssue.rateDraft(draft.rules(), draft.issues()));
+        return of(RatedIssue.rateDraft(draft.groups(), draft.issues()));
     }
 
     static List<GqlIssue> of(StoredIssues stored) {
-        return of(RatedIssue.rate(stored.rules(), stored.audits()));
+        return of(RatedIssue.rate(stored.groups(), stored.audits()));
     }
 
     private static List<GqlIssue> of(List<RatedIssue> issues) {
@@ -42,10 +42,10 @@ public class GqlIssue {
     }
 
     @GraphQLField
-    @GraphQLName("ruleUuid")
+    @GraphQLName("groupUuid")
     @GraphQLNonNull
-    public String getRuleUuid() {
-        return issue.ruleUuid();
+    public String getGroupUuid() {
+        return issue.groupUuid();
     }
 
     @GraphQLField
@@ -58,18 +58,18 @@ public class GqlIssue {
     @GraphQLField
     @GraphQLName("severity")
     @GraphQLNonNull
-    @GraphQLDescription("The severity that the rule gives the check of the issue now")
+    @GraphQLDescription("The severity that the group gives the check of the issue now")
     public String getSeverity() {
         return rated.severity().name();
     }
 
     @GraphQLField
-    @GraphQLName("ruleFailed")
+    @GraphQLName("groupFailed")
     @GraphQLNonNull
     @GraphQLDescription(
-            "True when the rule could not run in the latest audit of this origin: the issue may be outdated")
-    public boolean getRuleFailed() {
-        return rated.ruleFailed();
+            "True when the group could not run in the latest audit of this origin: the issue may be outdated")
+    public boolean getGroupFailed() {
+        return rated.groupFailed();
     }
 
     @GraphQLField
@@ -82,7 +82,7 @@ public class GqlIssue {
             @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
                     String interfaceLanguage) {
         try {
-            return rated.rule().inspector().messages().message(issue, Access.interfaceLocale(interfaceLanguage));
+            return rated.group().inspector().messages().message(issue, Access.interfaceLocale(interfaceLanguage));
         } catch (RuntimeException e) {
             throw Access.fail(e);
         }

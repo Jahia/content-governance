@@ -6,20 +6,20 @@ import {
   SUBMIT_FOREIGN_ISSUES_MUTATION,
 } from "./panel.gql.ts";
 import { editFrameUrl } from "./editFrame.ts";
-import { runForeignRules } from "./runForeignRules.ts";
+import { runForeignGroups } from "./runForeignGroups.ts";
 
 const POLL_INTERVAL = 2000;
 
 export type AuditEnd = {
   state: "STORED" | "LOST";
   foreignError?: string;
-  /** The foreign rules that could not run in the browser: they keep their previous issues. */
-  failedRuleUuids: string[];
+  /** The foreign groups that could not run in the browser: they keep their previous issues. */
+  failedGroupUuids: string[];
 };
 
 export type AuditPhase =
   | { step: "starting" }
-  | { step: "foreign"; rules: number }
+  | { step: "foreign"; groups: number }
   | {
       step: "storing";
     };
@@ -60,17 +60,17 @@ export async function auditMainResource(
     throw new Error("auditPage returned no audit");
   }
   const { foreignAudit } = audit;
-  const rules = foreignAudit.rules.flatMap((rule) => (rule ? [rule] : []));
+  const groups = foreignAudit.groups.flatMap((group) => (group ? [group] : []));
   let foreignError: string | undefined;
-  let failedRuleUuids: string[] = [];
-  if (rules.length > 0) {
-    onPhase({ step: "foreign", rules: rules.length });
+  let failedGroupUuids: string[] = [];
+  if (groups.length > 0) {
+    onPhase({ step: "foreign", groups: groups.length });
     const url = `${contextPath}/cms/render/default/${language}${path}.html`;
-    const outcome = await runForeignRules(url, rules, foreignAudit.mainResourceUuid, language, {
+    const outcome = await runForeignGroups(url, groups, foreignAudit.mainResourceUuid, language, {
       editFrameUrl: editFrameUrl(path, language),
       uuids: (paths) => nodeUuids(client, paths),
     });
-    failedRuleUuids = outcome.failedRuleUuids;
+    failedGroupUuids = outcome.failedGroupUuids;
     try {
       await client.mutate({
         mutation: SUBMIT_FOREIGN_ISSUES_MUTATION,
@@ -90,7 +90,7 @@ export async function auditMainResource(
     });
     const state = row.contentGovernance.mainResource.auditState;
     if (state !== "RUNNING") {
-      return { state, foreignError, failedRuleUuids };
+      return { state, foreignError, failedGroupUuids };
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
   }

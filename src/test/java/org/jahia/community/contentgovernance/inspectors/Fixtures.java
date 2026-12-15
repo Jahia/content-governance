@@ -4,9 +4,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 
@@ -14,10 +14,11 @@ final class Fixtures {
 
     private Fixtures() {}
 
-    static Rule rule(String id, Inspector inspector, Map<String, Check> checks, Map<String, List<String>> properties) {
+    static CheckGroup group(
+            String id, Inspector inspector, Map<String, Check> checks, Map<String, List<String>> properties) {
         String nodeType =
-                inspector.ruleNodeTypes().stream().sorted().findFirst().orElseThrow();
-        return new Rule(id, nodeType, inspector, checks, properties, List.of(), null);
+                inspector.groupNodeTypes().stream().sorted().findFirst().orElseThrow();
+        return new CheckGroup(id, nodeType, inspector, checks, properties, List.of(), null);
     }
 
     record MapSubject(String nodeUuid, String language, Set<String> types, Map<String, List<String>> properties)
@@ -74,7 +75,7 @@ final class Fixtures {
         return subject.values("title").isEmpty() ? null : "title";
     }
 
-    static Issue foreignIssue(String ruleUuid, String checkId, Map<String, String> locator, Map<String, String> data) {
-        return new Issue(ruleUuid, checkId, new Target("page", null, null, locator), data);
+    static Issue foreignIssue(String groupUuid, String checkId, Map<String, String> locator, Map<String, String> data) {
+        return new Issue(groupUuid, checkId, new Target("page", null, null, locator), data);
     }
 }

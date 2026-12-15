@@ -9,13 +9,13 @@ import javax.jcr.ItemNotFoundException;
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
-import org.jahia.community.contentgovernance.core.RuleLoader;
+import org.jahia.community.contentgovernance.core.CheckGroupLoader;
 import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRTemplate;
 
 /**
- * The domain folders of a site and of the system site, merged by path, and the texts of its rules, read once for one
+ * The domain folders of a site and of the system site, merged by path, and the texts of its groups, read once for one
  * request.
  */
 final class Domains {
@@ -26,14 +26,14 @@ final class Domains {
     /** A domain folder: its rank among the folders of its parent, and its title by language. */
     record Folder(String name, int rank, Map<String, String> titles) {}
 
-    /** No name when the rule is gone. */
-    record RuleTexts(String name, Map<String, String> titles) {
-        static final RuleTexts NONE = new RuleTexts(null, Map.of());
+    /** No name when the group is gone. */
+    record GroupTexts(String name, Map<String, String> titles) {
+        static final GroupTexts NONE = new GroupTexts(null, Map.of());
     }
 
     private final String siteKey;
     private Map<String, Folder> folders;
-    private final Map<String, RuleTexts> ruleTexts = new HashMap<>();
+    private final Map<String, GroupTexts> groupTexts = new HashMap<>();
 
     Domains(String siteKey) {
         this.siteKey = siteKey;
@@ -44,8 +44,8 @@ final class Domains {
         if (folders == null) {
             folders = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
                 Tree tree = new Tree();
-                for (String owner : new LinkedHashSet<>(List.of(RuleLoader.SYSTEM_SITE, siteKey))) {
-                    String root = RuleLoader.domainRootOf(owner);
+                for (String owner : new LinkedHashSet<>(List.of(CheckGroupLoader.SYSTEM_SITE, siteKey))) {
+                    String root = CheckGroupLoader.domainRootOf(owner);
                     if (session.nodeExists(root)) {
                         walk(tree, session.getNode(root), "");
                     }
@@ -56,18 +56,18 @@ final class Domains {
         return folders.get(path);
     }
 
-    synchronized RuleTexts ruleTexts(String uuid) throws RepositoryException {
-        RuleTexts texts = ruleTexts.get(uuid);
+    synchronized GroupTexts groupTexts(String uuid) throws RepositoryException {
+        GroupTexts texts = groupTexts.get(uuid);
         if (texts == null) {
             texts = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
                 try {
-                    JCRNodeWrapper rule = session.getNodeByIdentifier(uuid);
-                    return new RuleTexts(rule.getName(), translations(rule, TITLE));
+                    JCRNodeWrapper group = session.getNodeByIdentifier(uuid);
+                    return new GroupTexts(group.getName(), translations(group, TITLE));
                 } catch (ItemNotFoundException e) {
-                    return RuleTexts.NONE;
+                    return GroupTexts.NONE;
                 }
             });
-            ruleTexts.put(uuid, texts);
+            groupTexts.put(uuid, texts);
         }
         return texts;
     }

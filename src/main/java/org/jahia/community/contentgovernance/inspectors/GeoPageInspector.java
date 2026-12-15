@@ -4,18 +4,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
 public class GeoPageInspector implements ForeignInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:geoPageRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:geoPage";
     static final String DATE_MODIFIED = "dateModified";
     private static final IssueMessages MESSAGES = Common.messages(GeoPageInspector.class, "messages.geoPage");
     private static final Map<String, ForeignShape> SHAPES = new LinkedHashMap<>();
@@ -25,8 +25,8 @@ public class GeoPageInspector implements ForeignInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -45,7 +45,7 @@ public class GeoPageInspector implements ForeignInspector {
     }
 
     @Override
-    public void validate(Rule rule, Issue issue) {
+    public void validate(CheckGroup group, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
     }
 }

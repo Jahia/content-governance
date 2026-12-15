@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Map;
 import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.core.AuditService;
-import org.jahia.community.contentgovernance.core.RuleLoader;
+import org.jahia.community.contentgovernance.core.CheckGroupLoader;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRSessionFactory;
 import org.jahia.services.content.JCRSessionWrapper;
@@ -25,7 +25,7 @@ public class GqlQuery {
     @GraphQLName("auditNode")
     @GraphQLNonNull
     @GraphQLDescription(
-            "Runs the server rules of main resources on the draft values of a node, saved or not, and stores nothing")
+            "Runs the server groups of main resources on the draft values of a node, saved or not, and stores nothing")
     public List<GqlIssue> auditNode(
             @GraphQLName("path") @GraphQLNonNull @GraphQLDescription("The node, or the parent of a new node")
                     String path,
@@ -82,7 +82,7 @@ public class GqlQuery {
     @GraphQLField
     @GraphQLName("site")
     @GraphQLNonNull
-    @GraphQLDescription("The site itself: its latest site audit and the stored issues of the site rules")
+    @GraphQLDescription("The site itself: its latest site audit and the stored issues of the site groups")
     public GqlMainResource site(
             @GraphQLName("siteKey") @GraphQLNonNull String siteKey,
             @GraphQLName("language") @GraphQLNonNull String language) {
@@ -113,7 +113,7 @@ public class GqlQuery {
             @GraphQLName("domain")
                     @GraphQLDescription(
                             "Sorts by the issues of this domain of the first level, such as seo, or empty for the"
-                                    + " rules outside any domain; by the issues of every domain when null")
+                                    + " groups outside any domain; by the issues of every domain when null")
                     String domain,
             @GraphQLName("offset") @GraphQLDescription("The number of rows to skip; 0 by default") Integer offset,
             @GraphQLName("limit")
@@ -141,15 +141,15 @@ public class GqlQuery {
     }
 
     @GraphQLField
-    @GraphQLName("rules")
+    @GraphQLName("groups")
     @GraphQLNonNull
-    @GraphQLDescription("The rules that apply to a site, with their checks and their domain")
-    public List<GqlRule> rules(@GraphQLName("siteKey") @GraphQLNonNull String siteKey) {
+    @GraphQLDescription("The groups that apply to a site, with their checks and their domain")
+    public List<GqlCheckGroup> groups(@GraphQLName("siteKey") @GraphQLNonNull String siteKey) {
         try {
             readSite(siteKey);
             Domains domains = new Domains(siteKey);
-            return Access.service(RuleLoader.class).rulesFor(siteKey).stream()
-                    .map(rule -> new GqlRule(rule, domains))
+            return Access.service(CheckGroupLoader.class).groupsFor(siteKey).stream()
+                    .map(group -> new GqlCheckGroup(group, domains))
                     .toList();
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);

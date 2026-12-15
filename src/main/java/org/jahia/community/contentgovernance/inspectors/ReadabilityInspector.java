@@ -5,11 +5,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
@@ -19,7 +19,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = Inspector.class)
 public class ReadabilityInspector implements ServerInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:readabilityRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:readability";
     static final String FLESCH = "flesch";
     static final String LONG_PARAGRAPHS = "longParagraphs";
     static final String LONG_SENTENCES = "longSentences";
@@ -44,8 +44,8 @@ public class ReadabilityInspector implements ServerInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -78,14 +78,14 @@ public class ReadabilityInspector implements ServerInspector {
             }
             Map<String, String> data = new HashMap<>(issue.data());
             data.put(SENTENCE, Text.byItsEnds(sentence, QUOTED_WORDS, QUOTED_ENDS));
-            return MESSAGES.message(new Issue(issue.ruleUuid(), issue.checkId(), issue.target(), data), locale);
+            return MESSAGES.message(new Issue(issue.groupUuid(), issue.checkId(), issue.target(), data), locale);
         };
     }
 
     private record Sentence(Target target, String text, int words) {}
 
     @Override
-    public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+    public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
         Subject main =
                 subjects.stream().filter(Common::isMainResource).findFirst().orElse(null);
         if (main == null) {
@@ -147,31 +147,31 @@ public class ReadabilityInspector implements ServerInspector {
         Integer score = Text.readingEase(text, language);
         Target page = new Target(main.nodeUuid(), null, main.language(), Map.of());
         List<Issue> issues = new ArrayList<>();
-        for (Rule rule : rules) {
-            long minScore = Common.setting(rule, "minScore");
-            if (rule.isEnabled(FLESCH) && score != null && score < minScore) {
+        for (CheckGroup group : groups) {
+            long minScore = Common.setting(group, "minScore");
+            if (group.isEnabled(FLESCH) && score != null && score < minScore) {
                 issues.add(new Issue(
-                        rule.uuid(),
+                        group.uuid(),
                         FLESCH,
                         page,
                         Map.of("score", String.valueOf(score), "min", String.valueOf(minScore))));
             }
-            long maxParagraph = Common.setting(rule, "maxParagraphWords");
+            long maxParagraph = Common.setting(group, "maxParagraphWords");
             long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
-            if (rule.isEnabled(LONG_PARAGRAPHS) && average > maxParagraph) {
+            if (group.isEnabled(LONG_PARAGRAPHS) && average > maxParagraph) {
                 issues.add(new Issue(
-                        rule.uuid(),
+                        group.uuid(),
                         LONG_PARAGRAPHS,
                         page,
                         Map.of("average", String.valueOf(average), "max", String.valueOf(maxParagraph))));
             }
-            long maxSentence = Common.setting(rule, "maxSentenceWords");
-            if (rule.isEnabled(LONG_SENTENCES)) {
+            long maxSentence = Common.setting(group, "maxSentenceWords");
+            if (group.isEnabled(LONG_SENTENCES)) {
                 sentences.stream()
                         .filter(s -> s.words() > maxSentence)
                         .limit(MAX_SENTENCE_ISSUES)
                         .forEach(s -> issues.add(new Issue(
-                                rule.uuid(),
+                                group.uuid(),
                                 LONG_SENTENCES,
                                 s.target(),
                                 Map.of(
@@ -182,18 +182,18 @@ public class ReadabilityInspector implements ServerInspector {
                                         SENTENCE,
                                         Common.clip(s.text(), MAX_SENTENCE)))));
             }
-            long minWords = Common.setting(rule, "minWords");
-            if (rule.isEnabled(THIN_CONTENT) && words + lineWords < minWords) {
+            long minWords = Common.setting(group, "minWords");
+            if (group.isEnabled(THIN_CONTENT) && words + lineWords < minWords) {
                 issues.add(new Issue(
-                        rule.uuid(),
+                        group.uuid(),
                         THIN_CONTENT,
                         page,
                         Map.of("words", String.valueOf(words + lineWords), "min", String.valueOf(minWords))));
             }
-            long maxSection = Common.setting(rule, "maxSectionWords");
-            if (rule.isEnabled(HEADING_OUTLINE) && words > maxSection * (h2 + 1)) {
+            long maxSection = Common.setting(group, "maxSectionWords");
+            if (group.isEnabled(HEADING_OUTLINE) && words > maxSection * (h2 + 1)) {
                 issues.add(new Issue(
-                        rule.uuid(),
+                        group.uuid(),
                         HEADING_OUTLINE,
                         page,
                         Map.of(

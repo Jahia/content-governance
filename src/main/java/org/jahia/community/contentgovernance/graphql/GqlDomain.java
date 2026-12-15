@@ -8,7 +8,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @GraphQLName("ContentGovernanceDomain")
-@GraphQLDescription("The domain of a rule: the folders from contents/content-governance of its site to the rule")
+@GraphQLDescription("The domain of a group: the folders from contents/content-governance of its site to the group")
 public class GqlDomain {
 
     private final List<String> names;
@@ -23,7 +23,7 @@ public class GqlDomain {
     @GraphQLName("path")
     @GraphQLNonNull
     @GraphQLDescription("The path of the domain from contents/content-governance, such as seo or accessibility/forms;"
-            + " a site rule and a system rule with the same path are in the same domain")
+            + " a site group and a system group with the same path are in the same domain")
     public String getPath() {
         return String.join("/", names);
     }
@@ -31,7 +31,7 @@ public class GqlDomain {
     @GraphQLField
     @GraphQLName("levels")
     @GraphQLNonNull
-    @GraphQLDescription("Each folder of the path, from the first level, the tab of the panel, down to the rule")
+    @GraphQLDescription("Each folder of the path, from the first level, the tab of the panel, down to the group")
     public List<GqlDomainLevel> getLevels() {
         List<GqlDomainLevel> levels = new ArrayList<>();
         for (int i = 0; i < names.size(); i++) {

@@ -50,10 +50,10 @@ public class GqlAudit {
     }
 
     @GraphQLField
-    @GraphQLName("failedRuleUuids")
+    @GraphQLName("failedGroupUuids")
     @GraphQLNonNull
-    @GraphQLDescription("The rules that could not run in this audit: their stored issues come from an older audit")
-    public List<String> getFailedRuleUuids() {
-        return audit.failedRuleUuids().stream().sorted().toList();
+    @GraphQLDescription("The groups that could not run in this audit: their stored issues come from an older audit")
+    public List<String> getFailedGroupUuids() {
+        return audit.failedGroupUuids().stream().sorted().toList();
     }
 }

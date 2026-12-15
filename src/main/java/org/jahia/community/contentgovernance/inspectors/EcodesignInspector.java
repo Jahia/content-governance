@@ -4,19 +4,19 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
 public class EcodesignInspector implements ForeignInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:ecodesignRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:ecodesign";
     static final String PAGE_WEIGHT = "pageWeight";
     static final String REQUESTS = "requests";
     static final String OVERSIZED_IMAGES = "oversizedImages";
@@ -46,8 +46,8 @@ public class EcodesignInspector implements ForeignInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -77,15 +77,15 @@ public class EcodesignInspector implements ForeignInspector {
     }
 
     @Override
-    public void validate(Rule rule, Issue issue) {
+    public void validate(CheckGroup group, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
         switch (issue.checkId()) {
-            case PAGE_WEIGHT -> ForeignShape.over(rule, issue, "totalBytes", "maxBytes");
-            case REQUESTS -> ForeignShape.over(rule, issue, "requests", "maxRequests");
-            case THIRD_PARTY -> ForeignShape.over(rule, issue, "hosts", "maxThirdPartyHosts");
-            case DOM_SIZE -> ForeignShape.over(rule, issue, "elements", "maxElements");
-            case HEAVY_ASSETS -> ForeignShape.over(rule, issue, "bytes", "maxAssetBytes");
-            case WEB_FONTS -> ForeignShape.over(rule, issue, "fonts", "maxFonts");
+            case PAGE_WEIGHT -> ForeignShape.over(group, issue, "totalBytes", "maxBytes");
+            case REQUESTS -> ForeignShape.over(group, issue, "requests", "maxRequests");
+            case THIRD_PARTY -> ForeignShape.over(group, issue, "hosts", "maxThirdPartyHosts");
+            case DOM_SIZE -> ForeignShape.over(group, issue, "elements", "maxElements");
+            case HEAVY_ASSETS -> ForeignShape.over(group, issue, "bytes", "maxAssetBytes");
+            case WEB_FONTS -> ForeignShape.over(group, issue, "fonts", "maxFonts");
             default -> {}
         }
     }

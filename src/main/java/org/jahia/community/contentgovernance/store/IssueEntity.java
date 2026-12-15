@@ -24,8 +24,8 @@ class IssueEntity {
     @Column(name = "lang", nullable = false, length = 32)
     String language;
 
-    @Column(name = "rule_uuid", nullable = false, length = 36)
-    String ruleUuid;
+    @Column(name = "group_uuid", nullable = false, length = 36)
+    String groupUuid;
 
     @Column(name = "check_id", nullable = false)
     String checkId;

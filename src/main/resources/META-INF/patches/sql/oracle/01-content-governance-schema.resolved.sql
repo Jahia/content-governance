@@ -18,7 +18,7 @@ create table jahia_content_governance_audit (
     user_name varchar2(255 char) not null,
     audit_id varchar2(64 char) not null,
     started_at timestamp not null,
-    failed_rules clob not null,
+    failed_groups clob not null,
     primary key (id)
 );
 
@@ -29,7 +29,7 @@ create table jahia_content_governance_issue (
     audit_row_id number(19,0) not null,
     main_resource_uuid varchar2(36 char) not null,
     lang varchar2(32 char) not null,
-    rule_uuid varchar2(36 char) not null,
+    group_uuid varchar2(36 char) not null,
     check_id varchar2(255 char) not null,
     node_uuid varchar2(255 char),
     target_property varchar2(255 char),
@@ -42,8 +42,8 @@ create table jahia_content_governance_issue (
         references jahia_content_governance_audit(id)
 );
 
-create index idx_jahia_content_governance_issue_mr on jahia_content_governance_issue(main_resource_uuid, lang, rule_uuid);
-create index idx_jahia_content_governance_issue_rule on jahia_content_governance_issue(rule_uuid);
+create index idx_jahia_content_governance_issue_mr on jahia_content_governance_issue(main_resource_uuid, lang, group_uuid);
+create index idx_jahia_content_governance_issue_group on jahia_content_governance_issue(group_uuid);
 create index idx_jahia_content_governance_issue_audit on jahia_content_governance_issue(audit_row_id);
 
 create table jahia_content_governance_running (

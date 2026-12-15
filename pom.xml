@@ -11,12 +11,12 @@
     <name>Content Governance</name>
     <version>2.0.0-SNAPSHOT</version>
     <packaging>bundle</packaging>
-    <description>Rules that check content, pages and sites, and the current state of their findings.</description>
+    <description>Groups of checks for content, pages and sites, and the current state of their findings.</description>
 
     <properties>
         <jahia-depends>default,graphql-dxm-provider,app-shell=4.0,jcontent</jahia-depends>
         <jahia-module-type>module</jahia-module-type>
-        <!-- Rules live in the content folders of the system site: jContent offers their types where the module is on. -->
+        <!-- Groups of checks live in the content folders of the system site: jContent offers their types where the module is on. -->
         <jahia-deploy-on-site>system</jahia-deploy-on-site>
         <!-- The 8.2 parent sets <source>11</source> on the compiler plugin: release takes precedence. -->
         <maven.compiler.release>17</maven.compiler.release>

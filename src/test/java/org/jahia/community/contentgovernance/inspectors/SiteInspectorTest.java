@@ -2,7 +2,7 @@ package org.jahia.community.contentgovernance.inspectors;
 
 import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.api.Severity.MINOR;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -16,31 +16,31 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
 class SiteInspectorTest {
 
-    private final Rule sitemapRule =
-            rule("sitemap", new SiteInspector(), Map.of(SiteInspector.INVALID_SITEMAP, new Fixed(MAJOR)), Map.of());
+    private final CheckGroup sitemapGroup =
+            group("sitemap", new SiteInspector(), Map.of(SiteInspector.INVALID_SITEMAP, new Fixed(MAJOR)), Map.of());
     private final Subject sitemapSite =
             subject("site", Set.of("jnt:virtualsite"), Map.of("sitemapIndexURL", List.of("https://example.org/dx/")));
 
-    private static List<Issue> inspect(SiteInspector.Fetcher fetcher, Rule rule, Subject site) {
-        return new SiteInspector(fetcher).inspect(List.of(rule), List.of(site));
+    private static List<Issue> inspect(SiteInspector.Fetcher fetcher, CheckGroup group, Subject site) {
+        return new SiteInspector(fetcher).inspect(List.of(group), List.of(site));
     }
 
     @Test
     void passesOnASitemapOrASitemapIndex() {
         assertTrue(inspect(
                         url -> new SiteInspector.Fetched(200, "<?xml version=\"1.0\"?><urlset/>"),
-                        sitemapRule,
+                        sitemapGroup,
                         sitemapSite)
                 .isEmpty());
-        assertTrue(inspect(url -> new SiteInspector.Fetched(200, "<sitemapindex/>"), sitemapRule, sitemapSite)
+        assertTrue(inspect(url -> new SiteInspector.Fetched(200, "<sitemapindex/>"), sitemapGroup, sitemapSite)
                 .isEmpty());
     }
 
@@ -52,7 +52,7 @@ class SiteInspectorTest {
                     asked.add(url);
                     return new SiteInspector.Fetched(404, "");
                 },
-                sitemapRule,
+                sitemapGroup,
                 sitemapSite);
 
         assertEquals(List.of("https://example.org/dx/sitemap.xml"), asked);
@@ -62,12 +62,12 @@ class SiteInspectorTest {
     void reportsAnErrorStatusAPageThatIsNoSitemapAndNoAnswer() {
         assertEquals(
                 Map.of("problem", "status", "status", "404", "url", "https://example.org/dx/sitemap.xml"),
-                inspect(url -> new SiteInspector.Fetched(404, ""), sitemapRule, sitemapSite)
+                inspect(url -> new SiteInspector.Fetched(404, ""), sitemapGroup, sitemapSite)
                         .get(0)
                         .data());
         assertEquals(
                 "notSitemap",
-                inspect(url -> new SiteInspector.Fetched(200, "<html>Not found</html>"), sitemapRule, sitemapSite)
+                inspect(url -> new SiteInspector.Fetched(200, "<html>Not found</html>"), sitemapGroup, sitemapSite)
                         .get(0)
                         .data()
                         .get("problem"));
@@ -77,7 +77,7 @@ class SiteInspectorTest {
                                 url -> {
                                     throw new IOException("refused");
                                 },
-                                sitemapRule,
+                                sitemapGroup,
                                 sitemapSite)
                         .get(0)
                         .data()
@@ -86,7 +86,7 @@ class SiteInspectorTest {
 
     @Test
     void writesItsMessageInTheInterfaceLanguageAndFallsBackToEnglish() {
-        Issue issue = inspect(url -> new SiteInspector.Fetched(404, ""), sitemapRule, sitemapSite)
+        Issue issue = inspect(url -> new SiteInspector.Fetched(404, ""), sitemapGroup, sitemapSite)
                 .get(0);
         IssueMessages messages = new SiteInspector().messages();
 
@@ -107,7 +107,7 @@ class SiteInspectorTest {
                 url -> {
                     throw new AssertionError(url);
                 },
-                sitemapRule,
+                sitemapGroup,
                 unset);
 
         assertEquals(Map.of("problem", "noUrl"), issues.get(0).data());
@@ -127,7 +127,7 @@ class SiteInspectorTest {
 
     @Test
     void targetsTheSiteNode() {
-        Issue issue = inspect(url -> new SiteInspector.Fetched(500, ""), sitemapRule, sitemapSite)
+        Issue issue = inspect(url -> new SiteInspector.Fetched(500, ""), sitemapGroup, sitemapSite)
                 .get(0);
 
         assertEquals("site", issue.target().nodeUuid());
@@ -135,7 +135,7 @@ class SiteInspectorTest {
     }
 
     private final List<String> requested = new ArrayList<>();
-    private final Rule aiRule = rule(
+    private final CheckGroup aiGroup = group(
             "geo",
             new SiteInspector(),
             Map.of(
@@ -160,7 +160,7 @@ class SiteInspectorTest {
             }
             return new SiteInspector.Fetched(404, "");
         });
-        return inspector.inspect(List.of(aiRule), List.of(site)).stream()
+        return inspector.inspect(List.of(aiGroup), List.of(site)).stream()
                 .map(i -> i.checkId() + ":" + i.data().getOrDefault("problem", ""))
                 .toList();
     }
@@ -189,8 +189,8 @@ class SiteInspectorTest {
     }
 
     @Test
-    void aRuleWithAllItsChecksReportsASiteWithNoRootUrlOnceForEachFileWithoutAskingAnything() {
-        Rule all = rule(
+    void aGroupWithAllItsChecksReportsASiteWithNoRootUrlOnceForEachFileWithoutAskingAnything() {
+        CheckGroup all = group(
                 "site",
                 new SiteInspector(),
                 Map.of(

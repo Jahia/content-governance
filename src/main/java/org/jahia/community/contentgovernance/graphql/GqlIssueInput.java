@@ -10,7 +10,7 @@ import org.jahia.community.contentgovernance.api.Target;
 @GraphQLName("ContentGovernanceIssueInput")
 public class GqlIssueInput {
 
-    private final String ruleUuid;
+    private final String groupUuid;
     private final String checkId;
     private final String nodeUuid;
     private final String property;
@@ -19,14 +19,14 @@ public class GqlIssueInput {
     private final List<GqlEntryInput> data;
 
     public GqlIssueInput(
-            @GraphQLName("ruleUuid") @GraphQLNonNull String ruleUuid,
+            @GraphQLName("groupUuid") @GraphQLNonNull String groupUuid,
             @GraphQLName("checkId") @GraphQLNonNull String checkId,
             @GraphQLName("nodeUuid") @GraphQLNonNull String nodeUuid,
             @GraphQLName("property") String property,
             @GraphQLName("language") String language,
             @GraphQLName("locator") List<GqlEntryInput> locator,
             @GraphQLName("data") List<GqlEntryInput> data) {
-        this.ruleUuid = ruleUuid;
+        this.groupUuid = groupUuid;
         this.checkId = checkId;
         this.nodeUuid = nodeUuid;
         this.property = property;
@@ -37,17 +37,17 @@ public class GqlIssueInput {
 
     Issue toIssue() {
         return new Issue(
-                ruleUuid,
+                groupUuid,
                 checkId,
                 new Target(nodeUuid, property, language, GqlEntryInput.toMap(locator)),
                 GqlEntryInput.toMap(data));
     }
 
     @GraphQLField
-    @GraphQLName("ruleUuid")
+    @GraphQLName("groupUuid")
     @GraphQLNonNull
-    public String getRuleUuid() {
-        return ruleUuid;
+    public String getGroupUuid() {
+        return groupUuid;
     }
 
     @GraphQLField

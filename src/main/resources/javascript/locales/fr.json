@@ -4,7 +4,7 @@
     "pages": "Pages",
     "siteAudit": "Audit du site",
     "error": "Les problèmes n’ont pas pu être lus : {{error}}",
-    "ruleFailed": "Peut-être obsolète : la règle n’a pas pu s’exécuter lors du dernier audit.",
+    "groupFailed": "Peut-être obsolète : le groupe de vérifications n’a pas pu s’exécuter lors du dernier audit.",
     "severity": {
       "MAJOR": "Majeure",
       "MINOR": "Mineure"
@@ -36,7 +36,7 @@
       "notAudited": "Non audité"
     },
     "stateHelp": {
-      "outdated": "Le contenu ou une règle a changé après le dernier audit : auditez à nouveau pour mettre à jour les problèmes.",
+      "outdated": "Le contenu ou un groupe de vérifications a changé après le dernier audit : auditez à nouveau pour mettre à jour les problèmes.",
       "notAudited": "Aucun audit n’est enregistré : lancez-en un pour trouver les problèmes."
     },
     "lastAudit": "Dernier audit le {{date}} par {{user}}",
@@ -46,10 +46,10 @@
     "contained": "Pas directement visible, mais contenu dans l’élément mis en évidence.",
     "edit": "Modifier",
     "mainResource": "{{name}} (page affichée)",
-    "noSiteRules": "Aucune règle de site ne s’applique à ce site.",
-    "siteNotAudited": "Les règles du site n’ont pas encore été exécutées.",
-    "siteNone": "Les règles du site n’ont rien trouvé à corriger.",
-    "auditSite": "Auditer les règles du site",
+    "noSiteGroups": "Aucun groupe de vérifications du site ne s’applique à ce site.",
+    "siteNotAudited": "Les vérifications du site n’ont pas encore été exécutées.",
+    "siteNone": "Les vérifications du site n’ont rien trouvé à corriger.",
+    "auditSite": "Auditer le site",
     "audited": "{{audited}} sur {{count}} audité",
     "audited_plural": "{{audited}} sur {{count}} audités",
     "search": "Filtrer par chemin",
@@ -72,8 +72,8 @@
     "times": "{{message}} (×{{count}})",
     "fieldSeparator": " : ",
     "noIssue": "Aucun problème",
-    "noRules": "Aucune règle ne s’applique à ce site. Une règle du site système s’applique à tous les sites sauf aux sites qu’elle exclut ; une règle dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
-    "createRule": "Créer une règle dans les dossiers de contenu",
+    "noGroups": "Aucun groupe de vérifications ne s’applique à ce site. Un groupe de vérifications du site système s’applique à tous les sites sauf aux sites qu’il exclut ; un groupe de vérifications dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
+    "createGroup": "Créer un groupe de vérifications dans les dossiers de contenu",
     "showEmpty": "Afficher les vérifications sans problème",
     "pageOrder": "Conserver l’ordre de la page",
     "expandAll": "Tout déplier",
@@ -92,24 +92,24 @@
     "auditAgain": "Auditer à nouveau",
     "phase": {
       "starting": "Lancement de l’audit…",
-      "foreign": "Exécution de {{count}} règle dans le navigateur…",
-      "foreign_plural": "Exécution de {{count}} règles dans le navigateur…",
-      "storing": "Attente des règles du serveur…"
+      "foreign": "Exécution de {{count}} groupe de vérifications dans le navigateur…",
+      "foreign_plural": "Exécution de {{count}} groupes de vérifications dans le navigateur…",
+      "storing": "Attente des vérifications du serveur…"
     },
     "runningElsewhere": "Un audit lancé par {{user}} à {{date}} est en cours. Les problèmes se mettront à jour à sa fin.",
     "lost": "L’audit s’est terminé sans enregistrer tous ses problèmes : un audit plus récent l’a remplacé, ou il a expiré.",
-    "failedRules": "Ces règles n’ont pas pu s’exécuter et gardent leurs problèmes précédents : {{rules}}.",
+    "failedGroups": "Ces groupes de vérifications n’ont pas pu s’exécuter et gardent leurs problèmes précédents : {{groups}}.",
     "foreignError": "Les problèmes trouvés dans le navigateur ont été refusés : {{error}}",
     "auditError": "L’audit a échoué : {{error}}",
     "none": "Le dernier audit n’a rien trouvé à corriger.",
     "intro": {
-      "title": "Vérifiez cette page avec vos règles",
-      "message": "La gouvernance de contenu vérifie vos contenus avec les règles de votre site, comme l’accessibilité, la rédaction ou la performance. Un audit liste ce qu’il faut corriger, les problèmes majeurs d’abord, et montre où chacun se trouve dans la page. Cliquez sur Auditer pour lancer le premier."
+      "title": "Vérifiez cette page avec vos groupes de vérifications",
+      "message": "La gouvernance de contenu vérifie vos contenus avec les groupes de vérifications de votre site, comme l’accessibilité, la rédaction ou la performance. Un audit liste ce qu’il faut corriger, les problèmes majeurs d’abord, et montre où chacun se trouve dans la page. Cliquez sur Auditer pour lancer le premier."
     }
   },
   "domains": {
     "label": "Domaines",
-    "other": "Autres règles",
+    "other": "Autres groupes de vérifications",
     "none": "Le dernier audit n’a rien trouvé à corriger dans ce domaine."
   },
   "properties": {

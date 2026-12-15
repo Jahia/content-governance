@@ -13,12 +13,12 @@ import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Check.Graded;
 import org.junit.jupiter.api.Test;
 
-class RuleTest {
+class CheckGroupTest {
 
     private static final ServerInspector INSPECTOR = new ServerInspector() {
         @Override
-        public Set<String> ruleNodeTypes() {
-            return Set.of("test:rule");
+        public Set<String> groupNodeTypes() {
+            return Set.of("test:group");
         }
 
         @Override
@@ -37,7 +37,7 @@ class RuleTest {
         }
 
         @Override
-        public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+        public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
             return List.of();
         }
     };
@@ -51,13 +51,13 @@ class RuleTest {
     }
 
     private static Severity rate(Check check, String value) {
-        return check.rate(Map.of(Rule.VALUE, value));
+        return check.rate(Map.of(CheckGroup.VALUE, value));
     }
 
-    private static Rule rule() {
-        return new Rule(
-                "rule",
-                "test:rule",
+    private static CheckGroup group() {
+        return new CheckGroup(
+                "group",
+                "test:group",
                 INSPECTOR,
                 Map.of("severe", new Fixed(Severity.MINOR), "weight", max(1500L, 5000L)),
                 Map.of(),
@@ -120,9 +120,9 @@ class RuleTest {
         assertEquals(5000L, max(null, 5000L).threshold());
         assertEquals(60L, min(60L, 30L).threshold());
         assertEquals(60L, min(30L, 60L).threshold());
-        assertEquals(1500L, rule().threshold("weight"));
-        assertNull(rule().threshold("severe"));
-        assertNull(rule().threshold("disabled"));
+        assertEquals(1500L, group().threshold("weight"));
+        assertNull(group().threshold("severe"));
+        assertNull(group().threshold("disabled"));
     }
 
     @Test
@@ -139,15 +139,15 @@ class RuleTest {
     }
 
     @Test
-    void aRuleRatesAnIssueWithItsCheckAndHidesOneOfACheckItDoesNotEnable() {
-        Rule rule = rule();
+    void aGroupRatesAnIssueWithItsCheckAndHidesOneOfACheckItDoesNotEnable() {
+        CheckGroup group = group();
 
-        assertEquals(Severity.MINOR, rule.severity("severe", Map.of(Rule.VALUE, "1")));
-        assertEquals(Severity.MAJOR, rule.severity("weight", Map.of(Rule.VALUE, "6000")));
-        assertNull(rule.severity("weight", Map.of(Rule.VALUE, "1000")));
-        assertNull(rule.severity("disabled", Map.of()));
-        assertTrue(rule.isEnabled("severe"));
-        assertTrue(rule.isEnabled("weight"));
-        assertFalse(rule.isEnabled("disabled"));
+        assertEquals(Severity.MINOR, group.severity("severe", Map.of(CheckGroup.VALUE, "1")));
+        assertEquals(Severity.MAJOR, group.severity("weight", Map.of(CheckGroup.VALUE, "6000")));
+        assertNull(group.severity("weight", Map.of(CheckGroup.VALUE, "1000")));
+        assertNull(group.severity("disabled", Map.of()));
+        assertTrue(group.isEnabled("severe"));
+        assertTrue(group.isEnabled("weight"));
+        assertFalse(group.isEnabled("disabled"));
     }
 }

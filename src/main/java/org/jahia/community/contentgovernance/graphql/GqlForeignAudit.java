@@ -4,18 +4,18 @@ import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
 import java.util.List;
-import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.core.ForeignAudit;
 
 @GraphQLName("ContentGovernanceForeignAudit")
 public class GqlForeignAudit {
 
     private final ForeignAudit foreignAudit;
-    private final List<Rule> rules;
+    private final List<CheckGroup> groups;
 
-    GqlForeignAudit(ForeignAudit foreignAudit, List<Rule> rules) {
+    GqlForeignAudit(ForeignAudit foreignAudit, List<CheckGroup> groups) {
         this.foreignAudit = foreignAudit;
-        this.rules = rules;
+        this.groups = groups;
     }
 
     @GraphQLField
@@ -61,9 +61,9 @@ public class GqlForeignAudit {
     }
 
     @GraphQLField
-    @GraphQLName("rules")
+    @GraphQLName("groups")
     @GraphQLNonNull
-    public List<GqlRule> getRules() {
-        return rules.stream().map(GqlRule::new).toList();
+    public List<GqlCheckGroup> getGroups() {
+        return groups.stream().map(GqlCheckGroup::new).toList();
     }
 }

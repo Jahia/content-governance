@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:geoPageRule",
+  "nodeType": "contentgovernance:geoPage",
   "priority": 2,
   "sections": [
     {

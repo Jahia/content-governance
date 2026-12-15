@@ -51,7 +51,7 @@ export default function Pages({ siteKey, language }: Props) {
   const rows = result?.data;
   const columns = useMemo(
     () =>
-      domainTabs(data?.rules.filter((rule) => rule.scope === "MAIN_RESOURCE") ?? [], []).filter(
+      domainTabs(data?.groups.filter((group) => group.scope === "MAIN_RESOURCE") ?? [], []).filter(
         (tab) => tab.key !== OTHER || rows?.counts.has(OTHER),
       ),
     [data, rows],
@@ -72,11 +72,11 @@ export default function Pages({ siteKey, language }: Props) {
   return (
     <SitePage title={t("issues.pages")} issues={issues}>
       {(site) =>
-        site.rules.length === 0 ? (
+        site.groups.length === 0 ? (
           <section className={styles.section}>
-            <Typography>{t("issues.noRules")}</Typography>
+            <Typography>{t("issues.noGroups")}</Typography>
             <a href={jcontentUrl(siteKey, language, `/sites/${siteKey}/contents/`)}>
-              <Typography>{t("issues.createRule")}</Typography>
+              <Typography>{t("issues.createGroup")}</Typography>
             </a>
           </section>
         ) : (

@@ -9,7 +9,7 @@ import java.util.Locale;
 import java.util.function.Function;
 import javax.jcr.RepositoryException;
 import javax.jcr.nodetype.NoSuchNodeTypeException;
-import org.jahia.community.contentgovernance.api.Rule;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.services.content.nodetypes.ExtendedNodeType;
 import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
@@ -20,12 +20,12 @@ public class GqlCheck {
 
     private final String id;
     private final Severity severity;
-    private final Rule rule;
+    private final CheckGroup group;
 
-    GqlCheck(String id, Severity severity, Rule rule) {
+    GqlCheck(String id, Severity severity, CheckGroup group) {
         this.id = id;
         this.severity = severity;
-        this.rule = rule;
+        this.group = group;
     }
 
     @GraphQLField
@@ -44,13 +44,13 @@ public class GqlCheck {
 
     @GraphQLField
     @GraphQLName("label")
-    @GraphQLDescription("The label of the property of the check on the rule type, in the language of the reader, then"
+    @GraphQLDescription("The label of the property of the check on the group type, in the language of the reader, then"
             + " in English; null when neither exists")
     public String getLabel(
             @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
                     String interfaceLanguage) {
         try {
-            return propertyLabel(rule.nodeType(), Access.interfaceLocale(interfaceLanguage));
+            return propertyLabel(group.nodeType(), Access.interfaceLocale(interfaceLanguage));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:a11yBestPracticesRule",
+  "nodeType": "contentgovernance:a11yBestPractices",
   "priority": 2,
   "sections": [
     {

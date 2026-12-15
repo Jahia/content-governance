@@ -1,6 +1,6 @@
 import { type FragmentOf, readFragment } from "gql.tada";
 import type { Counts } from "./groupIssues.ts";
-import { IssueFields, RuleFields, StampFields } from "./issues.gql.ts";
+import { IssueFields, CheckGroupFields, StampFields } from "./issues.gql.ts";
 
 export type Target = {
   nodeUuid: string | null;
@@ -10,15 +10,15 @@ export type Target = {
 };
 
 export type Issue = {
-  ruleUuid: string;
+  groupUuid: string;
   checkId: string;
   severity: string;
-  ruleFailed: boolean;
+  groupFailed: boolean;
   message: string;
   target: Target;
-  /** The main resource of the issue, or the site for a site rule. */
+  /** The main resource of the issue, or the site for a site group. */
   path: string;
-  /** The markup of the element of the issue, when a foreign rule found it in the rendered page. */
+  /** The markup of the element of the issue, when a foreign group found it in the rendered page. */
   html?: string;
   /** The markup of the element that the check compared it with, such as the heading before it. */
   previous?: string;
@@ -27,13 +27,13 @@ export type Issue = {
 /** `rank` is its position among the folders of its parent. */
 export type DomainLevel = { name: string; path: string; rank: number | null; title: string };
 
-/** The folders from `contents/content-governance` to a rule: the first level is a tab, the second a section. */
+/** The folders from `contents/content-governance` to a group: the first level is a tab, the second a section. */
 export type Domain = { path: string; levels: DomainLevel[] };
 
-/** An enabled check of a rule; `label` comes from its inspector, null when none is known. */
+/** An enabled check of a group; `label` comes from its inspector, null when none is known. */
 export type Check = { id: string; severity: string; label: string | null };
 
-export type Rule = {
+export type CheckGroup = {
   uuid: string;
   nodeType: string;
   scope: string;
@@ -72,11 +72,13 @@ export const toIssues = (
     };
   });
 
-export const toRules = (rules: readonly (FragmentOf<typeof RuleFields> | null)[]): Rule[] =>
-  present(rules).map((fields) => {
-    const { domain, checks, ...rule } = readFragment(RuleFields, fields);
+export const toGroups = (
+  groups: readonly (FragmentOf<typeof CheckGroupFields> | null)[],
+): CheckGroup[] =>
+  present(groups).map((fields) => {
+    const { domain, checks, ...group } = readFragment(CheckGroupFields, fields);
     return {
-      ...rule,
+      ...group,
       domain: domain ? { path: domain.path, levels: present(domain.levels) } : null,
       checks: present(checks).map((check) => ({ ...check, label: check.label ?? null })),
     };
@@ -87,7 +89,7 @@ export const toStamps = (row: FragmentOf<typeof StampFields>): Stamps => {
   return { audits: present(audits), running: present(running) };
 };
 
-/** By the path of a domain of the first level, `OTHER` for the rules outside any domain. */
+/** By the path of a domain of the first level, `OTHER` for the groups outside any domain. */
 export type DomainCounts = ReadonlyMap<string, Counts>;
 
 export const toCounts = (

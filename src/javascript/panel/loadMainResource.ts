@@ -5,16 +5,16 @@ import {
   type DomainCounts,
   type Issue,
   present,
-  type Rule,
+  type CheckGroup,
   toCounts,
   toIssues,
-  toRules,
+  toGroups,
   toStamps,
 } from "../issues/model.ts";
 import { MAIN_RESOURCE_QUERY } from "./panel.gql.ts";
 
 export type MainResourceIssues = {
-  rules: Rule[];
+  groups: CheckGroup[];
   row: Row;
   labels: Labels;
   state: AuditState | undefined;
@@ -33,7 +33,7 @@ export async function loadMainResource(
     variables: { siteKey, path, language, interfaceLanguage },
     fetchPolicy: "network-only",
   });
-  const rules = toRules(data.contentGovernance.rules);
+  const groups = toGroups(data.contentGovernance.groups);
   const { mainResource } = data.contentGovernance;
   const issues: Issue[] = present(mainResource.issues).map((fields) => {
     const data = (key: string) =>
@@ -47,13 +47,13 @@ export async function loadMainResource(
   const stamps = toStamps(mainResource);
   const labels = await loadLabels(
     client,
-    rules,
+    groups,
     [{ nodeUuid: mainResource.uuid, property: null }, ...issues.map((issue) => issue.target)],
     language,
     interfaceLanguage,
   );
   return {
-    rules,
+    groups,
     row: { uuid: mainResource.uuid, path: mainResource.path, stamps, issues },
     labels,
     state: mainResource.state ?? undefined,

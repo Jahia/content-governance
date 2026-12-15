@@ -8,11 +8,11 @@ import static org.jahia.community.contentgovernance.inspectors.Shapes.require;
 import java.util.List;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.BundleMessages;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
 
@@ -21,12 +21,12 @@ public class AxeInspector implements ForeignInspector {
 
     private static final IssueMessages MESSAGES = BundleMessages.of(AxeInspector.class, "messages.axe");
 
-    static final Set<String> RULE_NODE_TYPES = Set.of(
-            "contentgovernance:wcagARule",
-            "contentgovernance:wcagAARule",
-            "contentgovernance:a11yBestPracticesRule",
-            "contentgovernance:seoBestPracticesRule",
-            "contentgovernance:writingBestPracticesRule");
+    static final Set<String> GROUP_NODE_TYPES = Set.of(
+            "contentgovernance:wcagA",
+            "contentgovernance:wcagAA",
+            "contentgovernance:a11yBestPractices",
+            "contentgovernance:seoBestPractices",
+            "contentgovernance:writingBestPractices");
     // The 96 rules of axe-core 4.14 that content governance ships, in camelCase: image-alt is imageAlt.
     static final List<String> CHECKS = List.of(
             "imageAlt",
@@ -130,8 +130,8 @@ public class AxeInspector implements ForeignInspector {
     private static final Set<String> HEADING_ORDER_DATA = Set.of("html", "previous");
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return RULE_NODE_TYPES;
+    public Set<String> groupNodeTypes() {
+        return GROUP_NODE_TYPES;
     }
 
     @Override
@@ -150,7 +150,7 @@ public class AxeInspector implements ForeignInspector {
     }
 
     @Override
-    public void validate(Rule rule, Issue issue) {
+    public void validate(CheckGroup group, Issue issue) {
         require(!isBlank(issue.target().nodeUuid()), "no node");
         require(!isBlank(issue.target().extra().get("selector")), "no selector");
         onlyKeys(issue.target().extra(), LOCATOR_KEYS, MAX_LENGTH, "target");

@@ -53,7 +53,7 @@ public class GqlMainResource {
     @GraphQLField
     @GraphQLName("audits")
     @GraphQLNonNull
-    @GraphQLDescription("The latest audit of each origin, and the older audits that still hold the issues of a rule"
+    @GraphQLDescription("The latest audit of each origin, and the older audits that still hold the issues of a group"
             + " that failed since; none when the main resource was never audited")
     public List<GqlAudit> getAudits() {
         return row.stored().audits().stream().map(GqlAudit::new).toList();
@@ -92,11 +92,11 @@ public class GqlMainResource {
     @GraphQLNonNull
     @GraphQLDescription("The stored issues for each domain of the first level that holds one")
     public List<GqlCounts> getCounts() {
-        DomainCounts counts = new DomainCounts(DomainCounts.byUuid(row.stored().rules()));
+        DomainCounts counts = new DomainCounts(DomainCounts.byUuid(row.stored().groups()));
         row.stored()
                 .audits()
                 .forEach(audit -> audit.issues()
-                        .forEach(issue -> counts.add(issue.ruleUuid(), issue.checkId(), issue.data(), 1)));
+                        .forEach(issue -> counts.add(issue.groupUuid(), issue.checkId(), issue.data(), 1)));
         return counts.toGql();
     }
 
@@ -104,7 +104,7 @@ public class GqlMainResource {
     @GraphQLName("state")
     @GraphQLDescription("Whether the stored issues still describe the main resource, computed when read: the start of"
             + " its last audit against the latest change of its content, in the content language and up to its"
-            + " sub-pages and main resources, and of the rules of main resources of the site; the content costs a"
+            + " sub-pages and main resources, and of the groups of main resources of the site; the content costs a"
             + " walk of the main resource. Null for the site")
     public GqlState getState() {
         if (language == null) {
@@ -117,7 +117,7 @@ public class GqlMainResource {
                 return GqlState.NOT_AUDITED;
             }
             return GqlState.of(
-                    stamps, GqlState.lastChange(contentChanged(), row.stored().rules()));
+                    stamps, GqlState.lastChange(contentChanged(), row.stored().groups()));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

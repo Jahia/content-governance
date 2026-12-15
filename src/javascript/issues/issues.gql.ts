@@ -2,10 +2,10 @@ import { graphql } from "gql.tada";
 
 export const IssueFields = graphql(`
   fragment IssueFields on ContentGovernanceIssue {
-    ruleUuid
+    groupUuid
     checkId
     severity
-    ruleFailed
+    groupFailed
     message(interfaceLanguage: $interfaceLanguage)
     target {
       nodeUuid
@@ -35,8 +35,8 @@ export const StampFields = graphql(`
   }
 `);
 
-export const RuleFields = graphql(`
-  fragment RuleFields on ContentGovernanceRule {
+export const CheckGroupFields = graphql(`
+  fragment CheckGroupFields on ContentGovernanceCheckGroup {
     uuid
     nodeType
     scope
@@ -74,8 +74,8 @@ export const SITE_QUERY = graphql(
         }
       }
       contentGovernance {
-        rules(siteKey: $siteKey) {
-          ...RuleFields
+        groups(siteKey: $siteKey) {
+          ...CheckGroupFields
         }
         site(siteKey: $siteKey, language: $language) {
           uuid
@@ -88,7 +88,7 @@ export const SITE_QUERY = graphql(
       }
     }
   `,
-  [IssueFields, RuleFields, StampFields],
+  [IssueFields, CheckGroupFields, StampFields],
 );
 
 export const MAIN_RESOURCES_QUERY = graphql(
@@ -139,7 +139,7 @@ export const AUDIT_SITE_MUTATION = graphql(`
     contentGovernance {
       auditSite(siteKey: $siteKey, language: $language) {
         auditId
-        failedRuleUuids
+        failedGroupUuids
       }
     }
   }

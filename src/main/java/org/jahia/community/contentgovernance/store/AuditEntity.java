@@ -20,6 +20,6 @@ class AuditEntity {
     StampColumns stamp;
 
     @Type(type = "text")
-    @Column(name = "failed_rules", nullable = false)
-    String failedRules;
+    @Column(name = "failed_groups", nullable = false)
+    String failedGroups;
 }

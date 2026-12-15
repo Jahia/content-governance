@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:ecodesignRule",
+  "nodeType": "contentgovernance:ecodesign",
   "priority": 2,
   "sections": [
     {
@@ -32,7 +32,7 @@
         },
         {
           "name": "contentGovernanceChecks_pageWeight",
-          "labelKey": "content-governance:contentgovernance_ecodesignRule.pageWeight",
+          "labelKey": "content-governance:contentgovernance_ecodesign.pageWeight",
           "fields": [
             {
               "name": "pageWeightMinor",
@@ -46,7 +46,7 @@
         },
         {
           "name": "contentGovernanceChecks_requests",
-          "labelKey": "content-governance:contentgovernance_ecodesignRule.requests",
+          "labelKey": "content-governance:contentgovernance_ecodesign.requests",
           "fields": [
             {
               "name": "requestsMinor",
@@ -60,7 +60,7 @@
         },
         {
           "name": "contentGovernanceChecks_thirdParty",
-          "labelKey": "content-governance:contentgovernance_ecodesignRule.thirdParty",
+          "labelKey": "content-governance:contentgovernance_ecodesign.thirdParty",
           "fields": [
             {
               "name": "thirdPartyMinor",
@@ -74,7 +74,7 @@
         },
         {
           "name": "contentGovernanceChecks_domSize",
-          "labelKey": "content-governance:contentgovernance_ecodesignRule.domSize",
+          "labelKey": "content-governance:contentgovernance_ecodesign.domSize",
           "fields": [
             {
               "name": "domSizeMinor",
@@ -88,7 +88,7 @@
         },
         {
           "name": "contentGovernanceChecks_heavyAssets",
-          "labelKey": "content-governance:contentgovernance_ecodesignRule.heavyAssets",
+          "labelKey": "content-governance:contentgovernance_ecodesign.heavyAssets",
           "fields": [
             {
               "name": "heavyAssetsMinor",
@@ -102,7 +102,7 @@
         },
         {
           "name": "contentGovernanceChecks_webFonts",
-          "labelKey": "content-governance:contentgovernance_ecodesignRule.webFonts",
+          "labelKey": "content-governance:contentgovernance_ecodesign.webFonts",
           "fields": [
             {
               "name": "webFontsMinor",

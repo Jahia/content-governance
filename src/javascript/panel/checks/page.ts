@@ -1,6 +1,6 @@
 import { collapseSpace } from "../../issues/compactHtml.ts";
 
-export type ForeignRule = {
+export type ForeignCheckGroup = {
   uuid: string;
   nodeType: string;
   checks: readonly ({ id: string } | null)[];
@@ -10,7 +10,7 @@ export type ForeignRule = {
 type Entry = { key: string; value: string };
 
 export type ForeignIssue = {
-  ruleUuid: string;
+  groupUuid: string;
   checkId: string;
   nodeUuid: string;
   locator?: Entry[];
@@ -33,15 +33,15 @@ export const MAX_LENGTH = 2000;
 export const clip = (value: string, max = MAX_LENGTH) =>
   value.length > max ? `${value.slice(0, max - 1)}…` : value;
 
-export const enabledChecks = (rule: ForeignRule) =>
-  rule.checks.flatMap((check) => (check ? [check.id] : []));
+export const enabledChecks = (group: ForeignCheckGroup) =>
+  group.checks.flatMap((check) => (check ? [check.id] : []));
 
-// The server sends every setting with its default: a missing one fails the rule.
-export function setting(rule: ForeignRule, key: string): number {
-  const raw = rule.properties.find((entry) => entry?.key === key)?.value?.trim();
+// The server sends every setting with its default: a missing one fails the group.
+export function setting(group: ForeignCheckGroup, key: string): number {
+  const raw = group.properties.find((entry) => entry?.key === key)?.value?.trim();
   const value = raw ? Number(raw) : Number.NaN;
   if (!Number.isFinite(value)) {
-    throw new Error(`Rule ${rule.uuid} has no setting ${key}`);
+    throw new Error(`CheckGroup ${group.uuid} has no setting ${key}`);
   }
   return value;
 }
@@ -154,14 +154,14 @@ export function cssPath(element: Element): string {
 }
 
 export function issue(
-  rule: ForeignRule,
+  group: ForeignCheckGroup,
   checkId: string,
   page: Page,
   data: Record<string, string | number>,
   element?: Element,
 ): ForeignIssue {
   return {
-    ruleUuid: rule.uuid,
+    groupUuid: group.uuid,
     checkId,
     nodeUuid: page.nodeUuid,
     ...(element ? { locator: [{ key: "selector", value: cssPath(element) }], element } : {}),

@@ -14,9 +14,9 @@ import java.util.regex.Pattern;
 import javax.jcr.RepositoryException;
 import javax.jcr.query.Query;
 import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
@@ -27,18 +27,18 @@ import org.osgi.service.component.annotations.Reference;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-@Component(service = RuleLoader.class)
-public class RuleLoader {
+@Component(service = CheckGroupLoader.class)
+public class CheckGroupLoader {
 
     public static final String SYSTEM_SITE = "systemsite";
-    public static final String RULE_TYPE = "contentgovernance:rule";
+    public static final String GROUP_TYPE = "contentgovernance:checkGroup";
     public static final String DOMAIN_ROOT = "content-governance";
     static final String LAST_MODIFIED = "jcr:lastModified";
     static final String EXCLUDED_SITES = "excludedSites";
     static final String MINOR = "Minor";
     static final String MAJOR = "Major";
 
-    private static final Logger logger = LoggerFactory.getLogger(RuleLoader.class);
+    private static final Logger logger = LoggerFactory.getLogger(CheckGroupLoader.class);
     private static final Set<String> COMMON = Set.of(EXCLUDED_SITES);
     private static final Pattern IN_CONTENTS = Pattern.compile("/sites/([^/]+)/contents/.+");
     private static final Pattern IN_DOMAIN = Pattern.compile("/sites/[^/]+/contents/" + DOMAIN_ROOT + "/(.+)/[^/]+");
@@ -46,18 +46,18 @@ public class RuleLoader {
     @Reference
     private InspectorRegistry inspectors;
 
-    public List<Rule> rulesFor(String siteKey) throws RepositoryException {
+    public List<CheckGroup> groupsFor(String siteKey) throws RepositoryException {
         return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
-            List<Rule> rules = new ArrayList<>();
+            List<CheckGroup> groups = new ArrayList<>();
             for (String owner : new LinkedHashSet<>(List.of(SYSTEM_SITE, siteKey))) {
-                for (JCRNodeWrapper node : ruleNodes(session, owner)) {
-                    Rule rule = toRule(node, owner, siteKey);
-                    if (rule != null) {
-                        rules.add(rule);
+                for (JCRNodeWrapper node : groupNodes(session, owner)) {
+                    CheckGroup group = toGroup(node, owner, siteKey);
+                    if (group != null) {
+                        groups.add(group);
                     }
                 }
             }
-            return rules;
+            return groups;
         });
     }
 
@@ -80,7 +80,7 @@ public class RuleLoader {
     }
 
     static String query(String siteKey) {
-        return "SELECT * FROM [" + RULE_TYPE + "] WHERE ISDESCENDANTNODE('"
+        return "SELECT * FROM [" + GROUP_TYPE + "] WHERE ISDESCENDANTNODE('"
                 + contentsOf(siteKey).replace("'", "''") + "')";
     }
 
@@ -88,7 +88,7 @@ public class RuleLoader {
         return SYSTEM_SITE.equals(owner) ? !excludedSites.contains(siteKey) : owner.equals(siteKey);
     }
 
-    private static List<JCRNodeWrapper> ruleNodes(JCRSessionWrapper session, String owner) throws RepositoryException {
+    private static List<JCRNodeWrapper> groupNodes(JCRSessionWrapper session, String owner) throws RepositoryException {
         List<JCRNodeWrapper> nodes = new ArrayList<>();
         if (!session.nodeExists(contentsOf(owner))) {
             return nodes;
@@ -104,11 +104,11 @@ public class RuleLoader {
         return nodes;
     }
 
-    private Rule toRule(JCRNodeWrapper node, String owner, String siteKey) throws RepositoryException {
+    private CheckGroup toGroup(JCRNodeWrapper node, String owner, String siteKey) throws RepositoryException {
         String nodeType = node.getPrimaryNodeTypeName();
         Inspector inspector = inspectors.get(nodeType);
         if (inspector == null) {
-            logger.debug("Rule {} has no inspector installed and is skipped", node.getPath());
+            logger.debug("CheckGroup {} has no inspector installed and is skipped", node.getPath());
             return null;
         }
         Map<String, List<String>> properties = JcrUtils.properties(node);
@@ -122,7 +122,7 @@ public class RuleLoader {
         Instant lastModified = node.hasProperty(LAST_MODIFIED)
                 ? node.getProperty(LAST_MODIFIED).getDate().toInstant()
                 : null;
-        return new Rule(
+        return new CheckGroup(
                 node.getIdentifier(),
                 nodeType,
                 inspector,

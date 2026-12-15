@@ -4,7 +4,7 @@
     "pages": "Pages",
     "siteAudit": "Site audit",
     "error": "The issues could not be read: {{error}}",
-    "ruleFailed": "Possibly outdated: the rule could not run in the latest audit.",
+    "groupFailed": "Possibly outdated: the group of checks could not run in the latest audit.",
     "severity": {
       "MAJOR": "Major",
       "MINOR": "Minor"
@@ -36,7 +36,7 @@
       "notAudited": "Not audited"
     },
     "stateHelp": {
-      "outdated": "The content or a rule changed after the last audit: audit again to update the issues.",
+      "outdated": "The content or a group of checks changed after the last audit: audit again to update the issues.",
       "notAudited": "No audit is stored: start one to find the issues."
     },
     "lastAudit": "Last audit {{date}} by {{user}}",
@@ -46,10 +46,10 @@
     "contained": "Not directly visible, but contained within the highlighted element.",
     "edit": "Edit",
     "mainResource": "{{name}} (rendered page)",
-    "noSiteRules": "No site rule applies to this site.",
-    "siteNotAudited": "The site rules have not run yet.",
-    "siteNone": "The site rules found nothing to fix.",
-    "auditSite": "Audit the site rules",
+    "noSiteGroups": "No group of site checks applies to this site.",
+    "siteNotAudited": "The site checks have not run yet.",
+    "siteNone": "The site checks found nothing to fix.",
+    "auditSite": "Audit the site",
     "audited": "{{audited}} of {{count}} audited",
     "audited_plural": "{{audited}} of {{count}} audited",
     "search": "Filter by path",
@@ -72,8 +72,8 @@
     "times": "{{message}} (×{{count}})",
     "fieldSeparator": ": ",
     "noIssue": "No issue",
-    "noRules": "No rule applies to this site. A rule of the system site applies to every site except the sites it excludes; a rule in the content folders of this site applies to this site only.",
-    "createRule": "Create a rule in the content folders",
+    "noGroups": "No group of checks applies to this site. A group of checks of the system site applies to every site except the sites it excludes; a group of checks in the content folders of this site applies to this site only.",
+    "createGroup": "Create a group of checks in the content folders",
     "showEmpty": "Show checks with no issue",
     "pageOrder": "Preserve page order",
     "expandAll": "Expand all",
@@ -92,24 +92,24 @@
     "auditAgain": "Audit again",
     "phase": {
       "starting": "Starting the audit…",
-      "foreign": "Running {{count}} rule in the browser…",
-      "foreign_plural": "Running {{count}} rules in the browser…",
-      "storing": "Waiting for the server rules…"
+      "foreign": "Running {{count}} group of checks in the browser…",
+      "foreign_plural": "Running {{count}} groups of checks in the browser…",
+      "storing": "Waiting for the checks on the server…"
     },
     "runningElsewhere": "An audit started by {{user}} at {{date}} is running. The issues will refresh when it ends.",
     "lost": "The audit ended without storing all its issues: a newer audit replaced it, or it expired.",
-    "failedRules": "These rules could not run and keep their previous issues: {{rules}}.",
+    "failedGroups": "These groups of checks could not run and keep their previous issues: {{groups}}.",
     "foreignError": "The issues found in the browser were refused: {{error}}",
     "auditError": "The audit failed: {{error}}",
     "none": "The last audit found nothing to fix.",
     "intro": {
-      "title": "Check this page against your rules",
-      "message": "Content governance checks your content against the rules of your site, such as accessibility, writing or performance. An audit lists what to fix, major issues first, and shows where each one is in the page. Click Audit to run the first one."
+      "title": "Check this page against your groups of checks",
+      "message": "Content governance checks your content against the groups of checks of your site, such as accessibility, writing or performance. An audit lists what to fix, major issues first, and shows where each one is in the page. Click Audit to run the first one."
     }
   },
   "domains": {
     "label": "Domains",
-    "other": "Other rules",
+    "other": "Other groups of checks",
     "none": "The last audit found nothing to fix in this domain."
   },
   "properties": {

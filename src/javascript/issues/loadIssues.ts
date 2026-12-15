@@ -5,11 +5,11 @@ import {
   type DomainCounts,
   type Issue,
   present,
-  type Rule,
+  type CheckGroup,
   type Stamps,
   toCounts,
   toIssues,
-  toRules,
+  toGroups,
   toStamps,
 } from "./model.ts";
 
@@ -19,7 +19,7 @@ export type Row = { uuid: string; path: string; stamps: Stamps; issues: Issue[] 
 
 export type SiteIssues = {
   title: string;
-  rules: Rule[];
+  groups: CheckGroup[];
   site: Row;
   labels: Labels;
 };
@@ -35,7 +35,7 @@ export async function loadIssues(
     variables: { siteKey, language, interfaceLanguage, sitePath: `/sites/${siteKey}` },
     fetchPolicy: "network-only",
   });
-  const rules = toRules(data.contentGovernance.rules);
+  const groups = toGroups(data.contentGovernance.groups);
   const { site: siteRow } = data.contentGovernance;
   const site: Row = {
     uuid: siteRow.uuid,
@@ -43,9 +43,9 @@ export async function loadIssues(
     stamps: toStamps(siteRow),
     issues: toIssues(siteRow.path, siteRow.issues),
   };
-  const labels = await loadLabels(client, rules, [], language, interfaceLanguage);
+  const labels = await loadLabels(client, groups, [], language, interfaceLanguage);
   const title = data.jcr.nodeByPath?.displayName ?? siteKey;
-  return { title, rules, site, labels };
+  return { title, groups, site, labels };
 }
 
 export type TableRow = {

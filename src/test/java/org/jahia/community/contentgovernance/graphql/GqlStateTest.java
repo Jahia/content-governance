@@ -8,16 +8,16 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Origin;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.Subject;
-import org.jahia.community.contentgovernance.core.RuleLoader;
+import org.jahia.community.contentgovernance.core.CheckGroupLoader;
 import org.junit.jupiter.api.Test;
 
 class GqlStateTest {
@@ -25,8 +25,8 @@ class GqlStateTest {
     private static ServerInspector inspector(Scope scope) {
         return new ServerInspector() {
             @Override
-            public Set<String> ruleNodeTypes() {
-                return Set.of("test:rule");
+            public Set<String> groupNodeTypes() {
+                return Set.of("test:group");
             }
 
             @Override
@@ -45,16 +45,16 @@ class GqlStateTest {
             }
 
             @Override
-            public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+            public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
                 return List.of();
             }
         };
     }
 
-    private static Rule rule(Scope scope, String lastModified) {
-        return new Rule(
-                "rule",
-                "test:rule",
+    private static CheckGroup group(Scope scope, String lastModified) {
+        return new CheckGroup(
+                "group",
+                "test:group",
                 inspector(scope),
                 Map.of("a", new Fixed(Severity.MAJOR)),
                 Map.of(),
@@ -92,34 +92,36 @@ class GqlStateTest {
     }
 
     @Test
-    void theLastChangeIsTheLatestOfTheContentAndOfTheRulesOfMainResources() {
+    void theLastChangeIsTheLatestOfTheContentAndOfTheGroupsOfMainResources() {
         Instant content = Instant.parse("2026-12-08T10:00:00Z");
 
         assertEquals(
                 Instant.parse("2026-12-09T10:00:00Z"),
                 GqlState.lastChange(
                         content,
-                        List.of(rule(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"), rule(Scope.MAIN_RESOURCE, null))));
-        assertEquals(content, GqlState.lastChange(content, List.of(rule(Scope.SITE, "2026-12-09T10:00:00Z"))));
+                        List.of(group(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"), group(Scope.MAIN_RESOURCE, null))));
+        assertEquals(content, GqlState.lastChange(content, List.of(group(Scope.SITE, "2026-12-09T10:00:00Z"))));
         assertEquals(
                 Instant.parse("2026-12-09T10:00:00Z"),
-                GqlState.lastChange(null, List.of(rule(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"))));
+                GqlState.lastChange(null, List.of(group(Scope.MAIN_RESOURCE, "2026-12-09T10:00:00Z"))));
         assertNull(GqlState.lastChange(null, List.of()));
     }
 
     @Test
-    void aSiteThatARuleNoLongerExcludesHasItsAuditOutdatedAndASiteThatItNewlyExcludesDoesNot() {
+    void aSiteThatAGroupNoLongerExcludesHasItsAuditOutdatedAndASiteThatItNewlyExcludesDoesNot() {
         List<Stamp> audit = List.of(stamp(Origin.SERVER, "2026-12-10T10:00:00Z"));
-        Rule changed = rule(Scope.MAIN_RESOURCE, "2026-12-10T11:00:00Z");
+        CheckGroup changed = group(Scope.MAIN_RESOURCE, "2026-12-10T11:00:00Z");
 
         assertEquals(
-                GqlState.OUTDATED, GqlState.of(audit, GqlState.lastChange(null, rulesOf("luxe", List.of(), changed))));
+                GqlState.OUTDATED, GqlState.of(audit, GqlState.lastChange(null, groupsOf("luxe", List.of(), changed))));
         assertEquals(
                 GqlState.RELEVANT,
-                GqlState.of(audit, GqlState.lastChange(null, rulesOf("luxe", List.of("luxe"), changed))));
+                GqlState.of(audit, GqlState.lastChange(null, groupsOf("luxe", List.of("luxe"), changed))));
     }
 
-    private static List<Rule> rulesOf(String siteKey, List<String> excludedSites, Rule rule) {
-        return RuleLoader.appliesTo(RuleLoader.SYSTEM_SITE, excludedSites, siteKey) ? List.of(rule) : List.of();
+    private static List<CheckGroup> groupsOf(String siteKey, List<String> excludedSites, CheckGroup group) {
+        return CheckGroupLoader.appliesTo(CheckGroupLoader.SYSTEM_SITE, excludedSites, siteKey)
+                ? List.of(group)
+                : List.of();
     }
 }

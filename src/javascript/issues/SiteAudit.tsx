@@ -5,10 +5,10 @@ import { NAMESPACE } from "../i18n.ts";
 import { AuditSummary, type NoticeProps } from "./AuditSummary.tsx";
 import { latestStamps } from "./auditState.ts";
 import { domainTabs } from "./domains.ts";
-import { groupByRule } from "./groupIssues.ts";
-import { RuleGroups } from "./IssueList.tsx";
+import { groupByCheckGroup } from "./groupIssues.ts";
+import { CheckGroupSections } from "./IssueList.tsx";
 import { AUDIT_SITE_MUTATION } from "./issues.gql.ts";
-import { ruleLabel } from "./labels.ts";
+import { groupLabel } from "./labels.ts";
 import { SitePage, useSiteIssues } from "./SitePage.tsx";
 import styles from "./SitePage.module.css";
 
@@ -18,22 +18,27 @@ export default function SiteAudit({ siteKey, language }: Props) {
   const { t } = useTranslation(NAMESPACE);
   const issues = useSiteIssues(siteKey, language);
   const { data, auditing, audit } = issues;
-  const rules = useMemo(() => data?.rules.filter((rule) => rule.scope === "SITE") ?? [], [data]);
+  const checkGroups = useMemo(
+    () => data?.groups.filter((checkGroup) => checkGroup.scope === "SITE") ?? [],
+    [data],
+  );
   const groups = useMemo(() => {
-    const order = domainTabs(rules, []).flatMap((tab) => tab.rules.map((rule) => rule.uuid));
-    return groupByRule(order, data?.site.issues ?? []);
-  }, [rules, data]);
+    const order = domainTabs(checkGroups, []).flatMap((tab) =>
+      tab.groups.map((checkGroup) => checkGroup.uuid),
+    );
+    return groupByCheckGroup(order, data?.site.issues ?? []);
+  }, [checkGroups, data]);
 
   const auditSite = () =>
     audit("site", (apollo) =>
       apollo
         .mutate({ mutation: AUDIT_SITE_MUTATION, variables: { siteKey, language } })
         .then(({ data: result }): NoticeProps | undefined => {
-          const failed = (result?.contentGovernance.auditSite.failedRuleUuids ?? [])
-            .flatMap((uuid) => (uuid && data ? [ruleLabel(data.labels, uuid)] : []))
+          const failed = (result?.contentGovernance.auditSite.failedGroupUuids ?? [])
+            .flatMap((uuid) => (uuid && data ? [groupLabel(data.labels, uuid)] : []))
             .join(", ");
           return failed
-            ? { variant: "warning", text: t("panel.failedRules", { rules: failed }) }
+            ? { variant: "warning", text: t("panel.failedGroups", { groups: failed }) }
             : undefined;
         }),
     );
@@ -52,12 +57,12 @@ export default function SiteAudit({ siteKey, language }: Props) {
   return (
     <SitePage
       title={t("issues.siteAudit")}
-      actions={rules.length > 0 ? button : undefined}
+      actions={checkGroups.length > 0 ? button : undefined}
       issues={issues}
     >
       {(site) => {
-        if (rules.length === 0) {
-          return <Typography>{t("issues.noSiteRules")}</Typography>;
+        if (checkGroups.length === 0) {
+          return <Typography>{t("issues.noSiteGroups")}</Typography>;
         }
         const audited = latestStamps(site.site.stamps.audits).length > 0;
         return (
@@ -70,7 +75,7 @@ export default function SiteAudit({ siteKey, language }: Props) {
             {audited && groups.length === 0 && (
               <EmptyData title={t("issues.noIssue")} message={t("issues.siteNone")} />
             )}
-            <RuleGroups groups={groups} labels={site.labels} showPath={false} />
+            <CheckGroupSections groups={groups} labels={site.labels} showPath={false} />
           </section>
         );
       }}

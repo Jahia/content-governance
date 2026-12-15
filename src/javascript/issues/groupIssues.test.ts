@@ -1,26 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { countSeverities, groupByContent, groupByRule, inPageOrder } from "./groupIssues.ts";
+import { countSeverities, groupByContent, groupByCheckGroup, inPageOrder } from "./groupIssues.ts";
 import type { Issue } from "./model.ts";
 
 const issue = (
-  ruleUuid: string,
+  groupUuid: string,
   checkId: string,
   path: string,
   overrides: Partial<Issue> = {},
 ): Issue => ({
-  ruleUuid,
+  groupUuid,
   checkId,
   severity: "MAJOR",
-  ruleFailed: false,
+  groupFailed: false,
   message: `${checkId} on ${path}`,
   path,
   target: { nodeUuid: null, property: null, selector: null },
   ...overrides,
 });
 
-describe("groupByRule", () => {
-  it("groups the issues by rule in the order of the rules, then by check", () => {
-    const groups = groupByRule(
+describe("groupByCheckGroup", () => {
+  it("groups the issues by group of checks in the order of the groups, then by check", () => {
+    const groups = groupByCheckGroup(
       ["axe", "readability"],
       [
         issue("readability", "longSentences", "/sites/digitall/home"),
@@ -30,7 +30,7 @@ describe("groupByRule", () => {
       ],
     );
 
-    expect(groups.map((rule) => [rule.ruleUuid, rule.major])).toEqual([
+    expect(groups.map((checkGroup) => [checkGroup.groupUuid, checkGroup.major])).toEqual([
       ["axe", 3],
       ["readability", 1],
     ]);
@@ -42,8 +42,8 @@ describe("groupByRule", () => {
     ]);
   });
 
-  it("puts the rules and the checks with a major issue first", () => {
-    const groups = groupByRule(
+  it("puts the groups of checks and the checks with a major issue first", () => {
+    const groups = groupByCheckGroup(
       ["axe", "readability"],
       [
         issue("axe", "colorContrast", "/a", { severity: "MINOR" }),
@@ -53,35 +53,35 @@ describe("groupByRule", () => {
       ],
     );
 
-    expect(groups.map((rule) => rule.ruleUuid)).toEqual(["axe", "readability"]);
+    expect(groups.map((checkGroup) => checkGroup.groupUuid)).toEqual(["axe", "readability"]);
     expect(groups[0].checks.map((check) => check.checkId)).toEqual(["imageAlt", "colorContrast"]);
 
-    const minorOnly = groupByRule(
+    const minorOnly = groupByCheckGroup(
       ["axe", "readability"],
       [
         issue("axe", "colorContrast", "/a", { severity: "MINOR" }),
         issue("readability", "longSentences", "/a"),
       ],
     );
-    expect(minorOnly.map((rule) => rule.ruleUuid)).toEqual(["readability", "axe"]);
+    expect(minorOnly.map((checkGroup) => checkGroup.groupUuid)).toEqual(["readability", "axe"]);
   });
 
-  it("puts a rule that the list of rules does not name last", () => {
-    const groups = groupByRule(
+  it("puts a group of checks that the list of groups does not name last", () => {
+    const groups = groupByCheckGroup(
       ["axe"],
       [issue("other", "x", "/a"), issue("axe", "imageAlt", "/b")],
     );
 
-    expect(groups.map((rule) => rule.ruleUuid)).toEqual(["axe", "other"]);
+    expect(groups.map((checkGroup) => checkGroup.groupUuid)).toEqual(["axe", "other"]);
   });
 
   it("returns no group when there is no issue", () => {
-    expect(groupByRule(["axe"], [])).toEqual([]);
+    expect(groupByCheckGroup(["axe"], [])).toEqual([]);
   });
 });
 
 describe("groupByContent", () => {
-  it("puts the issues of every rule and every property of one content together, major first", () => {
+  it("puts the issues of every group of checks and every property of one content together, major first", () => {
     const description = { nodeUuid: "page", property: "jcr:description", selector: null };
     const groups = groupByContent(
       ["readability", "length", "axe"],

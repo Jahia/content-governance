@@ -1,4 +1,4 @@
-import { Button, EmptyData, Input, OpenInNew, Typography } from "@jahia/moonstone";
+import { Button, EmptyData, OpenInNew, SearchInput, Typography } from "@jahia/moonstone";
 import {
   DataTable,
   type DataTableColumn,
@@ -134,8 +134,7 @@ export function MainResourceTable(props: Props) {
 
   return (
     <div className={styles.table}>
-      <Input
-        variant="search"
+      <SearchInput
         className={styles.search}
         placeholder={t("issues.search")}
         value={search}

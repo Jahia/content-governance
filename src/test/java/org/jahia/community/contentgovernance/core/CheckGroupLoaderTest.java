@@ -14,11 +14,11 @@ import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.junit.jupiter.api.Test;
 
-class RuleLoaderTest {
+class CheckGroupLoaderTest {
 
     @Test
     void enablesTheMajorAndMinorChecksAndSkipsTheDisabledAndMissingOnes() {
-        Map<String, Check> checks = RuleLoader.checks(
+        Map<String, Check> checks = CheckGroupLoader.checks(
                 List.of("a", "b", "c", "d"),
                 Map.of(),
                 Map.of(
@@ -35,8 +35,8 @@ class RuleLoaderTest {
     }
 
     @Test
-    void aSettingTakesTheDefaultOfTheRuleTypeWhenTheRuleHasNone() {
-        Map<String, List<String>> settings = RuleLoader.settings(
+    void aSettingTakesTheDefaultOfTheGroupTypeWhenTheGroupHasNone() {
+        Map<String, List<String>> settings = CheckGroupLoader.settings(
                 List.of("longSentences"),
                 List.of(),
                 Map.of(
@@ -63,7 +63,7 @@ class RuleLoaderTest {
 
     @Test
     void readsBothThresholdsOrOneOfANumericCheckAndDisablesOneWithNone() {
-        Map<String, Check> checks = RuleLoader.checks(
+        Map<String, Check> checks = CheckGroupLoader.checks(
                 List.of("both", "minorOnly", "majorOnly", "off", "empty"),
                 Map.of(
                         "both", Direction.MAX,
@@ -89,7 +89,7 @@ class RuleLoaderTest {
     }
 
     @Test
-    void aThresholdIsNeitherASettingNorFilledInWithTheDefaultOfTheRuleType() {
+    void aThresholdIsNeitherASettingNorFilledInWithTheDefaultOfTheGroupType() {
         Map<String, List<String>> defaults = Map.of(
                 "pageWeightMinor", List.of("1500"), "pageWeightMajor", List.of("5000"), "maxFonts", List.of("2"));
         Map<String, List<String>> properties = Map.of("pageWeightMajor", List.of("6000"));
@@ -97,62 +97,65 @@ class RuleLoaderTest {
 
         assertEquals(
                 Map.of("maxFonts", List.of("2")),
-                RuleLoader.settings(List.of("pageWeight"), numericChecks.keySet(), defaults, properties));
+                CheckGroupLoader.settings(List.of("pageWeight"), numericChecks.keySet(), defaults, properties));
         assertEquals(
                 Map.of("pageWeight", new Graded(Direction.MAX, null, 6000L)),
-                RuleLoader.checks(List.of("pageWeight"), numericChecks, properties));
+                CheckGroupLoader.checks(List.of("pageWeight"), numericChecks, properties));
     }
 
     @Test
-    void aRuleOfTheSystemSiteAppliesToEverySiteExceptTheSitesItExcludes() {
-        assertTrue(RuleLoader.appliesTo("systemsite", List.of(), "digitall"));
-        assertTrue(RuleLoader.appliesTo("systemsite", List.of(), "a-new-site"));
-        assertTrue(RuleLoader.appliesTo("systemsite", List.of("luxe"), "digitall"));
-        assertFalse(RuleLoader.appliesTo("systemsite", List.of("luxe"), "luxe"));
+    void aGroupOfTheSystemSiteAppliesToEverySiteExceptTheSitesItExcludes() {
+        assertTrue(CheckGroupLoader.appliesTo("systemsite", List.of(), "digitall"));
+        assertTrue(CheckGroupLoader.appliesTo("systemsite", List.of(), "a-new-site"));
+        assertTrue(CheckGroupLoader.appliesTo("systemsite", List.of("luxe"), "digitall"));
+        assertFalse(CheckGroupLoader.appliesTo("systemsite", List.of("luxe"), "luxe"));
     }
 
     @Test
-    void aSiteRuleAppliesToItsOwnSiteOnlyWhateverSitesItExcludes() {
-        assertTrue(RuleLoader.appliesTo("digitall", List.of(), "digitall"));
-        assertTrue(RuleLoader.appliesTo("digitall", List.of("digitall"), "digitall"));
-        assertFalse(RuleLoader.appliesTo("digitall", List.of(), "luxe"));
+    void aSiteGroupAppliesToItsOwnSiteOnlyWhateverSitesItExcludes() {
+        assertTrue(CheckGroupLoader.appliesTo("digitall", List.of(), "digitall"));
+        assertTrue(CheckGroupLoader.appliesTo("digitall", List.of("digitall"), "digitall"));
+        assertFalse(CheckGroupLoader.appliesTo("digitall", List.of(), "luxe"));
     }
 
     @Test
-    void readsTheRulesOfEveryContentFolderOfASite() {
+    void readsTheGroupsOfEveryContentFolderOfASite() {
         assertEquals(
-                "SELECT * FROM [contentgovernance:rule] WHERE ISDESCENDANTNODE('/sites/digitall/contents')",
-                RuleLoader.query("digitall"));
+                "SELECT * FROM [contentgovernance:checkGroup] WHERE ISDESCENDANTNODE('/sites/digitall/contents')",
+                CheckGroupLoader.query("digitall"));
         assertEquals(
-                "SELECT * FROM [contentgovernance:rule] WHERE ISDESCENDANTNODE('/sites/o''brien/contents')",
-                RuleLoader.query("o'brien"));
+                "SELECT * FROM [contentgovernance:checkGroup] WHERE ISDESCENDANTNODE('/sites/o''brien/contents')",
+                CheckGroupLoader.query("o'brien"));
     }
 
     @Test
     void findsTheSiteWhoseContentFoldersHoldAPath() {
-        assertEquals("systemsite", RuleLoader.ownerOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
-        assertEquals("digitall", RuleLoader.ownerOf("/sites/digitall/contents/forbidden-terms"));
-        assertNull(RuleLoader.ownerOf("/sites/digitall/contents"));
-        assertNull(RuleLoader.ownerOf("/sites/digitall/home/contents/rule"));
-        assertNull(RuleLoader.ownerOf("/sites/digitall/files/contents/rule"));
+        assertEquals(
+                "systemsite", CheckGroupLoader.ownerOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
+        assertEquals("digitall", CheckGroupLoader.ownerOf("/sites/digitall/contents/forbidden-terms"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/home/contents/group"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/files/contents/group"));
     }
 
     @Test
-    void theDomainOfARuleIsItsFoldersUnderTheDomainRootOfItsSite() {
-        assertEquals(List.of("seo"), RuleLoader.domainOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
+    void theDomainOfAGroupIsItsFoldersUnderTheDomainRootOfItsSite() {
+        assertEquals(
+                List.of("seo"), CheckGroupLoader.domainOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
         assertEquals(
                 List.of("accessibility", "forms"),
-                RuleLoader.domainOf("/sites/digitall/contents/content-governance/accessibility/forms/labels"));
+                CheckGroupLoader.domainOf("/sites/digitall/contents/content-governance/accessibility/forms/labels"));
         assertEquals(
                 List.of("accessibility", "forms", "labels", "aria"),
-                RuleLoader.domainOf(
+                CheckGroupLoader.domainOf(
                         "/sites/digitall/contents/content-governance/accessibility/forms/labels/aria/roles"));
     }
 
     @Test
-    void aRuleInTheDomainRootOrOutsideOfItHasNoDomain() {
-        assertEquals(List.of(), RuleLoader.domainOf("/sites/digitall/contents/content-governance/about-in-titles"));
-        assertEquals(List.of(), RuleLoader.domainOf("/sites/digitall/contents/news/forbidden-terms"));
-        assertEquals(List.of(), RuleLoader.domainOf("/sites/digitall/home/content-governance/seo/rule"));
+    void aGroupInTheDomainRootOrOutsideOfItHasNoDomain() {
+        assertEquals(
+                List.of(), CheckGroupLoader.domainOf("/sites/digitall/contents/content-governance/about-in-titles"));
+        assertEquals(List.of(), CheckGroupLoader.domainOf("/sites/digitall/contents/news/forbidden-terms"));
+        assertEquals(List.of(), CheckGroupLoader.domainOf("/sites/digitall/home/content-governance/seo/group"));
     }
 }

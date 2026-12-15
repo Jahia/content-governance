@@ -25,7 +25,7 @@ public class RemovalListener extends DefaultEventListener {
     private static final Logger logger = LoggerFactory.getLogger(RemovalListener.class);
     private static final String WORKSPACE = "default";
     private static final String[] NODE_TYPES = {
-        JcrUtils.PAGE, JcrUtils.MAIN_RESOURCE, "jnt:virtualsite", RuleLoader.RULE_TYPE
+        JcrUtils.PAGE, JcrUtils.MAIN_RESOURCE, "jnt:virtualsite", CheckGroupLoader.GROUP_TYPE
     };
 
     @Reference
@@ -58,20 +58,20 @@ public class RemovalListener extends DefaultEventListener {
             events.add(iterator.nextEvent());
         }
         try {
-            Set<String> rules = new HashSet<>();
+            Set<String> groups = new HashSet<>();
             Set<String> mainResources = new HashSet<>();
             removed(events).forEach((id, path) -> {
-                // A content folder holds rules and main resources, such as news items: purge both by id.
-                if (mayBeRule(path)) {
-                    rules.add(id);
+                // A content folder holds groups and main resources, such as news items: purge both by id.
+                if (mayBeGroup(path)) {
+                    groups.add(id);
                 }
                 mainResources.add(id);
             });
             if (!mainResources.isEmpty()) {
                 store.deleteMainResources(mainResources);
             }
-            if (!rules.isEmpty()) {
-                store.deleteRules(rules);
+            if (!groups.isEmpty()) {
+                store.deleteGroups(groups);
             }
         } catch (RepositoryException | RuntimeException e) {
             logger.warn("Could not delete the content governance issues of removed nodes", e);
@@ -92,8 +92,8 @@ public class RemovalListener extends DefaultEventListener {
         return removed;
     }
 
-    static boolean mayBeRule(String path) {
-        return RuleLoader.ownerOf(path) != null;
+    static boolean mayBeGroup(String path) {
+        return CheckGroupLoader.ownerOf(path) != null;
     }
 
     @Activate

@@ -4,18 +4,18 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
 public class SeoTagsInspector implements ForeignInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:seoTagsRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:seoTags";
     static final String INDEXABLE = "indexable";
     static final String FOLLOW_LINKS = "followLinks";
     static final String OPEN_GRAPH = "openGraph";
@@ -39,8 +39,8 @@ public class SeoTagsInspector implements ForeignInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -59,7 +59,7 @@ public class SeoTagsInspector implements ForeignInspector {
     }
 
     @Override
-    public void validate(Rule rule, Issue issue) {
+    public void validate(CheckGroup group, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
     }
 }

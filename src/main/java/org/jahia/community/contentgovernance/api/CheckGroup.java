@@ -6,11 +6,11 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A rule and its enabled checks. {@code domain} holds the folders from the domain root of its site to the rule, such
- * as {@code [seo]}, and is empty for a rule outside any domain. {@code lastModified} is the {@code jcr:lastModified}
- * of its node, null when unknown.
+ * A group of checks, with the checks that it enables. {@code domain} holds the folders from the domain root of its site
+ * to the group, such as {@code [seo]}, and is empty for a group outside any domain. {@code lastModified} is the
+ * {@code jcr:lastModified} of its node, null when unknown.
  */
-public record Rule(
+public record CheckGroup(
         String uuid,
         String nodeType,
         Inspector inspector,
@@ -21,7 +21,7 @@ public record Rule(
 
     public static final String VALUE = "value";
 
-    public Rule {
+    public CheckGroup {
         Objects.requireNonNull(uuid);
         Objects.requireNonNull(nodeType);
         Objects.requireNonNull(inspector);

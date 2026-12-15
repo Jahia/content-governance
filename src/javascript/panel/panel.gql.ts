@@ -1,5 +1,5 @@
 import { graphql, parse, type TadaDocumentNode } from "gql.tada";
-import { IssueFields, RuleFields, StampFields } from "../issues/issues.gql.ts";
+import { IssueFields, CheckGroupFields, StampFields } from "../issues/issues.gql.ts";
 
 export const IS_MAIN_RESOURCE_QUERY = graphql(`
   query ContentGovernanceIsMainResource($path: String!) {
@@ -43,8 +43,8 @@ export const MAIN_RESOURCE_QUERY = graphql(
       $interfaceLanguage: String
     ) {
       contentGovernance {
-        rules(siteKey: $siteKey) {
-          ...RuleFields
+        groups(siteKey: $siteKey) {
+          ...CheckGroupFields
         }
         mainResource(path: $path, language: $language) {
           uuid
@@ -67,7 +67,7 @@ export const MAIN_RESOURCE_QUERY = graphql(
       }
     }
   `,
-  [IssueFields, RuleFields, StampFields],
+  [IssueFields, CheckGroupFields, StampFields],
 );
 
 export const RUNNING_QUERY = graphql(
@@ -101,7 +101,7 @@ export const AUDIT_PAGE_MUTATION = graphql(`
         foreignAudit {
           token
           mainResourceUuid
-          rules {
+          groups {
             uuid
             nodeType
             checks {
@@ -123,18 +123,18 @@ export const SUBMIT_FOREIGN_ISSUES_MUTATION = graphql(`
     $auditId: String!
     $token: String!
     $issues: [InputContentGovernanceIssueInput]!
-    $ranRuleUuids: [String]!
-    $failedRuleUuids: [String]
+    $ranGroupUuids: [String]!
+    $failedGroupUuids: [String]
   ) {
     contentGovernance {
       submitForeignIssues(
         auditId: $auditId
         token: $token
         issues: $issues
-        ranRuleUuids: $ranRuleUuids
-        failedRuleUuids: $failedRuleUuids
+        ranGroupUuids: $ranGroupUuids
+        failedGroupUuids: $failedGroupUuids
       ) {
-        ruleUuid
+        groupUuid
       }
     }
   }

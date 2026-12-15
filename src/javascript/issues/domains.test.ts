@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkTree, defaultTab, domainTabs, OTHER, type TreeNode, treeKeys } from "./domains.ts";
-import type { Issue, Rule } from "./model.ts";
+import type { Issue, CheckGroup } from "./model.ts";
 
 const level = (path: string, rank: number | null, title = path) => ({
   name: path.split("/").pop() ?? path,
@@ -9,20 +9,20 @@ const level = (path: string, rank: number | null, title = path) => ({
   title,
 });
 
-const rule = (uuid: string, ...levels: ReturnType<typeof level>[]): Rule => ({
+const group = (uuid: string, ...levels: ReturnType<typeof level>[]): CheckGroup => ({
   uuid,
-  nodeType: "contentgovernance:readabilityRule",
+  nodeType: "contentgovernance:readability",
   scope: "MAIN_RESOURCE",
   title: uuid,
   domain: levels.length > 0 ? { path: levels.at(-1)?.path ?? "", levels } : null,
   checks: [{ id: "longSentences", severity: "MAJOR", label: null }],
 });
 
-const issue = (ruleUuid: string, severity = "MAJOR", checkId = "longSentences"): Issue => ({
-  ruleUuid,
+const issue = (groupUuid: string, severity = "MAJOR", checkId = "longSentences"): Issue => ({
+  groupUuid,
   checkId,
   severity,
-  ruleFailed: false,
+  groupFailed: false,
   message: "",
   path: "/sites/digitall/home",
   target: { nodeUuid: null, property: null, selector: null },
@@ -32,12 +32,12 @@ const seo = level("seo", 1, "SEO");
 const accessibility = level("accessibility", 0, "Accessibility");
 const forms = level("accessibility/forms", 1, "Forms");
 const media = level("accessibility/media", 0, "Media");
-const rules = [
-  rule("sitemap", seo),
-  rule("axe", accessibility),
-  rule("labels", accessibility, forms),
-  rule("captions", accessibility, media),
-  rule("about"),
+const groups = [
+  group("sitemap", seo),
+  group("axe", accessibility),
+  group("labels", accessibility, forms),
+  group("captions", accessibility, media),
+  group("about"),
 ];
 
 const counts = (entries: Record<string, [number, number]>) =>
@@ -46,7 +46,7 @@ const counts = (entries: Record<string, [number, number]>) =>
 describe("domainTabs", () => {
   it("makes one tab for each folder of the first level, in the order of the folders, Other last", () => {
     const tabs = domainTabs(
-      rules,
+      groups,
       [issue("sitemap", "MINOR"), issue("labels"), issue("about")],
       counts({ accessibility: [1, 0], seo: [0, 1], [OTHER]: [1, 0] }),
     );
@@ -56,11 +56,11 @@ describe("domainTabs", () => {
       ["seo", "SEO", 0, 1],
       [OTHER, undefined, 1, 0],
     ]);
-    expect(tabs[0].rules.map((r) => r.uuid)).toEqual(["axe", "labels", "captions"]);
+    expect(tabs[0].groups.map((r) => r.uuid)).toEqual(["axe", "labels", "captions"]);
   });
 
-  it("puts the issues of a rule it does not know under Other", () => {
-    const tabs = domainTabs([rule("sitemap", seo)], [issue("gone")]);
+  it("puts the issues of a group it does not know under Other", () => {
+    const tabs = domainTabs([group("sitemap", seo)], [issue("gone")]);
 
     expect(tabs.map((tab) => [tab.key, tab.issues.length])).toEqual([
       ["seo", 0],
@@ -69,7 +69,7 @@ describe("domainTabs", () => {
   });
 
   it("takes the counts of a tab from the API, zero when it has none", () => {
-    const tabs = domainTabs(rules, [issue("sitemap")], counts({ seo: [3, 2] }));
+    const tabs = domainTabs(groups, [issue("sitemap")], counts({ seo: [3, 2] }));
 
     expect(tabs.map((tab) => [tab.key, tab.major, tab.minor])).toEqual([
       ["accessibility", 0, 0],
@@ -82,16 +82,16 @@ describe("domainTabs", () => {
     expect(
       defaultTab(
         domainTabs(
-          rules,
+          groups,
           [issue("sitemap"), issue("axe", "MINOR")],
           counts({ seo: [1, 0], accessibility: [0, 1] }),
         ),
       )?.key,
     ).toBe("seo");
     expect(
-      defaultTab(domainTabs(rules, [issue("sitemap", "MINOR")], counts({ seo: [0, 1] })))?.key,
+      defaultTab(domainTabs(groups, [issue("sitemap", "MINOR")], counts({ seo: [0, 1] })))?.key,
     ).toBe("seo");
-    expect(defaultTab(domainTabs(rules, []))?.key).toBe("accessibility");
+    expect(defaultTab(domainTabs(groups, []))?.key).toBe("accessibility");
   });
 });
 
@@ -104,12 +104,12 @@ const shape = (nodes: readonly TreeNode[]): unknown[] =>
 
 describe("checkTree", () => {
   const accessibilityTab = (issues: Issue[]) =>
-    domainTabs(rules, issues).find((tab) => tab.key === "accessibility");
+    domainTabs(groups, issues).find((tab) => tab.key === "accessibility");
 
   it("nests the folders under the tab, at any depth, with the checks right in each folder", () => {
     const labels = level("accessibility/forms/labels", 0, "Labels");
     const tab = domainTabs(
-      [...rules, rule("names", accessibility, forms, labels)],
+      [...groups, group("names", accessibility, forms, labels)],
       [issue("names"), issue("labels", "MINOR")],
     ).find((candidate) => candidate.key === "accessibility");
 
@@ -139,16 +139,16 @@ describe("checkTree", () => {
     ]);
   });
 
-  it("puts the checks with major issues first, then minor ones, then the order of the rules", () => {
+  it("puts the checks with major issues first, then minor ones, then the order of the groups", () => {
     const two = {
-      ...rule("two", accessibility),
+      ...group("two", accessibility),
       checks: [
         { id: "a", severity: "MINOR", label: null },
         { id: "b", severity: "MAJOR", label: null },
       ],
     };
     const tab = domainTabs(
-      [rule("one", accessibility), two],
+      [group("one", accessibility), two],
       [issue("two", "MINOR", "a"), issue("two", "MAJOR", "b")],
     )[0];
 
@@ -164,7 +164,7 @@ describe("treeKeys", () => {
   const labels = level("accessibility/forms/labels", 0, "Labels");
   const tree = checkTree(
     domainTabs(
-      [...rules, rule("names", accessibility, forms, labels)],
+      [...groups, group("names", accessibility, forms, labels)],
       [issue("names"), issue("labels", "MINOR")],
     ).find((tab) => tab.key === "accessibility")!,
     { empty: false },
@@ -178,7 +178,7 @@ describe("treeKeys", () => {
       "labels/longSentences",
     ]);
     expect(
-      treeKeys(checkTree(domainTabs(rules, [issue("captions", "MINOR")])[0], { empty: true })),
+      treeKeys(checkTree(domainTabs(groups, [issue("captions", "MINOR")])[0], { empty: true })),
     ).toEqual(["accessibility/media", "captions/longSentences", "accessibility/forms"]);
   });
 

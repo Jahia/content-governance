@@ -50,13 +50,13 @@
 
 The numeric checks of the first v2 release, 15 in all:
 
-| Rule        | Check                                                                    | Direction |
-| ----------- | ------------------------------------------------------------------------ | --------- |
-| Ecodesign   | `pageWeight`, `requests`, `thirdParty`, `domSize`, `heavyAssets`, `webFonts` | max       |
-| Readability | `flesch`, `thinContent`                                                  | min       |
-| Readability | `longParagraphs`, `longSentences`, `headingOutline`                      | max       |
-| SEO metadata | `titleTooShort`, `descriptionTooShort`                                  | min       |
-| SEO metadata | `titleTooLong`, `descriptionTooLong`                                    | max       |
+| Rule         | Check                                                                        | Direction |
+| ------------ | ---------------------------------------------------------------------------- | --------- |
+| Ecodesign    | `pageWeight`, `requests`, `thirdParty`, `domSize`, `heavyAssets`, `webFonts` | max       |
+| Readability  | `flesch`, `thinContent`                                                      | min       |
+| Readability  | `longParagraphs`, `longSentences`, `headingOutline`                          | max       |
+| SEO metadata | `titleTooShort`, `descriptionTooShort`                                       | min       |
+| SEO metadata | `titleTooLong`, `descriptionTooLong`                                         | max       |
 
 The other checks keep their severity. `checkExternalLinks` of Links stays a boolean setting.
 

@@ -1,16 +1,16 @@
 {
-  "nodeType": "contentgovernance:rule",
+  "nodeType": "contentgovernance:checkGroup",
   "priority": 2.0,
   "sections": [
     {
       "name": "content",
-      "labelKey": "content-governance:contentgovernance.form.section.rule",
+      "labelKey": "content-governance:contentgovernance.form.section.group",
       "fieldSets": [
         {
-          "name": "contentGovernanceRule",
+          "name": "contentGovernanceCheckGroup",
           "rank": 1.0,
-          "labelKey": "content-governance:contentgovernance.form.fieldset.rule",
-          "descriptionKey": "content-governance:contentgovernance.form.fieldset.rule.description",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.group",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.group.description",
           "fields": [
             {
               "name": "jcr:title",

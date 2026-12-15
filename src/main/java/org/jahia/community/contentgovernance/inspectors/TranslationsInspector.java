@@ -12,10 +12,10 @@ import javax.jcr.ItemNotFoundException;
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
@@ -30,7 +30,7 @@ import org.slf4j.LoggerFactory;
 @Component(service = Inspector.class)
 public class TranslationsInspector implements ServerInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:translationsRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:translations";
     static final String MISSING_TRANSLATIONS = "missingTranslations";
 
     private static final IssueMessages MESSAGES = Common.messages(TranslationsInspector.class, "messages.translations");
@@ -52,8 +52,8 @@ public class TranslationsInspector implements ServerInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -72,7 +72,7 @@ public class TranslationsInspector implements ServerInspector {
     }
 
     @Override
-    public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+    public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
         List<String> uuids = subjects.stream()
                 .map(Subject::nodeUuid)
                 .filter(Objects::nonNull)
@@ -88,9 +88,9 @@ public class TranslationsInspector implements ServerInspector {
             if (lacking == null || lacking.isEmpty()) {
                 continue;
             }
-            for (Rule rule : rules) {
+            for (CheckGroup group : groups) {
                 issues.add(new Issue(
-                        rule.uuid(),
+                        group.uuid(),
                         MISSING_TRANSLATIONS,
                         Target.node(uuid),
                         Map.of("languages", String.join(", ", new TreeSet<>(lacking)))));

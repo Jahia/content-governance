@@ -17,8 +17,8 @@ public class GqlMutation {
     @GraphQLField
     @GraphQLName("auditPage")
     @GraphQLNonNull
-    @GraphQLDescription("Starts a main resource audit and returns at once: the server rules run in the background"
-            + " and store their issues, and the foreign audit waits for the issues of the foreign rules")
+    @GraphQLDescription("Starts a main resource audit and returns at once: the server groups run in the background"
+            + " and store their issues, and the foreign audit waits for the issues of the foreign groups")
     public GqlPageAudit auditPage(
             @GraphQLName("path") @GraphQLNonNull String path,
             @GraphQLName("language") @GraphQLNonNull String language) {
@@ -34,16 +34,16 @@ public class GqlMutation {
     @GraphQLField
     @GraphQLName("submitForeignIssues")
     @GraphQLNonNull
-    @GraphQLDescription("Stores the issues of the rules of a foreign audit in place of their previous issues; a failed"
-            + " rule keeps its previous issues. Every rule of the audit is reported as ran or as failed")
+    @GraphQLDescription("Stores the issues of the groups of a foreign audit in place of their previous issues; a failed"
+            + " group keeps its previous issues. Every group of the audit is reported as ran or as failed")
     public List<GqlIssue> submitForeignIssues(
             @GraphQLName("auditId") @GraphQLNonNull String auditId,
             @GraphQLName("token") @GraphQLNonNull String token,
             @GraphQLName("issues") @GraphQLNonNull List<GqlIssueInput> issues,
-            @GraphQLName("ranRuleUuids") @GraphQLNonNull List<String> ranRuleUuids,
-            @GraphQLName("failedRuleUuids")
-                    @GraphQLDescription("The rules of the audit that could not run; none by default")
-                    List<String> failedRuleUuids) {
+            @GraphQLName("ranGroupUuids") @GraphQLNonNull List<String> ranGroupUuids,
+            @GraphQLName("failedGroupUuids")
+                    @GraphQLDescription("The groups of the audit that could not run; none by default")
+                    List<String> failedGroupUuids) {
         try {
             Access.requireUser();
             return GqlIssue.of(Access.service(AuditService.class)
@@ -51,8 +51,8 @@ public class GqlMutation {
                             auditId,
                             token,
                             issues.stream().map(GqlIssueInput::toIssue).toList(),
-                            Set.copyOf(ranRuleUuids),
-                            failedRuleUuids == null ? Set.of() : Set.copyOf(failedRuleUuids)));
+                            Set.copyOf(ranGroupUuids),
+                            failedGroupUuids == null ? Set.of() : Set.copyOf(failedGroupUuids)));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }
@@ -61,7 +61,7 @@ public class GqlMutation {
     @GraphQLField
     @GraphQLName("auditSite")
     @GraphQLNonNull
-    @GraphQLDescription("Runs the site rules on a site and stores their issues; it audits no main resource")
+    @GraphQLDescription("Runs the site groups on a site and stores their issues; it audits no main resource")
     public GqlSiteAudit auditSite(
             @GraphQLName("siteKey") @GraphQLNonNull String siteKey,
             @GraphQLName("language") @GraphQLNonNull String language) {

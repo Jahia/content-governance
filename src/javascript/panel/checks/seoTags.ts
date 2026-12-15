@@ -1,4 +1,10 @@
-import { enabledChecks, type ForeignIssue, type ForeignRule, issue, type Page } from "./page.ts";
+import {
+  enabledChecks,
+  type ForeignIssue,
+  type ForeignCheckGroup,
+  issue,
+  type Page,
+} from "./page.ts";
 
 const OPEN_GRAPH = ["og:title", "og:description", "og:type", "og:image", "og:url"];
 
@@ -60,25 +66,25 @@ const meta = (doc: Document, attribute: string, name: string) =>
     (tag) => tag.getAttribute(attribute)?.toLowerCase() === name,
   );
 
-export function runSeoTags(rule: ForeignRule, page: Page): ForeignIssue[] {
-  const checks = enabledChecks(rule);
+export function runSeoTags(checkGroup: ForeignCheckGroup, page: Page): ForeignIssue[] {
+  const checks = enabledChecks(checkGroup);
   const { doc } = page;
   const issues: ForeignIssue[] = [];
   const robots = meta(doc, "name", "robots");
   const directives = robots?.getAttribute("content")?.toLowerCase() ?? "";
   if (robots && checks.includes("indexable") && /\bnoindex\b|\bnone\b/.test(directives)) {
-    issues.push(issue(rule, "indexable", page, { robots: directives }, robots));
+    issues.push(issue(checkGroup, "indexable", page, { robots: directives }, robots));
   }
   if (robots && checks.includes("followLinks") && /\bnofollow\b|\bnone\b/.test(directives)) {
-    issues.push(issue(rule, "followLinks", page, { robots: directives }, robots));
+    issues.push(issue(checkGroup, "followLinks", page, { robots: directives }, robots));
   }
   if (checks.includes("openGraph")) {
     for (const tag of OPEN_GRAPH) {
       const value = meta(doc, "property", tag)?.getAttribute("content")?.trim() ?? "";
       if (!value) {
-        issues.push(issue(rule, "openGraph", page, { problem: "missing", tag }));
+        issues.push(issue(checkGroup, "openGraph", page, { problem: "missing", tag }));
       } else if (tag === "og:url" && !/^https?:\/\//i.test(value)) {
-        issues.push(issue(rule, "openGraph", page, { problem: "relativeUrl", tag, value }));
+        issues.push(issue(checkGroup, "openGraph", page, { problem: "relativeUrl", tag, value }));
       }
     }
   }
@@ -89,14 +95,14 @@ export function runSeoTags(rule: ForeignRule, page: Page): ForeignIssue[] {
         link.getAttribute("href")?.trim(),
     );
     if (!canonical) {
-      issues.push(issue(rule, "canonical", page, {}));
+      issues.push(issue(checkGroup, "canonical", page, {}));
     }
   }
   const blocks = [...doc.querySelectorAll("script")].filter(
     (script) => script.type.toLowerCase() === "application/ld+json",
   );
   if (checks.includes("structuredData") && blocks.length === 0) {
-    issues.push(issue(rule, "structuredData", page, {}));
+    issues.push(issue(checkGroup, "structuredData", page, {}));
   }
   if (checks.includes("structuredDataValid")) {
     for (const block of blocks) {
@@ -106,7 +112,7 @@ export function runSeoTags(rule: ForeignRule, page: Page): ForeignIssue[] {
       } catch (error) {
         issues.push(
           issue(
-            rule,
+            checkGroup,
             "structuredDataValid",
             page,
             {
@@ -121,7 +127,7 @@ export function runSeoTags(rule: ForeignRule, page: Page): ForeignIssue[] {
       for (const missing of missingProperties(json)) {
         issues.push(
           issue(
-            rule,
+            checkGroup,
             "structuredDataValid",
             page,
             { problem: "missingProperties", ...missing },

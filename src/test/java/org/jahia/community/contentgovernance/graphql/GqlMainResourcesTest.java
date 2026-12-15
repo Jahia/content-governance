@@ -8,11 +8,11 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Check.Graded;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Severity;
@@ -25,8 +25,8 @@ class GqlMainResourcesTest {
 
     private static final ServerInspector INSPECTOR = new ServerInspector() {
         @Override
-        public Set<String> ruleNodeTypes() {
-            return Set.of("test:rule");
+        public Set<String> groupNodeTypes() {
+            return Set.of("test:group");
         }
 
         @Override
@@ -45,13 +45,13 @@ class GqlMainResourcesTest {
         }
 
         @Override
-        public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+        public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
             return List.of();
         }
     };
 
-    private static final List<Rule> RULES = List.of(
-            rule("seo", List.of("seo", "tags")), rule("a11y", List.of("accessibility")), rule("loose", List.of()));
+    private static final List<CheckGroup> GROUPS = List.of(
+            group("seo", List.of("seo", "tags")), group("a11y", List.of("accessibility")), group("loose", List.of()));
 
     private static final List<MainResourcePath> ROWS = List.of(
             path("a", "/sites/s/home/About"),
@@ -68,10 +68,10 @@ class GqlMainResourcesTest {
             count("c", "seo", "off", 9),
             count("d", "gone", "major", 5));
 
-    private static Rule rule(String uuid, List<String> domain) {
-        return new Rule(
+    private static CheckGroup group(String uuid, List<String> domain) {
+        return new CheckGroup(
                 uuid,
-                "test:rule",
+                "test:group",
                 INSPECTOR,
                 Map.of("major", new Fixed(Severity.MAJOR), "minor", new Fixed(Severity.MINOR)),
                 Map.of(),
@@ -83,13 +83,13 @@ class GqlMainResourcesTest {
         return new MainResourcePath(uuid, path);
     }
 
-    private static IssueCount count(String mainResource, String rule, String check, long count) {
-        return new IssueCount(mainResource, rule, check, null, count);
+    private static IssueCount count(String mainResource, String group, String check, long count) {
+        return new IssueCount(mainResource, group, check, null, count);
     }
 
     private static GqlMainResources page(String pathContains, String domain, int offset, int limit) {
         return new GqlMainResources(
-                new StoredCounts(RULES, ROWS, COUNTS, Set.of("a", "b", "c", "x")),
+                new StoredCounts(GROUPS, ROWS, COUNTS, Set.of("a", "b", "c", "x")),
                 "en",
                 pathContains,
                 domain,
@@ -139,15 +139,15 @@ class GqlMainResourcesTest {
 
     @Test
     void countsAnIssueOfANumericCheckAtTheSeverityOfItsMeasureAndNoHiddenOne() {
-        Rule rule = new Rule(
+        CheckGroup group = new CheckGroup(
                 "eco",
-                "test:rule",
+                "test:group",
                 INSPECTOR,
                 Map.of("weight", new Graded(Direction.MAX, 1500L, 5000L)),
                 Map.of(),
                 List.of("ecodesign"),
                 null);
-        DomainCounts counts = new DomainCounts(DomainCounts.byUuid(List.of(rule)));
+        DomainCounts counts = new DomainCounts(DomainCounts.byUuid(List.of(group)));
         counts.add("eco", "weight", Map.of("value", "6000"), 1);
         counts.add("eco", "weight", Map.of("value", "3000"), 1);
         counts.add("eco", "weight", Map.of("value", "1000"), 1);
@@ -161,7 +161,7 @@ class GqlMainResourcesTest {
     }
 
     @Test
-    void countsTheSiteByDomainWithoutDisabledChecksOrRulesThatAreGone() {
+    void countsTheSiteByDomainWithoutDisabledChecksOrGroupsThatAreGone() {
         assertEquals(
                 Map.of("seo", List.of(1, 3), "accessibility", List.of(2, 1), "", List.of(0, 1)),
                 counts(page("blog", null, 0, 10).getCounts()));

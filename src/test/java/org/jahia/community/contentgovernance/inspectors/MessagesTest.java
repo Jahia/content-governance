@@ -38,7 +38,7 @@ class MessagesTest {
             for (String checkId : inspector.checkIds()) {
                 for (String problem : PROBLEMS.getOrDefault(checkId, List.of(""))) {
                     Issue issue = new Issue(
-                            "rule",
+                            "group",
                             checkId,
                             Target.node("node"),
                             problem.isEmpty() ? Map.of() : Map.of("problem", problem));

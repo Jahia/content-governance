@@ -14,7 +14,7 @@ import {
   SeverityCounts,
   ViewSwitch,
 } from "../issues/IssueList.tsx";
-import { ruleLabel } from "../issues/labels.ts";
+import { groupLabel } from "../issues/labels.ts";
 import type { Client } from "../issues/loadIssues.ts";
 import { toStamps, totalCounts } from "../issues/model.ts";
 import { useExpansion } from "../issues/useExpansion.ts";
@@ -96,16 +96,16 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     setNotice(undefined);
     setPhase({ step: "starting" });
     auditMainResource(client, path, language, controller.signal, setPhase).then(
-      ({ state, foreignError, failedRuleUuids }) => {
-        const failed = failedRuleUuids
-          .map((uuid) => (data ? ruleLabel(data.labels, uuid) : uuid))
+      ({ state, foreignError, failedGroupUuids }) => {
+        const failed = failedGroupUuids
+          .map((uuid) => (data ? groupLabel(data.labels, uuid) : uuid))
           .join(", ");
         if (foreignError) {
           setNotice({ variant: "danger", text: t("panel.foreignError", { error: foreignError }) });
         } else if (state === "LOST") {
           setNotice({ variant: "warning", text: t("panel.lost") });
         } else if (failed) {
-          setNotice({ variant: "warning", text: t("panel.failedRules", { rules: failed }) });
+          setNotice({ variant: "warning", text: t("panel.failedGroups", { groups: failed }) });
         }
         setPhase(undefined);
         reload();
@@ -147,15 +147,15 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     [siteKey, language, path, reload],
   );
 
-  const ruleUuids = useMemo(() => data?.rules.map((rule) => rule.uuid) ?? [], [data]);
-  // The site rules have their own page: on a page, their checks would read as passing.
-  const rules = useMemo(
-    () => data?.rules.filter((rule) => rule.scope === "MAIN_RESOURCE") ?? [],
+  const groupUuids = useMemo(() => data?.groups.map((checkGroup) => checkGroup.uuid) ?? [], [data]);
+  // The site groups of checks have their own page: on a page, their checks would read as passing.
+  const checkGroups = useMemo(
+    () => data?.groups.filter((checkGroup) => checkGroup.scope === "MAIN_RESOURCE") ?? [],
     [data],
   );
   const tabs = useMemo(
-    () => (data ? domainTabs(rules, data.row.issues, data.counts) : []),
-    [data, rules],
+    () => (data ? domainTabs(checkGroups, data.row.issues, data.counts) : []),
+    [data, checkGroups],
   );
   const tab = tabs.find((candidate) => candidate.key === tabKey) ?? defaultTab(tabs);
   const audited = data !== undefined && data.state !== "NOT_AUDITED";
@@ -166,13 +166,13 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     if (view === "check") {
       return tab ? { tree: checkTree(tab, { empty: showEmpty && audited }) } : undefined;
     }
-    const groups = groupByContent(ruleUuids, data?.row.issues ?? [], data?.row.uuid ?? null);
+    const groups = groupByContent(groupUuids, data?.row.issues ?? [], data?.row.uuid ?? null);
     return {
       content: order
         ? inPageOrder(groups, order, (uuid) => data?.labels.nodes.get(uuid)?.path)
         : groups,
     };
-  }, [view, ruleUuids, data, tab, showEmpty, audited, order]);
+  }, [view, groupUuids, data, tab, showEmpty, audited, order]);
   const rowKeys = rows?.content ? rows.content.map(contentKey) : treeKeys(rows?.tree ?? []);
   // The only row with issues opens, whether or not the checks with no issue show.
   const topKeys = rows?.content
@@ -220,7 +220,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
             <Loader size="small" />
             <Typography>
               {t(`panel.phase.${phase.step}`, {
-                count: phase.step === "foreign" ? phase.rules : 0,
+                count: phase.step === "foreign" ? phase.groups : 0,
               })}
             </Typography>
           </div>
@@ -293,7 +293,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
               {rows?.content && (
                 <ContentGroups
                   groups={rows.content}
-                  rules={data.rules}
+                  checkGroups={data.groups}
                   labels={data.labels}
                   expansion={expansion}
                   actions={actions}

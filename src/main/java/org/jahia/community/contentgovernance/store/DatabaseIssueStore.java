@@ -143,17 +143,17 @@ public class DatabaseIssueStore implements IssueStore {
                         .setParameter("origin", stamp.origin())
                         .setParameter("auditId", stamp.auditId())
                         .executeUpdate();
-                if (!replacement.ruleUuids().isEmpty()) {
+                if (!replacement.groupUuids().isEmpty()) {
                     session.createQuery("delete from IssueEntity i where i.mainResourceUuid = :uuid"
-                                    + " and i.language = :language and i.ruleUuid in (:rules)")
+                                    + " and i.language = :language and i.groupUuid in (:groups)")
                             .setParameter("uuid", stamp.mainResourceUuid())
                             .setParameter("language", stamp.language())
-                            .setParameterList("rules", replacement.ruleUuids())
+                            .setParameterList("groups", replacement.groupUuids())
                             .executeUpdate();
                 }
                 AuditEntity audit = new AuditEntity();
                 audit.stamp = StampColumns.of(stamp);
-                audit.failedRules = toJson(new TreeSet<>(replacement.failedRuleUuids()));
+                audit.failedGroups = toJson(new TreeSet<>(replacement.failedGroupUuids()));
                 session.persist(audit);
                 for (Issue issue : replacement.issues()) {
                     session.persist(issueEntity(audit.id, stamp, issue));
@@ -179,7 +179,7 @@ public class DatabaseIssueStore implements IssueStore {
         rows.sort(Comparator.comparing((Object[] row) -> ((AuditEntity) row[0]).stamp.mainResourceUuid)
                 .thenComparing(row -> ((AuditEntity) row[0]).stamp.origin)
                 .thenComparingLong(row -> ((AuditEntity) row[0]).id)
-                .thenComparing(row -> row[1] == null ? "" : ((IssueEntity) row[1]).ruleUuid)
+                .thenComparing(row -> row[1] == null ? "" : ((IssueEntity) row[1]).groupUuid)
                 .thenComparingLong(row -> row[1] == null ? 0 : ((IssueEntity) row[1]).id));
         Map<AuditEntity, List<Issue>> audits = new LinkedHashMap<>();
         for (Object[] row : rows) {
@@ -190,7 +190,7 @@ public class DatabaseIssueStore implements IssueStore {
         }
         List<StoredAudit> result = new ArrayList<>();
         audits.forEach((audit, issues) ->
-                result.add(new StoredAudit(audit.stamp.toStamp(), issues, fromJson(audit.failedRules, SET))));
+                result.add(new StoredAudit(audit.stamp.toStamp(), issues, fromJson(audit.failedGroups, SET))));
         return result;
     }
 
@@ -219,13 +219,13 @@ public class DatabaseIssueStore implements IssueStore {
     }
 
     /**
-     * Groups the issues of a graded check by band and leaves out the ones past no threshold. The rules, checks and
+     * Groups the issues of a graded check by band and leaves out the ones past no threshold. The groups, checks and
      * thresholds are literals.
      */
     static String countQuery(Collection<GradedCheck> gradedChecks) {
-        String query = "select i.mainResourceUuid, i.ruleUuid, i.checkId, %s count(i) from IssueEntity i"
+        String query = "select i.mainResourceUuid, i.groupUuid, i.checkId, %s count(i) from IssueEntity i"
                 + " where i.mainResourceUuid in (:uuids) and i.language = :language%s"
-                + " group by i.mainResourceUuid, i.ruleUuid, i.checkId%s";
+                + " group by i.mainResourceUuid, i.groupUuid, i.checkId%s";
         if (gradedChecks.isEmpty()) {
             return String.format(query, "", "", "");
         }
@@ -233,7 +233,7 @@ public class DatabaseIssueStore implements IssueStore {
         StringBuilder pastNone = new StringBuilder();
         for (GradedCheck graded : gradedChecks) {
             String check =
-                    "i.ruleUuid = " + literal(graded.ruleUuid()) + " and i.checkId = " + literal(graded.checkId());
+                    "i.groupUuid = " + literal(graded.groupUuid()) + " and i.checkId = " + literal(graded.checkId());
             Check.Graded levels = graded.check();
             if (levels.major() != null) {
                 band.append(" when ")
@@ -391,27 +391,27 @@ public class DatabaseIssueStore implements IssueStore {
     }
 
     @Override
-    public void deleteRules(Collection<String> ruleUuids) {
-        List<String> rules = List.copyOf(new TreeSet<>(ruleUuids));
-        if (rules.isEmpty()) {
+    public void deleteGroups(Collection<String> groupUuids) {
+        List<String> groups = List.copyOf(new TreeSet<>(groupUuids));
+        if (groups.isEmpty()) {
             return;
         }
         write(session -> {
             Set<Resource> resources = new HashSet<>();
-            for (List<String> chunk : chunks(rules)) {
+            for (List<String> chunk : chunks(groups)) {
                 for (Object[] row : session.createQuery(
                                 "select distinct i.mainResourceUuid, i.language"
-                                        + " from IssueEntity i where i.ruleUuid in (:rules)",
+                                        + " from IssueEntity i where i.groupUuid in (:groups)",
                                 Object[].class)
-                        .setParameterList("rules", chunk)
+                        .setParameterList("groups", chunk)
                         .list()) {
                     resources.add(new Resource((String) row[0], (String) row[1]));
                 }
             }
             lock(session, resources);
-            for (List<String> chunk : chunks(rules)) {
-                session.createQuery("delete from IssueEntity i where i.ruleUuid in (:rules)")
-                        .setParameterList("rules", chunk)
+            for (List<String> chunk : chunks(groups)) {
+                session.createQuery("delete from IssueEntity i where i.groupUuid in (:groups)")
+                        .setParameterList("groups", chunk)
                         .executeUpdate();
             }
             deleteSupersededAudits(session, resources);
@@ -605,7 +605,7 @@ public class DatabaseIssueStore implements IssueStore {
         entity.auditRowId = auditRowId;
         entity.mainResourceUuid = stamp.mainResourceUuid();
         entity.language = stamp.language();
-        entity.ruleUuid = issue.ruleUuid();
+        entity.groupUuid = issue.groupUuid();
         entity.checkId = issue.checkId();
         entity.nodeUuid = issue.target().nodeUuid();
         entity.property = issue.target().property();
@@ -618,7 +618,7 @@ public class DatabaseIssueStore implements IssueStore {
 
     private static Issue toIssue(IssueEntity entity) {
         return new Issue(
-                entity.ruleUuid,
+                entity.groupUuid,
                 entity.checkId,
                 new Target(entity.nodeUuid, entity.property, entity.targetLanguage, fromJson(entity.targetExtra, MAP)),
                 fromJson(entity.data, MAP));

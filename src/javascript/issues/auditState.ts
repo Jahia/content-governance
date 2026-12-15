@@ -3,7 +3,7 @@ import type { Stamp } from "./model.ts";
 
 export type AuditState = ReturnType<typeof graphql.scalar<"ContentGovernanceState">>;
 
-/** `audits` also lists older stamps that hold a failed rule. */
+/** `audits` also lists older stamps that hold a failed group. */
 export function latestStamps(audits: readonly Stamp[]): Stamp[] {
   const latest = new Map<string, Stamp>();
   for (const stamp of audits) {

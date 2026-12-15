@@ -18,9 +18,10 @@ import java.util.stream.Stream;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.junit.jupiter.api.Test;
 
-class RuleTypesTest {
+class GroupTypesTest {
 
-    private static final Pattern TYPE = Pattern.compile("^\\[(contentgovernance:\\w+)] > contentgovernance:rule$");
+    private static final Pattern TYPE =
+            Pattern.compile("^\\[(contentgovernance:\\w+)] > contentgovernance:checkGroup$");
     private static final Pattern CHECK = Pattern.compile(
             "^ - (\\w+) \\(string, choicelist\\[contentGovernanceSeverity]\\) = '(major|minor|disabled)' autocreated$");
     private static final Pattern THRESHOLD =
@@ -34,7 +35,7 @@ class RuleTypesTest {
             String name = inspector.getClass().getSimpleName();
             List<String> declared = new ArrayList<>();
             List<String> graded = new ArrayList<>();
-            for (String type : inspector.ruleNodeTypes()) {
+            for (String type : inspector.groupNodeTypes()) {
                 assertTrue(checks.containsKey(type), type + " is not in definitions.cnd");
                 declared.addAll(checks.get(type));
                 graded.addAll(thresholds.getOrDefault(type, Map.of()).keySet());
@@ -58,7 +59,7 @@ class RuleTypesTest {
     @Test
     void theThresholdsOfTheGradedChecksDefaultToTheValuesThatJahiaShips() throws IOException {
         Map<String, Map<String, List<Long>>> shipped = Map.of(
-                EcodesignInspector.RULE_NODE_TYPE,
+                EcodesignInspector.GROUP_NODE_TYPE,
                 Map.of(
                         "pageWeight", levels(1500L, 5000L),
                         "requests", levels(100L, 200L),
@@ -66,14 +67,14 @@ class RuleTypesTest {
                         "domSize", levels(1500L, 2500L),
                         "heavyAssets", levels(300L, 500L),
                         "webFonts", levels(5L, 10L)),
-                ReadabilityInspector.RULE_NODE_TYPE,
+                ReadabilityInspector.GROUP_NODE_TYPE,
                 Map.of(
                         "flesch", levels(null, 50L),
                         "longParagraphs", levels(80L, null),
                         "longSentences", levels(40L, null),
                         "thinContent", levels(300L, null),
                         "headingOutline", levels(300L, null)),
-                SeoMetadataInspector.RULE_NODE_TYPE,
+                SeoMetadataInspector.GROUP_NODE_TYPE,
                 Map.of(
                         "titleTooShort", levels(30L, null),
                         "titleTooLong", levels(null, 60L),
@@ -98,7 +99,7 @@ class RuleTypesTest {
     }
 
     @Test
-    void eachNumberOrFlagOfARuleTypeHasADefault() throws IOException {
+    void eachNumberOrFlagOfAGroupTypeHasADefault() throws IOException {
         Pattern setting = Pattern.compile("^ - (\\w+) \\((long|boolean)\\).*");
         Pattern withDefault = Pattern.compile("^ - \\w+ \\((long|boolean)\\) = [\\w.-]+ autocreated$");
         for (String line : Files.readAllLines(Path.of("src/main/resources/META-INF/definitions.cnd"))) {
@@ -109,7 +110,7 @@ class RuleTypesTest {
     }
 
     @Test
-    void noCheckTakesTheNameOfAPropertyOfEveryRule() {
+    void noCheckTakesTheNameOfAPropertyOfEveryGroup() {
         for (Inspector inspector : MessagesTest.INSPECTORS) {
             assertTrue(
                     !inspector.checkIds().contains("excludedSites"),
@@ -118,10 +119,10 @@ class RuleTypesTest {
     }
 
     @Test
-    void theChecksOfTheRuleTypesDefaultToTheSeveritiesThatJahiaShips() throws IOException {
+    void theChecksOfTheGroupTypesDefaultToTheSeveritiesThatJahiaShips() throws IOException {
         Map<String, Map<String, List<String>>> shipped = Map.ofEntries(
                 Map.entry(
-                        "contentgovernance:wcagARule",
+                        "contentgovernance:wcagA",
                         Map.of(
                                 "major",
                                 List.of(
@@ -189,7 +190,7 @@ class RuleTypesTest {
                                 "disabled",
                                 List.of("ariaHiddenBody", "noAutoplayAudio"))),
                 Map.entry(
-                        "contentgovernance:wcagAARule",
+                        "contentgovernance:wcagAA",
                         Map.of(
                                 "major",
                                 List.of("colorContrast", "validLang"),
@@ -200,7 +201,7 @@ class RuleTypesTest {
                                         "cssOrientationLock",
                                         "avoidInlineSpacing"))),
                 Map.entry(
-                        "contentgovernance:a11yBestPracticesRule",
+                        "contentgovernance:a11yBestPractices",
                         Map.of(
                                 "major",
                                 List.of("ariaText", "accesskeys", "landmarkNoDuplicateMain", "landmarkMainIsTopLevel"),
@@ -224,40 +225,40 @@ class RuleTypesTest {
                                 "disabled",
                                 List.of("frameTested", "hiddenContent"))),
                 Map.entry(
-                        "contentgovernance:seoBestPracticesRule",
+                        "contentgovernance:seoBestPractices",
                         Map.of(
                                 "major",
                                 List.of("emptyHeading", "pageHasHeadingOne"),
                                 "minor",
                                 List.of("headingOrder"))),
                 Map.entry(
-                        "contentgovernance:writingBestPracticesRule",
+                        "contentgovernance:writingBestPractices",
                         Map.of(
                                 "major",
                                 List.of("labelTitleOnly", "emptyTableHeader"),
                                 "minor",
                                 List.of("tableDuplicateName", "scopeAttrValid", "imageRedundantAlt"))),
                 Map.entry(
-                        "contentgovernance:siteRule",
+                        "contentgovernance:site",
                         Map.of(
                                 "major",
                                 List.of("invalidSitemap", "robotsPresent", "namedInRobots"),
                                 "minor",
                                 List.of("llmsPresent"))),
                 Map.entry(
-                        "contentgovernance:linksRule",
+                        "contentgovernance:links",
                         Map.of("major", List.of("broken"), "minor", List.of("hardcodedUrls", "mixedContent"))),
-                Map.entry("contentgovernance:translationsRule", Map.of("minor", List.of("missingTranslations"))),
+                Map.entry("contentgovernance:translations", Map.of("minor", List.of("missingTranslations"))),
                 Map.entry(
-                        "contentgovernance:ecodesignRule",
+                        "contentgovernance:ecodesign",
                         Map.of(
                                 "minor",
                                 List.of("oversizedImages", "autoplay", "imageDimensions", "lazyLoading"),
                                 "disabled",
                                 List.of("imageFormats"))));
-        // Rule types that the merges of log 063 still change.
-        Set<String> unchecked = Set.of(
-                "contentgovernance:seoTagsRule", "contentgovernance:seoMetadataRule", "contentgovernance:geoPageRule");
+        // CheckGroup types that the merges of log 063 still change.
+        Set<String> unchecked =
+                Set.of("contentgovernance:seoTags", "contentgovernance:seoMetadata", "contentgovernance:geoPage");
         Map<String, Map<String, String>> expected = new HashMap<>();
         shipped.forEach((type, severities) -> severities.forEach((severity, ids) -> ids.forEach(
                 id -> expected.computeIfAbsent(type, key -> new HashMap<>()).put(id, severity))));
@@ -275,7 +276,7 @@ class RuleTypesTest {
         assertEquals(expected, declared);
         assertTrue(Files.readAllLines(Path.of("src/main/resources/META-INF/definitions.cnd"))
                 .contains(" - checkExternalLinks (boolean) = true autocreated"));
-        List<String> all = AxeInspector.RULE_NODE_TYPES.stream()
+        List<String> all = AxeInspector.GROUP_NODE_TYPES.stream()
                 .flatMap(axeType -> declared.get(axeType).keySet().stream())
                 .sorted()
                 .toList();
@@ -284,7 +285,7 @@ class RuleTypesTest {
     }
 
     @Test
-    void theBundleOfTheRuleTypesIsAscii() throws IOException {
+    void theBundleOfTheGroupTypesIsAscii() throws IOException {
         // JahiaPropertyResourceBundle reads ISO-8859-1: a UTF-8 letter shows as two.
         try (Stream<Path> files = Files.list(Path.of("src/main/resources/resources"))) {
             for (Path file : files.toList()) {

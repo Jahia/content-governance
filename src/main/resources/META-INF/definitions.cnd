@@ -4,12 +4,12 @@
 <contentgovernance = 'http://www.jahia.org/contentgovernance/nt/2.0'>
 <contentgovernancemix = 'http://www.jahia.org/contentgovernance/mix/2.0'>
 
-[contentgovernancemix:rules] > jmix:droppableContent mixin
+[contentgovernancemix:checkGroups] > jmix:droppableContent mixin
 
-[contentgovernance:rule] > jnt:content, mix:title, jmix:editorialContent, contentgovernancemix:rules abstract
+[contentgovernance:checkGroup] > jnt:content, mix:title, jmix:editorialContent, contentgovernancemix:checkGroups abstract
  - excludedSites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
 
-[contentgovernance:seoMetadataRule] > contentgovernance:rule
+[contentgovernance:seoMetadata] > contentgovernance:checkGroup
  - titleTooShortMinor (long) = 30 autocreated < '[0,)'
  - titleTooShortMajor (long) < '[0,)'
  - titleTooLongMinor (long) < '[0,)'
@@ -19,13 +19,13 @@
  - descriptionTooLongMinor (long) = 160 autocreated < '[0,)'
  - descriptionTooLongMajor (long) < '[0,)'
 
-[contentgovernance:siteRule] > contentgovernance:rule
+[contentgovernance:site] > contentgovernance:checkGroup
  - invalidSitemap (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - robotsPresent (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - namedInRobots (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - llmsPresent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:wcagARule] > contentgovernance:rule
+[contentgovernance:wcagA] > contentgovernance:checkGroup
  - imageAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - linkName (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - areaAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
@@ -88,7 +88,7 @@
  - svgImgAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - frameFocusableContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:wcagAARule] > contentgovernance:rule
+[contentgovernance:wcagAA] > contentgovernance:checkGroup
  - autocompleteValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - validLang (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - metaViewport (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
@@ -96,7 +96,7 @@
  - avoidInlineSpacing (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - cssOrientationLock (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:a11yBestPracticesRule] > contentgovernance:rule
+[contentgovernance:a11yBestPractices] > contentgovernance:checkGroup
  - metaViewportLarge (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - accesskeys (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - ariaAllowedRole (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
@@ -119,19 +119,19 @@
  - frameTested (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
  - hiddenContent (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
 
-[contentgovernance:seoBestPracticesRule] > contentgovernance:rule
+[contentgovernance:seoBestPractices] > contentgovernance:checkGroup
  - emptyHeading (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - headingOrder (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - pageHasHeadingOne (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
 
-[contentgovernance:writingBestPracticesRule] > contentgovernance:rule
+[contentgovernance:writingBestPractices] > contentgovernance:checkGroup
  - imageRedundantAlt (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - emptyTableHeader (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - tableDuplicateName (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - labelTitleOnly (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - scopeAttrValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:seoTagsRule] > contentgovernance:rule
+[contentgovernance:seoTags] > contentgovernance:checkGroup
  - indexable (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - followLinks (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - openGraph (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
@@ -139,7 +139,7 @@
  - structuredData (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - structuredDataValid (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
 
-[contentgovernance:readabilityRule] > contentgovernance:rule
+[contentgovernance:readability] > contentgovernance:checkGroup
  - fleschMinor (long) < '[0,)'
  - fleschMajor (long) = 50 autocreated < '[0,)'
  - longParagraphsMinor (long) = 80 autocreated < '[0,)'
@@ -151,16 +151,16 @@
  - headingOutlineMinor (long) = 300 autocreated < '[0,)'
  - headingOutlineMajor (long) < '[0,)'
 
-[contentgovernance:linksRule] > contentgovernance:rule
+[contentgovernance:links] > contentgovernance:checkGroup
  - broken (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - hardcodedUrls (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - mixedContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - checkExternalLinks (boolean) = true autocreated
 
-[contentgovernance:translationsRule] > contentgovernance:rule
+[contentgovernance:translations] > contentgovernance:checkGroup
  - missingTranslations (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:ecodesignRule] > contentgovernance:rule
+[contentgovernance:ecodesign] > contentgovernance:checkGroup
  - pageWeightMinor (long) = 1500 autocreated < '[0,)'
  - pageWeightMajor (long) = 5000 autocreated < '[0,)'
  - requestsMinor (long) = 100 autocreated < '[0,)'
@@ -179,5 +179,5 @@
  - webFontsMajor (long) = 10 autocreated < '[0,)'
  - imageFormats (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
 
-[contentgovernance:geoPageRule] > contentgovernance:rule
+[contentgovernance:geoPage] > contentgovernance:checkGroup
  - dateModified (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated

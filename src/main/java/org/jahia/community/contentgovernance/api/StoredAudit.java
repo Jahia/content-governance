@@ -4,11 +4,11 @@ import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
-public record StoredAudit(Stamp stamp, List<Issue> issues, Set<String> failedRuleUuids) {
+public record StoredAudit(Stamp stamp, List<Issue> issues, Set<String> failedGroupUuids) {
     public StoredAudit {
         Objects.requireNonNull(stamp);
         issues = List.copyOf(issues);
-        failedRuleUuids = Set.copyOf(failedRuleUuids);
+        failedGroupUuids = Set.copyOf(failedGroupUuids);
     }
 
     public StoredAudit(Stamp stamp, List<Issue> issues) {

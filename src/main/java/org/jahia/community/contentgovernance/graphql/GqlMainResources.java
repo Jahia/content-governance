@@ -9,8 +9,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.IssueCount;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.core.AuditService;
 import org.jahia.community.contentgovernance.core.MainResourcePath;
 import org.jahia.community.contentgovernance.core.StoredCounts;
@@ -28,15 +28,15 @@ public class GqlMainResources {
     GqlMainResources(StoredCounts stored, String language, String pathContains, String domain, int offset, int limit) {
         this.stored = stored;
         this.language = language;
-        Map<String, Rule> rules = DomainCounts.byUuid(stored.rules());
-        site = new DomainCounts(rules);
+        Map<String, CheckGroup> groups = DomainCounts.byUuid(stored.groups());
+        site = new DomainCounts(groups);
         Map<String, DomainCounts> byRow = new HashMap<>();
         for (IssueCount count : stored.counts()) {
-            byRow.computeIfAbsent(count.mainResourceUuid(), uuid -> new DomainCounts(rules))
+            byRow.computeIfAbsent(count.mainResourceUuid(), uuid -> new DomainCounts(groups))
                     .add(count);
             site.add(count);
         }
-        DomainCounts none = new DomainCounts(rules);
+        DomainCounts none = new DomainCounts(groups);
         String needle = pathContains == null ? "" : pathContains.trim().toLowerCase(Locale.ROOT);
         List<MainResourcePath> matching = stored.mainResources().stream()
                 .filter(row -> row.path().toLowerCase(Locale.ROOT).contains(needle))
@@ -59,7 +59,7 @@ public class GqlMainResources {
     @GraphQLNonNull
     public List<GqlMainResource> getRows() {
         try {
-            return Access.service(AuditService.class).mainResources(stored.rules(), language, page).stream()
+            return Access.service(AuditService.class).mainResources(stored.groups(), language, page).stream()
                     .map(row -> new GqlMainResource(row, language))
                     .toList();
         } catch (RuntimeException e) {

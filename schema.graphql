@@ -405,9 +405,9 @@ type ContentGovernanceAudit {
   auditId: String!
 
   """
-  The rules that could not run in this audit: their stored issues come from an older audit
+  The groups that could not run in this audit: their stored issues come from an older audit
   """
-  failedRuleUuids: [String]!
+  failedGroupUuids: [String]!
   origin: String!
 
   """When the audit started"""
@@ -433,7 +433,7 @@ type ContentGovernanceCheck {
   id: String!
 
   """
-  The label of the property of the check on the rule type, in the language of the reader, then in English; null when neither exists
+  The label of the property of the check on the group type, in the language of the reader, then in English; null when neither exists
   """
   label(
     """The language of the reader; English by default"""
@@ -443,11 +443,11 @@ type ContentGovernanceCheck {
 }
 
 """
-The issues of one domain of the first level, by the severity that their rule gives their check now
+The issues of one domain of the first level, by the severity that their group gives their check now
 """
 type ContentGovernanceCounts {
   """
-  The path of the folder of the first level, such as seo; empty for the rules outside any domain
+  The path of the folder of the first level, such as seo; empty for the groups outside any domain
   """
   domain: String!
   major: Int!
@@ -455,16 +455,16 @@ type ContentGovernanceCounts {
 }
 
 """
-The domain of a rule: the folders from contents/content-governance of its site to the rule
+The domain of a group: the folders from contents/content-governance of its site to the group
 """
 type ContentGovernanceDomain {
   """
-  Each folder of the path, from the first level, the tab of the panel, down to the rule
+  Each folder of the path, from the first level, the tab of the panel, down to the group
   """
   levels: [ContentGovernanceDomainLevel]!
 
   """
-  The path of the domain from contents/content-governance, such as seo or accessibility/forms; a site rule and a system rule with the same path are in the same domain
+  The path of the domain from contents/content-governance, such as seo or accessibility/forms; a site group and a system group with the same path are in the same domain
   """
   path: String!
 }
@@ -499,7 +499,7 @@ type ContentGovernanceForeignAudit {
   expiresAt: String!
   id: String!
   mainResourceUuid: String!
-  rules: [ContentGovernanceRule]!
+  groups: [ContentGovernanceCheckGroup]!
   startedAt: String!
   token: String!
   version: String!
@@ -525,12 +525,12 @@ type ContentGovernanceIssue {
   origin: String
 
   """
-  True when the rule could not run in the latest audit of this origin: the issue may be outdated
+  True when the group could not run in the latest audit of this origin: the issue may be outdated
   """
-  ruleFailed: Boolean!
-  ruleUuid: String!
+  groupFailed: Boolean!
+  groupUuid: String!
 
-  """The severity that the rule gives the check of the issue now"""
+  """The severity that the group gives the check of the issue now"""
   severity: String!
   siteKey: String
   target: ContentGovernanceTarget!
@@ -548,7 +548,7 @@ type ContentGovernanceMainResource {
   auditState(auditId: String!): ContentGovernanceAuditState!
 
   """
-  The latest audit of each origin, and the older audits that still hold the issues of a rule that failed since; none when the main resource was never audited
+  The latest audit of each origin, and the older audits that still hold the issues of a group that failed since; none when the main resource was never audited
   """
   audits: [ContentGovernanceAudit]!
 
@@ -563,7 +563,7 @@ type ContentGovernanceMainResource {
   running: [ContentGovernanceRunningAudit]!
 
   """
-  Whether the stored issues still describe the main resource, computed when read: the start of its last audit against the latest change of its content, in the content language and up to its sub-pages and main resources, and of the rules of main resources of the site; the content costs a walk of the main resource. Null for the site
+  Whether the stored issues still describe the main resource, computed when read: the start of its last audit against the latest change of its content, in the content language and up to its sub-pages and main resources, and of the groups of main resources of the site; the content costs a walk of the main resource. Null for the site
   """
   state: ContentGovernanceState
   uuid: String!
@@ -593,31 +593,31 @@ type ContentGovernanceMainResources {
 
 type ContentGovernanceMutation {
   """
-  Starts a main resource audit and returns at once: the server rules run in the background and store their issues, and the foreign audit waits for the issues of the foreign rules
+  Starts a main resource audit and returns at once: the server groups run in the background and store their issues, and the foreign audit waits for the issues of the foreign groups
   """
   auditPage(path: String!, language: String!): ContentGovernancePageAudit!
 
   """
-  Runs the site rules on a site and stores their issues; it audits no main resource
+  Runs the site groups on a site and stores their issues; it audits no main resource
   """
   auditSite(siteKey: String!, language: String!): ContentGovernanceSiteAudit!
 
   """
-  Stores the issues of the rules of a foreign audit in place of their previous issues; a failed rule keeps its previous issues. Every rule of the audit is reported as ran or as failed
+  Stores the issues of the groups of a foreign audit in place of their previous issues; a failed group keeps its previous issues. Every group of the audit is reported as ran or as failed
   """
   submitForeignIssues(
     auditId: String!
     token: String!
     issues: [InputContentGovernanceIssueInput]!
-    ranRuleUuids: [String]!
+    ranGroupUuids: [String]!
 
-    """The rules of the audit that could not run; none by default"""
-    failedRuleUuids: [String]
+    """The groups of the audit that could not run; none by default"""
+    failedGroupUuids: [String]
   ): [ContentGovernanceIssue]!
 }
 
 """
-A main resource audit that started: the server rules run in the background, and the foreign rules run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING
+A main resource audit that started: the server groups run in the background, and the foreign groups run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING
 """
 type ContentGovernancePageAudit {
   """The audit id of both halves, server and foreign"""
@@ -627,7 +627,7 @@ type ContentGovernancePageAudit {
 
 type ContentGovernanceQuery {
   """
-  Runs the server rules of main resources on the draft values of a node, saved or not, and stores nothing
+  Runs the server groups of main resources on the draft values of a node, saved or not, and stores nothing
   """
   auditNode(
     """The node, or the parent of a new node"""
@@ -658,7 +658,7 @@ type ContentGovernanceQuery {
     pathContains: String
 
     """
-    Sorts by the issues of this domain of the first level, such as seo, or empty for the rules outside any domain; by the issues of every domain when null
+    Sorts by the issues of this domain of the first level, such as seo, or empty for the groups outside any domain; by the issues of every domain when null
     """
     domain: String
 
@@ -669,38 +669,38 @@ type ContentGovernanceQuery {
     limit: Int
   ): ContentGovernanceMainResources!
 
-  """The rules that apply to a site, with their checks and their domain"""
-  rules(siteKey: String!): [ContentGovernanceRule]!
+  """The groups that apply to a site, with their checks and their domain"""
+  groups(siteKey: String!): [ContentGovernanceCheckGroup]!
 
   """
-  The site itself: its latest site audit and the stored issues of the site rules
+  The site itself: its latest site audit and the stored issues of the site groups
   """
   site(siteKey: String!, language: String!): ContentGovernanceMainResource!
 }
 
-type ContentGovernanceRule {
-  """The enabled checks of the rule, ordered by id"""
+type ContentGovernanceCheckGroup {
+  """The enabled checks of the group, ordered by id"""
   checks: [ContentGovernanceCheck]!
 
   """
-  The domain of the rule, its folder under contents/content-governance; null for a rule outside any domain, and in a foreign audit
+  The domain of the group, its folder under contents/content-governance; null for a group outside any domain, and in a foreign audit
   """
   domain: ContentGovernanceDomain
 
   """
-  The jcr:lastModified of the rule, which makes a main resource audited before it outdated; null when the rule has none
+  The jcr:lastModified of the group, which makes a main resource audited before it outdated; null when the group has none
   """
   lastModified: String
   nodeType: String!
 
   """
-  The settings of the rule, each with the default of its rule type when the rule has no value; the values of a multiple setting are joined with commas
+  The settings of the group, each with the default of its group type when the group has no value; the values of a multiple setting are joined with commas
   """
   properties: [ContentGovernanceEntry]!
   scope: String!
 
   """
-  The jcr:title of the rule in the language of the reader, then in English, then its node name as words
+  The jcr:title of the group in the language of the reader, then in English, then its node name as words
   """
   title(
     """The language of the reader; English by default"""
@@ -728,21 +728,21 @@ type ContentGovernanceSiteAudit {
   auditId: String!
 
   """
-  The site rules that could not run: their stored issues stay, and may be outdated
+  The site groups that could not run: their stored issues stay, and may be outdated
   """
-  failedRuleUuids: [String]!
+  failedGroupUuids: [String]!
   issues: [ContentGovernanceIssue]!
 }
 
 """Whether the stored issues of a main resource still describe it"""
 enum ContentGovernanceState {
   """
-  Its last audit started after the last change of the main resource, its content and the rules of main resources
+  Its last audit started after the last change of the main resource, its content and the groups of main resources
   """
   RELEVANT
 
   """
-  The main resource, its content or a rule of main resources changed at or after the start of its last audit
+  The main resource, its content or a group of main resources changed at or after the start of its last audit
   """
   OUTDATED
 
@@ -2939,7 +2939,7 @@ input InputContentGovernanceIssueInput {
   locator: [InputContentGovernanceEntryInput]
   nodeUuid: String!
   property: String
-  ruleUuid: String!
+  groupUuid: String!
 }
 
 input InputContentGovernancePropertyInput {

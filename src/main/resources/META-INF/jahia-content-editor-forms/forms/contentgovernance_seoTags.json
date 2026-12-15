@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:seoTagsRule",
+  "nodeType": "contentgovernance:seoTags",
   "priority": 2,
   "sections": [
     {

@@ -2,7 +2,7 @@ package org.jahia.community.contentgovernance.inspectors;
 
 import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.api.Severity.MINOR;
-import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
+import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -12,15 +12,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
 class SeoMetadataInspectorTest {
 
     private final SeoMetadataInspector inspector = new SeoMetadataInspector(Fixtures.fields(List.of(), List.of()));
-    private final Rule rule = rule(
+    private final CheckGroup group = group(
             "seo",
             inspector,
             Map.of(
@@ -54,7 +54,7 @@ class SeoMetadataInspectorTest {
     }
 
     private List<String> found(Subject... pages) {
-        return inspector.inspect(List.of(rule), List.of(pages)).stream()
+        return inspector.inspect(List.of(group), List.of(pages)).stream()
                 .map(i -> i.target().nodeUuid() + ":" + i.checkId())
                 .toList();
     }
@@ -79,7 +79,7 @@ class SeoMetadataInspectorTest {
     @Test
     void targetsThePropertyAndGivesTheLimit() {
         Issue issue = inspector
-                .inspect(List.of(rule), List.of(page("p", "Short", "Fifteen chars..")))
+                .inspect(List.of(group), List.of(page("p", "Short", "Fifteen chars..")))
                 .get(0);
         assertEquals("jcr:title", issue.target().property());
         assertEquals(Map.of("length", "5", "min", "30"), issue.data());
@@ -88,7 +88,7 @@ class SeoMetadataInspectorTest {
     @Test
     void readsTheTitleFromThePrimaryItemOfATypeWithoutJcrTitle() {
         Subject post = subject("post", Set.of("jmix:mainResource", "jmix:description"), Map.of("title", List.of("A")));
-        List<Issue> issues = inspector.inspect(List.of(rule), List.of(post));
+        List<Issue> issues = inspector.inspect(List.of(group), List.of(post));
         assertEquals(
                 List.of("titleTooShort", "descriptionTooShort"),
                 issues.stream().map(Issue::checkId).toList());
@@ -98,12 +98,12 @@ class SeoMetadataInspectorTest {
     @Test
     void skipsTheTitleOfATypeWithNoTitle() {
         Subject listing = subject("listing", Set.of("jmix:mainResource"), Map.of());
-        assertTrue(inspector.inspect(List.of(rule), List.of(listing)).isEmpty());
+        assertTrue(inspector.inspect(List.of(group), List.of(listing)).isEmpty());
     }
 
     @Test
     void skipsContentThatIsNoMainResource() {
         Subject text = subject("text", Set.of("jnt:text"), Map.of());
-        assertTrue(inspector.inspect(List.of(rule), List.of(text)).isEmpty());
+        assertTrue(inspector.inspect(List.of(group), List.of(text)).isEmpty());
     }
 }

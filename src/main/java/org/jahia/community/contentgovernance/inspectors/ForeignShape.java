@@ -8,11 +8,11 @@ import static org.jahia.community.contentgovernance.inspectors.Shapes.require;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 
 /**
- * The shape of the issues of one check of a foreign rule on the rendered page: whether they point to an element,
+ * The shape of the issues of one check of a foreign group on the rendered page: whether they point to an element,
  * the keys of their data, which of them are numbers, and their problems.
  */
 record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set<String> problems) {
@@ -65,8 +65,8 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         }
     }
 
-    static void over(Rule rule, Issue issue, String measure, String setting) {
+    static void over(CheckGroup group, Issue issue, String measure, String setting) {
         long value = number(issue.data().get(measure), measure);
-        require(value > Common.setting(rule, setting), measure + " is not over " + setting);
+        require(value > Common.setting(group, setting), measure + " is not over " + setting);
     }
 }

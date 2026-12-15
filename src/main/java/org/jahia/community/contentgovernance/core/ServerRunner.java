@@ -9,9 +9,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Replacement;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.StoredAudit;
@@ -23,18 +23,18 @@ final class ServerRunner {
 
     private static final Logger logger = LoggerFactory.getLogger(ServerRunner.class);
 
-    record Run(List<Issue> issues, Set<String> ruleUuids, Set<String> failedRuleUuids) {
+    record Run(List<Issue> issues, Set<String> groupUuids, Set<String> failedGroupUuids) {
         Replacement replacement(Stamp stamp) {
-            return new Replacement(stamp, ruleUuids, failedRuleUuids, issues);
+            return new Replacement(stamp, groupUuids, failedGroupUuids, issues);
         }
 
-        AuditOutcome outcome(List<Rule> rules, Stamp stamp) {
-            return new AuditOutcome(rules, new StoredAudit(stamp, issues, failedRuleUuids));
+        AuditOutcome outcome(List<CheckGroup> groups, Stamp stamp) {
+            return new AuditOutcome(groups, new StoredAudit(stamp, issues, failedGroupUuids));
         }
 
-        DraftIssues draft(List<Rule> rules, String nodeUuid) {
+        DraftIssues draft(List<CheckGroup> groups, String nodeUuid) {
             return new DraftIssues(
-                    rules,
+                    groups,
                     issues.stream()
                             .filter(issue -> Objects.equals(issue.target().nodeUuid(), nodeUuid))
                             .toList());
@@ -43,18 +43,18 @@ final class ServerRunner {
 
     private ServerRunner() {}
 
-    static Run run(Collection<Rule> rules, List<Subject> subjects) {
-        Map<ServerInspector, List<Rule>> byInspector = new LinkedHashMap<>();
-        for (Rule rule : rules) {
-            if (rule.inspector() instanceof ServerInspector inspector) {
-                byInspector.computeIfAbsent(inspector, i -> new ArrayList<>()).add(rule);
+    static Run run(Collection<CheckGroup> groups, List<Subject> subjects) {
+        Map<ServerInspector, List<CheckGroup>> byInspector = new LinkedHashMap<>();
+        for (CheckGroup group : groups) {
+            if (group.inspector() instanceof ServerInspector inspector) {
+                byInspector.computeIfAbsent(inspector, i -> new ArrayList<>()).add(group);
             }
         }
         List<Issue> issues = new ArrayList<>();
         Set<String> ran = new HashSet<>();
         Set<String> failed = new HashSet<>();
         byInspector.forEach((inspector, batch) -> {
-            List<String> uuids = batch.stream().map(Rule::uuid).toList();
+            List<String> uuids = batch.stream().map(CheckGroup::uuid).toList();
             try {
                 issues.addAll(enabled(batch, inspector.inspect(batch, subjects)));
                 ran.addAll(uuids);
@@ -66,13 +66,13 @@ final class ServerRunner {
         return new Run(issues, ran, failed);
     }
 
-    private static List<Issue> enabled(List<Rule> batch, List<Issue> issues) {
-        Map<String, Rule> byUuid = new HashMap<>();
-        batch.forEach(rule -> byUuid.put(rule.uuid(), rule));
+    private static List<Issue> enabled(List<CheckGroup> batch, List<Issue> issues) {
+        Map<String, CheckGroup> byUuid = new HashMap<>();
+        batch.forEach(group -> byUuid.put(group.uuid(), group));
         return issues.stream()
                 .filter(issue -> {
-                    Rule rule = byUuid.get(issue.ruleUuid());
-                    return rule != null && rule.isEnabled(issue.checkId());
+                    CheckGroup group = byUuid.get(issue.groupUuid());
+                    return group != null && group.isEnabled(issue.checkId());
                 })
                 .toList();
     }

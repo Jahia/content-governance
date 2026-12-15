@@ -14,10 +14,10 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
@@ -27,7 +27,7 @@ import org.osgi.service.component.annotations.Component;
 @Component(service = Inspector.class)
 public class LinksInspector implements ServerInspector {
 
-    static final String RULE_NODE_TYPE = "contentgovernance:linksRule";
+    static final String GROUP_NODE_TYPE = "contentgovernance:links";
     static final String BROKEN = "broken";
     static final String HARDCODED_URLS = "hardcodedUrls";
     static final String MIXED_CONTENT = "mixedContent";
@@ -73,8 +73,8 @@ public class LinksInspector implements ServerInspector {
     }
 
     @Override
-    public Set<String> ruleNodeTypes() {
-        return Set.of(RULE_NODE_TYPE);
+    public Set<String> groupNodeTypes() {
+        return Set.of(GROUP_NODE_TYPE);
     }
 
     @Override
@@ -93,7 +93,7 @@ public class LinksInspector implements ServerInspector {
     }
 
     @Override
-    public List<Issue> inspect(List<Rule> rules, List<Subject> subjects) {
+    public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
         List<Link> links = new ArrayList<>();
         List<Link> references = new ArrayList<>();
         for (Subject subject : subjects) {
@@ -109,7 +109,7 @@ public class LinksInspector implements ServerInspector {
                 .orElse(null);
         Set<String> hosts = anyUuid == null ? Set.of() : resolver.siteHosts(anyUuid);
         boolean anyExternal =
-                rules.stream().anyMatch(rule -> rule.isEnabled(BROKEN) && Common.flag(rule, CHECK_EXTERNAL));
+                groups.stream().anyMatch(group -> group.isEnabled(BROKEN) && Common.flag(group, CHECK_EXTERNAL));
         Set<String> external = new LinkedHashSet<>();
         Map<String, Reach> internal = new HashMap<>();
         for (Link link : links) {
@@ -124,38 +124,38 @@ public class LinksInspector implements ServerInspector {
         }
         Map<String, Integer> statuses = anyExternal && !external.isEmpty() ? resolver.external(external) : Map.of();
         List<Issue> issues = new ArrayList<>();
-        for (Rule rule : rules) {
-            boolean checkExternal = Common.flag(rule, CHECK_EXTERNAL);
+        for (CheckGroup group : groups) {
+            boolean checkExternal = Common.flag(group, CHECK_EXTERNAL);
             for (Link link : links) {
                 String host = host(link.url());
-                if (rule.isEnabled(MIXED_CONTENT)
+                if (group.isEnabled(MIXED_CONTENT)
                         && link.url().toLowerCase(Locale.ROOT).startsWith("http://")) {
-                    issues.add(issue(rule, MIXED_CONTENT, link, Map.of()));
+                    issues.add(issue(group, MIXED_CONTENT, link, Map.of()));
                 }
                 if (host != null && hosts.contains(host)) {
-                    if (rule.isEnabled(HARDCODED_URLS) && link.anchor()) {
-                        issues.add(issue(rule, HARDCODED_URLS, link, Map.of()));
+                    if (group.isEnabled(HARDCODED_URLS) && link.anchor()) {
+                        issues.add(issue(group, HARDCODED_URLS, link, Map.of()));
                     }
                 } else if (host != null) {
                     Integer status = checkExternal ? statuses.get(link.url()) : null;
-                    if (rule.isEnabled(BROKEN) && status != null && isBroken(status)) {
+                    if (group.isEnabled(BROKEN) && status != null && isBroken(status)) {
                         issues.add(issue(
-                                rule,
+                                group,
                                 BROKEN,
                                 link,
                                 status == 0
                                         ? Map.of(Common.PROBLEM, "unreachable")
                                         : Map.of(Common.PROBLEM, "status", "status", String.valueOf(status))));
                     }
-                } else if (rule.isEnabled(BROKEN)) {
+                } else if (group.isEnabled(BROKEN)) {
                     Reach reach =
                             link.url().contains("##ref:") ? Reach.MISSING : reachOf(jcrPath(link.url()), internal);
-                    brokenIssue(rule, link, reach, issues);
+                    brokenIssue(group, link, reach, issues);
                 }
             }
-            if (rule.isEnabled(BROKEN)) {
+            if (group.isEnabled(BROKEN)) {
                 for (Link reference : references) {
-                    brokenIssue(rule, reference, reachOf(reference.url(), internal), issues);
+                    brokenIssue(group, reference, reachOf(reference.url(), internal), issues);
                 }
             }
         }
@@ -166,18 +166,18 @@ public class LinksInspector implements ServerInspector {
         return pathOrUuid == null ? Reach.FOUND : internal.computeIfAbsent(pathOrUuid, resolver::internal);
     }
 
-    private static void brokenIssue(Rule rule, Link link, Reach reach, List<Issue> issues) {
+    private static void brokenIssue(CheckGroup group, Link link, Reach reach, List<Issue> issues) {
         if (reach == Reach.MISSING) {
-            issues.add(issue(rule, BROKEN, link, Map.of(Common.PROBLEM, "missing")));
+            issues.add(issue(group, BROKEN, link, Map.of(Common.PROBLEM, "missing")));
         } else if (reach == Reach.NOT_PUBLISHED) {
-            issues.add(issue(rule, BROKEN, link, Map.of(Common.PROBLEM, "notPublished")));
+            issues.add(issue(group, BROKEN, link, Map.of(Common.PROBLEM, "notPublished")));
         }
     }
 
-    private static Issue issue(Rule rule, String checkId, Link link, Map<String, String> more) {
+    private static Issue issue(CheckGroup group, String checkId, Link link, Map<String, String> more) {
         Map<String, String> data = new HashMap<>(more);
         data.put("url", Common.clip(link.url(), 500));
-        return new Issue(rule.uuid(), checkId, link.target(), data);
+        return new Issue(group.uuid(), checkId, link.target(), data);
     }
 
     private void collect(Subject subject, List<Link> links, List<Link> references) {

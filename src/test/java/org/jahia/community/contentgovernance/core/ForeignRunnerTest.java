@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Target;
 import org.junit.jupiter.api.Test;
@@ -44,33 +44,33 @@ class ForeignRunnerTest {
     private final ForeignRunner runner = new ForeignRunner(clock);
     private static final String CHECK_ID = ShapeInspector.CHECK_ID;
 
-    private final Rule rule = new Rule(
-            "rule-1",
-            "test:foreignRule",
+    private final CheckGroup group = new CheckGroup(
+            "group-1",
+            "test:foreignGroup",
             new ShapeInspector(),
             Map.of(CHECK_ID, new Fixed(Severity.MAJOR)),
             Map.of(),
             List.of(),
             null);
-    private final ForeignAudit audit = runner.open("alice", "site", "page-1", "en", "v1", List.of(rule));
+    private final ForeignAudit audit = runner.open("alice", "site", "page-1", "en", "v1", List.of(group));
 
     private static final String NODE_UUID = "6f4bc852-6bf5-4637-b0cd-03112d241103";
 
-    private static final Set<String> RAN = Set.of("rule-1");
+    private static final Set<String> RAN = Set.of("group-1");
 
     private static final Map<String, String> WELL_FORMED = Map.of("shape", "well formed");
 
-    private static Issue issue(String ruleUuid, String shape) {
-        return new Issue(ruleUuid, CHECK_ID, Target.node(NODE_UUID), Map.of("shape", shape));
+    private static Issue issue(String groupUuid, String shape) {
+        return new Issue(groupUuid, CHECK_ID, Target.node(NODE_UUID), Map.of("shape", shape));
     }
 
     private List<Issue> accept(String token, String user, String version, Issue... issues) {
-        return runner.accept(audit.id(), token, user, version, List.of(issues), RAN, Set.of(), List.of(rule));
+        return runner.accept(audit.id(), token, user, version, List.of(issues), RAN, Set.of(), List.of(group));
     }
 
     @Test
     void acceptsTheIssuesOnce() {
-        List<Issue> accepted = accept(audit.token(), "alice", "v1", issue("rule-1", "well formed"));
+        List<Issue> accepted = accept(audit.token(), "alice", "v1", issue("group-1", "well formed"));
 
         assertEquals(1, accepted.size());
         assertThrows(ForeignAuditRejectedException.class, () -> accept(audit.token(), "alice", "v1"));
@@ -78,12 +78,12 @@ class ForeignRunnerTest {
 
     @Test
     void rejectsACheckThatIsNotEnabled() {
-        Issue disabled = new Issue("rule-1", "other", Target.node(NODE_UUID), WELL_FORMED);
+        Issue disabled = new Issue("group-1", "other", Target.node(NODE_UUID), WELL_FORMED);
         assertThrows(ForeignAuditRejectedException.class, () -> accept(audit.token(), "alice", "v1", disabled));
     }
 
     @Test
-    void acceptsNoIssueAsEveryRulePassing() {
+    void acceptsNoIssueAsEveryGroupPassing() {
         assertTrue(accept(audit.token(), "alice", "v1").isEmpty());
     }
 
@@ -111,7 +111,7 @@ class ForeignRunnerTest {
     }
 
     @Test
-    void rejectsARuleThatIsGoneSinceTheAuditOpened() {
+    void rejectsAGroupThatIsGoneSinceTheAuditOpened() {
         assertThrows(
                 ForeignAuditRejectedException.class,
                 () -> runner.accept(
@@ -119,28 +119,28 @@ class ForeignRunnerTest {
                         audit.token(),
                         "alice",
                         "v1",
-                        List.of(issue("rule-1", "well formed")),
+                        List.of(issue("group-1", "well formed")),
                         RAN,
                         Set.of(),
                         List.of()));
     }
 
     @Test
-    void rejectsAnUnexpectedRule() {
+    void rejectsAnUnexpectedGroup() {
         assertThrows(
                 ForeignAuditRejectedException.class,
-                () -> accept(audit.token(), "alice", "v1", issue("rule-2", "well formed")));
+                () -> accept(audit.token(), "alice", "v1", issue("group-2", "well formed")));
     }
 
     @Test
     void rejectsAMalformedIssueAndKeepsTheAuditOpen() {
         assertThrows(
                 ForeignAuditRejectedException.class,
-                () -> accept(audit.token(), "alice", "v1", issue("rule-1", "junk")));
+                () -> accept(audit.token(), "alice", "v1", issue("group-1", "junk")));
 
         assertEquals(
                 1,
-                accept(audit.token(), "alice", "v1", issue("rule-1", "well formed"))
+                accept(audit.token(), "alice", "v1", issue("group-1", "well formed"))
                         .size());
     }
 
@@ -152,17 +152,17 @@ class ForeignRunnerTest {
             tooManyEntries.put("k" + i, "v");
         }
         List<Issue> outOfBounds = List.of(
-                new Issue("rule-1", CHECK_ID, Target.node("page-1"), WELL_FORMED),
-                new Issue("rule-1", "c".repeat(ForeignRunner.MAX_KEY + 1), Target.node(NODE_UUID), WELL_FORMED),
-                new Issue("rule-1", CHECK_ID, Target.property(NODE_UUID, longProperty, "en"), WELL_FORMED),
+                new Issue("group-1", CHECK_ID, Target.node("page-1"), WELL_FORMED),
+                new Issue("group-1", "c".repeat(ForeignRunner.MAX_KEY + 1), Target.node(NODE_UUID), WELL_FORMED),
+                new Issue("group-1", CHECK_ID, Target.property(NODE_UUID, longProperty, "en"), WELL_FORMED),
                 new Issue(
-                        "rule-1",
+                        "group-1",
                         CHECK_ID,
                         Target.property(NODE_UUID, "text", "l".repeat(ForeignRunner.MAX_LANGUAGE + 1)),
                         WELL_FORMED),
-                new Issue("rule-1", CHECK_ID, new Target(NODE_UUID, null, null, tooManyEntries), WELL_FORMED),
+                new Issue("group-1", CHECK_ID, new Target(NODE_UUID, null, null, tooManyEntries), WELL_FORMED),
                 new Issue(
-                        "rule-1",
+                        "group-1",
                         CHECK_ID,
                         Target.node(NODE_UUID),
                         Map.of("shape", "well formed", "html", "v".repeat(ForeignRunner.MAX_VALUE + 1))));
@@ -172,7 +172,7 @@ class ForeignRunnerTest {
 
         assertEquals(
                 1,
-                accept(audit.token(), "alice", "v1", issue("rule-1", "well formed"))
+                accept(audit.token(), "alice", "v1", issue("group-1", "well formed"))
                         .size());
     }
 
@@ -180,18 +180,25 @@ class ForeignRunnerTest {
     void rejectsAnUnknownAudit() {
         assertThrows(
                 ForeignAuditRejectedException.class,
-                () -> runner.accept("nope", audit.token(), "alice", "v1", List.of(), RAN, Set.of(), List.of(rule)));
+                () -> runner.accept("nope", audit.token(), "alice", "v1", List.of(), RAN, Set.of(), List.of(group)));
     }
 
     @Test
-    void acceptsAFailedRuleWithNoIssue() {
+    void acceptsAFailedGroupWithNoIssue() {
         assertTrue(runner.accept(
-                        audit.id(), audit.token(), "alice", "v1", List.of(), Set.of(), Set.of("rule-1"), List.of(rule))
+                        audit.id(),
+                        audit.token(),
+                        "alice",
+                        "v1",
+                        List.of(),
+                        Set.of(),
+                        Set.of("group-1"),
+                        List.of(group))
                 .isEmpty());
     }
 
     @Test
-    void rejectsAFailedRuleThatHasIssuesOrThatTheAuditDoesNotExpect() {
+    void rejectsAFailedGroupThatHasIssuesOrThatTheAuditDoesNotExpect() {
         assertThrows(
                 ForeignAuditRejectedException.class,
                 () -> runner.accept(
@@ -199,29 +206,29 @@ class ForeignRunnerTest {
                         audit.token(),
                         "alice",
                         "v1",
-                        List.of(issue("rule-1", "well formed")),
+                        List.of(issue("group-1", "well formed")),
                         Set.of(),
-                        Set.of("rule-1"),
-                        List.of(rule)));
+                        Set.of("group-1"),
+                        List.of(group)));
         assertThrows(
                 ForeignAuditRejectedException.class,
                 () -> runner.accept(
-                        audit.id(), audit.token(), "alice", "v1", List.of(), RAN, Set.of("rule-2"), List.of(rule)));
+                        audit.id(), audit.token(), "alice", "v1", List.of(), RAN, Set.of("group-2"), List.of(group)));
     }
 
     @Test
-    void rejectsARuleReportedNeitherAsRanNorAsFailed() {
+    void rejectsAGroupReportedNeitherAsRanNorAsFailed() {
         assertThrows(
                 ForeignAuditRejectedException.class,
                 () -> runner.accept(
-                        audit.id(), audit.token(), "alice", "v1", List.of(), Set.of(), Set.of(), List.of(rule)));
+                        audit.id(), audit.token(), "alice", "v1", List.of(), Set.of(), Set.of(), List.of(group)));
     }
 
     @Test
-    void rejectsARuleReportedAsRanAndAsFailed() {
+    void rejectsAGroupReportedAsRanAndAsFailed() {
         assertThrows(
                 ForeignAuditRejectedException.class,
-                () -> runner.accept(audit.id(), audit.token(), "alice", "v1", List.of(), RAN, RAN, List.of(rule)));
+                () -> runner.accept(audit.id(), audit.token(), "alice", "v1", List.of(), RAN, RAN, List.of(group)));
     }
 
     @Test
@@ -231,14 +238,14 @@ class ForeignRunnerTest {
 
         assertEquals(
                 1,
-                accept(audit.token(), "alice", "v1", issue("rule-1", "well formed"))
+                accept(audit.token(), "alice", "v1", issue("group-1", "well formed"))
                         .size());
     }
 
     @Test
     void startsTheAuditWhenItOpens() {
         clock.now = clock.now.plusSeconds(90);
-        ForeignAudit later = runner.open("alice", "site", "page-1", "en", "v1", List.of(rule));
+        ForeignAudit later = runner.open("alice", "site", "page-1", "en", "v1", List.of(group));
 
         assertEquals(clock.now, later.startedAt());
         assertEquals(clock.now.plus(ForeignRunner.LIFETIME), later.expiresAt());

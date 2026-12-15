@@ -36,6 +36,7 @@ import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.jahia.community.contentgovernance.api.Check.Graded;
+import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueCount;
@@ -43,7 +44,6 @@ import org.jahia.community.contentgovernance.api.IssueStore;
 import org.jahia.community.contentgovernance.api.IssueStore.GradedCheck;
 import org.jahia.community.contentgovernance.api.Origin;
 import org.jahia.community.contentgovernance.api.Replacement;
-import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.RunningAudit;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Stamp;
@@ -109,14 +109,14 @@ class DatabaseIssueStoreTest {
         return new Stamp("site", mainResourceUuid, language, origin, "tester", auditId, AT);
     }
 
-    private static Issue issue(String rule, String mainResourceUuid, String tag) {
-        return new Issue(rule, "check", Target.property(mainResourceUuid, "text", "en"), Map.of("tag", tag));
+    private static Issue issue(String group, String mainResourceUuid, String tag) {
+        return new Issue(group, "check", Target.property(mainResourceUuid, "text", "en"), Map.of("tag", tag));
     }
 
     private static List<String> tags(List<StoredAudit> audits) {
         return audits.stream()
                 .flatMap(audit -> audit.issues().stream())
-                .map(issue -> issue.data().get("tag") + "@" + issue.ruleUuid())
+                .map(issue -> issue.data().get("tag") + "@" + issue.groupUuid())
                 .toList();
     }
 
@@ -124,8 +124,8 @@ class DatabaseIssueStoreTest {
         return audits.stream().map(audit -> audit.stamp().auditId()).collect(Collectors.toSet());
     }
 
-    private static void put(Stamp stamp, Set<String> rules, List<Issue> issues) {
-        store.replace(List.of(new Replacement(stamp, rules, Set.of(), issues)));
+    private static void put(Stamp stamp, Set<String> groups, List<Issue> issues) {
+        store.replace(List.of(new Replacement(stamp, groups, Set.of(), issues)));
     }
 
     private static List<String> atOnce(List<Callable<Object>> tasks) throws InterruptedException {
@@ -174,7 +174,7 @@ class DatabaseIssueStoreTest {
 
         assertEquals(1, audits.size());
         assertEquals(stamp, audits.get(0).stamp());
-        assertEquals(Set.of("r3"), audits.get(0).failedRuleUuids());
+        assertEquals(Set.of("r3"), audits.get(0).failedGroupUuids());
         assertEquals(
                 List.of(full, issue("r1", page, "y"), issue("r2", page, "x")),
                 audits.get(0).issues());
@@ -182,7 +182,7 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
-    void aReplacementKeepsTheIssuesOfOtherAndFailedRules() {
+    void aReplacementKeepsTheIssuesOfOtherAndFailedGroups() {
         String page = uuid();
         store.replace(List.of(new Replacement(
                 stamp(page, Origin.SERVER, "old"),
@@ -300,7 +300,7 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
-    void deletionsRemoveMainResourcesAndRules() {
+    void deletionsRemoveMainResourcesAndGroups() {
         String page = uuid();
         String other = uuid();
         store.start(new RunningAudit(stamp(page, Origin.SERVER, "run"), AT));
@@ -313,7 +313,7 @@ class DatabaseIssueStoreTest {
                 new Replacement(
                         stamp(other, Origin.SERVER, "b"), Set.of("d1"), Set.of(), List.of(issue("d1", other, "o")))));
 
-        store.deleteRules(List.of("d1"));
+        store.deleteGroups(List.of("d1"));
         assertEquals(List.of("q@d2"), tags(store.findByMainResources(List.of(page, other), "en")));
         assertEquals(2, store.findByMainResources(List.of(page, other), "en").size());
 
@@ -362,7 +362,7 @@ class DatabaseIssueStoreTest {
 
         store.replace(List.of());
         store.deleteMainResources(List.of());
-        store.deleteRules(List.of());
+        store.deleteGroups(List.of());
 
         assertEquals(List.of("x@r1"), tags(store.findByMainResources(List.of(page), "en")));
     }
@@ -380,7 +380,7 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
-    void countsTheIssuesOfEachMainResourceRuleAndCheckInOneLanguage() {
+    void countsTheIssuesOfEachMainResourceGroupAndCheckInOneLanguage() {
         String page = uuid();
         String clean = uuid();
         String other = uuid();
@@ -459,35 +459,35 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
-    void aQuoteInARuleOrACheckDoesNotBreakTheQuery() {
+    void aQuoteInAGroupOrACheckDoesNotBreakTheQuery() {
         String page = uuid();
         put(
                 stamp(page, Origin.SERVER, "s"),
-                Set.of("o'rule"),
-                List.of(measured("o'rule", page, "it's", "6000"), measured("o'rule", page, "it's", "10")));
+                Set.of("o'group"),
+                List.of(measured("o'group", page, "it's", "6000"), measured("o'group", page, "it's", "10")));
 
         assertEquals(
-                List.of(new IssueCount(page, "o'rule", "it's", Severity.MINOR, 1)),
+                List.of(new IssueCount(page, "o'group", "it's", Severity.MINOR, 1)),
                 store.countIssues(
                         List.of(page),
                         "en",
-                        List.of(new GradedCheck("o'rule", "it's", new Graded(Direction.MAX, 1500L, null)))));
+                        List.of(new GradedCheck("o'group", "it's", new Graded(Direction.MAX, 1500L, null)))));
         assertEquals(
-                List.of(new IssueCount(page, "o'rule", "it's", null, 2)),
+                List.of(new IssueCount(page, "o'group", "it's", null, 2)),
                 store.countIssues(
                         List.of(page),
                         "en",
-                        List.of(new GradedCheck("o'rule' or ''='", "it's", new Graded(Direction.MAX, 1500L, null)))));
+                        List.of(new GradedCheck("o'group' or ''='", "it's", new Graded(Direction.MAX, 1500L, null)))));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> store.countIssues(
                         List.of(page),
                         "en",
-                        List.of(new GradedCheck("o\\'rule", "it's", new Graded(Direction.MAX, 1500L, null)))));
+                        List.of(new GradedCheck("o\\'group", "it's", new Graded(Direction.MAX, 1500L, null)))));
     }
 
-    private static Issue measured(String rule, String mainResourceUuid, String check, String value) {
-        return new Issue(rule, check, Target.node(mainResourceUuid), Map.of(Rule.VALUE, value));
+    private static Issue measured(String group, String mainResourceUuid, String check, String value) {
+        return new Issue(group, check, Target.node(mainResourceUuid), Map.of(CheckGroup.VALUE, value));
     }
 
     @Test
@@ -504,7 +504,7 @@ class DatabaseIssueStoreTest {
                 audits.stream().collect(Collectors.toMap(audit -> audit.stamp().auditId(), Function.identity()));
         assertEquals(Set.of("ok", "ko2"), byId.keySet());
         assertEquals(List.of("a@r1"), tags(List.of(byId.get("ok"))));
-        assertEquals(Set.of("r1", "r2"), byId.get("ko2").failedRuleUuids());
+        assertEquals(Set.of("r1", "r2"), byId.get("ko2").failedGroupUuids());
     }
 
     @Test
@@ -599,19 +599,19 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
-    void deletionsRemoveEveryOneOfMoreRulesAndMainResourcesThanOneInListTakes() {
+    void deletionsRemoveEveryOneOfMoreGroupsAndMainResourcesThanOneInListTakes() {
         List<String> pages = IntStream.range(0, 1201).mapToObj(i -> uuid()).toList();
-        List<String> rules = IntStream.range(0, 1201).mapToObj(i -> uuid()).toList();
+        List<String> groups = IntStream.range(0, 1201).mapToObj(i -> uuid()).toList();
         String kept = uuid();
         for (int i = 0; i < pages.size(); i++) {
             String page = pages.get(i);
             put(
                     stamp(page, Origin.SERVER, "a"),
-                    Set.of(rules.get(i), kept),
-                    List.of(issue(rules.get(i), page, "gone"), issue(kept, page, "kept")));
+                    Set.of(groups.get(i), kept),
+                    List.of(issue(groups.get(i), page, "gone"), issue(kept, page, "kept")));
         }
 
-        store.deleteRules(rules);
+        store.deleteGroups(groups);
         List<StoredAudit> audits = store.findByMainResources(pages, "en");
         assertEquals(pages.size(), audits.size());
         assertEquals(Set.of("kept@" + kept), new HashSet<>(tags(audits)));
@@ -653,14 +653,14 @@ class DatabaseIssueStoreTest {
         List<Callable<Object>> tasks = new ArrayList<>();
         for (String language : languages) {
             for (Origin origin : Origin.values()) {
-                String rule = origin.name();
+                String group = origin.name();
                 tasks.add(() -> {
                     for (int round = 0; round < 5; round++) {
                         String audit = language + "-" + round;
                         put(
                                 stamp(page, language, origin, audit),
-                                Set.of(rule),
-                                List.of(issue(rule, page, audit), issue(rule, page, audit)));
+                                Set.of(group),
+                                List.of(issue(group, page, audit), issue(group, page, audit)));
                     }
                     return null;
                 });
@@ -731,7 +731,7 @@ class DatabaseIssueStoreTest {
     @Test
     void deletionsWhileOthersWriteTheSameMainResourceInOneLanguageAllSucceed() throws Exception {
         String page = uuid();
-        String rule = uuid();
+        String group = uuid();
         String other = uuid();
         List<Callable<Object>> tasks = new ArrayList<>();
         for (Origin origin : Origin.values()) {
@@ -739,8 +739,8 @@ class DatabaseIssueStoreTest {
                 for (int round = 0; round < 10; round++) {
                     put(
                             stamp(page, origin, origin.name() + round),
-                            Set.of(rule, other),
-                            List.of(issue(rule, page, "x"), issue(other, page, "y")));
+                            Set.of(group, other),
+                            List.of(issue(group, page, "x"), issue(other, page, "y")));
                 }
                 return null;
             });
@@ -753,7 +753,7 @@ class DatabaseIssueStoreTest {
         });
         tasks.add(() -> {
             for (int round = 0; round < 10; round++) {
-                store.deleteRules(List.of(rule));
+                store.deleteGroups(List.of(group));
             }
             return null;
         });

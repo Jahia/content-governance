@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:seoMetadataRule",
+  "nodeType": "contentgovernance:seoMetadata",
   "priority": 2,
   "sections": [
     {
@@ -7,7 +7,7 @@
       "fieldSets": [
         {
           "name": "contentGovernanceChecks_titleTooShort",
-          "labelKey": "content-governance:contentgovernance_seoMetadataRule.titleTooShort",
+          "labelKey": "content-governance:contentgovernance_seoMetadata.titleTooShort",
           "fields": [
             {
               "name": "titleTooShortMinor",
@@ -21,7 +21,7 @@
         },
         {
           "name": "contentGovernanceChecks_titleTooLong",
-          "labelKey": "content-governance:contentgovernance_seoMetadataRule.titleTooLong",
+          "labelKey": "content-governance:contentgovernance_seoMetadata.titleTooLong",
           "fields": [
             {
               "name": "titleTooLongMinor",
@@ -35,7 +35,7 @@
         },
         {
           "name": "contentGovernanceChecks_descriptionTooShort",
-          "labelKey": "content-governance:contentgovernance_seoMetadataRule.descriptionTooShort",
+          "labelKey": "content-governance:contentgovernance_seoMetadata.descriptionTooShort",
           "fields": [
             {
               "name": "descriptionTooShortMinor",
@@ -49,7 +49,7 @@
         },
         {
           "name": "contentGovernanceChecks_descriptionTooLong",
-          "labelKey": "content-governance:contentgovernance_seoMetadataRule.descriptionTooLong",
+          "labelKey": "content-governance:contentgovernance_seoMetadata.descriptionTooLong",
           "fields": [
             {
               "name": "descriptionTooLongMinor",

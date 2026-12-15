@@ -3,10 +3,10 @@ import type { Issue } from "./model.ts";
 import { issueLocators, lineLocators } from "./showInPage.ts";
 
 const issue = (target: Partial<Issue["target"]>): Issue => ({
-  ruleUuid: "rule",
+  groupUuid: "group",
   checkId: "check",
   severity: "MAJOR",
-  ruleFailed: false,
+  groupFailed: false,
   message: "Message",
   path: "/sites/digitall/home",
   target: { nodeUuid: null, property: null, selector: null, ...target },

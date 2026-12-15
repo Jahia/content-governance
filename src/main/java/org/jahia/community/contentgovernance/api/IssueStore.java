@@ -26,7 +26,7 @@ public interface IssueStore {
 
     void deleteMainResources(Collection<String> mainResourceUuids);
 
-    void deleteRules(Collection<String> ruleUuids);
+    void deleteGroups(Collection<String> groupUuids);
 
-    record GradedCheck(String ruleUuid, String checkId, Check.Graded check) {}
+    record GradedCheck(String groupUuid, String checkId, Check.Graded check) {}
 }

@@ -13,7 +13,7 @@ import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "re
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import type { DomainTab, TreeNode } from "./domains.ts";
-import type { ContentGroup, Counts, RuleGroup } from "./groupIssues.ts";
+import type { ContentGroup, Counts, GroupIssues } from "./groupIssues.ts";
 import { compactHtml } from "./compactHtml.ts";
 import styles from "./IssueList.module.css";
 import {
@@ -21,11 +21,11 @@ import {
   type Labels,
   type NodeLabel,
   propertyLabel,
-  ruleLabel,
-  ruleTrail,
+  groupLabel,
+  groupTrail,
   type Trail,
 } from "./labels.ts";
-import type { Issue, Rule } from "./model.ts";
+import type { Issue, CheckGroup } from "./model.ts";
 import { issueLocators, lineLocators, type Locators, type Marked } from "./showInPage.ts";
 import type { Expansion } from "./useExpansion.ts";
 import { reveal, useScrollingBar } from "./useScrollingBar.ts";
@@ -351,7 +351,7 @@ function IssueItem({
   where?: Where;
   actions?: IssueActions;
   count?: number;
-  /** By content: the domain and the rule of the issue, and the label of its property starts the message. */
+  /** By content: the domain and the group of checks of the issue, and the label of its property starts the message. */
   trail?: Trail;
   /** By check: the node of the issue and its buttons, as no head of a group names it. */
   nodeButtons?: boolean;
@@ -366,7 +366,7 @@ function IssueItem({
   const plain = (text: string) => text.trim().replace(/\.$/, "").toLowerCase();
   // An axe-core message repeats the label of its check: under that label, the markup tells the issues apart.
   const repeats =
-    !trail && plain(issue.message) === plain(checkLabel(labels, issue.ruleUuid, issue.checkId));
+    !trail && plain(issue.message) === plain(checkLabel(labels, issue.groupUuid, issue.checkId));
   const message = count > 1 ? t("issues.times", { message: issue.message, count }) : issue.message;
   const head = trail ? (
     <Typography
@@ -374,7 +374,7 @@ function IssueItem({
       weight="semiBold"
       isNowrap
       className={styles.trail}
-      title={[...trail.domains, trail.rule].join(" › ")}
+      title={[...trail.domains, trail.group].join(" › ")}
     >
       {trail.domains.length > 0 && (
         <>
@@ -382,7 +382,7 @@ function IssueItem({
           {" › "}
         </>
       )}
-      {trail.rule}
+      {trail.group}
     </Typography>
   ) : nodeButtons ? (
     <NodePlace
@@ -435,35 +435,35 @@ function IssueItem({
           {markupOf(issue, compactHtml)}
         </code>
       )}
-      {issue.ruleFailed && (
+      {issue.groupFailed && (
         <Typography variant="caption" className={styles.warning}>
-          {t("issues.ruleFailed")}
+          {t("issues.groupFailed")}
         </Typography>
       )}
     </li>
   );
 }
 
-export function RuleGroups({
+export function CheckGroupSections({
   groups,
   labels,
   showPath,
   actions,
 }: {
-  groups: readonly RuleGroup[];
+  groups: readonly GroupIssues[];
   labels: Labels;
   showPath: boolean;
   actions?: IssueActions;
 }) {
-  return groups.map((rule) => (
-    <section key={rule.ruleUuid} className={styles.group}>
+  return groups.map((checkGroup) => (
+    <section key={checkGroup.groupUuid} className={styles.group}>
       <Typography variant="heading" weight="bold">
-        {ruleLabel(labels, rule.ruleUuid)}
+        {groupLabel(labels, checkGroup.groupUuid)}
       </Typography>
-      {rule.checks.map((check) => (
+      {checkGroup.checks.map((check) => (
         <div key={check.checkId} className={styles.check}>
           <Typography variant="subheading" weight="semiBold">
-            {checkLabel(labels, check.ruleUuid, check.checkId)} ({check.issues.length})
+            {checkLabel(labels, check.groupUuid, check.checkId)} ({check.issues.length})
           </Typography>
           <ul className={styles.issues}>
             {(actions
@@ -553,19 +553,19 @@ function Row({
   );
 }
 
-function RuleLine({
+function GroupLine({
   labels,
-  ruleUuid,
+  groupUuid,
   checkId,
 }: {
   labels: Labels;
-  ruleUuid: string;
+  groupUuid: string;
   checkId: string;
 }) {
-  const rule = ruleLabel(labels, ruleUuid);
-  return rule === checkLabel(labels, ruleUuid, checkId) ? null : (
-    <Typography variant="caption" className={styles.ruleLine}>
-      {rule}
+  const checkGroup = groupLabel(labels, groupUuid);
+  return checkGroup === checkLabel(labels, groupUuid, checkId) ? null : (
+    <Typography variant="caption" className={styles.groupLine}>
+      {checkGroup}
     </Typography>
   );
 }
@@ -605,7 +605,7 @@ export function CheckTree({
         </Row>
       );
     }
-    const title = checkLabel(labels, node.ruleUuid, node.checkId);
+    const title = checkLabel(labels, node.groupUuid, node.checkId);
     if (node.issues.length === 0) {
       return (
         <div key={node.key} className={styles.emptyRow}>
@@ -626,7 +626,7 @@ export function CheckTree({
         expansion={expansion}
       >
         <div className={styles.check}>
-          <RuleLine labels={labels} ruleUuid={node.ruleUuid} checkId={node.checkId} />
+          <GroupLine labels={labels} groupUuid={node.groupUuid} checkId={node.checkId} />
           <ul className={styles.issues}>
             {node.issues.map((issue, index) => (
               <IssueItem
@@ -670,13 +670,13 @@ function GroupActions({
 
 export function ContentGroups({
   groups,
-  rules,
+  checkGroups,
   labels,
   expansion,
   actions,
 }: {
   groups: readonly ContentGroup[];
-  rules: readonly Rule[];
+  checkGroups: readonly CheckGroup[];
   labels: Labels;
   expansion: Expansion;
   actions?: IssueActions;
@@ -713,7 +713,7 @@ export function ContentGroups({
                 issue={issue}
                 labels={labels}
                 actions={actions}
-                trail={ruleTrail(labels, rules, issue.ruleUuid)}
+                trail={groupTrail(labels, checkGroups, issue.groupUuid)}
                 pageUuid={group.nodeUuid}
               />
             ))}

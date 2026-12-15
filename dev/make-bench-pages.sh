@@ -2,7 +2,7 @@
 # Creates /sites/digitall/home/cg2-bench and its child pages p0000, p0001 and so on, through GraphQL. Page n has the
 # jcr:title "Bench page <n>", the template "home", a jcr:description of n % 200 characters that never ends with a
 # space (none when 0), and a jnt:bigText child "text" that says "click here" when n % 3 == 0. The other sentences
-# avoid every term of the rules vague-calls-to-action and marketing-words of dev/seed-rules.sh. A page that exists
+# avoid every term of the vague-calls-to-action and marketing-words patterns of dev/seed-rules.sh. A page that exists
 # is left as it is.
 #
 #   dev/make-bench-pages.sh <base-url> [count]   1000 pages by default
