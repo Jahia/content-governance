@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,9 +9,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
@@ -22,7 +23,7 @@ class RegexpInspectorTest {
         return rule(
                 "r1",
                 new RegexpInspector(),
-                Map.of(RegexpInspector.MATCH, Severity.MAJOR),
+                Map.of(RegexpInspector.MATCH, new Fixed(MAJOR)),
                 Map.of(
                         "nodeTypes",
                         nodeTypes,
@@ -38,7 +39,7 @@ class RegexpInspectorTest {
         return rule(
                 "r2",
                 new RegexpInspector(),
-                Map.of(RegexpInspector.MATCH, Severity.MAJOR),
+                Map.of(RegexpInspector.MATCH, new Fixed(MAJOR)),
                 Map.of(
                         "properties",
                         List.of("text"),
@@ -87,7 +88,7 @@ class RegexpInspectorTest {
         Rule broken = rule(
                 "broken",
                 new RegexpInspector(),
-                Map.of(RegexpInspector.MATCH, Severity.MAJOR),
+                Map.of(RegexpInspector.MATCH, new Fixed(MAJOR)),
                 Map.of("properties", List.of("text"), "pattern", List.of("(")));
         Subject text = subject("n1", Set.of("jnt:text"), Map.of("text", List.of("click here")));
 
@@ -131,7 +132,7 @@ class RegexpInspectorTest {
         Rule rule = rule(
                 "slow",
                 new RegexpInspector(),
-                Map.of(RegexpInspector.MATCH, Severity.MAJOR),
+                Map.of(RegexpInspector.MATCH, new Fixed(MAJOR)),
                 Map.of(
                         "properties",
                         List.of("text"),

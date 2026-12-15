@@ -26,11 +26,14 @@ import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
 import org.hibernate.exception.LockAcquisitionException;
+import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueStore;
 import org.jahia.community.contentgovernance.api.Replacement;
 import org.jahia.community.contentgovernance.api.RunningAudit;
+import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.StoredAudit;
 import org.jahia.community.contentgovernance.api.Target;
@@ -192,22 +195,80 @@ public class DatabaseIssueStore implements IssueStore {
     }
 
     @Override
-    public List<IssueCount> countIssues(Collection<String> mainResourceUuids, String language) {
+    public List<IssueCount> countIssues(
+            Collection<String> mainResourceUuids, String language, Collection<GradedCheck> gradedChecks) {
+        String hql = countQuery(gradedChecks);
         return read(
                         mainResourceUuids,
                         language,
                         false,
-                        (session, chunk) -> session.createQuery(
-                                        "select i.mainResourceUuid, i.ruleUuid, i.checkId, count(i) from IssueEntity i"
-                                                + " where i.mainResourceUuid in (:uuids) and i.language = :language"
-                                                + " group by i.mainResourceUuid, i.ruleUuid, i.checkId",
-                                        Object[].class)
+                        (session, chunk) -> session.createQuery(hql, Object[].class)
                                 .setParameterList("uuids", chunk)
                                 .setParameter("language", language)
                                 .list())
                 .stream()
-                .map(row -> new IssueCount((String) row[0], (String) row[1], (String) row[2], (Long) row[3]))
+                .map(row -> gradedChecks.isEmpty()
+                        ? new IssueCount((String) row[0], (String) row[1], (String) row[2], null, (Long) row[3])
+                        : new IssueCount(
+                                (String) row[0],
+                                (String) row[1],
+                                (String) row[2],
+                                row[3] == null ? null : Severity.valueOf(((String) row[3]).strip()),
+                                (Long) row[4]))
                 .toList();
+    }
+
+    /**
+     * Groups the issues of a graded check by band and leaves out the ones past no threshold. The rules, checks and
+     * thresholds are literals.
+     */
+    static String countQuery(Collection<GradedCheck> gradedChecks) {
+        String query = "select i.mainResourceUuid, i.ruleUuid, i.checkId, %s count(i) from IssueEntity i"
+                + " where i.mainResourceUuid in (:uuids) and i.language = :language%s"
+                + " group by i.mainResourceUuid, i.ruleUuid, i.checkId%s";
+        if (gradedChecks.isEmpty()) {
+            return String.format(query, "", "", "");
+        }
+        StringBuilder band = new StringBuilder("case");
+        StringBuilder pastNone = new StringBuilder();
+        for (GradedCheck graded : gradedChecks) {
+            String check =
+                    "i.ruleUuid = " + literal(graded.ruleUuid()) + " and i.checkId = " + literal(graded.checkId());
+            Check.Graded levels = graded.check();
+            if (levels.major() != null) {
+                band.append(" when ")
+                        .append(check)
+                        .append(" and ")
+                        .append(past(levels.direction(), levels.major()))
+                        .append(" then 'MAJOR'");
+            }
+            if (levels.minor() != null) {
+                band.append(" when ")
+                        .append(check)
+                        .append(" and ")
+                        .append(past(levels.direction(), levels.minor()))
+                        .append(" then 'MINOR'");
+            }
+            pastNone.append(" and not (")
+                    .append(check)
+                    .append(" and (i.measureValue is null or not ")
+                    .append(past(levels.direction(), levels.threshold()))
+                    .append("))");
+        }
+        band.append(" end");
+        return String.format(query, band + ",", pastNone, ", " + band);
+    }
+
+    private static String past(Direction direction, long threshold) {
+        return "i.measureValue " + (direction == Direction.MAX ? ">" : "<") + " " + threshold;
+    }
+
+    private static String literal(String value) {
+        // MySQL and MariaDB read a backslash in a literal as an escape.
+        if (value.indexOf('\\') >= 0) {
+            throw new IllegalArgumentException("A backslash cannot be written in a literal: " + value);
+        }
+        return "'" + value.replace("'", "''") + "'";
     }
 
     @Override
@@ -551,6 +612,7 @@ public class DatabaseIssueStore implements IssueStore {
         entity.targetLanguage = issue.target().language();
         entity.targetExtra = toJson(issue.target().extra());
         entity.data = toJson(issue.data());
+        entity.measureValue = Check.Graded.measure(issue.data());
         return entity;
     }
 

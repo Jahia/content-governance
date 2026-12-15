@@ -132,7 +132,7 @@ not apply.
 
 | Check | Minor | Major |
 | ----- | ----- | ----- |
-| Page too heavy (`pageWeight`) | > 1536 KB | > 5120 KB |
+| Page too heavy (`pageWeight`) | > 1500 KB | > 5000 KB |
 | Too many requests (`requests`) | > 100 requests | > 200 requests |
 | Too many third-party hosts (`thirdParty`) | > 10 hosts | > 20 hosts |
 | Too many HTML elements (`domSize`) | > 1500 elements | > 2500 elements |

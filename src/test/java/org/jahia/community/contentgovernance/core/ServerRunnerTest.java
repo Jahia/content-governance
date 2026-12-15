@@ -6,6 +6,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Origin;
@@ -49,7 +50,7 @@ class ServerRunnerTest {
     }
 
     private static Rule rule(String uuid, ServerInspector inspector) {
-        return new Rule(uuid, inspector, Map.of("check", Severity.MAJOR), Map.of());
+        return new Rule(uuid, inspector, Map.of("check", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
     }
 
     @Test

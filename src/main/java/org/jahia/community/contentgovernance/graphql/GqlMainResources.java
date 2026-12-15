@@ -33,8 +33,8 @@ public class GqlMainResources {
         Map<String, DomainCounts> byRow = new HashMap<>();
         for (IssueCount count : stored.counts()) {
             byRow.computeIfAbsent(count.mainResourceUuid(), uuid -> new DomainCounts(rules))
-                    .add(count.ruleUuid(), count.checkId(), count.count());
-            site.add(count.ruleUuid(), count.checkId(), count.count());
+                    .add(count);
+            site.add(count);
         }
         DomainCounts none = new DomainCounts(rules);
         String needle = pathContains == null ? "" : pathContains.trim().toLowerCase(Locale.ROOT);

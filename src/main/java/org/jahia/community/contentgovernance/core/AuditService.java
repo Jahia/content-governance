@@ -17,10 +17,12 @@ import javax.jcr.ItemNotFoundException;
 import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
 import javax.jcr.query.Query;
+import org.jahia.community.contentgovernance.api.Check;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueStore;
+import org.jahia.community.contentgovernance.api.IssueStore.GradedCheck;
 import org.jahia.community.contentgovernance.api.Origin;
 import org.jahia.community.contentgovernance.api.Replacement;
 import org.jahia.community.contentgovernance.api.Rule;
@@ -258,11 +260,17 @@ public class AuditService {
             mainResources.add(new MainResourcePath(node.getIdentifier(), node.getPath()));
         }
         List<String> uuids = mainResources.stream().map(MainResourcePath::uuid).toList();
+        List<Rule> rules = ruleLoader.rulesFor(siteKey);
+        List<GradedCheck> graded = new ArrayList<>();
+        for (Rule rule : rules) {
+            rule.checks().forEach((checkId, check) -> {
+                if (check instanceof Check.Graded levels) {
+                    graded.add(new GradedCheck(rule.uuid(), checkId, levels));
+                }
+            });
+        }
         return new StoredCounts(
-                ruleLoader.rulesFor(siteKey),
-                mainResources,
-                store.countIssues(uuids, language),
-                store.findAudited(uuids, language));
+                rules, mainResources, store.countIssues(uuids, language, graded), store.findAudited(uuids, language));
     }
 
     public List<MainResourceIssues> mainResources(

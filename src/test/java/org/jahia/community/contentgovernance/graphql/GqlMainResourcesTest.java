@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.Check.Graded;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -33,7 +36,7 @@ class GqlMainResourcesTest {
 
         @Override
         public List<String> checkIds() {
-            return List.of("major", "minor", "off");
+            return List.of("major", "minor", "off", "weight");
         }
 
         @Override
@@ -67,7 +70,12 @@ class GqlMainResourcesTest {
 
     private static Rule rule(String uuid, List<String> domain) {
         return new Rule(
-                uuid, INSPECTOR, Map.of("major", Severity.MAJOR, "minor", Severity.MINOR), Map.of(), domain, null);
+                uuid,
+                INSPECTOR,
+                Map.of("major", new Fixed(Severity.MAJOR), "minor", new Fixed(Severity.MINOR)),
+                Map.of(),
+                domain,
+                null);
     }
 
     private static MainResourcePath path(String uuid, String path) {
@@ -75,7 +83,7 @@ class GqlMainResourcesTest {
     }
 
     private static IssueCount count(String mainResource, String rule, String check, long count) {
-        return new IssueCount(mainResource, rule, check, count);
+        return new IssueCount(mainResource, rule, check, null, count);
     }
 
     private static GqlMainResources page(String pathContains, String domain, int offset, int limit) {
@@ -126,6 +134,28 @@ class GqlMainResourcesTest {
         assertEquals(List.of("b", "a"), uuids(page));
         assertEquals(4, page.getTotal());
         assertEquals(List.of(), uuids(page(null, null, 9, 2)));
+    }
+
+    @Test
+    void countsAnIssueOfANumericCheckAtTheSeverityOfItsMeasureAndNoHiddenOne() {
+        Rule rule = new Rule(
+                "eco",
+                INSPECTOR,
+                Map.of("weight", new Graded(Direction.MAX, 1500L, 5000L)),
+                Map.of(),
+                List.of("ecodesign"),
+                null);
+        DomainCounts counts = new DomainCounts(DomainCounts.byUuid(List.of(rule)));
+        counts.add("eco", "weight", Map.of("value", "6000"), 1);
+        counts.add("eco", "weight", Map.of("value", "3000"), 1);
+        counts.add("eco", "weight", Map.of("value", "1000"), 1);
+        counts.add("eco", "weight", Map.of(), 4);
+        counts.add(new IssueCount("a", "eco", "weight", Severity.MAJOR, 2));
+        counts.add(new IssueCount("a", "eco", "weight", Severity.MINOR, 3));
+        counts.add(new IssueCount("a", "eco", "weight", null, 5));
+
+        assertEquals(3, counts.major("ecodesign"));
+        assertEquals(4, counts.minor("ecodesign"));
     }
 
     @Test

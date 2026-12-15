@@ -4,10 +4,11 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
 
-/** The issues of a disabled check or of a rule that is gone count nowhere, as {@link RatedIssue} drops them. */
+/** The issues that {@link RatedIssue} drops count nowhere: of a disabled check, of a rule that is gone, or hidden. */
 final class DomainCounts {
 
     static final String NO_DOMAIN = "";
@@ -29,13 +30,24 @@ final class DomainCounts {
         return rule.domain().isEmpty() ? NO_DOMAIN : rule.domain().get(0);
     }
 
-    void add(String ruleUuid, String checkId, long count) {
+    void add(String ruleUuid, String checkId, Map<String, String> data, long count) {
         Rule rule = rules.get(ruleUuid);
-        if (rule == null || !rule.isEnabled(checkId)) {
-            return;
+        add(rule, rule == null ? null : rule.severity(checkId, data), count);
+    }
+
+    /** Takes the band of a graded check, and the severity of a fixed check from the rule. */
+    void add(IssueCount count) {
+        Rule rule = rules.get(count.ruleUuid());
+        if (rule != null && rule.isEnabled(count.checkId())) {
+            add(rule, count.band() != null ? count.band() : rule.severity(count.checkId(), Map.of()), count.count());
         }
-        byDomain.computeIfAbsent(domainOf(rule), domain -> new long[2])[
-                rule.severity(checkId) == Severity.MAJOR ? 0 : 1] += count;
+    }
+
+    private void add(Rule rule, Severity severity, long count) {
+        if (severity != null) {
+            byDomain.computeIfAbsent(domainOf(rule), domain -> new long[2])[severity == Severity.MAJOR ? 0 : 1] +=
+                    count;
+        }
     }
 
     /** The counts of every domain when {@code domain} is null. */

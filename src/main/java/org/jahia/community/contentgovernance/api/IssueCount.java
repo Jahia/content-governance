@@ -1,3 +1,4 @@
 package org.jahia.community.contentgovernance.api;
 
-public record IssueCount(String mainResourceUuid, String ruleUuid, String checkId, long count) {}
+/** A count of the issues of a check. {@code band} is the severity of the issues of a graded check, else null. */
+public record IssueCount(String mainResourceUuid, String ruleUuid, String checkId, Severity band, long count) {}

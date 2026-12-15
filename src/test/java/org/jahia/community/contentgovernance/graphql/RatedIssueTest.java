@@ -6,6 +6,9 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.Check.Graded;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Origin;
@@ -35,7 +38,7 @@ class RatedIssueTest {
 
         @Override
         public List<String> checkIds() {
-            return List.of("a", "b");
+            return List.of("a", "b", "weight");
         }
 
         @Override
@@ -55,7 +58,13 @@ class RatedIssueTest {
 
     @Test
     void takesTheSeverityThatTheRuleGivesTheCheckNow() {
-        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", Severity.MINOR, "b", Severity.MAJOR), Map.of());
+        Rule rule = new Rule(
+                "rule",
+                INSPECTOR,
+                Map.of("a", new Fixed(Severity.MINOR), "b", new Fixed(Severity.MAJOR)),
+                Map.of(),
+                List.of(),
+                null);
 
         List<RatedIssue> rated = RatedIssue.rateDraft(List.of(rule), List.of(issue("rule", "a"), issue("rule", "b")));
 
@@ -66,7 +75,7 @@ class RatedIssueTest {
 
     @Test
     void hidesTheIssuesOfADisabledCheckOrOfARuleThatIsGone() {
-        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", Severity.MAJOR), Map.of());
+        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
 
         List<RatedIssue> rated = RatedIssue.rateDraft(
                 List.of(rule), List.of(issue("rule", "a"), issue("rule", "disabled"), issue("gone", "a")));
@@ -75,9 +84,45 @@ class RatedIssueTest {
     }
 
     @Test
+    void ratesAStoredIssueOfANumericCheckFromItsMeasureAgainstTheThresholdsOfTheRuleNow() {
+        List<StoredAudit> audits = List.of(new StoredAudit(
+                stamp(Origin.SERVER, "2026-12-08T10:00:00Z"), List.of(weight("1600"), weight("3000"), weight("6000"))));
+
+        assertEquals(
+                List.of(Severity.MINOR, Severity.MINOR, Severity.MAJOR),
+                RatedIssue.rate(List.of(weightRule(1500L, 5000L)), audits).stream()
+                        .map(RatedIssue::severity)
+                        .toList());
+        assertEquals(
+                List.of(Severity.MINOR, Severity.MAJOR),
+                RatedIssue.rate(List.of(weightRule(2000L, 5000L)), audits).stream()
+                        .map(RatedIssue::severity)
+                        .toList());
+        assertEquals(
+                List.of(Severity.MAJOR),
+                RatedIssue.rate(List.of(weightRule(null, 5000L)), audits).stream()
+                        .map(RatedIssue::severity)
+                        .toList());
+    }
+
+    private static Rule weightRule(Long minor, Long major) {
+        return new Rule(
+                "rule",
+                INSPECTOR,
+                Map.of("weight", new Graded(Direction.MAX, minor, major)),
+                Map.of(),
+                List.of(),
+                null);
+    }
+
+    private static Issue weight(String bytes) {
+        return new Issue("rule", "weight", Target.node("page"), Map.of("value", bytes));
+    }
+
+    @Test
     void marksTheIssuesOfARuleThatFailedInTheLatestAuditOfTheirOrigin() {
-        Rule kept = new Rule("kept", INSPECTOR, Map.of("a", Severity.MAJOR), Map.of());
-        Rule fresh = new Rule("fresh", INSPECTOR, Map.of("a", Severity.MAJOR), Map.of());
+        Rule kept = new Rule("kept", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+        Rule fresh = new Rule("fresh", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
         Stamp older = stamp(Origin.SERVER, "2026-12-01T10:00:00Z");
         Stamp latest = stamp(Origin.SERVER, "2026-12-08T10:00:00Z");
         Stamp foreign = stamp(Origin.FOREIGN, "2026-12-09T10:00:00Z");
@@ -96,7 +141,7 @@ class RatedIssueTest {
 
     @Test
     void aSiteThatARuleNewlyExcludesReadsNoneOfItsStoredIssues() {
-        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", Severity.MAJOR), Map.of());
+        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
         List<StoredAudit> audits =
                 List.of(new StoredAudit(stamp(Origin.SERVER, "2026-12-08T10:00:00Z"), List.of(issue("rule", "a"))));
 

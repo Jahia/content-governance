@@ -7,6 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.Check.Graded;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.junit.jupiter.api.Test;
 
@@ -14,8 +18,9 @@ class RuleLoaderTest {
 
     @Test
     void enablesTheMajorAndMinorChecksAndSkipsTheDisabledAndMissingOnes() {
-        Map<String, Severity> checks = RuleLoader.checks(
+        Map<String, Check> checks = RuleLoader.checks(
                 List.of("a", "b", "c", "d"),
+                Map.of(),
                 Map.of(
                         "a",
                         List.of("major"),
@@ -26,13 +31,14 @@ class RuleLoaderTest {
                         "other",
                         List.of("major")));
 
-        assertEquals(Map.of("a", Severity.MAJOR, "b", Severity.MINOR), checks);
+        assertEquals(Map.of("a", new Fixed(Severity.MAJOR), "b", new Fixed(Severity.MINOR)), checks);
     }
 
     @Test
     void aSettingTakesTheDefaultOfTheRuleTypeWhenTheRuleHasNone() {
         Map<String, List<String>> settings = RuleLoader.settings(
                 List.of("contentInInitialHtml"),
+                List.of(),
                 Map.of(
                         "minWords",
                         List.of("50"),
@@ -53,6 +59,48 @@ class RuleLoaderTest {
                         List.of("GEO")));
 
         assertEquals(Map.of("minWords", List.of("50"), "maxFonts", List.of("4")), settings);
+    }
+
+    @Test
+    void readsBothThresholdsOrOneOfANumericCheckAndDisablesOneWithNone() {
+        Map<String, Check> checks = RuleLoader.checks(
+                List.of("both", "minorOnly", "majorOnly", "off", "empty"),
+                Map.of(
+                        "both", Direction.MAX,
+                        "minorOnly", Direction.MAX,
+                        "majorOnly", Direction.MIN,
+                        "off", Direction.MAX,
+                        "empty", Direction.MAX),
+                Map.of(
+                        "off", List.of("major"),
+                        "bothMinor", List.of("1500"),
+                        "bothMajor", List.of("5000"),
+                        "minorOnlyMinor", List.of("10"),
+                        "majorOnlyMajor", List.of("20"),
+                        "emptyMinor", List.of(""),
+                        "emptyMajor", List.of()));
+
+        assertEquals(
+                Map.of(
+                        "both", new Graded(Direction.MAX, 1500L, 5000L),
+                        "minorOnly", new Graded(Direction.MAX, 10L, null),
+                        "majorOnly", new Graded(Direction.MIN, null, 20L)),
+                checks);
+    }
+
+    @Test
+    void aThresholdIsNeitherASettingNorFilledInWithTheDefaultOfTheRuleType() {
+        Map<String, List<String>> defaults = Map.of(
+                "pageWeightMinor", List.of("1500"), "pageWeightMajor", List.of("5000"), "maxFonts", List.of("2"));
+        Map<String, List<String>> properties = Map.of("pageWeightMajor", List.of("6000"));
+        Map<String, Direction> numericChecks = Map.of("pageWeight", Direction.MAX);
+
+        assertEquals(
+                Map.of("maxFonts", List.of("2")),
+                RuleLoader.settings(List.of("pageWeight"), numericChecks.keySet(), defaults, properties));
+        assertEquals(
+                Map.of("pageWeight", new Graded(Direction.MAX, null, 6000L)),
+                RuleLoader.checks(List.of("pageWeight"), numericChecks, properties));
     }
 
     @Test

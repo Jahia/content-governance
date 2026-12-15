@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -12,17 +13,17 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
 class SitemapInspectorTest {
 
-    private final Rule rule =
-            rule("sitemap", new SitemapInspector(), Map.of(SitemapInspector.INVALID_SITEMAP, Severity.MAJOR), Map.of());
+    private final Rule rule = rule(
+            "sitemap", new SitemapInspector(), Map.of(SitemapInspector.INVALID_SITEMAP, new Fixed(MAJOR)), Map.of());
     private final Subject site =
             subject("site", Set.of("jnt:virtualsite"), Map.of("sitemapIndexURL", List.of("https://example.org/dx/")));
 

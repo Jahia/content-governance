@@ -36,6 +36,7 @@ create table jahia_content_governance_issue (
     target_lang varchar2(32 char),
     target_extra clob not null,
     issue_data clob not null,
+    measure_value number(19,0),
     primary key (id),
     constraint fk_jahia_content_governance_issue foreign key (audit_row_id)
         references jahia_content_governance_audit(id)

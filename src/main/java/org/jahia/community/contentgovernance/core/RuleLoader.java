@@ -2,7 +2,9 @@ package org.jahia.community.contentgovernance.core;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -11,6 +13,8 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import javax.jcr.RepositoryException;
 import javax.jcr.query.Query;
+import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
@@ -31,6 +35,8 @@ public class RuleLoader {
     public static final String DOMAIN_ROOT = "content-governance";
     static final String LAST_MODIFIED = "jcr:lastModified";
     static final String EXCLUDED_SITES = "excludedSites";
+    static final String MINOR = "Minor";
+    static final String MAJOR = "Major";
 
     private static final Logger logger = LoggerFactory.getLogger(RuleLoader.class);
     private static final Set<String> COMMON = Set.of(EXCLUDED_SITES);
@@ -108,7 +114,7 @@ public class RuleLoader {
         if (!appliesTo(owner, properties.getOrDefault(EXCLUDED_SITES, List.of()), siteKey)) {
             return null;
         }
-        Map<String, Severity> checks = checks(inspector.checkIds(), properties);
+        Map<String, Check> checks = checks(inspector.checkIds(), inspector.numericChecks(), properties);
         if (checks.isEmpty()) {
             return null;
         }
@@ -119,28 +125,58 @@ public class RuleLoader {
                 node.getIdentifier(),
                 inspector,
                 checks,
-                settings(inspector.checkIds(), JcrUtils.defaults(node.getPrimaryNodeType()), properties),
+                settings(
+                        inspector.checkIds(),
+                        inspector.numericChecks().keySet(),
+                        JcrUtils.defaults(node.getPrimaryNodeType()),
+                        properties),
                 domainOf(node.getPath()),
                 lastModified);
     }
 
     static Map<String, List<String>> settings(
-            List<String> checkIds, Map<String, List<String>> defaults, Map<String, List<String>> properties) {
+            List<String> checkIds,
+            Collection<String> numericCheckIds,
+            Map<String, List<String>> defaults,
+            Map<String, List<String>> properties) {
+        Set<String> reserved = new HashSet<>(checkIds);
+        for (String checkId : numericCheckIds) {
+            reserved.add(checkId + MINOR);
+            reserved.add(checkId + MAJOR);
+        }
         Map<String, List<String>> settings = new HashMap<>(defaults);
         settings.putAll(properties);
-        settings.keySet().removeIf(name -> name.contains(":") || COMMON.contains(name) || checkIds.contains(name));
+        settings.keySet().removeIf(name -> name.contains(":") || COMMON.contains(name) || reserved.contains(name));
         return settings;
     }
 
-    static Map<String, Severity> checks(List<String> checkIds, Map<String, List<String>> properties) {
-        Map<String, Severity> checks = new HashMap<>();
+    private static Long threshold(Map<String, List<String>> properties, String name) {
+        List<String> values = properties.getOrDefault(name, List.of());
+        return values.isEmpty() || values.get(0).isBlank()
+                ? null
+                : Long.valueOf(values.get(0).strip());
+    }
+
+    /** Reads the stored thresholds only: an absent one turns its level off, whatever the default of the type. */
+    static Map<String, Check> checks(
+            List<String> checkIds, Map<String, Direction> numericChecks, Map<String, List<String>> properties) {
+        Map<String, Check> checks = new HashMap<>();
         for (String checkId : checkIds) {
+            Direction direction = numericChecks.get(checkId);
+            if (direction != null) {
+                Long minor = threshold(properties, checkId + MINOR);
+                Long major = threshold(properties, checkId + MAJOR);
+                if (minor != null || major != null) {
+                    checks.put(checkId, new Check.Graded(direction, minor, major));
+                }
+                continue;
+            }
             List<String> values = properties.getOrDefault(checkId, List.of());
             String value = values.isEmpty() ? null : values.get(0);
             if ("major".equals(value)) {
-                checks.put(checkId, Severity.MAJOR);
+                checks.put(checkId, new Check.Fixed(Severity.MAJOR));
             } else if ("minor".equals(value)) {
-                checks.put(checkId, Severity.MINOR);
+                checks.put(checkId, new Check.Fixed(Severity.MINOR));
             }
         }
         return checks;

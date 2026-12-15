@@ -12,6 +12,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.Severity;
@@ -43,7 +44,8 @@ class ForeignRunnerTest {
     private final ForeignRunner runner = new ForeignRunner(clock);
     private static final String CHECK_ID = ShapeInspector.CHECK_ID;
 
-    private final Rule rule = new Rule("rule-1", new ShapeInspector(), Map.of(CHECK_ID, Severity.MAJOR), Map.of());
+    private final Rule rule = new Rule(
+            "rule-1", new ShapeInspector(), Map.of(CHECK_ID, new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
     private final ForeignAudit audit = runner.open("alice", "site", "page-1", "en", "v1", List.of(rule));
 
     private static final String NODE_UUID = "6f4bc852-6bf5-4637-b0cd-03112d241103";

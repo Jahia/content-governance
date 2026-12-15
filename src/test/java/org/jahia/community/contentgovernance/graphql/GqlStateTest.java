@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
 import org.jahia.community.contentgovernance.api.Origin;
@@ -53,7 +54,7 @@ class GqlStateTest {
         return new Rule(
                 "rule",
                 inspector(scope),
-                Map.of("a", Severity.MAJOR),
+                Map.of("a", new Fixed(Severity.MAJOR)),
                 Map.of(),
                 List.of(),
                 lastModified == null ? null : Instant.parse(lastModified));

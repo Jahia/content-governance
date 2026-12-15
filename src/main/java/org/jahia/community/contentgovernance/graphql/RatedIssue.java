@@ -15,7 +15,7 @@ import org.jahia.community.contentgovernance.api.StoredAudit;
 record RatedIssue(Stamp stamp, Issue issue, Rule rule, boolean ruleFailed) {
 
     public Severity severity() {
-        return rule.severity(issue.checkId());
+        return rule.severity(issue.checkId(), issue.data());
     }
 
     static List<RatedIssue> rateDraft(Collection<Rule> rules, List<Issue> issues) {
@@ -56,7 +56,7 @@ record RatedIssue(Stamp stamp, Issue issue, Rule rule, boolean ruleFailed) {
     private static void add(
             List<RatedIssue> rated, Map<String, Rule> rules, Stamp stamp, Issue issue, boolean ruleFailed) {
         Rule rule = rules.get(issue.ruleUuid());
-        if (rule != null && rule.isEnabled(issue.checkId())) {
+        if (rule != null && rule.severity(issue.checkId(), issue.data()) != null) {
             rated.add(new RatedIssue(stamp, issue, rule, ruleFailed));
         }
     }

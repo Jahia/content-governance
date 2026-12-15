@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.foreignIssue;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -8,16 +9,17 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.junit.jupiter.api.Test;
 
 class ForeignInspectorsTest {
 
     private static Rule all(ForeignInspector inspector, Map<String, List<String>> settings) {
-        Map<String, Severity> checks = new HashMap<>();
-        inspector.checkIds().forEach(id -> checks.put(id, Severity.MINOR));
+        Map<String, Check> checks = new HashMap<>();
+        inspector.checkIds().forEach(id -> checks.put(id, new Fixed(MINOR)));
         return rule("r", inspector, checks, settings);
     }
 

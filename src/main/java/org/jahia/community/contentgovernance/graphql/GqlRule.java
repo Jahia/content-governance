@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.jcr.RepositoryException;
+import org.jahia.community.contentgovernance.api.Check;
 import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.graphql.Domains.RuleTexts;
 
@@ -77,8 +78,9 @@ public class GqlRule {
     @GraphQLDescription("The enabled checks of the rule, ordered by id")
     public List<GqlCheck> getChecks() {
         return rule.checks().entrySet().stream()
+                .filter(e -> e.getValue() instanceof Check.Fixed)
                 .sorted(Map.Entry.comparingByKey())
-                .map(e -> new GqlCheck(e.getKey(), e.getValue(), rule, domains))
+                .map(e -> new GqlCheck(e.getKey(), ((Check.Fixed) e.getValue()).severity(), rule, domains))
                 .toList();
     }
 

@@ -2,6 +2,7 @@ package org.jahia.community.contentgovernance.store;
 
 import static java.util.concurrent.TimeUnit.SECONDS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
@@ -34,12 +35,17 @@ import java.util.stream.IntStream;
 import org.hibernate.SessionFactory;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.jahia.community.contentgovernance.api.Check.Graded;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.IssueStore;
+import org.jahia.community.contentgovernance.api.IssueStore.GradedCheck;
 import org.jahia.community.contentgovernance.api.Origin;
 import org.jahia.community.contentgovernance.api.Replacement;
+import org.jahia.community.contentgovernance.api.Rule;
 import org.jahia.community.contentgovernance.api.RunningAudit;
+import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.StoredAudit;
 import org.jahia.community.contentgovernance.api.Target;
@@ -393,13 +399,95 @@ class DatabaseIssueStoreTest {
 
         assertEquals(
                 Set.of(
-                        new IssueCount(page, "r1", "check", 2),
-                        new IssueCount(page, "r2", "check", 1),
-                        new IssueCount(page, "r2", "other", 1),
-                        new IssueCount(page, "r3", "check", 1)),
-                new HashSet<>(store.countIssues(List.of(page, clean, uuid()), "en")));
+                        new IssueCount(page, "r1", "check", null, 2),
+                        new IssueCount(page, "r2", "check", null, 1),
+                        new IssueCount(page, "r2", "other", null, 1),
+                        new IssueCount(page, "r3", "check", null, 1)),
+                new HashSet<>(store.countIssues(List.of(page, clean, uuid()), "en", List.of())));
         assertEquals(Set.of(page, clean), store.findAudited(List.of(page, clean, uuid()), "en"));
         assertEquals(Set.of(page), store.findAudited(List.of(page, clean), "fr"));
+    }
+
+    @Test
+    void countsTheIssuesOfAGradedCheckByBandAndLeavesOutTheOnesPastNoThreshold() {
+        String page = uuid();
+        put(
+                stamp(page, Origin.SERVER, "s"),
+                Set.of("eco", "read", "fixed"),
+                List.of(
+                        measured("eco", page, "weight", "6000"),
+                        measured("eco", page, "weight", "7000"),
+                        measured("eco", page, "weight", "3000"),
+                        measured("eco", page, "weight", "1000"),
+                        measured("eco", page, "weight", "heavy"),
+                        new Issue("eco", "weight", Target.node(page), Map.of()),
+                        measured("read", page, "ease", "20"),
+                        measured("read", page, "ease", "50"),
+                        measured("read", page, "ease", "80"),
+                        measured("fixed", page, "check", "1"),
+                        measured("fixed", page, "check", "9000")));
+
+        assertEquals(
+                Set.of(
+                        new IssueCount(page, "eco", "weight", Severity.MAJOR, 2),
+                        new IssueCount(page, "eco", "weight", Severity.MINOR, 1),
+                        new IssueCount(page, "read", "ease", Severity.MAJOR, 1),
+                        new IssueCount(page, "read", "ease", Severity.MINOR, 1),
+                        new IssueCount(page, "fixed", "check", null, 2)),
+                new HashSet<>(store.countIssues(
+                        List.of(page),
+                        "en",
+                        List.of(
+                                new GradedCheck("eco", "weight", new Graded(Direction.MAX, 1500L, 5000L)),
+                                new GradedCheck("read", "ease", new Graded(Direction.MIN, 60L, 30L))))));
+    }
+
+    @Test
+    void aMajorThresholdStricterThanTheMinorOneCountsEveryIssuePastItMajor() {
+        String page = uuid();
+        put(
+                stamp(page, Origin.SERVER, "s"),
+                Set.of("eco"),
+                List.of(measured("eco", page, "weight", "3000"), measured("eco", page, "weight", "1000")));
+
+        assertEquals(
+                List.of(new IssueCount(page, "eco", "weight", Severity.MAJOR, 1)),
+                store.countIssues(
+                        List.of(page),
+                        "en",
+                        List.of(new GradedCheck("eco", "weight", new Graded(Direction.MAX, 5000L, 1500L)))));
+    }
+
+    @Test
+    void aQuoteInARuleOrACheckDoesNotBreakTheQuery() {
+        String page = uuid();
+        put(
+                stamp(page, Origin.SERVER, "s"),
+                Set.of("o'rule"),
+                List.of(measured("o'rule", page, "it's", "6000"), measured("o'rule", page, "it's", "10")));
+
+        assertEquals(
+                List.of(new IssueCount(page, "o'rule", "it's", Severity.MINOR, 1)),
+                store.countIssues(
+                        List.of(page),
+                        "en",
+                        List.of(new GradedCheck("o'rule", "it's", new Graded(Direction.MAX, 1500L, null)))));
+        assertEquals(
+                List.of(new IssueCount(page, "o'rule", "it's", null, 2)),
+                store.countIssues(
+                        List.of(page),
+                        "en",
+                        List.of(new GradedCheck("o'rule' or ''='", "it's", new Graded(Direction.MAX, 1500L, null)))));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> store.countIssues(
+                        List.of(page),
+                        "en",
+                        List.of(new GradedCheck("o\\'rule", "it's", new Graded(Direction.MAX, 1500L, null)))));
+    }
+
+    private static Issue measured(String rule, String mainResourceUuid, String check, String value) {
+        return new Issue(rule, check, Target.node(mainResourceUuid), Map.of(Rule.VALUE, value));
     }
 
     @Test

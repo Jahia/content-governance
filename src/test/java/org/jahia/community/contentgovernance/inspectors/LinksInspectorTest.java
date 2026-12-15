@@ -1,5 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
+import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.fields;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
@@ -11,9 +13,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
@@ -53,11 +55,11 @@ class LinksInspectorTest {
                 new LinksInspector(),
                 Map.of(
                         LinksInspector.BROKEN,
-                        Severity.MAJOR,
+                        new Fixed(MAJOR),
                         LinksInspector.HARDCODED_URLS,
-                        Severity.MINOR,
+                        new Fixed(MINOR),
                         LinksInspector.MIXED_CONTENT,
-                        Severity.MINOR),
+                        new Fixed(MINOR)),
                 all);
     }
 

@@ -1,19 +1,20 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.foreignIssue;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.junit.jupiter.api.Test;
 
 class AxeInspectorTest {
 
     private final AxeInspector inspector = new AxeInspector();
-    private final Rule rule = rule("axe", new AxeInspector(), Map.of("imageAlt", Severity.MAJOR), Map.of());
+    private final Rule rule = rule("axe", new AxeInspector(), Map.of("imageAlt", new Fixed(MAJOR)), Map.of());
 
     @Test
     void acceptsAnElementWithItsSelector() {

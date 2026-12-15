@@ -3,10 +3,10 @@ package org.jahia.community.contentgovernance.inspectors;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 
@@ -14,9 +14,8 @@ final class Fixtures {
 
     private Fixtures() {}
 
-    static Rule rule(
-            String id, Inspector inspector, Map<String, Severity> checks, Map<String, List<String>> properties) {
-        return new Rule(id, inspector, checks, properties);
+    static Rule rule(String id, Inspector inspector, Map<String, Check> checks, Map<String, List<String>> properties) {
+        return new Rule(id, inspector, checks, properties, List.of(), null);
     }
 
     record MapSubject(String nodeUuid, String language, Set<String> types, Map<String, List<String>> properties)

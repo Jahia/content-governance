@@ -1,5 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
+import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.fields;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.rule;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
@@ -10,9 +12,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Check;
+import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Rule;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
@@ -21,8 +24,8 @@ class RichTextInspectorTest {
     private final RichTextInspector inspector = new RichTextInspector(fields(List.of("text"), List.of()));
 
     private static Rule allChecks() {
-        Map<String, Severity> checks = new HashMap<>();
-        RichTextInspector.CHECKS.forEach(check -> checks.put(check, Severity.MINOR));
+        Map<String, Check> checks = new HashMap<>();
+        RichTextInspector.CHECKS.forEach(check -> checks.put(check, new Fixed(MINOR)));
         return rule("rich", new RichTextInspector(), checks, Map.of());
     }
 
@@ -88,7 +91,7 @@ class RichTextInspectorTest {
         Rule onlyImages = rule(
                 "images",
                 new RichTextInspector(),
-                Map.of(RichTextInspector.IMAGE_ALT_MISSING, Severity.MAJOR),
+                Map.of(RichTextInspector.IMAGE_ALT_MISSING, new Fixed(MAJOR)),
                 Map.of());
         List<Issue> issues =
                 inspector.inspect(List.of(onlyImages), List.of(text("a", "<img src=\"x.png\"><a href=\"/x\"></a>")));

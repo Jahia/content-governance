@@ -11,19 +11,25 @@
   `pageWeightMinor` and `pageWeightMajor`. An empty property turns its level off, and two empty properties
   turn the check off. The id of the check stays `<id>`, the code of its messages.
 - **The inspector declares the direction.** A check is `max`, when a value over a threshold is the problem,
-  such as the weight of a page, or `min`, when a value under it is, such as the reading ease. The inspector
-  also names the measure in the data of its issues, such as `totalBytes` or `score`
-  ([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)).
+  such as the weight of a page, or `min`, when a value under it is, such as the reading ease
+  ([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)). An issue of a numeric check measures one integer,
+  and stores it in its data as `value`: `totalBytes`, `score` or `length` become `value`, and its message reads
+  `{value}`. The data no longer stores the threshold, `max` or `min`.
 - **The severity is read from the measure.** When someone reads an issue, its measure is compared with the
   thresholds of the rule as it is then ([018](018-a-rule-has-checks.md), [022](022-the-api-rates-what-the-core-stored.md)):
   past the major threshold, the issue is major; past the minor threshold only, it is minor; past neither, it is
   hidden.
   - Any pair of thresholds is accepted. A value past both is major, so a major threshold stricter than the
     minor one leaves the minor one unused. The description of the field says so.
-  - An audit reports a value past the more lenient threshold that is set. A threshold made more lenient
+  - An audit reports a value past the stricter threshold that is set, the one that a value passes first. A threshold made more lenient
     shows on the stored issues at once. A stricter one needs a new audit
     ([016](016-issues-are-relevant-until-their-inputs-change.md)).
   - A message prints the threshold that the issue passed, filled in when the issue is read, not stored with it.
+- **The Pages table counts in SQL.** An issue of a graded check also stores its measure in an integer column of
+  the issue table. The count of the Pages table sorts each such issue into major, minor or hidden in SQL, with one
+  `CASE` branch per graded check, and groups as before. The rule uuids, check ids and thresholds are written in the
+  query as literals, not bind parameters, so the number of graded checks meets no parameter limit. Reading every
+  issue with its data instead was declined (2026-12-15): its cost grows with the issues of a site.
 - **Bytes are KB.** A threshold of bytes is stored and shown in KB of 1,024 bytes. The server converts it.
 - **The form is filled in with the defaults.** A threshold keeps `= <default> autocreated` in the CND, with the
   value that Jahia ships ([063](063-jahia-ships-one-rule-per-rule-type.md)). A level that is off by default has
@@ -32,7 +38,7 @@
   ([018](018-a-rule-has-checks.md)).
 - **A save refuses a negative threshold,** by a range constraint in the CND, `< '[0,)'`.
 - **The browser holds no threshold logic.** For each numeric check that is on, the foreign audit sends one
-  threshold, the more lenient one, in bytes for a size. The browser reports a value past it, and the server
+  threshold, the stricter one, in bytes for a size. The browser reports a value past it, and the server
   checks the issue when it receives it, as now. `ContentGovernanceCheck` loses its field `severity`, which the
   panel reads nowhere. The severity of an issue stays computed on the server.
 - **A group shows its worst issue.** The issues of one numeric check can be minor and major on one page, such

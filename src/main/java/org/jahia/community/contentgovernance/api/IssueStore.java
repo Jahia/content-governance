@@ -9,7 +9,12 @@ public interface IssueStore {
 
     List<StoredAudit> findByMainResources(Collection<String> mainResourceUuids, String language);
 
-    List<IssueCount> countIssues(Collection<String> mainResourceUuids, String language);
+    /**
+     * Counts the issues of each check. The issues of a graded check are counted by band, the severity of their measure,
+     * and the ones past no threshold are left out.
+     */
+    List<IssueCount> countIssues(
+            Collection<String> mainResourceUuids, String language, Collection<GradedCheck> gradedChecks);
 
     Set<String> findAudited(Collection<String> mainResourceUuids, String language);
 
@@ -22,4 +27,6 @@ public interface IssueStore {
     void deleteMainResources(Collection<String> mainResourceUuids);
 
     void deleteRules(Collection<String> ruleUuids);
+
+    record GradedCheck(String ruleUuid, String checkId, Check.Graded check) {}
 }

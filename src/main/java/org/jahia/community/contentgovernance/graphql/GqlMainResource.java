@@ -95,7 +95,8 @@ public class GqlMainResource {
         DomainCounts counts = new DomainCounts(DomainCounts.byUuid(row.stored().rules()));
         row.stored()
                 .audits()
-                .forEach(audit -> audit.issues().forEach(issue -> counts.add(issue.ruleUuid(), issue.checkId(), 1)));
+                .forEach(audit -> audit.issues()
+                        .forEach(issue -> counts.add(issue.ruleUuid(), issue.checkId(), issue.data(), 1)));
         return counts.toGql();
     }
 

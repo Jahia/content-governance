@@ -13,10 +13,12 @@ import java.util.Objects;
 public record Rule(
         String uuid,
         Inspector inspector,
-        Map<String, Severity> checks,
+        Map<String, Check> checks,
         Map<String, List<String>> properties,
         List<String> domain,
         Instant lastModified) {
+
+    public static final String VALUE = "value";
 
     public Rule {
         Objects.requireNonNull(uuid);
@@ -26,12 +28,15 @@ public record Rule(
         domain = List.copyOf(domain);
     }
 
-    public Rule(String uuid, Inspector inspector, Map<String, Severity> checks, Map<String, List<String>> properties) {
-        this(uuid, inspector, checks, properties, List.of(), null);
+    /** The severity of an issue of the check now, null when it is hidden or the check is not enabled. */
+    public Severity severity(String checkId, Map<String, String> data) {
+        Check check = checks.get(checkId);
+        return check == null ? null : check.rate(data);
     }
 
-    public Severity severity(String checkId) {
-        return checks.get(checkId);
+    /** The threshold that an audit reports against, null for a check that is not graded. */
+    public Long threshold(String checkId) {
+        return checks.get(checkId) instanceof Check.Graded graded ? graded.threshold() : null;
     }
 
     public boolean isEnabled(String checkId) {

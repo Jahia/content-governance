@@ -46,4 +46,7 @@ class IssueEntity {
     @Type(type = "text")
     @Column(name = "issue_data", nullable = false)
     String data;
+
+    @Column(name = "measure_value")
+    Long measureValue;
 }
