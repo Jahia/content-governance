@@ -244,10 +244,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
           </Typography>
         )}
         {neverAudited && (
-          <EmptyData
-            title={t("issues.state.notAudited")}
-            message={t("issues.stateHelp.notAudited")}
-          />
+          <EmptyData title={t("panel.intro.title")} message={t("panel.intro.message")} />
         )}
         {noIssue && (view === "content" || tabs.length === 0) && (
           <EmptyData title={t("issues.noIssue")} message={t("panel.none")} />

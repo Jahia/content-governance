@@ -123,10 +123,6 @@
   display: none;
 }
 
-.more {
-  align-self: flex-start;
-}
-
 /* One line that scrolls; its top padding keeps the focus ring of a tab, 2 pixels out at 2 pixels. */
 .domainBar {
   --fade: 24px;

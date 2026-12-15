@@ -40,8 +40,6 @@
       "notAudited": "Aucun audit n’est enregistré : lancez-en un pour trouver les problèmes."
     },
     "lastAudit": "Dernier audit le {{date}} par {{user}}",
-    "more": "Afficher {{count}} problème de plus",
-    "more_plural": "Afficher {{count}} problèmes de plus",
     "highlight": "Montrer dans la page",
     "show": "Montrer",
     "notFound": "Introuvable dans Page Builder : ouvrez cette page dans Page Builder, ou auditez-la à nouveau.",
@@ -103,7 +101,11 @@
     "failedRules": "Ces règles n’ont pas pu s’exécuter et gardent leurs problèmes précédents : {{rules}}.",
     "foreignError": "Les problèmes trouvés dans le navigateur ont été refusés : {{error}}",
     "auditError": "L’audit a échoué : {{error}}",
-    "none": "Le dernier audit n’a rien trouvé à corriger."
+    "none": "Le dernier audit n’a rien trouvé à corriger.",
+    "intro": {
+      "title": "Vérifiez cette page avec vos règles",
+      "message": "La gouvernance de contenu vérifie vos contenus avec les règles de votre site, comme l’accessibilité, la rédaction ou la performance. Un audit liste ce qu’il faut corriger, les problèmes majeurs d’abord, et montre où chacun se trouve dans la page. Cliquez sur Auditer pour lancer le premier."
+    }
   },
   "domains": {
     "label": "Domaines",

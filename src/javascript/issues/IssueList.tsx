@@ -66,8 +66,6 @@ function useHover(actions: IssueActions | undefined, target: Locators | null, se
   };
 }
 
-const FOLDED = 5;
-
 export function ViewSwitch({ view, onChange }: { view: View; onChange: (view: View) => void }) {
   const { t } = useTranslation(NAMESPACE);
   return (
@@ -200,32 +198,6 @@ export function SeverityCounts({ major, minor }: Counts) {
         />
       )}
     </span>
-  );
-}
-
-function Folded<T>({
-  items,
-  render,
-}: {
-  items: readonly T[];
-  render: (item: T, index: number) => ReactNode;
-}) {
-  const { t } = useTranslation(NAMESPACE);
-  const [open, setOpen] = useState(false);
-  const shown = open || items.length <= FOLDED + 1 ? items : items.slice(0, FOLDED);
-  return (
-    <>
-      <ul className={styles.issues}>{shown.map(render)}</ul>
-      {shown.length < items.length && (
-        <Button
-          className={styles.more}
-          variant="ghost"
-          size="small"
-          label={t("issues.more", { count: items.length - shown.length })}
-          onClick={() => setOpen(true)}
-        />
-      )}
-    </>
   );
 }
 
@@ -493,13 +465,11 @@ export function RuleGroups({
           <Typography variant="subheading" weight="semiBold">
             {checkLabel(labels, check.ruleUuid, check.checkId)} ({check.issues.length})
           </Typography>
-          <Folded
-            items={
-              actions
-                ? check.issues.map((issue) => ({ issue, count: 1 }))
-                : collapse(check.issues, (issue) => whereOf(labels, issue, showPath))
-            }
-            render={({ issue, count }, index) => (
+          <ul className={styles.issues}>
+            {(actions
+              ? check.issues.map((issue) => ({ issue, count: 1 }))
+              : collapse(check.issues, (issue) => whereOf(labels, issue, showPath))
+            ).map(({ issue, count }, index) => (
               <IssueItem
                 key={`${issue.path}/${index}`}
                 issue={issue}
@@ -508,8 +478,8 @@ export function RuleGroups({
                 actions={actions}
                 count={count}
               />
-            )}
-          />
+            ))}
+          </ul>
         </div>
       ))}
     </section>
@@ -657,9 +627,8 @@ export function CheckTree({
       >
         <div className={styles.check}>
           <RuleLine labels={labels} ruleUuid={node.ruleUuid} checkId={node.checkId} />
-          <Folded
-            items={node.issues}
-            render={(issue, index) => (
+          <ul className={styles.issues}>
+            {node.issues.map((issue, index) => (
               <IssueItem
                 key={`${node.key}/${index}`}
                 issue={issue}
@@ -668,8 +637,8 @@ export function CheckTree({
                 nodeButtons
                 pageUuid={pageUuid}
               />
-            )}
-          />
+            ))}
+          </ul>
         </div>
       </Row>
     );
@@ -737,9 +706,8 @@ export function ContentGroups({
             target={target}
             severity={severity}
           />
-          <Folded
-            items={group.issues}
-            render={(issue, index) => (
+          <ul className={styles.issues}>
+            {group.issues.map((issue, index) => (
               <IssueItem
                 key={`${group.key}/${index}`}
                 issue={issue}
@@ -748,8 +716,8 @@ export function ContentGroups({
                 trail={ruleTrail(labels, rules, issue.ruleUuid)}
                 pageUuid={group.nodeUuid}
               />
-            )}
-          />
+            ))}
+          </ul>
         </div>
       </Row>
     );

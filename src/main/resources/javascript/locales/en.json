@@ -40,8 +40,6 @@
       "notAudited": "No audit is stored: start one to find the issues."
     },
     "lastAudit": "Last audit {{date}} by {{user}}",
-    "more": "Show {{count}} more issue",
-    "more_plural": "Show {{count}} more issues",
     "highlight": "Show in the page",
     "show": "Show",
     "notFound": "Not found in Page Builder: open this page in Page Builder, or audit it again.",
@@ -103,7 +101,11 @@
     "failedRules": "These rules could not run and keep their previous issues: {{rules}}.",
     "foreignError": "The issues found in the browser were refused: {{error}}",
     "auditError": "The audit failed: {{error}}",
-    "none": "The last audit found nothing to fix."
+    "none": "The last audit found nothing to fix.",
+    "intro": {
+      "title": "Check this page against your rules",
+      "message": "Content governance checks your content against the rules of your site, such as accessibility, writing or performance. An audit lists what to fix, major issues first, and shows where each one is in the page. Click Audit to run the first one."
+    }
   },
   "domains": {
     "label": "Domains",
