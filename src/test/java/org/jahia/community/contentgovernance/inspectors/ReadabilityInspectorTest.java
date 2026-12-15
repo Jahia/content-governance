@@ -1,6 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import static org.jahia.community.contentgovernance.api.Severity.MINOR;
+import static org.jahia.community.contentgovernance.api.Direction.MAX;
+import static org.jahia.community.contentgovernance.api.Direction.MIN;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.fields;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.subject;
@@ -12,9 +13,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.Check.Graded;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.junit.jupiter.api.Test;
 
@@ -27,26 +29,16 @@ class ReadabilityInspectorTest {
             inspector,
             Map.of(
                     ReadabilityInspector.FLESCH,
-                    new Fixed(MINOR),
+                    new Graded(MIN, null, 50L),
                     ReadabilityInspector.LONG_PARAGRAPHS,
-                    new Fixed(MINOR),
+                    new Graded(MAX, 80L, null),
                     ReadabilityInspector.LONG_SENTENCES,
-                    new Fixed(MINOR),
+                    new Graded(MAX, 25L, null),
                     ReadabilityInspector.THIN_CONTENT,
-                    new Fixed(MINOR),
+                    new Graded(MIN, 60L, null),
                     ReadabilityInspector.HEADING_OUTLINE,
-                    new Fixed(MINOR)),
-            Map.of(
-                    "minScore",
-                    List.of("50"),
-                    "maxParagraphWords",
-                    List.of("80"),
-                    "maxSentenceWords",
-                    List.of("25"),
-                    "minWords",
-                    List.of("60"),
-                    "maxSectionWords",
-                    List.of("30")));
+                    new Graded(MAX, 30L, null)),
+            Map.of());
 
     private static final Subject PAGE = subject("page", Set.of("jnt:page"), Map.of());
 
@@ -89,11 +81,11 @@ class ReadabilityInspectorTest {
         assertEquals(
                 "A sentence has 40 words, more than 25: \"Sharing truthful and well … protecting our natural"
                         + " resources.\"",
-                inspector.messages().message(issue, Locale.ENGLISH));
+                group.message(issue, Locale.ENGLISH));
         assertEquals(
                 "Une phrase compte 40 mots, plus de 25 : « Sharing truthful and well … protecting our natural"
                         + " resources. »",
-                inspector.messages().message(issue, Locale.FRENCH));
+                group.message(issue, Locale.FRENCH));
     }
 
     @Test
@@ -119,8 +111,39 @@ class ReadabilityInspectorTest {
                 .filter(i -> i.checkId().equals(ReadabilityInspector.LONG_PARAGRAPHS))
                 .findFirst()
                 .orElseThrow();
-        assertEquals(Map.of("average", "90", "max", "80"), issue.data());
+        assertEquals(Map.of("value", "90"), issue.data());
         assertEquals("page", issue.target().nodeUuid());
+    }
+
+    @Test
+    void reportsTheWordsPerSectionRoundedUp() {
+        String text = "<p>" + "One two three four five six seven eight nine ten. ".repeat(6) + "</p><h2>Part</h2>";
+        Issue issue = inspector.inspect(List.of(group), List.of(PAGE, text("text", text))).stream()
+                .filter(i -> i.checkId().equals(ReadabilityInspector.HEADING_OUTLINE))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(Map.of("value", "31", "words", "61", "headings", "1"), issue.data());
+        assertEquals(
+                "The text has 61 words and 1 h2 headings: 31 words per section, more than 30.",
+                group.message(issue, Locale.ENGLISH));
+    }
+
+    @Test
+    void reportsAValuePastTheStricterThresholdOfAGroup() {
+        Subject teaser =
+                subject("teaser", Set.of("jnt:news"), Map.of("teaser", List.of("We write short words. ".repeat(20))));
+        CheckGroup strict = group(
+                "strict", inspector, Map.of(ReadabilityInspector.THIN_CONTENT, new Graded(MIN, 60L, 100L)), Map.of());
+        CheckGroup lenient = group(
+                "lenient", inspector, Map.of(ReadabilityInspector.THIN_CONTENT, new Graded(MIN, 60L, null)), Map.of());
+
+        List<Issue> issues = inspector.inspect(List.of(strict, lenient), List.of(PAGE, teaser));
+
+        assertEquals(1, issues.size());
+        assertEquals(Map.of("value", "80"), issues.get(0).data());
+        assertEquals(
+                Severity.MAJOR,
+                strict.severity(ReadabilityInspector.THIN_CONTENT, issues.get(0).data()));
     }
 
     @Test

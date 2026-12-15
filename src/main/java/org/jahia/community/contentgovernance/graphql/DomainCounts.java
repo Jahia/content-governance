@@ -35,7 +35,6 @@ final class DomainCounts {
         add(group, group == null ? null : group.severity(checkId, data), count);
     }
 
-    /** Takes the band of a graded check, and the severity of a fixed check from the group. */
     void add(IssueCount count) {
         CheckGroup group = groups.get(count.groupUuid());
         if (group != null && group.isEnabled(count.checkId())) {

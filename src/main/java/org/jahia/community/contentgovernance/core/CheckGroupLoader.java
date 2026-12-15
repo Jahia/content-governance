@@ -159,7 +159,7 @@ public class CheckGroupLoader {
                 : Long.valueOf(values.get(0).strip());
     }
 
-    /** Reads the stored thresholds only: an absent one turns its level off, whatever the default of the type. */
+    /** An absent threshold turns its level off, whatever the default of the type. */
     static Map<String, Check> checks(
             List<String> checkIds, Map<String, Direction> numericChecks, Map<String, List<String>> properties) {
         Map<String, Check> checks = new HashMap<>();

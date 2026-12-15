@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import javax.jcr.RepositoryException;
-import org.jahia.community.contentgovernance.api.Check;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.graphql.Domains.GroupTexts;
 
@@ -77,10 +76,9 @@ public class GqlCheckGroup {
     @GraphQLNonNull
     @GraphQLDescription("The enabled checks of the group, ordered by id")
     public List<GqlCheck> getChecks() {
-        return group.checks().entrySet().stream()
-                .filter(e -> e.getValue() instanceof Check.Fixed)
-                .sorted(Map.Entry.comparingByKey())
-                .map(e -> new GqlCheck(e.getKey(), ((Check.Fixed) e.getValue()).severity(), group))
+        return group.checks().keySet().stream()
+                .sorted()
+                .map(id -> new GqlCheck(id, group))
                 .toList();
     }
 
@@ -117,7 +115,6 @@ public class GqlCheckGroup {
         return texts.name() == null ? uuid : humanize(texts.name());
     }
 
-    /** A name as words: {@code rich-text} and {@code aboutInTitles} read "Rich text", "About in titles". */
     static String humanize(String name) {
         String words = name.replaceFirst("^[^:]*:", "")
                 .replaceAll("([a-z0-9])([A-Z])", "$1 $2")

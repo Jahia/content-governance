@@ -32,7 +32,7 @@ const LOAD_TIMEOUT = 60_000;
 // The bound of ForeignRunner on the server.
 const MAX_ISSUES = 1000;
 
-// The axe rule label would take the name of the label of every group of checks, so its check is fieldLabel.
+// A property label would clash with the label of the group.
 const FIELD_LABEL = "fieldLabel";
 const HEADING_ORDER = "headingOrder";
 
@@ -55,7 +55,6 @@ const RUNNERS: Record<
   "contentgovernance:geoPage": runGeoPage,
 };
 
-/** The content language of a render URL, such as fr in /cms/render/default/fr/sites/digitall/home.html. */
 export const languageOf = (url: string) => /\/render\/[^/]+\/([^/]+)\//.exec(url)?.[1] ?? "";
 
 export async function runForeignGroups(

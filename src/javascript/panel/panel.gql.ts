@@ -106,6 +106,7 @@ export const AUDIT_PAGE_MUTATION = graphql(`
             nodeType
             checks {
               id
+              threshold
             }
             properties {
               key

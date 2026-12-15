@@ -28,12 +28,7 @@ public class SeoMetadataInspector implements ServerInspector {
 
     private static final IssueMessages MESSAGES = Common.messages(SeoMetadataInspector.class, "messages.seoMetadata");
 
-    private record Length(
-            Function<Subject, String> property,
-            String tooShort,
-            String minSetting,
-            String tooLong,
-            String maxSetting) {}
+    private record Length(Function<Subject, String> property, String tooShort, String tooLong) {}
 
     private final List<Length> lengths;
 
@@ -43,13 +38,8 @@ public class SeoMetadataInspector implements ServerInspector {
 
     SeoMetadataInspector(TextFields fields) {
         lengths = List.of(
-                new Length(fields::title, TITLE_TOO_SHORT, "minTitle", TITLE_TOO_LONG, "maxTitle"),
-                new Length(
-                        SeoMetadataInspector::description,
-                        DESCRIPTION_TOO_SHORT,
-                        "minDescription",
-                        DESCRIPTION_TOO_LONG,
-                        "maxDescription"));
+                new Length(fields::title, TITLE_TOO_SHORT, TITLE_TOO_LONG),
+                new Length(SeoMetadataInspector::description, DESCRIPTION_TOO_SHORT, DESCRIPTION_TOO_LONG));
     }
 
     private static String description(Subject subject) {
@@ -100,22 +90,12 @@ public class SeoMetadataInspector implements ServerInspector {
                 String value = subject.property(property);
                 int size = value == null ? 0 : value.strip().length();
                 Target target = Target.property(subject.nodeUuid(), property, subject.language());
+                Map<String, String> data = Map.of(CheckGroup.VALUE, String.valueOf(size));
                 for (CheckGroup group : groups) {
-                    long min = Common.setting(group, length.minSetting());
-                    long max = Common.setting(group, length.maxSetting());
-                    if (group.isEnabled(length.tooShort()) && size < min) {
-                        issues.add(new Issue(
-                                group.uuid(),
-                                length.tooShort(),
-                                target,
-                                Map.of("length", String.valueOf(size), "min", String.valueOf(min))));
-                    }
-                    if (group.isEnabled(length.tooLong()) && size > max) {
-                        issues.add(new Issue(
-                                group.uuid(),
-                                length.tooLong(),
-                                target,
-                                Map.of("length", String.valueOf(size), "max", String.valueOf(max))));
+                    for (String checkId : List.of(length.tooShort(), length.tooLong())) {
+                        if (group.reports(checkId, size)) {
+                            issues.add(new Issue(group.uuid(), checkId, target, data));
+                        }
                     }
                 }
             }

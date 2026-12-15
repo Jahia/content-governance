@@ -1,5 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.CheckGroup.VALUE;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -147,62 +149,40 @@ public class ReadabilityInspector implements ServerInspector {
         Integer score = Text.readingEase(text, language);
         Target page = new Target(main.nodeUuid(), null, main.language(), Map.of());
         List<Issue> issues = new ArrayList<>();
+        long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
+        // Rounded up, so that a text of more words than its sections allow is reported.
+        long perSection = (words + h2) / (h2 + 1);
         for (CheckGroup group : groups) {
-            long minScore = Common.setting(group, "minScore");
-            if (group.isEnabled(FLESCH) && score != null && score < minScore) {
-                issues.add(new Issue(
-                        group.uuid(),
-                        FLESCH,
-                        page,
-                        Map.of("score", String.valueOf(score), "min", String.valueOf(minScore))));
+            if (score != null && group.reports(FLESCH, score)) {
+                issues.add(new Issue(group.uuid(), FLESCH, page, Map.of(VALUE, String.valueOf(score))));
             }
-            long maxParagraph = Common.setting(group, "maxParagraphWords");
-            long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
-            if (group.isEnabled(LONG_PARAGRAPHS) && average > maxParagraph) {
-                issues.add(new Issue(
-                        group.uuid(),
-                        LONG_PARAGRAPHS,
-                        page,
-                        Map.of("average", String.valueOf(average), "max", String.valueOf(maxParagraph))));
+            if (group.reports(LONG_PARAGRAPHS, average)) {
+                issues.add(new Issue(group.uuid(), LONG_PARAGRAPHS, page, Map.of(VALUE, String.valueOf(average))));
             }
-            long maxSentence = Common.setting(group, "maxSentenceWords");
-            if (group.isEnabled(LONG_SENTENCES)) {
-                sentences.stream()
-                        .filter(s -> s.words() > maxSentence)
-                        .limit(MAX_SENTENCE_ISSUES)
-                        .forEach(s -> issues.add(new Issue(
-                                group.uuid(),
-                                LONG_SENTENCES,
-                                s.target(),
-                                Map.of(
-                                        "words",
-                                        String.valueOf(s.words()),
-                                        "max",
-                                        String.valueOf(maxSentence),
-                                        SENTENCE,
-                                        Common.clip(s.text(), MAX_SENTENCE)))));
+            sentences.stream()
+                    .filter(s -> group.reports(LONG_SENTENCES, s.words()))
+                    .limit(MAX_SENTENCE_ISSUES)
+                    .forEach(s -> issues.add(new Issue(
+                            group.uuid(),
+                            LONG_SENTENCES,
+                            s.target(),
+                            Map.of(VALUE, String.valueOf(s.words()), SENTENCE, Common.clip(s.text(), MAX_SENTENCE)))));
+            if (group.reports(THIN_CONTENT, words + lineWords)) {
+                issues.add(
+                        new Issue(group.uuid(), THIN_CONTENT, page, Map.of(VALUE, String.valueOf(words + lineWords))));
             }
-            long minWords = Common.setting(group, "minWords");
-            if (group.isEnabled(THIN_CONTENT) && words + lineWords < minWords) {
-                issues.add(new Issue(
-                        group.uuid(),
-                        THIN_CONTENT,
-                        page,
-                        Map.of("words", String.valueOf(words + lineWords), "min", String.valueOf(minWords))));
-            }
-            long maxSection = Common.setting(group, "maxSectionWords");
-            if (group.isEnabled(HEADING_OUTLINE) && words > maxSection * (h2 + 1)) {
+            if (group.reports(HEADING_OUTLINE, perSection)) {
                 issues.add(new Issue(
                         group.uuid(),
                         HEADING_OUTLINE,
                         page,
                         Map.of(
+                                VALUE,
+                                String.valueOf(perSection),
                                 "words",
                                 String.valueOf(words),
                                 "headings",
-                                String.valueOf(h2),
-                                "max",
-                                String.valueOf(maxSection))));
+                                String.valueOf(h2))));
             }
         }
         return issues;

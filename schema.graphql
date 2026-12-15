@@ -439,7 +439,11 @@ type ContentGovernanceCheck {
     """The language of the reader; English by default"""
     interfaceLanguage: String
   ): String
-  severity: String!
+
+  """
+  The threshold that an audit reports a measure past, the stricter one that the group sets; null for a check that is not graded
+  """
+  threshold: Long
 }
 
 """
@@ -516,7 +520,7 @@ type ContentGovernanceIssue {
   mainResourceUuid: String
 
   """
-  The text of the issue, which its inspector writes from its check and its data, in the interface language; in English when the inspector has no text in that language, and the check id when it has none
+  The text of the issue, which its inspector writes from its check and its data, in the interface language; in English when the inspector has no text in that language, and the check id when it has none. A graded check prints the threshold of the group that the issue passes now
   """
   message(
     """The language of the reader; English by default"""

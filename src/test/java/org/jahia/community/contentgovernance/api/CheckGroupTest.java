@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
@@ -28,12 +29,12 @@ class CheckGroupTest {
 
         @Override
         public List<String> checkIds() {
-            return List.of("severe", "weight");
+            return List.of("severe", "weight", "words");
         }
 
         @Override
         public IssueMessages messages() {
-            return (issue, locale) -> issue.checkId();
+            return BundleMessages.of(CheckGroupTest.class, "messages.ecodesign", issue -> "pageWeight");
         }
 
         @Override
@@ -136,6 +137,28 @@ class CheckGroupTest {
     void aFixedCheckIgnoresTheData() {
         assertEquals(Severity.MINOR, rate(new Fixed(Severity.MINOR), "1"));
         assertEquals(Severity.MAJOR, new Fixed(Severity.MAJOR).rate(Map.of()));
+    }
+
+    @Test
+    void anAuditReportsAValuePastTheThresholdThatAValuePassesFirst() {
+        CheckGroup group = group();
+
+        assertTrue(group.reports("weight", 1501));
+        assertFalse(group.reports("weight", 1500));
+        assertFalse(group.reports("severe", 6000));
+        assertFalse(group.reports("disabled", 6000));
+    }
+
+    @Test
+    void aMessagePrintsTheThresholdThatTheIssuePassesNow() {
+        CheckGroup group = group();
+
+        assertEquals("The page downloads 1600 KB, more than 1500 KB.", group.message(weight("1600"), Locale.ENGLISH));
+        assertEquals("The page downloads 6000 KB, more than 5000 KB.", group.message(weight("6000"), Locale.ENGLISH));
+    }
+
+    private static Issue weight(String bytes) {
+        return new Issue("group", "weight", Target.node("page"), Map.of(CheckGroup.VALUE, bytes));
     }
 
     @Test

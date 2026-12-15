@@ -42,10 +42,7 @@ import org.osgi.service.component.annotations.Activate;
 import org.osgi.service.component.annotations.Component;
 import org.osgi.service.component.annotations.Deactivate;
 
-/**
- * Jahia's SQL patcher creates the tables from {@code META-INF/patches/sql/<database>/}, and Hibernate only validates
- * them.
- */
+/** Jahia's SQL patcher creates the tables, and Hibernate only validates them. */
 @Component(service = IssueStore.class, immediate = true)
 public class DatabaseIssueStore implements IssueStore {
 
@@ -218,10 +215,7 @@ public class DatabaseIssueStore implements IssueStore {
                 .toList();
     }
 
-    /**
-     * Groups the issues of a graded check by band and leaves out the ones past no threshold. The groups, checks and
-     * thresholds are literals.
-     */
+    /** The groups, checks and thresholds are literals, not bind parameters. */
     static String countQuery(Collection<GradedCheck> gradedChecks) {
         String query = "select i.mainResourceUuid, i.groupUuid, i.checkId, %s count(i) from IssueEntity i"
                 + " where i.mainResourceUuid in (:uuids) and i.language = :language%s"

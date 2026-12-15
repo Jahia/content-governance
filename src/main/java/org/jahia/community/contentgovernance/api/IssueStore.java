@@ -9,10 +9,7 @@ public interface IssueStore {
 
     List<StoredAudit> findByMainResources(Collection<String> mainResourceUuids, String language);
 
-    /**
-     * Counts the issues of each check. The issues of a graded check are counted by band, the severity of their measure,
-     * and the ones past no threshold are left out.
-     */
+    /** Leaves out the issues of a graded check that pass no threshold. */
     List<IssueCount> countIssues(
             Collection<String> mainResourceUuids, String language, Collection<GradedCheck> gradedChecks);
 

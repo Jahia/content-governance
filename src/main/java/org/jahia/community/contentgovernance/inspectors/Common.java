@@ -25,10 +25,6 @@ final class Common {
         });
     }
 
-    static long setting(CheckGroup group, String name) {
-        return Long.parseLong(required(group, name));
-    }
-
     static boolean flag(CheckGroup group, String name) {
         return Boolean.parseBoolean(required(group, name));
     }

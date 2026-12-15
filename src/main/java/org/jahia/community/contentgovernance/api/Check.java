@@ -3,12 +3,9 @@ package org.jahia.community.contentgovernance.api;
 import java.util.Map;
 import java.util.Objects;
 
-/** An enabled check of a group, which rates an issue when it is read. */
 public sealed interface Check {
 
-    /**
-     * The severity of an issue with {@code data}, null when the issue is hidden.
-     */
+    /** Null when the issue is hidden. */
     Severity rate(Map<String, String> data);
 
     record Fixed(Severity severity) implements Check {
@@ -54,7 +51,7 @@ public sealed interface Check {
             return direction.isPast(minor, major) ? major : minor;
         }
 
-        /** The measure under {@link CheckGroup#VALUE}, null when it is absent or not an integer. */
+        /** Null when absent or not an integer. */
         public static Long measure(Map<String, String> data) {
             String value = data.get(CheckGroup.VALUE);
             if (value == null) {

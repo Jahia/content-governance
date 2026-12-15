@@ -162,7 +162,7 @@ issues=$(vars --arg axe "$axe" --arg weight "$weight" --arg page "$page" '[
       locator: [{key: "selector", value: "main > img:nth-of-type(\($i))"}],
       data: [{key: "html", value: "<img src=\"/files/hero.jpg\">"}]}),
     {groupUuid: $weight, checkId: "pageWeight", nodeUuid: $page,
-     data: [{key: "totalBytes", value: "2516582"}, {key: "requests", value: "48"}]}]')
+     data: [{key: "value", value: "2458"}]}]')
 start=$(now)
 await_server "$home" "$audit"
 report "server half of /home" "$(awk -v a="$start" -v b="$(now)" 'BEGIN { printf "%.6f", b - a }')" "$(server_issues) server issues"

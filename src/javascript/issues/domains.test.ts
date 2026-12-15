@@ -15,7 +15,7 @@ const group = (uuid: string, ...levels: ReturnType<typeof level>[]): CheckGroup 
   scope: "MAIN_RESOURCE",
   title: uuid,
   domain: levels.length > 0 ? { path: levels.at(-1)?.path ?? "", levels } : null,
-  checks: [{ id: "longSentences", severity: "MAJOR", label: null }],
+  checks: [{ id: "longSentences", label: null }],
 });
 
 const issue = (groupUuid: string, severity = "MAJOR", checkId = "longSentences"): Issue => ({

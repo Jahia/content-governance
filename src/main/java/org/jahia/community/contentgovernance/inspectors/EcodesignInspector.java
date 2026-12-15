@@ -1,5 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.CheckGroup.VALUE;
+
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,18 +32,25 @@ public class EcodesignInspector implements ForeignInspector {
     static final String IMAGE_FORMATS = "imageFormats";
     private static final IssueMessages MESSAGES = Common.messages(EcodesignInspector.class, "messages.ecodesign");
     private static final Map<String, ForeignShape> SHAPES = new LinkedHashMap<>();
+    private static final Map<String, Direction> NUMERIC_CHECKS = Map.of(
+            PAGE_WEIGHT, Direction.MAX,
+            REQUESTS, Direction.MAX,
+            THIRD_PARTY, Direction.MAX,
+            DOM_SIZE, Direction.MAX,
+            HEAVY_ASSETS, Direction.MAX,
+            WEB_FONTS, Direction.MAX);
 
     static {
-        SHAPES.put(PAGE_WEIGHT, ForeignShape.page(Set.of("totalBytes", "requests"), Set.of("totalBytes", "requests")));
-        SHAPES.put(REQUESTS, ForeignShape.page(Set.of("requests", "max"), Set.of("requests", "max")));
+        SHAPES.put(PAGE_WEIGHT, ForeignShape.page(Set.of(VALUE), Set.of(VALUE)));
+        SHAPES.put(REQUESTS, ForeignShape.page(Set.of(VALUE), Set.of(VALUE)));
         SHAPES.put(OVERSIZED_IMAGES, ForeignShape.element(Set.of("url", "natural", "displayed"), Set.of()));
         SHAPES.put(AUTOPLAY, ForeignShape.element(Set.of("html"), Set.of()));
-        SHAPES.put(THIRD_PARTY, ForeignShape.page(Set.of("hosts", "max", "names"), Set.of("hosts", "max")));
+        SHAPES.put(THIRD_PARTY, ForeignShape.page(Set.of(VALUE, "names"), Set.of(VALUE)));
         SHAPES.put(IMAGE_DIMENSIONS, ForeignShape.element(Set.of("url"), Set.of()));
         SHAPES.put(LAZY_LOADING, ForeignShape.element(Set.of("url"), Set.of()));
-        SHAPES.put(DOM_SIZE, ForeignShape.page(Set.of("elements", "max"), Set.of("elements", "max")));
-        SHAPES.put(HEAVY_ASSETS, ForeignShape.page(Set.of("url", "bytes", "max"), Set.of("bytes", "max")));
-        SHAPES.put(WEB_FONTS, ForeignShape.page(Set.of("fonts", "max"), Set.of("fonts", "max")));
+        SHAPES.put(DOM_SIZE, ForeignShape.page(Set.of(VALUE), Set.of(VALUE)));
+        SHAPES.put(HEAVY_ASSETS, ForeignShape.page(Set.of("url", VALUE), Set.of(VALUE)));
+        SHAPES.put(WEB_FONTS, ForeignShape.page(Set.of(VALUE), Set.of(VALUE)));
         SHAPES.put(IMAGE_FORMATS, ForeignShape.element(Set.of("url", "format"), Set.of()));
     }
 
@@ -62,13 +71,7 @@ public class EcodesignInspector implements ForeignInspector {
 
     @Override
     public Map<String, Direction> numericChecks() {
-        return Map.of(
-                PAGE_WEIGHT, Direction.MAX,
-                REQUESTS, Direction.MAX,
-                THIRD_PARTY, Direction.MAX,
-                DOM_SIZE, Direction.MAX,
-                HEAVY_ASSETS, Direction.MAX,
-                WEB_FONTS, Direction.MAX);
+        return NUMERIC_CHECKS;
     }
 
     @Override
@@ -79,14 +82,8 @@ public class EcodesignInspector implements ForeignInspector {
     @Override
     public void validate(CheckGroup group, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
-        switch (issue.checkId()) {
-            case PAGE_WEIGHT -> ForeignShape.over(group, issue, "totalBytes", "maxBytes");
-            case REQUESTS -> ForeignShape.over(group, issue, "requests", "maxRequests");
-            case THIRD_PARTY -> ForeignShape.over(group, issue, "hosts", "maxThirdPartyHosts");
-            case DOM_SIZE -> ForeignShape.over(group, issue, "elements", "maxElements");
-            case HEAVY_ASSETS -> ForeignShape.over(group, issue, "bytes", "maxAssetBytes");
-            case WEB_FONTS -> ForeignShape.over(group, issue, "fonts", "maxFonts");
-            default -> {}
+        if (NUMERIC_CHECKS.containsKey(issue.checkId())) {
+            ForeignShape.reported(group, issue);
         }
     }
 }

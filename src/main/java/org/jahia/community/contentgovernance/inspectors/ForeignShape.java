@@ -11,10 +11,6 @@ import java.util.Set;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 
-/**
- * The shape of the issues of one check of a foreign group on the rendered page: whether they point to an element,
- * the keys of their data, which of them are numbers, and their problems.
- */
 record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set<String> problems) {
 
     static final int MAX_LENGTH = 2000;
@@ -65,8 +61,8 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         }
     }
 
-    static void over(CheckGroup group, Issue issue, String measure, String setting) {
-        long value = number(issue.data().get(measure), measure);
-        require(value > Common.setting(group, setting), measure + " is not over " + setting);
+    static void reported(CheckGroup group, Issue issue) {
+        long value = number(issue.data().get(CheckGroup.VALUE), CheckGroup.VALUE);
+        require(group.reports(issue.checkId(), value), CheckGroup.VALUE + " passes no threshold");
     }
 }

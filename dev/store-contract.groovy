@@ -1,7 +1,4 @@
-// The contract of IssueStore, checked on the active store service. dev/store-contract.sh <base-url> runs it.
-// It writes synthetic issues under fake site keys and deletes them at the end. It deactivates and activates the store
-// component once. The last checks exercise the removal listener of content governance on temporary nodes under
-// /sites/digitall/home and the group root.
+// Writes issues under fake site keys and temporary nodes under /sites/digitall/home, and restarts the store once.
 import org.jahia.osgi.FrameworkService
 import org.jahia.services.content.JCRCallback
 import org.jahia.services.content.JCRTemplate
@@ -21,7 +18,7 @@ def report = {
         log.info("\n" + text)
     }
 }
-// A check passes when its body returns true; any other value than false or null explains the failure.
+// Any result other than true, false or null is the reason of the failure.
 def check = { String name, Closure body ->
     try {
         def result = body()
@@ -30,7 +27,6 @@ def check = { String name, Closure body ->
         lines << "FAIL " + name + ": " + e
     }
 }
-// A known defect: XFAIL while the check fails, XPASS once the store is fixed and the check can become a plain one.
 def defect = { String name, String why, Closure body ->
     int index = lines.size()
     check(name, body)

@@ -36,7 +36,6 @@ public class TranslationsInspector implements ServerInspector {
     private static final IssueMessages MESSAGES = Common.messages(TranslationsInspector.class, "messages.translations");
     private static final Logger logger = LoggerFactory.getLogger(TranslationsInspector.class);
 
-    /** The active languages of the site that each node has no translation in, for the nodes that have one. */
     interface Languages {
         Map<String, Set<String>> missing(List<String> nodeUuids);
     }

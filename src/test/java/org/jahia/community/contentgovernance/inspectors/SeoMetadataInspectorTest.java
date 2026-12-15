@@ -1,5 +1,7 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Direction.MAX;
+import static org.jahia.community.contentgovernance.api.Direction.MIN;
 import static org.jahia.community.contentgovernance.api.Severity.MAJOR;
 import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
@@ -9,9 +11,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.Check.Graded;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Subject;
@@ -25,22 +28,14 @@ class SeoMetadataInspectorTest {
             inspector,
             Map.of(
                     SeoMetadataInspector.TITLE_TOO_SHORT,
-                    new Fixed(MAJOR),
+                    new Graded(MIN, null, 30L),
                     SeoMetadataInspector.TITLE_TOO_LONG,
-                    new Fixed(MINOR),
+                    new Graded(MAX, 60L, null),
                     SeoMetadataInspector.DESCRIPTION_TOO_SHORT,
-                    new Fixed(MAJOR),
+                    new Graded(MIN, null, 10L),
                     SeoMetadataInspector.DESCRIPTION_TOO_LONG,
-                    new Fixed(MINOR)),
-            Map.of(
-                    "minTitle",
-                    List.of("30"),
-                    "maxTitle",
-                    List.of("60"),
-                    "minDescription",
-                    List.of("10"),
-                    "maxDescription",
-                    List.of("20")));
+                    new Graded(MAX, 20L, null)),
+            Map.of());
 
     private static Subject page(String id, String title, String description) {
         Map<String, List<String>> properties = new HashMap<>();
@@ -60,7 +55,7 @@ class SeoMetadataInspectorTest {
     }
 
     @Test
-    void checksTheTitleAndTheDescriptionWithTheSettingsOrTheirDefaults() {
+    void checksTheTitleAndTheDescriptionWithTheThresholdsOfTheGroup() {
         String title = "A title of forty characters, or close to";
         assertEquals(
                 List.of(
@@ -77,12 +72,32 @@ class SeoMetadataInspectorTest {
     }
 
     @Test
-    void targetsThePropertyAndGivesTheLimit() {
+    void targetsThePropertyAndGivesTheLength() {
         Issue issue = inspector
                 .inspect(List.of(group), List.of(page("p", "Short", "Fifteen chars..")))
                 .get(0);
         assertEquals("jcr:title", issue.target().property());
-        assertEquals(Map.of("length", "5", "min", "30"), issue.data());
+        assertEquals(Map.of("value", "5"), issue.data());
+    }
+
+    @Test
+    void aMessagePrintsTheThresholdThatTheIssuePassesWhenItIsRead() {
+        CheckGroup levels = group(
+                "levels", inspector, Map.of(SeoMetadataInspector.TITLE_TOO_SHORT, new Graded(MIN, 30L, 10L)), Map.of());
+        List<Issue> issues = inspector.inspect(
+                List.of(levels), List.of(page("major", "Short", null), page("minor", "Twenty characters...", null)));
+
+        assertEquals(
+                MAJOR,
+                levels.severity(
+                        SeoMetadataInspector.TITLE_TOO_SHORT, issues.get(0).data()));
+        assertEquals("The title has 5 characters, fewer than 10.", levels.message(issues.get(0), Locale.ENGLISH));
+        assertEquals("Le titre compte 5 caractères, moins de 10.", levels.message(issues.get(0), Locale.FRENCH));
+        assertEquals(
+                MINOR,
+                levels.severity(
+                        SeoMetadataInspector.TITLE_TOO_SHORT, issues.get(1).data()));
+        assertEquals("The title has 20 characters, fewer than 30.", levels.message(issues.get(1), Locale.ENGLISH));
     }
 
     @Test

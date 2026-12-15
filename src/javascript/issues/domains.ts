@@ -1,11 +1,10 @@
 import { countSeverities, type Counts } from "./groupIssues.ts";
 import type { DomainCounts, Issue, CheckGroup } from "./model.ts";
 
-/** The key of the tab of the groups outside any domain folder. */
 export const OTHER = "";
 
 export type DomainTab = Counts & {
-  /** The path of the folder of the first level, or `OTHER`. */
+  /** Or `OTHER`. */
   key: string;
   /** Undefined for `OTHER`. */
   title: string | undefined;
@@ -116,7 +115,6 @@ const finish = (folder: Draft): TreeNode[] => {
   return [...folders, ...checks];
 };
 
-/** The keys of the rows that open and close; with `isOpen`, of those that show: none under a closed folder. */
 export const treeKeys = (
   nodes: readonly TreeNode[],
   isOpen: (key: string) => boolean = () => true,

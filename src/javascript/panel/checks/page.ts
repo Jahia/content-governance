@@ -3,7 +3,7 @@ import { collapseSpace } from "../../issues/compactHtml.ts";
 export type ForeignCheckGroup = {
   uuid: string;
   nodeType: string;
-  checks: readonly ({ id: string } | null)[];
+  checks: readonly ({ id: string; threshold?: unknown } | null)[];
   properties: readonly ({ key: string; value: string | null } | null)[];
 };
 
@@ -36,17 +36,17 @@ export const clip = (value: string, max = MAX_LENGTH) =>
 export const enabledChecks = (group: ForeignCheckGroup) =>
   group.checks.flatMap((check) => (check ? [check.id] : []));
 
-// The server sends every setting with its default: a missing one fails the group.
-export function setting(group: ForeignCheckGroup, key: string): number {
-  const raw = group.properties.find((entry) => entry?.key === key)?.value?.trim();
-  const value = raw ? Number(raw) : Number.NaN;
+// The server sends the threshold of every graded check that is on: a missing one fails the group.
+export function threshold(group: ForeignCheckGroup, checkId: string): number {
+  const value = Number(
+    group.checks.find((check) => check?.id === checkId)?.threshold ?? Number.NaN,
+  );
   if (!Number.isFinite(value)) {
-    throw new Error(`CheckGroup ${group.uuid} has no setting ${key}`);
+    throw new Error(`CheckGroup ${group.uuid} has no threshold for ${checkId}`);
   }
   return value;
 }
 
-// The characters of the markup that the panel shows, its tags without attributes, before the cut.
 export const MARKUP_LENGTH = 48;
 const ATTRIBUTE_LENGTH = 80;
 const START_TAG_LENGTH = 400;
@@ -67,11 +67,6 @@ const VOID = new Set([
 ]);
 const CODE = new Set(["script", "style", "noscript", "template"]);
 
-/**
- * The markup of an element as the panel shows it: its start tag with its attributes, which only the
- * tooltip shows, then its content on one line, without attributes and comments, cut with … past
- * MARKUP_LENGTH characters.
- */
 export function markup(element: Element): string {
   const compact = collapseSpace(compactOf(element, 2 * MARKUP_LENGTH));
   const short = compact.length > MARKUP_LENGTH ? cut(compact, MARKUP_LENGTH) : compact;
@@ -91,7 +86,6 @@ function startTag(element: Element): string {
   return `${tag}>`;
 }
 
-// Stops past the limit: the whitespace of each text is collapsed already, so the rest is never shown.
 function compactOf(element: Element, limit: number): string {
   let html = "";
   const write = (node: Node) => {
@@ -115,7 +109,6 @@ function compactOf(element: Element, limit: number): string {
   return html;
 }
 
-// Before a tag that the bound splits, else at the last space of a word that it splits.
 function cut(html: string, max: number): string {
   let end = max;
   const tag = html.lastIndexOf("<", end - 1);

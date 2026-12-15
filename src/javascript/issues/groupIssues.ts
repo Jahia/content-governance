@@ -51,12 +51,12 @@ export function groupByCheckGroup(
   return [...byGroup.entries()]
     .map(([groupUuid, byCheck]) => {
       const checks = [...byCheck.entries()]
-        .map(([checkId, checkIssues]) => ({
-          groupUuid,
-          checkId,
-          severity: checkIssues[0].severity,
-          issues: checkIssues,
-        }))
+        .map(([checkId, checkIssues]) => {
+          const issues = [...checkIssues].sort(
+            (a, b) => severityRank(a.severity) - severityRank(b.severity),
+          );
+          return { groupUuid, checkId, severity: issues[0].severity, issues };
+        })
         .sort(
           (a, b) =>
             severityRank(a.severity) - severityRank(b.severity) ||
@@ -97,10 +97,6 @@ export function groupByContent(
     .sort((a, b) => bySeverity(a, b) || a.key.localeCompare(b.key));
 }
 
-/**
- * The group of the main resource first, then the groups by the place of the path of their node in `order`.
- * A node out of `order` comes last, in the order it had.
- */
 export function inPageOrder(
   groups: readonly ContentGroup[],
   order: readonly string[],

@@ -43,7 +43,6 @@ export const CheckGroupFields = graphql(`
     title(interfaceLanguage: $interfaceLanguage)
     checks {
       id
-      severity
       label(interfaceLanguage: $interfaceLanguage)
     }
     domain {

@@ -1,5 +1,6 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import static org.jahia.community.contentgovernance.api.Direction.MAX;
 import static org.jahia.community.contentgovernance.api.Severity.MINOR;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.foreignIssue;
 import static org.jahia.community.contentgovernance.inspectors.Fixtures.group;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import org.jahia.community.contentgovernance.api.Check;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
+import org.jahia.community.contentgovernance.api.Check.Graded;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.junit.jupiter.api.Test;
@@ -84,28 +86,24 @@ class ForeignInspectorsTest {
     }
 
     @Test
-    void ecodesignMeasuresAreOverTheirLimit() {
+    void anEcodesignMeasurePassesTheStricterThresholdOfItsGroup() {
         EcodesignInspector inspector = new EcodesignInspector();
-        CheckGroup group = all(
-                inspector,
-                Map.of(
-                        "maxBytes",
-                        List.of("1000"),
-                        "maxRequests",
-                        List.of("10"),
-                        "maxThirdPartyHosts",
-                        List.of("5"),
-                        "maxElements",
-                        List.of("1500"),
-                        "maxAssetBytes",
-                        List.of("307200"),
-                        "maxFonts",
-                        List.of("2")));
-        accepts(inspector, group, "pageWeight", Map.of(), Map.of("totalBytes", "2000", "requests", "12"));
-        rejects(inspector, group, "pageWeight", Map.of(), Map.of("totalBytes", "500"));
-        accepts(inspector, group, "requests", Map.of(), Map.of("requests", "11", "max", "10"));
-        rejects(inspector, group, "requests", Map.of(), Map.of("requests", "9", "max", "10"));
-        accepts(inspector, group, "domSize", Map.of(), Map.of("elements", "1501", "max", "1500"));
+        Map<String, Check> checks = new HashMap<>();
+        inspector.checkIds().forEach(id -> checks.put(id, new Fixed(MINOR)));
+        checks.put("pageWeight", new Graded(MAX, 1500L, 5000L));
+        checks.put("requests", new Graded(MAX, null, 10L));
+        checks.put("domSize", new Graded(MAX, 2500L, 1500L));
+        checks.put("heavyAssets", new Graded(MAX, 300L, null));
+        CheckGroup group = group("r", inspector, checks, Map.of());
+        accepts(inspector, group, "pageWeight", Map.of(), Map.of("value", "1501"));
+        rejects(inspector, group, "pageWeight", Map.of(), Map.of("value", "1500"));
+        rejects(inspector, group, "pageWeight", Map.of(), Map.of("value", "2000", "max", "1500"));
+        accepts(inspector, group, "requests", Map.of(), Map.of("value", "11"));
+        rejects(inspector, group, "requests", Map.of(), Map.of("value", "10"));
+        rejects(inspector, group, "requests", Map.of(), Map.of("value", "eleven"));
+        accepts(inspector, group, "domSize", Map.of(), Map.of("value", "1501"));
+        rejects(inspector, group, "domSize", Map.of(), Map.of("value", "1500"));
+        accepts(inspector, group, "heavyAssets", Map.of(), Map.of("url", "/app.js", "value", "400"));
         accepts(inspector, group, "imageFormats", Map.of("selector", "img"), Map.of("url", "/a.jpg", "format", "JPEG"));
         rejects(inspector, group, "imageFormats", Map.of(), Map.of("url", "/a.jpg", "format", "JPEG"));
     }
@@ -120,8 +118,11 @@ class ForeignInspectorsTest {
     }
 
     @Test
-    void aMeasureOfAGroupWithNoSettingIsRefused() {
+    void aMeasureOfACheckWithNoThresholdOrWithNoValueIsRefused() {
         EcodesignInspector inspector = new EcodesignInspector();
-        rejects(inspector, all(inspector, Map.of()), "requests", Map.of(), Map.of("requests", "11", "max", "10"));
+        CheckGroup group = group("r", inspector, Map.of("pageWeight", new Graded(MAX, 1000L, null)), Map.of());
+        rejects(inspector, group, "requests", Map.of(), Map.of("value", "11"));
+        rejects(inspector, all(inspector, Map.of()), "requests", Map.of(), Map.of("value", "11"));
+        rejects(inspector, group, "pageWeight", Map.of(), Map.of());
     }
 }

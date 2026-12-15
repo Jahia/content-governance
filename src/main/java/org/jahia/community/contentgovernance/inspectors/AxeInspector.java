@@ -27,7 +27,7 @@ public class AxeInspector implements ForeignInspector {
             "contentgovernance:a11yBestPractices",
             "contentgovernance:seoBestPractices",
             "contentgovernance:writingBestPractices");
-    // The 96 rules of axe-core 4.14 that content governance ships, in camelCase: image-alt is imageAlt.
+    // Rules of axe-core 4.14, in camelCase: image-alt is imageAlt.
     static final List<String> CHECKS = List.of(
             "imageAlt",
             "linkName",

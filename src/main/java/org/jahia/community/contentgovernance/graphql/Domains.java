@@ -14,16 +14,12 @@ import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRTemplate;
 
-/**
- * The domain folders of a site and of the system site, merged by path, and the texts of its groups, read once for one
- * request.
- */
+/** Read once for one request. */
 final class Domains {
 
     static final String FOLDER_TYPE = "jnt:contentFolder";
     static final String TITLE = "jcr:title";
 
-    /** A domain folder: its rank among the folders of its parent, and its title by language. */
     record Folder(String name, int rank, Map<String, String> titles) {}
 
     /** No name when the group is gone. */
@@ -39,7 +35,7 @@ final class Domains {
         this.siteKey = siteKey;
     }
 
-    /** The folder at a path from the domain root, such as {@code seo}, or null when no site holds it. */
+    /** Null when no site holds the folder. */
     synchronized Folder folder(String path) throws RepositoryException {
         if (folders == null) {
             folders = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {

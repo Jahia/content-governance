@@ -5,7 +5,7 @@ import {
   issue,
   markup,
   type Page,
-  setting,
+  threshold,
 } from "./page.ts";
 
 const OVERSIZE = 2;
@@ -20,6 +20,9 @@ const FONT = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i;
 
 const sizeOf = (entry: PerformanceResourceTiming) =>
   entry.transferSize || entry.encodedBodySize || 0;
+
+// Sizes are in KB of 1,024 bytes, the unit of their thresholds.
+const kb = (bytes: number) => Math.round(bytes / 1024);
 
 const hostOf = (url: string) => {
   try {
@@ -52,41 +55,39 @@ export function runEcodesign(group: ForeignCheckGroup, page: Page): ForeignIssue
       issues.push(issue(group, checkId, page, data, element));
     }
   };
-  const totalBytes = all.reduce((sum, entry) => sum + sizeOf(entry), 0);
-  if (totalBytes > setting(group, "maxBytes")) {
-    add("pageWeight", { totalBytes, requests: all.length });
+  // Every graded check of Ecodesign is a max.
+  const past = (checkId: string, value: number) =>
+    checks.has(checkId) && value > threshold(group, checkId);
+  const weight = kb(all.reduce((sum, entry) => sum + sizeOf(entry), 0));
+  if (past("pageWeight", weight)) {
+    add("pageWeight", { value: weight });
   }
-  const maxRequests = setting(group, "maxRequests");
-  if (all.length > maxRequests) {
-    add("requests", { requests: all.length, max: maxRequests });
+  if (past("requests", all.length)) {
+    add("requests", { value: all.length });
   }
   const pageHost = win.location.hostname;
   const thirdParty = [...new Set(resources.map((entry) => hostOf(entry.name)))].filter(
     (host) => host && host !== pageHost,
   );
-  const maxHosts = setting(group, "maxThirdPartyHosts");
-  if (thirdParty.length > maxHosts) {
-    add("thirdParty", { hosts: thirdParty.length, max: maxHosts, names: thirdParty.join(", ") });
+  if (past("thirdParty", thirdParty.length)) {
+    add("thirdParty", { value: thirdParty.length, names: thirdParty.join(", ") });
   }
   const elements = doc.getElementsByTagName("*").length;
-  const maxElements = setting(group, "maxElements");
-  if (elements > maxElements) {
-    add("domSize", { elements, max: maxElements });
+  if (past("domSize", elements)) {
+    add("domSize", { value: elements });
   }
-  const maxAsset = setting(group, "maxAssetBytes");
   for (const entry of resources) {
     if (
       ["script", "link", "css"].includes(entry.initiatorType) &&
       !FONT.test(entry.name) &&
-      sizeOf(entry) > maxAsset
+      past("heavyAssets", kb(sizeOf(entry)))
     ) {
-      add("heavyAssets", { url: entry.name, bytes: sizeOf(entry), max: maxAsset });
+      add("heavyAssets", { url: entry.name, value: kb(sizeOf(entry)) });
     }
   }
   const fonts = resources.filter((entry) => FONT.test(entry.name)).length;
-  const maxFonts = setting(group, "maxFonts");
-  if (fonts > maxFonts) {
-    add("webFonts", { fonts, max: maxFonts });
+  if (past("webFonts", fonts)) {
+    add("webFonts", { value: fonts });
   }
   for (const media of doc.querySelectorAll(
     "video[autoplay], audio[autoplay], iframe[src*='autoplay=1']",

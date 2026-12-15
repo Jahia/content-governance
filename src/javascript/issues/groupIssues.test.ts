@@ -66,6 +66,24 @@ describe("groupByCheckGroup", () => {
     expect(minorOnly.map((checkGroup) => checkGroup.groupUuid)).toEqual(["readability", "axe"]);
   });
 
+  it("gives a check the severity of its worst issue, and lists its major issues first", () => {
+    const groups = groupByCheckGroup(
+      ["ecodesign"],
+      [
+        issue("ecodesign", "heavyAssets", "/a", { severity: "MINOR", message: "app.js" }),
+        issue("ecodesign", "heavyAssets", "/a", { message: "vendor.js" }),
+        issue("ecodesign", "heavyAssets", "/a", { severity: "MINOR", message: "theme.css" }),
+      ],
+    );
+
+    expect(groups[0].checks[0].severity).toBe("MAJOR");
+    expect(groups[0].checks[0].issues.map((i) => i.message)).toEqual([
+      "vendor.js",
+      "app.js",
+      "theme.css",
+    ]);
+  });
+
   it("puts a group of checks that the list of groups does not name last", () => {
     const groups = groupByCheckGroup(
       ["axe"],

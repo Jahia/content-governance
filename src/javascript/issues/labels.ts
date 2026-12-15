@@ -11,7 +11,6 @@ export type NodeLabel = {
   path: string;
   name: string;
   type: string;
-  /** The URL of the icon of the primary type. */
   icon: string | undefined;
   properties: ReadonlyMap<string, string>;
 };
@@ -29,7 +28,6 @@ export const NO_LABELS: Labels = {
   nodes: new Map(),
 };
 
-/** A readable form of an id with no label yet: `tooShort` and `image-alt` read "Too short", "Image alt". */
 export function humanize(id: string): string {
   const words = id
     .replace(/^[^:]*:/, "")

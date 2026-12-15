@@ -30,8 +30,7 @@ export type DomainLevel = { name: string; path: string; rank: number | null; tit
 /** The folders from `contents/content-governance` to a group: the first level is a tab, the second a section. */
 export type Domain = { path: string; levels: DomainLevel[] };
 
-/** An enabled check of a group; `label` comes from its inspector, null when none is known. */
-export type Check = { id: string; severity: string; label: string | null };
+export type Check = { id: string; label: string | null };
 
 export type CheckGroup = {
   uuid: string;

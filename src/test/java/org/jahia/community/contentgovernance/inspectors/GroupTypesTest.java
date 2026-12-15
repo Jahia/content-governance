@@ -256,9 +256,7 @@ class GroupTypesTest {
                                 List.of("oversizedImages", "autoplay", "imageDimensions", "lazyLoading"),
                                 "disabled",
                                 List.of("imageFormats"))));
-        // CheckGroup types that the merges of log 063 still change.
-        Set<String> unchecked =
-                Set.of("contentgovernance:seoTags", "contentgovernance:seoMetadata", "contentgovernance:geoPage");
+        Set<String> unchecked = Set.of("contentgovernance:seoTags", "contentgovernance:geoPage");
         Map<String, Map<String, String>> expected = new HashMap<>();
         shipped.forEach((type, severities) -> severities.forEach((severity, ids) -> ids.forEach(
                 id -> expected.computeIfAbsent(type, key -> new HashMap<>()).put(id, severity))));
@@ -297,7 +295,7 @@ class GroupTypesTest {
         }
     }
 
-    /** The minor and major default of each graded check, null for a level that is off. */
+    /** Null for a level that is off. */
     private static Map<String, Map<String, Long[]>> thresholdsOfTypes() throws IOException {
         Map<String, Map<String, Long[]>> thresholds = new HashMap<>();
         String type = null;

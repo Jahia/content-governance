@@ -1,9 +1,11 @@
+/* Above the layout of jContent (140 at most), under the overlay of the primary navigation (800),
+   full-screen Content Editor (1031) and the other dialogs of Jahia. */
 .panel {
   position: fixed;
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 1200;
+  z-index: 700;
   display: flex;
   flex-direction: column;
   width: min(560px, 100vw);

@@ -174,7 +174,6 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     };
   }, [view, groupUuids, data, tab, showEmpty, audited, order]);
   const rowKeys = rows?.content ? rows.content.map(contentKey) : treeKeys(rows?.tree ?? []);
-  // The only row with issues opens, whether or not the checks with no issue show.
   const topKeys = rows?.content
     ? rows.content.map(contentKey)
     : (rows?.tree ?? []).filter((node) => node.major + node.minor > 0).map((node) => node.key);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { languageOf, toAxeId, toCheckId } from "../runForeignGroups.ts";
-import { setting } from "./page.ts";
+import { threshold } from "./page.ts";
 import { missingProperties } from "./seoTags.ts";
 
 describe("the ids of the axe checks", () => {
@@ -40,20 +40,20 @@ describe("missingProperties", () => {
   });
 });
 
-describe("setting", () => {
+describe("threshold", () => {
   const group = {
-    uuid: "r",
-    nodeType: "contentgovernance:geoPage",
-    checks: [],
-    properties: [{ key: "minWords", value: "50" }, null, { key: "maxFonts", value: "" }],
+    uuid: "g",
+    nodeType: "contentgovernance:ecodesign",
+    checks: [{ id: "pageWeight", threshold: 1500 }, null, { id: "autoplay", threshold: null }],
+    properties: [],
   };
 
-  it("reads a setting that the server sent", () => {
-    expect(setting(group, "minWords")).toBe(50);
+  it("reads the threshold that the server sent for a graded check", () => {
+    expect(threshold(group, "pageWeight")).toBe(1500);
   });
 
-  it("fails the group on a setting that the server did not send", () => {
-    expect(() => setting(group, "maxBytes")).toThrow("no setting maxBytes");
-    expect(() => setting(group, "maxFonts")).toThrow("no setting maxFonts");
+  it("fails the group on a check that has no threshold", () => {
+    expect(() => threshold(group, "autoplay")).toThrow("no threshold for autoplay");
+    expect(() => threshold(group, "requests")).toThrow("no threshold for requests");
   });
 });

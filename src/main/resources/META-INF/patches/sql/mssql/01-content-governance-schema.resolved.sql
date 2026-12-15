@@ -1,4 +1,4 @@
--- Content governance – MS SQL Server schema of the issue store. Hibernate validates it and never changes it.
+-- Hibernate validates this schema and never changes it.
 
 create table jahia_content_governance_resource (
     id bigint identity not null,

@@ -26,7 +26,6 @@ export type AuditPhase =
 
 const contextPath = window.contextJsParameters?.contextPath ?? "";
 
-/** The uuid of each path that names a node, by path. */
 async function nodeUuids(client: Client, paths: readonly string[]): Promise<Map<string, string>> {
   const { data } = await client.query({
     query: nodesByPathQuery(paths.length),

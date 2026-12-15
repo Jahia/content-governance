@@ -30,7 +30,8 @@
   `CASE` branch per graded check, and groups as before. The rule uuids, check ids and thresholds are written in the
   query as literals, not bind parameters, so the number of graded checks meets no parameter limit. Reading every
   issue with its data instead was declined (2026-12-15): its cost grows with the issues of a site.
-- **Bytes are KB.** A threshold of bytes is stored and shown in KB of 1,024 bytes. The server converts it.
+- **Sizes are KB.** A size is measured, stored, sent and shown in KB of 1,024 bytes, rounded to the nearest
+  KB where the bytes are measured. No code converts a unit after that.
 - **The form is filled in with the defaults.** A threshold keeps `= <default> autocreated` in the CND, with the
   value that Jahia ships ([063](063-jahia-ships-one-rule-per-rule-type.md)). A level that is off by default has
   no default. `RuleLoader.settings` no longer fills the defaults of the type under the thresholds: a property
@@ -38,7 +39,7 @@
   ([018](018-a-rule-has-checks.md)).
 - **A save refuses a negative threshold,** by a range constraint in the CND, `< '[0,)'`.
 - **The browser holds no threshold logic.** For each numeric check that is on, the foreign audit sends one
-  threshold, the stricter one, in bytes for a size. The browser reports a value past it, and the server
+  threshold, the stricter one. The browser reports a value past it, and the server
   checks the issue when it receives it, as now. `ContentGovernanceCheck` loses its field `severity`, which the
   panel reads nowhere. The severity of an issue stays computed on the server.
 - **A group shows its worst issue.** The issues of one numeric check can be minor and major on one page, such

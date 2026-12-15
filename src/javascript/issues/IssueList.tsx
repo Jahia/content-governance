@@ -39,7 +39,6 @@ export type IssueActions = {
   hover?: (target: Locators | null, severity: string) => void;
 };
 
-/** The pointer over an element shows what Show shows, until it leaves or the element unmounts. */
 function useHover(actions: IssueActions | undefined, target: Locators | null, severity: string) {
   const hovering = useRef(false);
   const hover = actions?.hover;
@@ -321,7 +320,6 @@ function WhereLine({ where: { path, node, property } }: { where: Where }) {
 const markupOf = ({ html = "", previous }: Issue, show: (html: string) => string) =>
   previous ? `${show(previous)} → ${show(html)}` : show(html);
 
-/** Issues with the same text at the same place, which only a selector tells apart, as one line. */
 function collapse(issues: readonly Issue[], whereOf: (issue: Issue) => Where) {
   const lines = new Map<string, { issue: Issue; count: number }>();
   for (const issue of issues) {
@@ -351,11 +349,8 @@ function IssueItem({
   where?: Where;
   actions?: IssueActions;
   count?: number;
-  /** By content: the domain and the group of checks of the issue, and the label of its property starts the message. */
   trail?: Trail;
-  /** By check: the node of the issue and its buttons, as no head of a group names it. */
   nodeButtons?: boolean;
-  /** The main resource, the node of an issue with no node of its own. */
   pageUuid?: string | null;
 }) {
   const { t } = useTranslation(NAMESPACE);
@@ -392,7 +387,6 @@ function IssueItem({
     />
   ) : null;
   const target = (nodeButtons ? lineLocators : issueLocators)(issue, nodePath);
-  // An issue with no Show hovers its node, which is the node of its group in By content.
   const hover = useHover(actions, lineLocators(issue, nodePath), issue.severity);
   const headed = Boolean(head || actions);
   return (
@@ -513,7 +507,6 @@ function Row({
   expansion: Expansion;
   icon?: ReactNode;
   actions?: IssueActions;
-  /** What the pointer over the head of the row shows. */
   target?: Locators | null;
   severity?: string;
   children: ReactNode;

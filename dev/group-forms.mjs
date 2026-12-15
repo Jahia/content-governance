@@ -1,8 +1,3 @@
-// Writes the Content Editor form of each group type of definitions.cnd, ordered by the generic form
-// contentgovernance_checkGroup.json: its settings, then its checks. The checks of an axe group type go in
-// one section per WCAG level and one fieldset per axe-core category. A graded check, the long properties
-// <id>Minor and <id>Major, gets one fieldset labelled by the check. Run it after a change to the group types:
-//   node dev/group-forms.mjs
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -19,7 +14,7 @@ const LEVELS = [
 ];
 const BEST_PRACTICE = ["bestPractice", null, false];
 const RESERVED = new Set(["excludedSites"]);
-// The group types of AxeInspector.GROUP_NODE_TYPES.
+// Keep in step with AxeInspector.GROUP_NODE_TYPES.
 const AXE_TYPES = new Set([
   "contentgovernance:wcagA",
   "contentgovernance:wcagAA",
@@ -63,7 +58,7 @@ function groupTypes() {
 
 const fields = (names) => names.map((name, index) => ({ name, rank: index + 1 }));
 
-// A check is the axe-core id in camelCase; `label` keeps the name it took when it was a property of every group of checks.
+// A property label would clash with the label of the group.
 const RENAMED = { label: "fieldLabel" };
 const axeRulesByCheck = () =>
   new Map(

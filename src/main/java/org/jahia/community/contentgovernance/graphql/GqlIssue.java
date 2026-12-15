@@ -77,12 +77,13 @@ public class GqlIssue {
     @GraphQLNonNull
     @GraphQLDescription(
             "The text of the issue, which its inspector writes from its check and its data, in the interface language;"
-                    + " in English when the inspector has no text in that language, and the check id when it has none")
+                    + " in English when the inspector has no text in that language, and the check id when it has none."
+                    + " A graded check prints the threshold of the group that the issue passes now")
     public String getMessage(
             @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
                     String interfaceLanguage) {
         try {
-            return rated.group().inspector().messages().message(issue, Access.interfaceLocale(interfaceLanguage));
+            return rated.group().message(issue, Access.interfaceLocale(interfaceLanguage));
         } catch (RuntimeException e) {
             throw Access.fail(e);
         }

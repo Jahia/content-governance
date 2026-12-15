@@ -6,11 +6,12 @@ import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
 import java.util.List;
 import java.util.Locale;
+import java.util.MissingResourceException;
+import java.util.ResourceBundle;
 import java.util.function.Function;
 import javax.jcr.RepositoryException;
 import javax.jcr.nodetype.NoSuchNodeTypeException;
 import org.jahia.community.contentgovernance.api.CheckGroup;
-import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.services.content.nodetypes.ExtendedNodeType;
 import org.jahia.services.content.nodetypes.ExtendedPropertyDefinition;
 import org.jahia.services.content.nodetypes.NodeTypeRegistry;
@@ -18,13 +19,14 @@ import org.jahia.services.content.nodetypes.NodeTypeRegistry;
 @GraphQLName("ContentGovernanceCheck")
 public class GqlCheck {
 
+    private static final ResourceBundle.Control NO_DEFAULT_LOCALE =
+            ResourceBundle.Control.getNoFallbackControl(ResourceBundle.Control.FORMAT_PROPERTIES);
+
     private final String id;
-    private final Severity severity;
     private final CheckGroup group;
 
-    GqlCheck(String id, Severity severity, CheckGroup group) {
+    GqlCheck(String id, CheckGroup group) {
         this.id = id;
-        this.severity = severity;
         this.group = group;
     }
 
@@ -36,10 +38,11 @@ public class GqlCheck {
     }
 
     @GraphQLField
-    @GraphQLName("severity")
-    @GraphQLNonNull
-    public String getSeverity() {
-        return severity.name();
+    @GraphQLName("threshold")
+    @GraphQLDescription("The threshold that an audit reports a measure past, the stricter one that the group sets;"
+            + " null for a check that is not graded")
+    public Long getThreshold() {
+        return group.threshold(id);
     }
 
     @GraphQLField
@@ -65,7 +68,22 @@ public class GqlCheck {
         }
         ExtendedPropertyDefinition definition =
                 type.getPropertyDefinitionsAsMap().get(id);
-        return definition == null ? null : label(candidate -> definition.getLabel(candidate, type), id, locale);
+        if (definition != null) {
+            return label(candidate -> definition.getLabel(candidate, type), id, locale);
+        }
+        // A graded check holds no property of its own: the bundle of the module keeps its label under its id.
+        String key = nodeType.replace(':', '_') + "." + id;
+        return label(candidate -> bundleLabel(key, candidate), id, locale);
+    }
+
+    private static String bundleLabel(String key, Locale locale) {
+        try {
+            return ResourceBundle.getBundle(
+                            "resources.content-governance", locale, GqlCheck.class.getClassLoader(), NO_DEFAULT_LOCALE)
+                    .getString(key);
+        } catch (MissingResourceException e) {
+            return null;
+        }
     }
 
     /** Null when Jahia only gives back the name. */
