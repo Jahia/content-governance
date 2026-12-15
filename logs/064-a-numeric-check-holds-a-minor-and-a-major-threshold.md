@@ -1,0 +1,73 @@
+# 064 — A numeric check holds a minor and a major threshold
+
+**Status:** accepted (2026-12-15), not implemented; revises [011](011-measures-are-minor-issues.md),
+[018](018-a-rule-has-checks.md), [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md) and
+[040](040-the-form-of-a-rule-reads-rule-settings-checks.md)
+
+## Decision
+
+- **Two thresholds replace the severity and the setting.** A numeric check `<id>` has no severity property
+  and no setting of its own. It holds two long properties, `<id>Minor` and `<id>Major`, such as
+  `pageWeightMinor` and `pageWeightMajor`. An empty property turns its level off, and two empty properties
+  turn the check off. The id of the check stays `<id>`, the code of its messages.
+- **The inspector declares the direction.** A check is `max`, when a value over a threshold is the problem,
+  such as the weight of a page, or `min`, when a value under it is, such as the reading ease. The inspector
+  also names the measure in the data of its issues, such as `totalBytes` or `score`
+  ([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)).
+- **The severity is read from the measure.** When someone reads an issue, its measure is compared with the
+  thresholds of the rule as it is then ([018](018-a-rule-has-checks.md), [022](022-the-api-rates-what-the-core-stored.md)):
+  past the major threshold, the issue is major; past the minor threshold only, it is minor; past neither, it is
+  hidden.
+  - Any pair of thresholds is accepted. A value past both is major, so a major threshold stricter than the
+    minor one leaves the minor one unused. The description of the field says so.
+  - An audit reports a value past the more lenient threshold that is set. A threshold made more lenient
+    shows on the stored issues at once. A stricter one needs a new audit
+    ([016](016-issues-are-relevant-until-their-inputs-change.md)).
+  - A message prints the threshold that the issue passed, filled in when the issue is read, not stored with it.
+- **Bytes are KB.** A threshold of bytes is stored and shown in KB of 1,024 bytes. The server converts it.
+- **The form is filled in with the defaults.** A threshold keeps `= <default> autocreated` in the CND, with the
+  value that Jahia ships ([063](063-jahia-ships-one-rule-per-rule-type.md)). A level that is off by default has
+  no default. `RuleLoader.settings` no longer fills the defaults of the type under the thresholds: a property
+  that a contributor empties stays empty, and its level stays off, as a missing check property means disabled
+  ([018](018-a-rule-has-checks.md)).
+- **A save refuses a negative threshold,** by a range constraint in the CND, `< '[0,)'`.
+- **The browser holds no threshold logic.** For each numeric check that is on, the foreign audit sends one
+  threshold, the more lenient one, in bytes for a size. The browser reports a value past it, and the server
+  checks the issue when it receives it, as now. `ContentGovernanceCheck` loses its field `severity`, which the
+  panel reads nowhere. The severity of an issue stays computed on the server.
+- **A group shows its worst issue.** The issues of one numeric check can be minor and major on one page, such
+  as two heavy scripts. A group of the panel takes the severity of its worst issue: `groupIssues.ts` sorts the
+  issues of a group by severity before it reads the first one.
+- **The form shows a check as one fieldset** of its two thresholds, in the section Checks. `dev/rule-forms.mjs`
+  pairs `<id>Minor` and `<id>Major`. The check keeps its label, `contentgovernance_<type>.<id>`, and each
+  threshold gets a label with its unit.
+
+The numeric checks of the first v2 release, 15 in all:
+
+| Rule        | Check                                                                    | Direction |
+| ----------- | ------------------------------------------------------------------------ | --------- |
+| Ecodesign   | `pageWeight`, `requests`, `thirdParty`, `domSize`, `heavyAssets`, `webFonts` | max       |
+| Readability | `flesch`, `thinContent`                                                  | min       |
+| Readability | `longParagraphs`, `longSentences`, `headingOutline`                      | max       |
+| SEO metadata | `titleTooShort`, `descriptionTooShort`                                  | min       |
+| SEO metadata | `titleTooLong`, `descriptionTooLong`                                    | max       |
+
+The other checks keep their severity. `checkExternalLinks` of Links stays a boolean setting.
+
+Open:
+
+- To verify on a Jahia: Content Editor removes the property of an emptied field and does not write its default
+  again, and Jahia lets a contributor remove a property that was created with the node.
+
+## The original
+
+A numeric check holds a severity and one setting, such as `pageWeight` and `maxBytes`. Two levels need two
+rules of the same type: Digitall has an Ecodesign rule that is minor past 1.5 MB and another one that is major
+past 5 MB. A page past 5 MB gets two issues for one measure, one minor and one major, and the panel cannot tell
+the two rules apart. A threshold of bytes is a count of bytes, such as 1048576 for 1 MB.
+
+## Why
+
+A contributor thinks of a measure in levels: a page is a bit too heavy, or much too heavy. Two thresholds on one
+check say it in one rule and one issue. Reading the severity from the measure keeps what
+[018](018-a-rule-has-checks.md) gives a severity: a more lenient threshold needs no new audit.

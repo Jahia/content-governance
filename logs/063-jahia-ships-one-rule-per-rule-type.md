@@ -1,0 +1,143 @@
+# 063 — Jahia ships one rule per rule type, and the defaults of the type are the values it ships
+
+**Status:** accepted (2026-12-15), not implemented; settles the severity of each shipped check, open in
+[018](018-a-rule-has-checks.md); revises [018](018-a-rule-has-checks.md): the axe checks span five rule types
+
+## Decision
+
+- **One rule per rule type.** The first v2 release ships 11 rules, one of each rule type, with 131 checks.
+  The appendix lists the value of each check.
+- **The defaults of a rule type are the values that Jahia ships.** `definitions.cnd` holds them as the
+  defaults of its properties. A contributor who creates a rule, for example after deleting one by mistake,
+  gets a form filled in with the values that Jahia verified. A shipped rule sets no value of its own. A test
+  checks that the defaults of the CND match the appendix. How a release writes the shipped rules stays the
+  question of [006](006-upgrades-only-add-rules.md).
+- **The axe checks span five rule types.** The accessibility rule type held 96 checks across several domains,
+  in one form. It splits into WCAG A (61 checks), WCAG AA (6) and three rule types for the best practices of
+  axe-core, which no WCAG level requires:
+  - Accessibility best practices (21): landmarks, ARIA, keyboard, viewport, and the two checks of what axe
+    could not test.
+  - SEO and GEO best practices (3): the headings, `headingOrder`, `pageHasHeadingOne` and `emptyHeading`.
+  - Writing best practices (5): the tables, `emptyTableHeader`, `scopeAttrValid` and `tableDuplicateName`,
+    and `imageRedundantAlt` and `labelTitleOnly`.
+- **Three merges.**
+  - SEO metadata, SEO tags and the check `dateModified` of AI search: page become one rule type, SEO
+    metadata and tags. It joins checks of content and checks of the HTML, which is accepted.
+  - Sitemap and AI search: site become one rule type of the site audit.
+  - The two Ecodesign rules, a Minor tier past 1.5 MB and a Major tier past 5 MB, become one rule with a
+    Minor and a Major threshold for each measure ([064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md)).
+- **Rules check what visitors get.** Readability and SEO metadata move from the properties of the content
+  to the HTML source. The developer said: "we check what clients actually see, not what they might see."
+  Links and Translations still read the content.
+- **Out of the first v2 release:**
+  - Rich texts: seven of its eight checks repeat axe checks on the same HTML, five of them exactly, and the panel shows both issues.
+  - Text pattern: it needs a pattern and properties, so it has no default.
+  - Page HTML: `headingH1Multiple` and `pageLanguageMismatch`.
+  - AI search: page: `contentInInitialHtml` and its setting `minWords` go; `dateModified` moves to SEO
+    metadata and tags.
+  - Template labels, which the test site had no rule of.
+- **Missing translation is Minor.** The test site had disabled it, and the type made it Major.
+
+Open:
+
+- The names of the new rule types and of their node types.
+- No v2 rule reports a page with more than one h1 since Page HTML goes. `pageHasHeadingOne` reports a page
+  with none.
+- `noAutoplayAudio` of WCAG A and `autoplay` of Ecodesign both report a video or a sound that plays on its own.
+
+## The original
+
+The module starts empty and ships no rule. The rules of the test site Digitall were written by hand: 13 rules,
+the two Ecodesign tiers among them. The defaults of the CND differ from them on 88 settings, 53 of them in the
+accessibility rule.
+
+## Why
+
+A rule type with one shipped rule needs no second place for its values: the defaults of the CND are the values,
+and a deleted rule comes back from the form. A form of 96 checks is hard to edit, and its checks belong to
+several domains: the headings matter to search engines, the tables to writers.
+
+## Appendix: the shipped rules
+
+The values come from the rules of Digitall on 2026-12-15, with the changes above. A numeric check reads its
+thresholds ([064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md)): "off" means that the level does
+not apply.
+
+### WCAG A, 61 checks
+
+- **Major:** `ariaInputFieldName`, `ariaTabName`, `ariaToggleFieldName`, `ariaTooltipName`, `ariaProhibitedAttr`, `ariaRequiredAttr`, `linkInTextBlock`, `fieldLabel`, `selectName`, `nestedInteractive`, `htmlHasLang`, `htmlLangValid`, `ariaHiddenFocus`, `buttonName`, `inputButtonName`, `linkName`, `marquee`, `duplicateIdAria`, `pAsHeading`, `definitionList`, `dlitem`, `listitem`, `list`, `tableFakeCaption`, `objectAlt`, `svgImgAlt`, `videoCaption`, `areaAlt`, `documentTitle`, `frameTitleUnique`, `frameTitle`, `inputImageAlt`, `imageAlt`, `roleImgAlt`, `blink`, `noAutoplayAudio`, `metaRefresh`.
+- **Minor:** `ariaConditionalAttr`, `ariaValidAttr`, `ariaValidAttrValue`, `ariaCommandName`, `ariaMeterName`, `ariaProgressbarName`, `ariaRoles`, `ariaRequiredParent`, `ariaRequiredChildren`, `ariaDeprecatedRole`, `ariaAllowedAttr`, `ariaBrailleEquivalent`, `formFieldMultipleLabels`, `frameFocusableContent`, `bypass`, `scrollableRegionFocusable`, `htmlXmlLangMismatch`, `summaryName`, `labelContentNameMismatch`, `tdHasHeader`, `tdHeadersAttr`, `thHasDataCells`, `serverSideImageMap`.
+- **Disabled:** `ariaHiddenBody`.
+
+### WCAG AA, 6 checks
+
+- **Major:** `colorContrast`, `validLang`.
+- **Minor:** `autocompleteValid`, `metaViewport`, `cssOrientationLock`, `avoidInlineSpacing`.
+
+### Accessibility best practices, 21 checks
+
+- **Major:** `ariaText`, `accesskeys`, `landmarkNoDuplicateMain`, `landmarkMainIsTopLevel`.
+- **Minor:** `ariaDialogName`, `ariaAllowedRole`, `ariaTreeitemName`, `presentationRoleConflict`, `region`, `focusOrderSemantics`, `tabindex`, `skipLink`, `landmarkBannerIsTopLevel`, `landmarkContentinfoIsTopLevel`, `landmarkOneMain`, `landmarkNoDuplicateBanner`, `landmarkNoDuplicateContentinfo`, `landmarkUnique`, `metaViewportLarge`.
+- **Disabled:** `frameTested`, `hiddenContent`.
+
+### SEO and GEO best practices, 3 checks
+
+- **Major:** `emptyHeading`, `pageHasHeadingOne`.
+- **Minor:** `headingOrder`.
+
+### Writing best practices, 5 checks
+
+- **Major:** `labelTitleOnly`, `emptyTableHeader`.
+- **Minor:** `tableDuplicateName`, `scopeAttrValid`, `imageRedundantAlt`.
+
+### SEO metadata and tags, 11 checks
+
+| Check | Minor | Major |
+| ----- | ----- | ----- |
+| Title too short (`titleTooShort`) | < 30 | off |
+| Title too long (`titleTooLong`) | off | > 60 |
+| Meta description too short (`descriptionTooShort`) | off | < 50 |
+| Meta description too long (`descriptionTooLong`) | > 160 | off |
+
+- **Major:** `indexable`, `canonical`, `structuredDataValid`.
+- **Minor:** `followLinks`, `openGraph`, `structuredData`, `dateModified`.
+
+### Site: sitemap and AI search, 4 checks
+
+- **Major:** `invalidSitemap`, `robotsPresent`, `namedInRobots`.
+- **Minor:** `llmsPresent`.
+
+### Readability, 5 checks
+
+| Check | Minor | Major |
+| ----- | ----- | ----- |
+| Low reading ease (`flesch`) | off | < 50 |
+| Long paragraphs (`longParagraphs`) | > 80 words on average | off |
+| Long sentence (`longSentences`) | > 40 words | off |
+| Too few words (`thinContent`) | < 300 words | off |
+| Long sections with no heading (`headingOutline`) | > 300 words between two h2 | off |
+
+
+### Links, 3 checks
+
+- **Major:** `broken`.
+- **Minor:** `hardcodedUrls`, `mixedContent`.
+- **Option:** `checkExternalLinks` is `true`.
+
+### Translations, 1 check
+
+- **Minor:** `missingTranslations`.
+
+### Ecodesign, 11 checks
+
+| Check | Minor | Major |
+| ----- | ----- | ----- |
+| Page too heavy (`pageWeight`) | > 1536 KB | > 5120 KB |
+| Too many requests (`requests`) | > 100 requests | > 200 requests |
+| Too many third-party hosts (`thirdParty`) | > 10 hosts | > 20 hosts |
+| Too many HTML elements (`domSize`) | > 1500 elements | > 2500 elements |
+| Heavy script or stylesheet (`heavyAssets`) | > 300 KB | > 500 KB |
+| Too many font files (`webFonts`) | > 5 font files | > 10 font files |
+
+- **Minor:** `oversizedImages`, `autoplay`, `imageDimensions`, `lazyLoading`.
+- **Disabled:** `imageFormats`.
