@@ -32,18 +32,20 @@ public class InspectorRegistry {
                     inspector.getClass().getName());
             return;
         }
-        Inspector previous = byRuleNodeType.put(inspector.ruleNodeType(), inspector);
-        if (previous != null && previous != inspector) {
-            logger.warn(
-                    "{} replaces {} as the inspector of {}",
-                    inspector.getClass().getName(),
-                    previous.getClass().getName(),
-                    inspector.ruleNodeType());
+        for (String ruleNodeType : inspector.ruleNodeTypes()) {
+            Inspector previous = byRuleNodeType.put(ruleNodeType, inspector);
+            if (previous != null && previous != inspector) {
+                logger.warn(
+                        "{} replaces {} as the inspector of {}",
+                        inspector.getClass().getName(),
+                        previous.getClass().getName(),
+                        ruleNodeType);
+            }
         }
     }
 
     public void unbindInspector(Inspector inspector) {
-        byRuleNodeType.remove(inspector.ruleNodeType(), inspector);
+        inspector.ruleNodeTypes().forEach(ruleNodeType -> byRuleNodeType.remove(ruleNodeType, inspector));
     }
 
     public Inspector get(String ruleNodeType) {

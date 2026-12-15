@@ -3,88 +3,114 @@
   "priority": 2,
   "sections": [
     {
-      "name": "contentGovernanceSettings",
-      "fieldSets": [
-        {
-          "name": "contentGovernanceSettings",
-          "fields": [
-            {
-              "name": "maxBytes",
-              "rank": 1
-            },
-            {
-              "name": "maxRequests",
-              "rank": 2
-            },
-            {
-              "name": "maxThirdPartyHosts",
-              "rank": 3
-            },
-            {
-              "name": "maxElements",
-              "rank": 4
-            },
-            {
-              "name": "maxAssetBytes",
-              "rank": 5
-            },
-            {
-              "name": "maxFonts",
-              "rank": 6
-            }
-          ]
-        }
-      ]
-    },
-    {
       "name": "contentGovernanceChecks",
       "fieldSets": [
         {
           "name": "contentGovernanceChecks",
           "fields": [
             {
-              "name": "pageWeight",
+              "name": "oversizedImages",
               "rank": 1
             },
             {
-              "name": "requests",
+              "name": "autoplay",
               "rank": 2
             },
             {
-              "name": "oversizedImages",
+              "name": "imageDimensions",
               "rank": 3
             },
             {
-              "name": "autoplay",
+              "name": "lazyLoading",
               "rank": 4
             },
             {
-              "name": "thirdParty",
-              "rank": 5
-            },
-            {
-              "name": "imageDimensions",
-              "rank": 6
-            },
-            {
-              "name": "lazyLoading",
-              "rank": 7
-            },
-            {
-              "name": "domSize",
-              "rank": 8
-            },
-            {
-              "name": "heavyAssets",
-              "rank": 9
-            },
-            {
-              "name": "webFonts",
-              "rank": 10
-            },
-            {
               "name": "imageFormats",
-              "rank": 11
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_pageWeight",
+          "labelKey": "content-governance:contentgovernance_ecodesignRule.pageWeight",
+          "fields": [
+            {
+              "name": "pageWeightMinor",
+              "rank": 1
+            },
+            {
+              "name": "pageWeightMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_requests",
+          "labelKey": "content-governance:contentgovernance_ecodesignRule.requests",
+          "fields": [
+            {
+              "name": "requestsMinor",
+              "rank": 1
+            },
+            {
+              "name": "requestsMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_thirdParty",
+          "labelKey": "content-governance:contentgovernance_ecodesignRule.thirdParty",
+          "fields": [
+            {
+              "name": "thirdPartyMinor",
+              "rank": 1
+            },
+            {
+              "name": "thirdPartyMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_domSize",
+          "labelKey": "content-governance:contentgovernance_ecodesignRule.domSize",
+          "fields": [
+            {
+              "name": "domSizeMinor",
+              "rank": 1
+            },
+            {
+              "name": "domSizeMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_heavyAssets",
+          "labelKey": "content-governance:contentgovernance_ecodesignRule.heavyAssets",
+          "fields": [
+            {
+              "name": "heavyAssetsMinor",
+              "rank": 1
+            },
+            {
+              "name": "heavyAssetsMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_webFonts",
+          "labelKey": "content-governance:contentgovernance_ecodesignRule.webFonts",
+          "fields": [
+            {
+              "name": "webFontsMinor",
+              "rank": 1
+            },
+            {
+              "name": "webFontsMajor",
+              "rank": 2
             }
           ]
         }

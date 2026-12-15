@@ -24,6 +24,11 @@ class ServerRunnerTest {
 
     private record TestInspector(String ruleNodeType, boolean fails) implements ServerInspector {
         @Override
+        public Set<String> ruleNodeTypes() {
+            return Set.of(ruleNodeType);
+        }
+
+        @Override
         public Scope scope() {
             return Scope.MAIN_RESOURCE;
         }
@@ -50,7 +55,8 @@ class ServerRunnerTest {
     }
 
     private static Rule rule(String uuid, ServerInspector inspector) {
-        return new Rule(uuid, inspector, Map.of("check", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+        return new Rule(
+                uuid, "test:rule", inspector, Map.of("check", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
     }
 
     @Test

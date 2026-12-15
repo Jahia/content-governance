@@ -3,52 +3,61 @@
   "priority": 2,
   "sections": [
     {
-      "name": "contentGovernanceSettings",
-      "fieldSets": [
-        {
-          "name": "contentGovernanceSettings",
-          "fields": [
-            {
-              "name": "minTitle",
-              "rank": 1
-            },
-            {
-              "name": "maxTitle",
-              "rank": 2
-            },
-            {
-              "name": "minDescription",
-              "rank": 3
-            },
-            {
-              "name": "maxDescription",
-              "rank": 4
-            }
-          ]
-        }
-      ]
-    },
-    {
       "name": "contentGovernanceChecks",
       "fieldSets": [
         {
-          "name": "contentGovernanceChecks",
+          "name": "contentGovernanceChecks_titleTooShort",
+          "labelKey": "content-governance:contentgovernance_seoMetadataRule.titleTooShort",
           "fields": [
             {
-              "name": "titleTooShort",
+              "name": "titleTooShortMinor",
               "rank": 1
             },
             {
-              "name": "titleTooLong",
+              "name": "titleTooShortMajor",
               "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_titleTooLong",
+          "labelKey": "content-governance:contentgovernance_seoMetadataRule.titleTooLong",
+          "fields": [
+            {
+              "name": "titleTooLongMinor",
+              "rank": 1
             },
             {
-              "name": "descriptionTooShort",
-              "rank": 3
+              "name": "titleTooLongMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_descriptionTooShort",
+          "labelKey": "content-governance:contentgovernance_seoMetadataRule.descriptionTooShort",
+          "fields": [
+            {
+              "name": "descriptionTooShortMinor",
+              "rank": 1
             },
             {
-              "name": "descriptionTooLong",
-              "rank": 4
+              "name": "descriptionTooShortMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_descriptionTooLong",
+          "labelKey": "content-governance:contentgovernance_seoMetadataRule.descriptionTooLong",
+          "fields": [
+            {
+              "name": "descriptionTooLongMinor",
+              "rank": 1
+            },
+            {
+              "name": "descriptionTooLongMajor",
+              "rank": 2
             }
           ]
         }

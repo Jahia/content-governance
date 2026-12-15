@@ -25,8 +25,8 @@ class GqlMainResourcesTest {
 
     private static final ServerInspector INSPECTOR = new ServerInspector() {
         @Override
-        public String ruleNodeType() {
-            return "test:rule";
+        public Set<String> ruleNodeTypes() {
+            return Set.of("test:rule");
         }
 
         @Override
@@ -71,6 +71,7 @@ class GqlMainResourcesTest {
     private static Rule rule(String uuid, List<String> domain) {
         return new Rule(
                 uuid,
+                "test:rule",
                 INSPECTOR,
                 Map.of("major", new Fixed(Severity.MAJOR), "minor", new Fixed(Severity.MINOR)),
                 Map.of(),
@@ -140,6 +141,7 @@ class GqlMainResourcesTest {
     void countsAnIssueOfANumericCheckAtTheSeverityOfItsMeasureAndNoHiddenOne() {
         Rule rule = new Rule(
                 "eco",
+                "test:rule",
                 INSPECTOR,
                 Map.of("weight", new Graded(Direction.MAX, 1500L, 5000L)),
                 Map.of(),

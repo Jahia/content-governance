@@ -44,45 +44,24 @@ class ForeignInspectorsTest {
     }
 
     @Test
-    void pageHtmlIssuesPointToTheirElement() {
-        PageHtmlInspector inspector = new PageHtmlInspector();
-        Rule rule = all(inspector, Map.of());
-        accepts(
-                inspector,
-                rule,
-                "headingH1Multiple",
-                Map.of("selector", "main > h1"),
-                Map.of("count", "2", "html", "<h1>"));
-        accepts(
-                inspector,
-                rule,
-                "pageLanguageMismatch",
-                Map.of("selector", "html"),
-                Map.of("lang", "en", "expected", "fr"));
-        rejects(inspector, rule, "headingH1Multiple", Map.of(), Map.of("count", "2"));
-        rejects(inspector, rule, "headingH1Multiple", Map.of("selector", "h1"), Map.of("count", "two"));
-        rejects(inspector, rule, "imageAlt", Map.of("selector", "img"), Map.of());
-    }
-
-    @Test
     void anElementMayAlsoPointIntoTheEditFrame() {
-        PageHtmlInspector inspector = new PageHtmlInspector();
+        EcodesignInspector inspector = new EcodesignInspector();
         Rule rule = all(inspector, Map.of());
-        Map<String, String> count = Map.of("count", "2");
+        Map<String, String> image = Map.of("url", "/a.jpg", "format", "JPEG");
         accepts(
                 inspector,
                 rule,
-                "headingH1Multiple",
-                Map.of("selector", "main > h1", "editFrameSelector", "body > div > div:nth-of-type(2) > h1"),
-                count);
-        rejects(inspector, rule, "headingH1Multiple", Map.of("editFrameSelector", "body > div > h1"), count);
+                "imageFormats",
+                Map.of("selector", "main > img", "editFrameSelector", "body > div > div:nth-of-type(2) > img"),
+                image);
+        rejects(inspector, rule, "imageFormats", Map.of("editFrameSelector", "body > div > img"), image);
         rejects(
                 inspector,
                 rule,
-                "headingH1Multiple",
-                Map.of("selector", "h1", "editFrameSelector", "h".repeat(ForeignShape.MAX_LENGTH + 1)),
-                count);
-        rejects(inspector, rule, "headingH1Multiple", Map.of("selector", "h1", "nodePath", "/sites/a"), count);
+                "imageFormats",
+                Map.of("selector", "img", "editFrameSelector", "h".repeat(ForeignShape.MAX_LENGTH + 1)),
+                image);
+        rejects(inspector, rule, "imageFormats", Map.of("selector", "img", "nodePath", "/sites/a"), image);
         SeoTagsInspector seoTags = new SeoTagsInspector();
         rejects(seoTags, all(seoTags, Map.of()), "canonical", Map.of("editFrameSelector", "head"), Map.of());
     }
@@ -102,14 +81,6 @@ class ForeignInspectorsTest {
         rejects(inspector, rule, "openGraph", Map.of(), Map.of("tag", "og:image"));
         rejects(inspector, rule, "openGraph", Map.of(), Map.of("problem", "tooLong", "tag", "og:image"));
         rejects(inspector, rule, "canonical", Map.of("selector", "head"), Map.of());
-    }
-
-    @Test
-    void templateLabelIssuesNameTheirKey() {
-        TemplateLabelsInspector inspector = new TemplateLabelsInspector();
-        Rule rule = all(inspector, Map.of());
-        accepts(inspector, rule, "rawI18nKeys", Map.of("selector", "footer > p"), Map.of("key", "label.readMore"));
-        rejects(inspector, rule, "rawI18nKeys", Map.of("selector", "p"), Map.of("key", "x".repeat(2001)));
     }
 
     @Test
@@ -140,22 +111,17 @@ class ForeignInspectorsTest {
     }
 
     @Test
-    void geoPageWordsAreUnderTheirMinimum() {
+    void geoPageIssuesCarryNoData() {
         GeoPageInspector inspector = new GeoPageInspector();
-        Rule rule = all(inspector, Map.of("minWords", List.of("50")));
-        accepts(inspector, rule, "contentInInitialHtml", Map.of(), Map.of("words", "12", "min", "50"));
-        rejects(inspector, rule, "contentInInitialHtml", Map.of(), Map.of("words", "80", "min", "50"));
+        Rule rule = all(inspector, Map.of());
         accepts(inspector, rule, "dateModified", Map.of(), Map.of());
+        rejects(inspector, rule, "dateModified", Map.of(), Map.of("words", "12"));
+        rejects(inspector, rule, "contentInInitialHtml", Map.of(), Map.of());
     }
 
     @Test
     void aMeasureOfARuleWithNoSettingIsRefused() {
-        GeoPageInspector inspector = new GeoPageInspector();
-        rejects(
-                inspector,
-                all(inspector, Map.of()),
-                "contentInInitialHtml",
-                Map.of(),
-                Map.of("words", "12", "min", "50"));
+        EcodesignInspector inspector = new EcodesignInspector();
+        rejects(inspector, all(inspector, Map.of()), "requests", Map.of(), Map.of("requests", "11", "max", "10"));
     }
 }

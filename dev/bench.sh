@@ -154,7 +154,7 @@ ran=$(jq -c '[.data.contentGovernance.auditPage.foreignAudit.rules[].uuid]' "$OU
 audit=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.id' "$OUT")
 token=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.token' "$OUT")
 page=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.mainResourceUuid' "$OUT")
-axe=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:axeRule") | .uuid' "$OUT")
+axe=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:wcagARule") | .uuid' "$OUT")
 weight=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.rules[] | select(.nodeType == "contentgovernance:ecodesignRule") | .uuid' "$OUT")
 
 issues=$(vars --arg axe "$axe" --arg weight "$weight" --arg page "$page" '[

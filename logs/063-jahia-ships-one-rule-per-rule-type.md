@@ -27,7 +27,8 @@
   - The two Ecodesign rules, a Minor tier past 1.5 MB and a Major tier past 5 MB, become one rule with a
     Minor and a Major threshold for each measure ([064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md)).
 - **Rules check what visitors get.** Readability and SEO metadata move from the properties of the content
-  to the HTML source. The developer said: "we check what clients actually see, not what they might see."
+  to the HTML source, which the server renders and reads: the whole rule SEO metadata and tags runs on the
+  server. The developer said: "we check what clients actually see, not what they might see."
   Links and Translations still read the content.
 - **Out of the first v2 release:**
   - Rich texts: seven of its eight checks repeat axe checks on the same HTML, five of them exactly, and the panel shows both issues.
@@ -36,14 +37,15 @@
   - AI search: page: `contentInInitialHtml` and its setting `minWords` go; `dateModified` moves to SEO
     metadata and tags.
   - Template labels, which the test site had no rule of.
+- **Names (2026-12-15).** The node types are `wcagARule`, `wcagAARule`, `a11yBestPracticesRule`,
+  `seoBestPracticesRule`, `writingBestPracticesRule`, `seoRule` (SEO metadata and tags) and `siteRule`
+  (Sitemap and AI search). One inspector serves the five axe node types.
+- **One autoplay check.** `noAutoplayAudio` of WCAG A and `autoplay` of Ecodesign both report a video or a
+  sound that plays on its own. `noAutoplayAudio` is Disabled, and `autoplay` stays Minor.
+- **More than one h1 is not an issue.** WCAG and HTML allow several h1, and axe-core has no check for it.
+  `pageHasHeadingOne` still reports a page with none, so Page HTML goes without a gap.
 - **Missing translation is Minor.** The test site had disabled it, and the type made it Major.
 
-Open:
-
-- The names of the new rule types and of their node types.
-- No v2 rule reports a page with more than one h1 since Page HTML goes. `pageHasHeadingOne` reports a page
-  with none.
-- `noAutoplayAudio` of WCAG A and `autoplay` of Ecodesign both report a video or a sound that plays on its own.
 
 ## The original
 
@@ -65,9 +67,9 @@ not apply.
 
 ### WCAG A, 61 checks
 
-- **Major:** `ariaInputFieldName`, `ariaTabName`, `ariaToggleFieldName`, `ariaTooltipName`, `ariaProhibitedAttr`, `ariaRequiredAttr`, `linkInTextBlock`, `fieldLabel`, `selectName`, `nestedInteractive`, `htmlHasLang`, `htmlLangValid`, `ariaHiddenFocus`, `buttonName`, `inputButtonName`, `linkName`, `marquee`, `duplicateIdAria`, `pAsHeading`, `definitionList`, `dlitem`, `listitem`, `list`, `tableFakeCaption`, `objectAlt`, `svgImgAlt`, `videoCaption`, `areaAlt`, `documentTitle`, `frameTitleUnique`, `frameTitle`, `inputImageAlt`, `imageAlt`, `roleImgAlt`, `blink`, `noAutoplayAudio`, `metaRefresh`.
+- **Major:** `ariaInputFieldName`, `ariaTabName`, `ariaToggleFieldName`, `ariaTooltipName`, `ariaProhibitedAttr`, `ariaRequiredAttr`, `linkInTextBlock`, `fieldLabel`, `selectName`, `nestedInteractive`, `htmlHasLang`, `htmlLangValid`, `ariaHiddenFocus`, `buttonName`, `inputButtonName`, `linkName`, `marquee`, `duplicateIdAria`, `pAsHeading`, `definitionList`, `dlitem`, `listitem`, `list`, `tableFakeCaption`, `objectAlt`, `svgImgAlt`, `videoCaption`, `areaAlt`, `documentTitle`, `frameTitleUnique`, `frameTitle`, `inputImageAlt`, `imageAlt`, `roleImgAlt`, `blink`, `metaRefresh`.
 - **Minor:** `ariaConditionalAttr`, `ariaValidAttr`, `ariaValidAttrValue`, `ariaCommandName`, `ariaMeterName`, `ariaProgressbarName`, `ariaRoles`, `ariaRequiredParent`, `ariaRequiredChildren`, `ariaDeprecatedRole`, `ariaAllowedAttr`, `ariaBrailleEquivalent`, `formFieldMultipleLabels`, `frameFocusableContent`, `bypass`, `scrollableRegionFocusable`, `htmlXmlLangMismatch`, `summaryName`, `labelContentNameMismatch`, `tdHasHeader`, `tdHeadersAttr`, `thHasDataCells`, `serverSideImageMap`.
-- **Disabled:** `ariaHiddenBody`.
+- **Disabled:** `ariaHiddenBody`, `noAutoplayAudio`.
 
 ### WCAG AA, 6 checks
 

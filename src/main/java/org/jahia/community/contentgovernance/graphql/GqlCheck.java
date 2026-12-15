@@ -21,13 +21,11 @@ public class GqlCheck {
     private final String id;
     private final Severity severity;
     private final Rule rule;
-    private final Domains domains;
 
-    GqlCheck(String id, Severity severity, Rule rule, Domains domains) {
+    GqlCheck(String id, Severity severity, Rule rule) {
         this.id = id;
         this.severity = severity;
         this.rule = rule;
-        this.domains = domains;
     }
 
     @GraphQLField
@@ -46,21 +44,13 @@ public class GqlCheck {
 
     @GraphQLField
     @GraphQLName("label")
-    @GraphQLDescription("The title of the rule when its inspector labels its checks with it, else the label of the"
-            + " property of the check on the rule type, in the language of the reader, then in English; null when"
-            + " neither exists")
+    @GraphQLDescription("The label of the property of the check on the rule type, in the language of the reader, then"
+            + " in English; null when neither exists")
     public String getLabel(
             @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader;" + " English by default")
                     String interfaceLanguage) {
         try {
-            Locale locale = Access.interfaceLocale(interfaceLanguage);
-            if (rule.inspector().labelsChecksWithRuleTitle() && domains != null) {
-                String title = Domains.title(domains.ruleTexts(rule.uuid()).titles(), locale);
-                if (title != null) {
-                    return title;
-                }
-            }
-            return propertyLabel(rule.inspector().ruleNodeType(), locale);
+            return propertyLabel(rule.nodeType(), Access.interfaceLocale(interfaceLanguage));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

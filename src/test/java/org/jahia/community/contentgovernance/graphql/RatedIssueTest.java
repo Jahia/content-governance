@@ -27,8 +27,8 @@ class RatedIssueTest {
 
     private static final ServerInspector INSPECTOR = new ServerInspector() {
         @Override
-        public String ruleNodeType() {
-            return "test:rule";
+        public Set<String> ruleNodeTypes() {
+            return Set.of("test:rule");
         }
 
         @Override
@@ -60,6 +60,7 @@ class RatedIssueTest {
     void takesTheSeverityThatTheRuleGivesTheCheckNow() {
         Rule rule = new Rule(
                 "rule",
+                "test:rule",
                 INSPECTOR,
                 Map.of("a", new Fixed(Severity.MINOR), "b", new Fixed(Severity.MAJOR)),
                 Map.of(),
@@ -75,7 +76,8 @@ class RatedIssueTest {
 
     @Test
     void hidesTheIssuesOfADisabledCheckOrOfARuleThatIsGone() {
-        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+        Rule rule = new Rule(
+                "rule", "test:rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
 
         List<RatedIssue> rated = RatedIssue.rateDraft(
                 List.of(rule), List.of(issue("rule", "a"), issue("rule", "disabled"), issue("gone", "a")));
@@ -108,6 +110,7 @@ class RatedIssueTest {
     private static Rule weightRule(Long minor, Long major) {
         return new Rule(
                 "rule",
+                "test:rule",
                 INSPECTOR,
                 Map.of("weight", new Graded(Direction.MAX, minor, major)),
                 Map.of(),
@@ -121,8 +124,10 @@ class RatedIssueTest {
 
     @Test
     void marksTheIssuesOfARuleThatFailedInTheLatestAuditOfTheirOrigin() {
-        Rule kept = new Rule("kept", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
-        Rule fresh = new Rule("fresh", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+        Rule kept = new Rule(
+                "kept", "test:rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+        Rule fresh = new Rule(
+                "fresh", "test:rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
         Stamp older = stamp(Origin.SERVER, "2026-12-01T10:00:00Z");
         Stamp latest = stamp(Origin.SERVER, "2026-12-08T10:00:00Z");
         Stamp foreign = stamp(Origin.FOREIGN, "2026-12-09T10:00:00Z");
@@ -141,7 +146,8 @@ class RatedIssueTest {
 
     @Test
     void aSiteThatARuleNewlyExcludesReadsNoneOfItsStoredIssues() {
-        Rule rule = new Rule("rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+        Rule rule = new Rule(
+                "rule", "test:rule", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
         List<StoredAudit> audits =
                 List.of(new StoredAudit(stamp(Origin.SERVER, "2026-12-08T10:00:00Z"), List.of(issue("rule", "a"))));
 

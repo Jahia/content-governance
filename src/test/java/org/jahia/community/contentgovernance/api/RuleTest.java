@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Check.Graded;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,8 @@ class RuleTest {
 
     private static final ServerInspector INSPECTOR = new ServerInspector() {
         @Override
-        public String ruleNodeType() {
-            return "test:rule";
+        public Set<String> ruleNodeTypes() {
+            return Set.of("test:rule");
         }
 
         @Override
@@ -56,6 +57,7 @@ class RuleTest {
     private static Rule rule() {
         return new Rule(
                 "rule",
+                "test:rule",
                 INSPECTOR,
                 Map.of("severe", new Fixed(Severity.MINOR), "weight", max(1500L, 5000L)),
                 Map.of(),

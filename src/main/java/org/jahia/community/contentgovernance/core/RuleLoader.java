@@ -105,7 +105,8 @@ public class RuleLoader {
     }
 
     private Rule toRule(JCRNodeWrapper node, String owner, String siteKey) throws RepositoryException {
-        Inspector inspector = inspectors.get(node.getPrimaryNodeTypeName());
+        String nodeType = node.getPrimaryNodeTypeName();
+        Inspector inspector = inspectors.get(nodeType);
         if (inspector == null) {
             logger.debug("Rule {} has no inspector installed and is skipped", node.getPath());
             return null;
@@ -123,6 +124,7 @@ public class RuleLoader {
                 : null;
         return new Rule(
                 node.getIdentifier(),
+                nodeType,
                 inspector,
                 checks,
                 settings(

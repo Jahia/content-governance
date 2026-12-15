@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -45,8 +46,8 @@ public class EcodesignInspector implements ForeignInspector {
     }
 
     @Override
-    public String ruleNodeType() {
-        return RULE_NODE_TYPE;
+    public Set<String> ruleNodeTypes() {
+        return Set.of(RULE_NODE_TYPE);
     }
 
     @Override
@@ -57,6 +58,17 @@ public class EcodesignInspector implements ForeignInspector {
     @Override
     public List<String> checkIds() {
         return List.copyOf(SHAPES.keySet());
+    }
+
+    @Override
+    public Map<String, Direction> numericChecks() {
+        return Map.of(
+                PAGE_WEIGHT, Direction.MAX,
+                REQUESTS, Direction.MAX,
+                THIRD_PARTY, Direction.MAX,
+                DOM_SIZE, Direction.MAX,
+                HEAVY_ASSETS, Direction.MAX,
+                WEB_FONTS, Direction.MAX);
     }
 
     @Override

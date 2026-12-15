@@ -69,9 +69,4 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         long value = number(issue.data().get(measure), measure);
         require(value > Common.setting(rule, setting), measure + " is not over " + setting);
     }
-
-    static void under(Rule rule, Issue issue, String measure, String setting) {
-        long value = number(issue.data().get(measure), measure);
-        require(value < Common.setting(rule, setting), measure + " is not under " + setting);
-    }
 }

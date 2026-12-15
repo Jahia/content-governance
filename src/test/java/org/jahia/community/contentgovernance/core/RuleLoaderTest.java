@@ -37,14 +37,14 @@ class RuleLoaderTest {
     @Test
     void aSettingTakesTheDefaultOfTheRuleTypeWhenTheRuleHasNone() {
         Map<String, List<String>> settings = RuleLoader.settings(
-                List.of("contentInInitialHtml"),
+                List.of("longSentences"),
                 List.of(),
                 Map.of(
                         "minWords",
                         List.of("50"),
                         "maxFonts",
                         List.of("2"),
-                        "contentInInitialHtml",
+                        "longSentences",
                         List.of("minor"),
                         "j:published",
                         List.of("false")),
@@ -53,7 +53,7 @@ class RuleLoaderTest {
                         List.of("4"),
                         "excludedSites",
                         List.of("digitall"),
-                        "contentInInitialHtml",
+                        "longSentences",
                         List.of("major"),
                         "jcr:title",
                         List.of("GEO")));

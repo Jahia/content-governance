@@ -1,6 +1,7 @@
 package org.jahia.community.contentgovernance.core;
 
 import java.util.List;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -12,8 +13,8 @@ final class ShapeInspector implements ForeignInspector {
     static final String CHECK_ID = "check";
 
     @Override
-    public String ruleNodeType() {
-        return "test:foreignRule";
+    public Set<String> ruleNodeTypes() {
+        return Set.of("test:foreignRule");
     }
 
     @Override

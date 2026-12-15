@@ -38,7 +38,7 @@ public class GqlRule {
     @GraphQLName("nodeType")
     @GraphQLNonNull
     public String getNodeType() {
-        return rule.inspector().ruleNodeType();
+        return rule.nodeType();
     }
 
     @GraphQLField
@@ -80,7 +80,7 @@ public class GqlRule {
         return rule.checks().entrySet().stream()
                 .filter(e -> e.getValue() instanceof Check.Fixed)
                 .sorted(Map.Entry.comparingByKey())
-                .map(e -> new GqlCheck(e.getKey(), ((Check.Fixed) e.getValue()).severity(), rule, domains))
+                .map(e -> new GqlCheck(e.getKey(), ((Check.Fixed) e.getValue()).severity(), rule))
                 .toList();
     }
 

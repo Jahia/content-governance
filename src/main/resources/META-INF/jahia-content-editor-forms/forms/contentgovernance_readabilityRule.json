@@ -3,60 +3,75 @@
   "priority": 2,
   "sections": [
     {
-      "name": "contentGovernanceSettings",
-      "fieldSets": [
-        {
-          "name": "contentGovernanceSettings",
-          "fields": [
-            {
-              "name": "minScore",
-              "rank": 1
-            },
-            {
-              "name": "maxParagraphWords",
-              "rank": 2
-            },
-            {
-              "name": "maxSentenceWords",
-              "rank": 3
-            },
-            {
-              "name": "minWords",
-              "rank": 4
-            },
-            {
-              "name": "maxSectionWords",
-              "rank": 5
-            }
-          ]
-        }
-      ]
-    },
-    {
       "name": "contentGovernanceChecks",
       "fieldSets": [
         {
-          "name": "contentGovernanceChecks",
+          "name": "contentGovernanceChecks_flesch",
+          "labelKey": "content-governance:contentgovernance_readabilityRule.flesch",
           "fields": [
             {
-              "name": "flesch",
+              "name": "fleschMinor",
               "rank": 1
             },
             {
-              "name": "longParagraphs",
+              "name": "fleschMajor",
               "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_longParagraphs",
+          "labelKey": "content-governance:contentgovernance_readabilityRule.longParagraphs",
+          "fields": [
+            {
+              "name": "longParagraphsMinor",
+              "rank": 1
             },
             {
-              "name": "longSentences",
-              "rank": 3
+              "name": "longParagraphsMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_longSentences",
+          "labelKey": "content-governance:contentgovernance_readabilityRule.longSentences",
+          "fields": [
+            {
+              "name": "longSentencesMinor",
+              "rank": 1
             },
             {
-              "name": "thinContent",
-              "rank": 4
+              "name": "longSentencesMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_thinContent",
+          "labelKey": "content-governance:contentgovernance_readabilityRule.thinContent",
+          "fields": [
+            {
+              "name": "thinContentMinor",
+              "rank": 1
             },
             {
-              "name": "headingOutline",
-              "rank": 5
+              "name": "thinContentMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_headingOutline",
+          "labelKey": "content-governance:contentgovernance_readabilityRule.headingOutline",
+          "fields": [
+            {
+              "name": "headingOutlineMinor",
+              "rank": 1
+            },
+            {
+              "name": "headingOutlineMajor",
+              "rank": 2
             }
           ]
         }

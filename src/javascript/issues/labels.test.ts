@@ -55,7 +55,7 @@ describe("ruleTrail", () => {
   const rules = [
     {
       uuid: "labels",
-      nodeType: "contentgovernance:axeRule",
+      nodeType: "contentgovernance:wcagARule",
       scope: "MAIN_RESOURCE",
       title: "Labels of fields",
       domain: {

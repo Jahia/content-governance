@@ -39,8 +39,8 @@ public class SeoTagsInspector implements ForeignInspector {
     }
 
     @Override
-    public String ruleNodeType() {
-        return RULE_NODE_TYPE;
+    public Set<String> ruleNodeTypes() {
+        return Set.of(RULE_NODE_TYPE);
     }
 
     @Override

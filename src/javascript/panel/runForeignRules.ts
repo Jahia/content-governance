@@ -9,9 +9,7 @@ import {
   markup,
   type Page,
 } from "./checks/page.ts";
-import { runPageHtml } from "./checks/pageHtml.ts";
 import { runSeoTags } from "./checks/seoTags.ts";
-import { runTemplateLabels } from "./checks/templateLabels.ts";
 import { findNodes, type NodeUuids } from "./editFrame.ts";
 
 export type { ForeignIssue, ForeignRule } from "./checks/page.ts";
@@ -47,10 +45,12 @@ const RUNNERS: Record<
   string,
   (rule: ForeignRule, page: Page) => ForeignIssue[] | Promise<ForeignIssue[]>
 > = {
-  "contentgovernance:axeRule": runAxe,
-  "contentgovernance:pageHtmlRule": runPageHtml,
+  "contentgovernance:wcagARule": runAxe,
+  "contentgovernance:wcagAARule": runAxe,
+  "contentgovernance:a11yBestPracticesRule": runAxe,
+  "contentgovernance:seoBestPracticesRule": runAxe,
+  "contentgovernance:writingBestPracticesRule": runAxe,
   "contentgovernance:seoTagsRule": runSeoTags,
-  "contentgovernance:templateLabelsRule": runTemplateLabels,
   "contentgovernance:ecodesignRule": runEcodesign,
   "contentgovernance:geoPageRule": runGeoPage,
 };

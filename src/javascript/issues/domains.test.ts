@@ -11,14 +11,14 @@ const level = (path: string, rank: number | null, title = path) => ({
 
 const rule = (uuid: string, ...levels: ReturnType<typeof level>[]): Rule => ({
   uuid,
-  nodeType: "contentgovernance:regexpRule",
+  nodeType: "contentgovernance:readabilityRule",
   scope: "MAIN_RESOURCE",
   title: uuid,
   domain: levels.length > 0 ? { path: levels.at(-1)?.path ?? "", levels } : null,
-  checks: [{ id: "match", severity: "MAJOR", label: null }],
+  checks: [{ id: "longSentences", severity: "MAJOR", label: null }],
 });
 
-const issue = (ruleUuid: string, severity = "MAJOR", checkId = "match"): Issue => ({
+const issue = (ruleUuid: string, severity = "MAJOR", checkId = "longSentences"): Issue => ({
   ruleUuid,
   checkId,
   severity,
@@ -119,8 +119,8 @@ describe("checkTree", () => {
         1,
         1,
         [
-          ["Labels", 1, 0, [["names/match", 1, 0]]],
-          ["labels/match", 0, 1],
+          ["Labels", 1, 0, [["names/longSentences", 1, 0]]],
+          ["labels/longSentences", 0, 1],
         ],
       ],
     ]);
@@ -130,12 +130,12 @@ describe("checkTree", () => {
     const tab = accessibilityTab([issue("captions", "MINOR")])!;
 
     expect(shape(checkTree(tab, { empty: false }))).toEqual([
-      ["Media", 0, 1, [["captions/match", 0, 1]]],
+      ["Media", 0, 1, [["captions/longSentences", 0, 1]]],
     ]);
     expect(shape(checkTree(tab, { empty: true }))).toEqual([
-      ["Media", 0, 1, [["captions/match", 0, 1]]],
-      ["Forms", 0, 0, [["labels/match", 0, 0]]],
-      ["axe/match", 0, 0],
+      ["Media", 0, 1, [["captions/longSentences", 0, 1]]],
+      ["Forms", 0, 0, [["labels/longSentences", 0, 0]]],
+      ["axe/longSentences", 0, 0],
     ]);
   });
 
@@ -155,7 +155,7 @@ describe("checkTree", () => {
     expect(shape(checkTree(tab, { empty: true }))).toEqual([
       ["two/b", 1, 0],
       ["two/a", 0, 1],
-      ["one/match", 0, 0],
+      ["one/longSentences", 0, 0],
     ]);
   });
 });
@@ -174,12 +174,12 @@ describe("treeKeys", () => {
     expect(treeKeys(tree)).toEqual([
       "accessibility/forms",
       "accessibility/forms/labels",
-      "names/match",
-      "labels/match",
+      "names/longSentences",
+      "labels/longSentences",
     ]);
     expect(
       treeKeys(checkTree(domainTabs(rules, [issue("captions", "MINOR")])[0], { empty: true })),
-    ).toEqual(["accessibility/media", "captions/match", "accessibility/forms"]);
+    ).toEqual(["accessibility/media", "captions/longSentences", "accessibility/forms"]);
   });
 
   it("leaves out the rows under a closed folder, whatever their own state", () => {
@@ -187,7 +187,7 @@ describe("treeKeys", () => {
     expect(treeKeys(tree, (key) => key !== "accessibility/forms/labels")).toEqual([
       "accessibility/forms",
       "accessibility/forms/labels",
-      "labels/match",
+      "labels/longSentences",
     ]);
   });
 });

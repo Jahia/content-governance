@@ -15,7 +15,9 @@ final class Fixtures {
     private Fixtures() {}
 
     static Rule rule(String id, Inspector inspector, Map<String, Check> checks, Map<String, List<String>> properties) {
-        return new Rule(id, inspector, checks, properties, List.of(), null);
+        String nodeType =
+                inspector.ruleNodeTypes().stream().sorted().findFirst().orElseThrow();
+        return new Rule(id, nodeType, inspector, checks, properties, List.of(), null);
     }
 
     record MapSubject(String nodeUuid, String language, Set<String> types, Map<String, List<String>> properties)

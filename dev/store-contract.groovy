@@ -635,7 +635,7 @@ try {
     } else {
         def ruleUuid = jcr { session ->
             def rule = session.getNode(ruleRoot).addNode("cg2-contract-domain", "jnt:contentFolder")
-                    .addNode("rule", "contentgovernance:sitemapRule")
+                    .addNode("rule", "contentgovernance:siteRule")
             rule.setProperty("excludedSites", session.getNode("/sites").getNodes().collect { it.getName() } as String[])
             session.save()
             rule.getIdentifier()

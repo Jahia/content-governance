@@ -12,6 +12,7 @@ import java.util.Objects;
  */
 public record Rule(
         String uuid,
+        String nodeType,
         Inspector inspector,
         Map<String, Check> checks,
         Map<String, List<String>> properties,
@@ -22,6 +23,7 @@ public record Rule(
 
     public Rule {
         Objects.requireNonNull(uuid);
+        Objects.requireNonNull(nodeType);
         Objects.requireNonNull(inspector);
         checks = Map.copyOf(checks);
         properties = Map.copyOf(properties);

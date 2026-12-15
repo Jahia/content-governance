@@ -1,5 +1,5 @@
 {
-  "nodeType": "contentgovernance:pageHtmlRule",
+  "nodeType": "contentgovernance:siteRule",
   "priority": 2,
   "sections": [
     {
@@ -9,12 +9,20 @@
           "name": "contentGovernanceChecks",
           "fields": [
             {
-              "name": "headingH1Multiple",
+              "name": "invalidSitemap",
               "rank": 1
             },
             {
-              "name": "pageLanguageMismatch",
+              "name": "robotsPresent",
               "rank": 2
+            },
+            {
+              "name": "namedInRobots",
+              "rank": 3
+            },
+            {
+              "name": "llmsPresent",
+              "rank": 4
             }
           ]
         }

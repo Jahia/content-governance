@@ -21,7 +21,12 @@ public class AxeInspector implements ForeignInspector {
 
     private static final IssueMessages MESSAGES = BundleMessages.of(AxeInspector.class, "messages.axe");
 
-    static final String RULE_NODE_TYPE = "contentgovernance:axeRule";
+    static final Set<String> RULE_NODE_TYPES = Set.of(
+            "contentgovernance:wcagARule",
+            "contentgovernance:wcagAARule",
+            "contentgovernance:a11yBestPracticesRule",
+            "contentgovernance:seoBestPracticesRule",
+            "contentgovernance:writingBestPracticesRule");
     // The 96 rules of axe-core 4.14 that content governance ships, in camelCase: image-alt is imageAlt.
     static final List<String> CHECKS = List.of(
             "imageAlt",
@@ -125,8 +130,8 @@ public class AxeInspector implements ForeignInspector {
     private static final Set<String> HEADING_ORDER_DATA = Set.of("html", "previous");
 
     @Override
-    public String ruleNodeType() {
-        return RULE_NODE_TYPE;
+    public Set<String> ruleNodeTypes() {
+        return RULE_NODE_TYPES;
     }
 
     @Override

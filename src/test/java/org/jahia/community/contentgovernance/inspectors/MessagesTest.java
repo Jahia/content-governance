@@ -14,23 +14,17 @@ import org.junit.jupiter.api.Test;
 class MessagesTest {
 
     static final List<Inspector> INSPECTORS = List.of(
-            new RegexpInspector(),
-            new SitemapInspector(),
+            new SiteInspector(),
             new AxeInspector(),
-            new RichTextInspector(),
-            new PageHtmlInspector(),
             new SeoMetadataInspector(),
             new SeoTagsInspector(),
             new ReadabilityInspector(),
             new LinksInspector(),
             new TranslationsInspector(),
-            new TemplateLabelsInspector(),
             new EcodesignInspector(),
-            new GeoPageInspector(),
-            new GeoSiteInspector());
+            new GeoPageInspector());
 
     private static final Map<String, List<String>> PROBLEMS = Map.of(
-            "match", List.of("", RegexpInspector.MISSING),
             "invalidSitemap", List.of("unreachable", "status", "notSitemap", "noUrl"),
             "broken", List.of("missing", "notPublished", "status", "unreachable"),
             "openGraph", List.of("missing", "relativeUrl"),
@@ -52,11 +46,12 @@ class MessagesTest {
                     String french = inspector.messages().message(issue, Locale.FRENCH);
                     assertFalse(
                             english.equals(checkId) || english.startsWith(checkId + "."),
-                            inspector.ruleNodeType() + " has no message for " + checkId + " " + problem);
+                            inspector.getClass().getSimpleName() + " has no message for " + checkId + " " + problem);
                     assertNotEquals(
                             english,
                             french,
-                            inspector.ruleNodeType() + " has no French message for " + checkId + " " + problem);
+                            inspector.getClass().getSimpleName() + " has no French message for " + checkId + " "
+                                    + problem);
                 }
             }
         }

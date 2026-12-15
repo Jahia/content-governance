@@ -105,19 +105,6 @@
             <version>2.0.1.Final</version>
             <scope>provided</scope>
         </dependency>
-        <!-- Embedded: the regexp rules run in linear time, whatever pattern a contributor writes.
-             jspecify only annotates its API. -->
-        <dependency>
-            <groupId>com.google.re2j</groupId>
-            <artifactId>re2j</artifactId>
-            <version>1.9</version>
-            <exclusions>
-                <exclusion>
-                    <groupId>org.jspecify</groupId>
-                    <artifactId>jspecify</artifactId>
-                </exclusion>
-            </exclusions>
-        </dependency>
         <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>

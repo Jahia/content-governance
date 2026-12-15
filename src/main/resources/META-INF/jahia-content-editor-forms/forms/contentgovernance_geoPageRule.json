@@ -3,32 +3,14 @@
   "priority": 2,
   "sections": [
     {
-      "name": "contentGovernanceSettings",
-      "fieldSets": [
-        {
-          "name": "contentGovernanceSettings",
-          "fields": [
-            {
-              "name": "minWords",
-              "rank": 1
-            }
-          ]
-        }
-      ]
-    },
-    {
       "name": "contentGovernanceChecks",
       "fieldSets": [
         {
           "name": "contentGovernanceChecks",
           "fields": [
             {
-              "name": "contentInInitialHtml",
-              "rank": 1
-            },
-            {
               "name": "dateModified",
-              "rank": 2
+              "rank": 1
             }
           ]
         }

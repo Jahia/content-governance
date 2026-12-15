@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -24,8 +25,8 @@ class GqlStateTest {
     private static ServerInspector inspector(Scope scope) {
         return new ServerInspector() {
             @Override
-            public String ruleNodeType() {
-                return "test:rule";
+            public Set<String> ruleNodeTypes() {
+                return Set.of("test:rule");
             }
 
             @Override
@@ -53,6 +54,7 @@ class GqlStateTest {
     private static Rule rule(Scope scope, String lastModified) {
         return new Rule(
                 "rule",
+                "test:rule",
                 inspector(scope),
                 Map.of("a", new Fixed(Severity.MAJOR)),
                 Map.of(),

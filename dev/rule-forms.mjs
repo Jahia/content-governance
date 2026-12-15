@@ -1,6 +1,7 @@
 // Writes the Content Editor form of each rule type of definitions.cnd, ordered by the generic form
-// contentgovernance_rule.json: its settings, then its checks. The checks of the axe rule type go in one
-// section per WCAG level and one fieldset per axe-core category. Run it after a change to the rule types:
+// contentgovernance_rule.json: its settings, then its checks. The checks of an axe rule type go in one
+// section per WCAG level and one fieldset per axe-core category. A graded check, the long properties
+// <id>Minor and <id>Major, gets one fieldset labelled by the check. Run it after a change to the rule types:
 //   node dev/rule-forms.mjs
 import { readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
@@ -18,6 +19,14 @@ const LEVELS = [
 ];
 const BEST_PRACTICE = ["bestPractice", null, false];
 const RESERVED = new Set(["excludedSites"]);
+// The rule types of AxeInspector.RULE_NODE_TYPES.
+const AXE_TYPES = new Set([
+  "contentgovernance:wcagARule",
+  "contentgovernance:wcagAARule",
+  "contentgovernance:a11yBestPracticesRule",
+  "contentgovernance:seoBestPracticesRule",
+  "contentgovernance:writingBestPracticesRule",
+]);
 
 function ruleTypes() {
   const types = [];
@@ -25,7 +34,7 @@ function ruleTypes() {
   for (const line of cnd.split("\n")) {
     const type = line.match(/^\[(contentgovernance:\w+)\]\s*>\s*contentgovernance:rule\b/u);
     if (type) {
-      current = { name: type[1], settings: [], checks: [] };
+      current = { name: type[1], settings: [], checks: [], graded: [] };
       types.push(current);
     } else if (line.startsWith("[")) {
       current = null;
@@ -40,6 +49,14 @@ function ruleTypes() {
         (isCheck ? current.checks : current.settings).push(property[1]);
       }
     }
+  }
+  for (const type of types) {
+    const levels = new Set(type.settings);
+    type.graded = type.settings
+      .map((name) => name.match(/^(\w+)Minor$/u)?.[1])
+      .filter((id) => id && levels.has(`${id}Major`));
+    const paired = new Set(type.graded.flatMap((id) => [`${id}Minor`, `${id}Major`]));
+    type.settings = type.settings.filter((name) => !paired.has(name));
   }
   return types;
 }
@@ -100,7 +117,7 @@ const toAscii = (text) =>
 const escapeHtml = (text) =>
   text.replace(/&/gu, "&amp;").replace(/</gu, "&lt;").replace(/>/gu, "&gt;");
 
-function writeAxeLabels(checks) {
+function writeAxeLabels(types) {
   const rules = axeRulesByCheck();
   const locales = {
     "": {},
@@ -108,13 +125,16 @@ function writeAxeLabels(checks) {
   };
   for (const [suffix, translations] of Object.entries(locales)) {
     const lines = [BEGIN];
-    for (const check of checks.filter((name) => rules.has(name))) {
-      const rule = rules.get(check);
-      const text = { ...rule, ...translations[rule.ruleId] };
-      lines.push(`contentgovernance_axeRule.${check}=${escape(text.help)}`);
-      lines.push(
-        `contentgovernance_axeRule.${check}.ui.tooltip=${escape(escapeHtml(text.description))} (axe-core${suffix === "_fr" ? " :" : ":"} ${rule.ruleId})`,
-      );
+    for (const type of types) {
+      const prefix = type.name.replace(":", "_");
+      for (const check of type.checks.filter((name) => rules.has(name))) {
+        const rule = rules.get(check);
+        const text = { ...rule, ...translations[rule.ruleId] };
+        lines.push(`${prefix}.${check}=${escape(text.help)}`);
+        lines.push(
+          `${prefix}.${check}.ui.tooltip=${escape(escapeHtml(text.description))} (axe-core${suffix === "_fr" ? " :" : ":"} ${rule.ruleId})`,
+        );
+      }
     }
     lines.push(END);
     const file = `${root}src/main/resources/resources/content-governance${suffix}.properties`;
@@ -130,10 +150,9 @@ function writeAxeLabels(checks) {
 }
 
 const written = new Set(["contentgovernance_rule.json"]);
-for (const type of ruleTypes()) {
-  if (type.name === "contentgovernance:axeRule") {
-    writeAxeLabels(type.checks);
-  }
+const types = ruleTypes();
+writeAxeLabels(types.filter((type) => AXE_TYPES.has(type.name)));
+for (const type of types) {
   const sections = [];
   let checks = type.checks;
   if (type.settings.length > 0) {
@@ -142,22 +161,30 @@ for (const type of ruleTypes()) {
       fieldSets: [{ name: "contentGovernanceSettings", fields: fields(type.settings) }],
     });
   }
-  if (type.name === "contentgovernance:axeRule") {
+  if (AXE_TYPES.has(type.name)) {
     const axeChecks = axeSections(checks);
     sections.push(...axeChecks.sections);
     checks = axeChecks.unknown;
   }
-  if (checks.length > 0) {
-    sections.push({
-      name: "contentGovernanceChecks",
-      fieldSets: [{ name: "contentGovernanceChecks", fields: fields(checks) }],
+  const checkFieldSets =
+    checks.length > 0 ? [{ name: "contentGovernanceChecks", fields: fields(checks) }] : [];
+  for (const id of type.graded) {
+    checkFieldSets.push({
+      name: `contentGovernanceChecks_${id}`,
+      labelKey: `content-governance:${type.name.replace(":", "_")}.${id}`,
+      fields: fields([`${id}Minor`, `${id}Major`]),
     });
+  }
+  if (checkFieldSets.length > 0) {
+    sections.push({ name: "contentGovernanceChecks", fieldSets: checkFieldSets });
   }
   const form = { nodeType: type.name, priority: 2.0, sections };
   const file = `${type.name.replace(":", "_")}.json`;
   writeFileSync(forms + file, `${JSON.stringify(form, null, 2)}\n`);
   written.add(file);
-  console.log(`${type.name}: ${type.settings.length} settings, ${type.checks.length} checks`);
+  console.log(
+    `${type.name}: ${type.settings.length} settings, ${type.checks.length} checks, ${type.graded.length} graded checks`,
+  );
 }
 for (const file of readdirSync(forms).filter((name) => !written.has(name))) {
   rmSync(forms + file);

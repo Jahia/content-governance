@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -42,8 +44,8 @@ public class ReadabilityInspector implements ServerInspector {
     }
 
     @Override
-    public String ruleNodeType() {
-        return RULE_NODE_TYPE;
+    public Set<String> ruleNodeTypes() {
+        return Set.of(RULE_NODE_TYPE);
     }
 
     @Override
@@ -54,6 +56,16 @@ public class ReadabilityInspector implements ServerInspector {
     @Override
     public List<String> checkIds() {
         return List.of(FLESCH, LONG_PARAGRAPHS, LONG_SENTENCES, THIN_CONTENT, HEADING_OUTLINE);
+    }
+
+    @Override
+    public Map<String, Direction> numericChecks() {
+        return Map.of(
+                FLESCH, Direction.MIN,
+                LONG_PARAGRAPHS, Direction.MAX,
+                LONG_SENTENCES, Direction.MAX,
+                THIN_CONTENT, Direction.MIN,
+                HEADING_OUTLINE, Direction.MAX);
     }
 
     // The message quotes a long sentence by its ends, and the data of the issue keeps it whole.

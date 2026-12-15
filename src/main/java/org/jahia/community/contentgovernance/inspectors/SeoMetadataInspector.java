@@ -3,7 +3,9 @@ package org.jahia.community.contentgovernance.inspectors;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Function;
+import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
@@ -55,8 +57,8 @@ public class SeoMetadataInspector implements ServerInspector {
     }
 
     @Override
-    public String ruleNodeType() {
-        return RULE_NODE_TYPE;
+    public Set<String> ruleNodeTypes() {
+        return Set.of(RULE_NODE_TYPE);
     }
 
     @Override
@@ -67,6 +69,15 @@ public class SeoMetadataInspector implements ServerInspector {
     @Override
     public List<String> checkIds() {
         return List.of(TITLE_TOO_SHORT, TITLE_TOO_LONG, DESCRIPTION_TOO_SHORT, DESCRIPTION_TOO_LONG);
+    }
+
+    @Override
+    public Map<String, Direction> numericChecks() {
+        return Map.of(
+                TITLE_TOO_SHORT, Direction.MIN,
+                TITLE_TOO_LONG, Direction.MAX,
+                DESCRIPTION_TOO_SHORT, Direction.MIN,
+                DESCRIPTION_TOO_LONG, Direction.MAX);
     }
 
     @Override

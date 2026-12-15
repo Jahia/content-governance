@@ -16,19 +16,17 @@ import org.osgi.service.component.annotations.Component;
 public class GeoPageInspector implements ForeignInspector {
 
     static final String RULE_NODE_TYPE = "contentgovernance:geoPageRule";
-    static final String CONTENT_IN_INITIAL_HTML = "contentInInitialHtml";
     static final String DATE_MODIFIED = "dateModified";
     private static final IssueMessages MESSAGES = Common.messages(GeoPageInspector.class, "messages.geoPage");
     private static final Map<String, ForeignShape> SHAPES = new LinkedHashMap<>();
 
     static {
-        SHAPES.put(CONTENT_IN_INITIAL_HTML, ForeignShape.page(Set.of("words", "min"), Set.of("words", "min")));
         SHAPES.put(DATE_MODIFIED, ForeignShape.page(Set.of(), Set.of()));
     }
 
     @Override
-    public String ruleNodeType() {
-        return RULE_NODE_TYPE;
+    public Set<String> ruleNodeTypes() {
+        return Set.of(RULE_NODE_TYPE);
     }
 
     @Override
@@ -49,8 +47,5 @@ public class GeoPageInspector implements ForeignInspector {
     @Override
     public void validate(Rule rule, Issue issue) {
         ForeignShape.validate(SHAPES, issue);
-        if (issue.checkId().equals(CONTENT_IN_INITIAL_HTML)) {
-            ForeignShape.under(rule, issue, "words", "minWords");
-        }
     }
 }

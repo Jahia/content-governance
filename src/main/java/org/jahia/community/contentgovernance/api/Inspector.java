@@ -2,9 +2,11 @@ package org.jahia.community.contentgovernance.api;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 public sealed interface Inspector permits ServerInspector, ForeignInspector {
-    String ruleNodeType();
+    /** The rule types that it serves: each declares in definitions.cnd its share of {@link #checkIds()}. */
+    Set<String> ruleNodeTypes();
 
     Scope scope();
 
@@ -16,8 +18,4 @@ public sealed interface Inspector permits ServerInspector, ForeignInspector {
     }
 
     IssueMessages messages();
-
-    default boolean labelsChecksWithRuleTitle() {
-        return false;
-    }
 }
