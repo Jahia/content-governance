@@ -1,7 +1,7 @@
 {
   "issues": {
     "nav": "Gouvernance du contenu",
-    "pageOverview": "Vue d’ensemble des pages",
+    "pages": "Pages",
     "siteAudit": "Audit du site",
     "error": "Les problèmes n’ont pas pu être lus : {{error}}",
     "ruleFailed": "Peut-être obsolète : la règle n’a pas pu s’exécuter lors du dernier audit.",

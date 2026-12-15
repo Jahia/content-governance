@@ -11,10 +11,10 @@ const GovernanceIcon = toIconComponentFunction(
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8z"/></svg>`,
 );
 
-const PageOverview = lazy(() => import("./issues/PageOverview.tsx"));
+const Pages = lazy(() => import("./issues/Pages.tsx"));
 const SiteAudit = lazy(() => import("./issues/SiteAudit.tsx"));
 
-function SiteRoute({ Page }: { Page: typeof PageOverview }) {
+function SiteRoute({ Page }: { Page: typeof Pages }) {
   const siteKey = useSelector((state: JahiaState) => state.site) ?? "";
   const language = useSelector((state: JahiaState) => state.language) ?? "";
   return (
@@ -24,7 +24,7 @@ function SiteRoute({ Page }: { Page: typeof PageOverview }) {
   );
 }
 
-const sitePage = (Page: typeof PageOverview) => () => <SiteRoute Page={Page} />;
+const sitePage = (Page: typeof Pages) => () => <SiteRoute Page={Page} />;
 
 export default function () {
   registry.add("callback", "content-governance", {
@@ -46,10 +46,10 @@ export default function () {
       });
       registry.add("adminRoute", "contentGovernance/pages", {
         targets: ["jcontent-contentGovernance:10"],
-        label: `${NAMESPACE}:issues.pageOverview`,
+        label: `${NAMESPACE}:issues.pages`,
         isSelectable: true,
         requireModuleInstalledOnSite: MODULE,
-        render: sitePage(PageOverview),
+        render: sitePage(Pages),
       });
       registry.add("adminRoute", "contentGovernance/site", {
         targets: ["jcontent-contentGovernance:20"],

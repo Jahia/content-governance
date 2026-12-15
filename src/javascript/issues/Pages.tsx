@@ -18,7 +18,7 @@ type Props = { siteKey: string; language: string };
 
 type Result = { error?: string; data?: MainResourcePage };
 
-export default function PageOverview({ siteKey, language }: Props) {
+export default function Pages({ siteKey, language }: Props) {
   const { t } = useTranslation(NAMESPACE);
   const issues = useSiteIssues(siteKey, language);
   const { client, reads, data, auditing, audit } = issues;
@@ -70,7 +70,7 @@ export default function PageOverview({ siteKey, language }: Props) {
     );
 
   return (
-    <SitePage title={t("issues.pageOverview")} issues={issues}>
+    <SitePage title={t("issues.pages")} issues={issues}>
       {(site) =>
         site.rules.length === 0 ? (
           <section className={styles.section}>

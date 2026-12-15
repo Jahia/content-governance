@@ -1,4 +1,10 @@
-import { Button, EmptyData, Input, OpenInNew, Pagination, Typography } from "@jahia/moonstone";
+import { Button, EmptyData, Input, OpenInNew, Typography } from "@jahia/moonstone";
+import {
+  DataTable,
+  type DataTableColumn,
+  TableCellActions,
+  TableRow,
+} from "@jahia/moonstone/DataTable";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
@@ -7,16 +13,19 @@ import { latestStamps } from "./auditState.ts";
 import type { DomainTab } from "./domains.ts";
 import { CountColumns } from "./IssueList.tsx";
 import { loadNodeLabels, type NodeLabel } from "./labels.ts";
-import type { Client, TableRow } from "./loadIssues.ts";
+import type { Client, TableRow as Row } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
 
 export const PAGE_SIZES = [25, 50, 100];
+
+/** A domain column reads the counts of the row: its key only names it. */
+type GridRow = Row & Record<`domain:${string}`, undefined>;
 
 type Props = {
   client: Client;
   siteKey: string;
   language: string;
-  rows: readonly TableRow[];
+  rows: readonly Row[];
   /** The rows that match the search, on every page. */
   total: number;
   columns: readonly DomainTab[];
@@ -27,7 +36,7 @@ type Props = {
   size: number;
   onSize: (size: number) => void;
   /** Undefined while an audit runs. */
-  onAudit?: (row: TableRow) => void;
+  onAudit?: (row: Row) => void;
   auditing?: string;
 };
 
@@ -57,6 +66,72 @@ export function MainResourceTable(props: Props) {
     };
   }, [client, uuids, language, i18n.language]);
 
+  const dataColumns: DataTableColumn<GridRow>[] = [
+    {
+      key: "path",
+      label: t("issues.column.mainResource"),
+      render: ({ data: row }) => {
+        const name = names?.get(row.uuid)?.name;
+        return (
+          <div className={styles.name}>
+            <a href={jcontentUrl(siteKey, language, row.path)}>
+              <Typography weight="semiBold" className={styles.ellipsis}>
+                {name ?? row.path}
+              </Typography>
+            </a>
+            {name && (
+              <Typography variant="caption" className={styles.note}>
+                {row.path}
+              </Typography>
+            )}
+          </div>
+        );
+      },
+    },
+    {
+      key: "state",
+      label: t("issues.column.state"),
+      width: "104px",
+      render: ({ data: row }) => (
+        <div>
+          <StateChip state={row.state} />
+          {row.stamps.running.length > 0 && (
+            <Typography variant="caption" className={styles.note}>
+              {t("issues.running")}
+            </Typography>
+          )}
+        </div>
+      ),
+    },
+    ...columns.map((column): DataTableColumn<GridRow> => ({
+      key: `domain:${column.key}`,
+      label: column.title ?? t("domains.other"),
+      width: "104px",
+      render: ({ data: row }) => {
+        const counts = row.counts.get(column.key);
+        return counts && <CountColumns counts={counts} />;
+      },
+    })),
+    {
+      key: "stamps",
+      label: t("issues.column.lastAudit"),
+      width: "120px",
+      render: ({ data: row }) => {
+        const [latest] = latestStamps(row.stamps.audits);
+        return (
+          latest && (
+            <Typography variant="caption" className={styles.date}>
+              {new Date(latest.timestamp).toLocaleString(i18n.language, {
+                dateStyle: "short",
+                timeStyle: "short",
+              })}
+            </Typography>
+          )
+        );
+      },
+    },
+  ];
+
   return (
     <div className={styles.table}>
       <Input
@@ -67,91 +142,58 @@ export function MainResourceTable(props: Props) {
         onChange={(event) => onSearch(event.target.value)}
         onClear={() => onSearch("")}
       />
-      <table>
-        <thead>
-          <tr>
-            <th>{t("issues.column.mainResource")}</th>
-            <th>{t("issues.column.state")}</th>
-            {columns.map((column) => (
-              <th key={column.key}>{column.title ?? t("domains.other")}</th>
-            ))}
-            <th>{t("issues.column.lastAudit")}</th>
-            <th aria-label={t("issues.column.actions")} />
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((row) => {
-            const name = names?.get(row.uuid)?.name;
-            const [latest] = latestStamps(row.stamps.audits);
-            return (
-              <tr key={row.uuid}>
-                <td className={styles.name}>
-                  <a href={jcontentUrl(siteKey, language, row.path)}>
-                    <Typography weight="semiBold">{name ?? row.path}</Typography>
-                  </a>
-                  {name && (
-                    <Typography variant="caption" className={styles.note}>
-                      {row.path}
-                    </Typography>
-                  )}
-                </td>
-                <td>
-                  <StateChip state={row.state} />
-                  {row.stamps.running.length > 0 && (
-                    <Typography variant="caption" className={styles.note}>
-                      {t("issues.running")}
-                    </Typography>
-                  )}
-                </td>
-                {columns.map((column) => {
-                  const counts = row.counts.get(column.key);
-                  return <td key={column.key}>{counts && <CountColumns counts={counts} />}</td>;
-                })}
-                <td className={styles.date}>
-                  {latest && (
-                    <Typography variant="caption">
-                      {new Date(latest.timestamp).toLocaleString(i18n.language, {
-                        dateStyle: "short",
-                        timeStyle: "short",
-                      })}
-                    </Typography>
-                  )}
-                </td>
-                <td className={styles.rowActions}>
-                  <Button
-                    variant="ghost"
-                    size="small"
-                    label={t("panel.audit")}
-                    isLoading={auditing === row.uuid}
-                    isDisabled={!onAudit || auditing !== undefined}
-                    onClick={() => onAudit?.(row)}
-                  />
-                  <a
-                    href={jcontentUrl(siteKey, language, row.path)}
-                    className={styles.icon}
-                    aria-label={t("issues.open")}
-                    title={t("issues.open")}
-                  >
-                    <OpenInNew />
-                  </a>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+      <DataTable<GridRow>
+        className={styles.grid}
+        primaryKey="uuid"
+        data={rows as GridRow[]}
+        columns={dataColumns}
+        renderRow={({ id, data: row, render }) => (
+          <TableRow key={id}>
+            {render({
+              after: (
+                <TableCellActions
+                  key="actions"
+                  width="auto"
+                  aria-label={t("issues.column.actions")}
+                  actions={
+                    <>
+                      <Button
+                        variant="ghost"
+                        size="small"
+                        label={t("panel.audit")}
+                        isLoading={auditing === row.uuid}
+                        isDisabled={!onAudit || auditing !== undefined}
+                        onClick={() => onAudit?.(row)}
+                      />
+                      <a
+                        href={jcontentUrl(siteKey, language, row.path)}
+                        className={styles.icon}
+                        aria-label={t("issues.open")}
+                        title={t("issues.open")}
+                      >
+                        <OpenInNew />
+                      </a>
+                    </>
+                  }
+                />
+              ),
+            })}
+          </TableRow>
+        )}
+        {...(total > PAGE_SIZES[0]
+          ? {
+              enablePagination: true,
+              totalItems: total,
+              currentPage: page,
+              itemsPerPage: size,
+              itemsPerPageOptions: PAGE_SIZES,
+              onPageChange: onPage,
+              onItemsPerPageChange: onSize,
+              i18n: { itemsPerPage: t("issues.pagination.perPage"), of: t("issues.pagination.of") },
+            }
+          : { enablePagination: false })}
+      />
       {total === 0 && <EmptyData title={t("issues.noMatchTitle")} message={t("issues.noMatch")} />}
-      {total > PAGE_SIZES[0] && (
-        <Pagination
-          totalOfItems={total}
-          currentPage={page}
-          itemsPerPage={size}
-          itemsPerPageOptions={PAGE_SIZES}
-          onPageChange={onPage}
-          onItemsPerPageChange={onSize}
-          label={{ itemsPerPage: t("issues.pagination.perPage"), of: t("issues.pagination.of") }}
-        />
-      )}
     </div>
   );
 }

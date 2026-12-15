@@ -4,24 +4,25 @@
   gap: var(--spacing-small, 8px);
 }
 
-.table table {
-  width: 100%;
-  border-collapse: collapse;
+/* A row of the DataTable wraps its cells, and a wrapped cell lands on the first ones: keep them on
+   one line, the fixed ones at their width, with less padding so that the counts fit. */
+.grid tr {
+  flex-wrap: nowrap;
 }
 
-.table th {
-  padding: var(--spacing-small, 8px);
-  border-bottom: 1px solid var(--color-gray_light40, #ddd);
-  color: var(--color-gray_dark60, #6b6b6b);
-  font-size: 12px;
-  font-weight: 600;
-  text-align: left;
+.grid th,
+.grid td {
+  flex-shrink: 0;
+  padding-inline: var(--moon-spacing-small, 8px);
 }
 
-.table td {
-  padding: var(--spacing-nano, 4px) var(--spacing-small, 8px);
-  border-bottom: 1px solid var(--color-gray_light40, #ddd);
-  vertical-align: middle;
+/* The long path of a row must not widen the table: the column takes the room that the others leave. */
+.grid th:first-child,
+.grid td:first-child {
+  flex-shrink: 1;
+  min-width: 160px;
+  contain: inline-size;
+  padding-left: var(--moon-spacing-medium, 16px);
 }
 
 .search {
@@ -29,7 +30,8 @@
 }
 
 .name {
-  max-width: 480px;
+  width: 100%;
+  min-width: 0;
 }
 
 .name a {
@@ -41,16 +43,19 @@
   text-decoration: underline;
 }
 
+.ellipsis,
 .note {
   display: block;
   overflow: hidden;
-  color: var(--color-gray_dark60, #6b6b6b);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.date,
-.rowActions {
+.note {
+  color: var(--color-gray_dark60, #6b6b6b);
+}
+
+.date {
   white-space: nowrap;
 }
 

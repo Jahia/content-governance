@@ -1,7 +1,7 @@
 {
   "issues": {
     "nav": "Content governance",
-    "pageOverview": "Page overview",
+    "pages": "Pages",
     "siteAudit": "Site audit",
     "error": "The issues could not be read: {{error}}",
     "ruleFailed": "Possibly outdated: the rule could not run in the latest audit.",

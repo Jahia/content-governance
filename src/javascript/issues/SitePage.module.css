@@ -1,8 +1,15 @@
+/* A table wider than the window scrolls the page, which keeps the head of the table in sight, and the
+   paper stretches under it. */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-large, 24px);
   overflow: auto;
+  contain: inline-size;
+}
+
+.paper {
+  min-width: min-content;
 }
 
 .section {

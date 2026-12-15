@@ -1,5 +1,5 @@
 import { useApolloClient } from "@apollo/client";
-import { Header, LayoutContent, Loader, Typography } from "@jahia/moonstone";
+import { Header, LayoutContent, Loader, Paper, Typography } from "@jahia/moonstone";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
@@ -80,7 +80,11 @@ export function SitePage({ title, actions, issues, children }: Props) {
           </Typography>
         )}
         {issues.notice && <Notice {...issues.notice} />}
-        {issues.data && children(issues.data)}
+        {issues.data && (
+          <Paper hasPadding className={styles.paper}>
+            {children(issues.data)}
+          </Paper>
+        )}
       </div>
     </LayoutContent>
   );
