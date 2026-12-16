@@ -18,6 +18,7 @@ import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Subject;
+import org.jsoup.Jsoup;
 import org.junit.jupiter.api.Test;
 
 class ReadabilityInspectorTest {
@@ -86,6 +87,20 @@ class ReadabilityInspectorTest {
                 "Une phrase compte 40 mots, plus de 25 : « Sharing truthful and well … protecting our natural"
                         + " resources. »",
                 group.message(issue, Locale.FRENCH));
+    }
+
+    @Test
+    void splitsARichTextIntoBlocks() {
+        assertEquals(
+                List.of(
+                        new ReadabilityInspector.Block("p", "Intro"),
+                        new ReadabilityInspector.Block("h2", "Title"),
+                        new ReadabilityInspector.Block("p", "Café au lait."),
+                        new ReadabilityInspector.Block("li", "Item")),
+                ReadabilityInspector.blocks(Jsoup.parseBodyFragment(
+                                "Intro<h2>Title</h2><p>Caf&eacute; au<br>lait.<!-- note --><script>var a = '<p>';"
+                                        + "</script></p><ul><li>Item</ul>")
+                        .body()));
     }
 
     @Test

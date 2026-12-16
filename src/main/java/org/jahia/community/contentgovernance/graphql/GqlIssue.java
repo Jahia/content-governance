@@ -8,11 +8,9 @@ import java.util.List;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.core.AuditOutcome;
-import org.jahia.community.contentgovernance.core.DraftIssues;
 import org.jahia.community.contentgovernance.core.StoredIssues;
 
 @GraphQLName("ContentGovernanceIssue")
-@GraphQLDescription("An issue; the stamp fields are null in a node audit of draft values, which stores nothing")
 public class GqlIssue {
 
     private final RatedIssue rated;
@@ -27,10 +25,6 @@ public class GqlIssue {
 
     static List<GqlIssue> of(AuditOutcome outcome) {
         return of(RatedIssue.rate(outcome.groups(), List.of(outcome.audit())));
-    }
-
-    static List<GqlIssue> of(DraftIssues draft) {
-        return of(RatedIssue.rateDraft(draft.groups(), draft.issues()));
     }
 
     static List<GqlIssue> of(StoredIssues stored) {
@@ -106,42 +100,42 @@ public class GqlIssue {
     @GraphQLField
     @GraphQLName("siteKey")
     public String getSiteKey() {
-        return stamp == null ? null : stamp.siteKey();
+        return stamp.siteKey();
     }
 
     @GraphQLField
     @GraphQLName("mainResourceUuid")
     public String getMainResourceUuid() {
-        return stamp == null ? null : stamp.mainResourceUuid();
+        return stamp.mainResourceUuid();
     }
 
     @GraphQLField
     @GraphQLName("language")
     public String getLanguage() {
-        return stamp == null ? null : stamp.language();
+        return stamp.language();
     }
 
     @GraphQLField
     @GraphQLName("origin")
     public String getOrigin() {
-        return stamp == null ? null : stamp.origin().name();
+        return stamp.origin().name();
     }
 
     @GraphQLField
     @GraphQLName("user")
     public String getUser() {
-        return stamp == null ? null : stamp.user();
+        return stamp.user();
     }
 
     @GraphQLField
     @GraphQLName("auditId")
     public String getAuditId() {
-        return stamp == null ? null : stamp.auditId();
+        return stamp.auditId();
     }
 
     @GraphQLField
     @GraphQLName("timestamp")
     public String getTimestamp() {
-        return stamp == null ? null : stamp.timestamp().toString();
+        return stamp.timestamp().toString();
     }
 }

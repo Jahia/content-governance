@@ -509,9 +509,6 @@ type ContentGovernanceForeignAudit {
   version: String!
 }
 
-"""
-An issue; the stamp fields are null in a node audit of draft values, which stores nothing
-"""
 type ContentGovernanceIssue {
   auditId: String
   checkId: String!
@@ -630,20 +627,6 @@ type ContentGovernancePageAudit {
 }
 
 type ContentGovernanceQuery {
-  """
-  Runs the server groups of main resources on the draft values of a node, saved or not, and stores nothing
-  """
-  auditNode(
-    """The node, or the parent of a new node"""
-    path: String!
-    language: String!
-
-    """The primary type of a new node: path is then its parent"""
-    nodeType: String
-    mixins: [String]
-    properties: [InputContentGovernancePropertyInput]
-  ): [ContentGovernanceIssue]!
-
   """
   One main resource, a page included, as a row of the site view: its latest audits, its running audits and its stored issues
   """
@@ -2944,11 +2927,6 @@ input InputContentGovernanceIssueInput {
   nodeUuid: String!
   property: String
   groupUuid: String!
-}
-
-input InputContentGovernancePropertyInput {
-  name: String!
-  values: [String]!
 }
 
 """

@@ -56,6 +56,10 @@ class RatedIssueTest {
         return new Issue(groupUuid, checkId, Target.node("page"), Map.of());
     }
 
+    private static List<StoredAudit> audit(Issue... issues) {
+        return List.of(new StoredAudit(stamp(Origin.SERVER, "2026-12-08T10:00:00Z"), List.of(issues)));
+    }
+
     @Test
     void takesTheSeverityThatTheGroupGivesTheCheckNow() {
         CheckGroup group = new CheckGroup(
@@ -67,8 +71,7 @@ class RatedIssueTest {
                 List.of(),
                 null);
 
-        List<RatedIssue> rated =
-                RatedIssue.rateDraft(List.of(group), List.of(issue("group", "a"), issue("group", "b")));
+        List<RatedIssue> rated = RatedIssue.rate(List.of(group), audit(issue("group", "a"), issue("group", "b")));
 
         assertEquals(
                 List.of(Severity.MINOR, Severity.MAJOR),
@@ -80,8 +83,8 @@ class RatedIssueTest {
         CheckGroup group = new CheckGroup(
                 "group", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
 
-        List<RatedIssue> rated = RatedIssue.rateDraft(
-                List.of(group), List.of(issue("group", "a"), issue("group", "disabled"), issue("gone", "a")));
+        List<RatedIssue> rated = RatedIssue.rate(
+                List.of(group), audit(issue("group", "a"), issue("group", "disabled"), issue("gone", "a")));
 
         assertEquals(List.of("a"), rated.stream().map(r -> r.issue().checkId()).toList());
     }

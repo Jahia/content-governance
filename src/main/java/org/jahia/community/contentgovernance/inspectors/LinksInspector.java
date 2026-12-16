@@ -22,6 +22,8 @@ import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
@@ -184,15 +186,13 @@ public class LinksInspector implements ServerInspector {
         for (String property : fields.richText(subject)) {
             Target target = Target.property(subject.nodeUuid(), property, subject.language());
             for (String value : subject.values(property)) {
-                Html.Element html = Html.parse(value);
-                for (Html.Element element :
-                        html.find("a", "img", "iframe", "source", "video", "audio", "embed", "track", "object")) {
-                    String url = element.attr(
-                            element.tag.equals("a") ? "href" : element.tag.equals("object") ? "data" : "src");
-                    if (url != null
-                            && !url.isBlank()
-                            && !NOT_AN_ADDRESS.matcher(url.strip()).find()) {
-                        links.add(new Link(target, url.strip(), element.tag.equals("a")));
+                for (Element element : Jsoup.parseBodyFragment(value)
+                        .body()
+                        .select("a, img, iframe, source, video, audio, embed, track, object")) {
+                    String tag = element.normalName();
+                    String url = element.attr(tag.equals("a") ? "href" : tag.equals("object") ? "data" : "src");
+                    if (!url.isBlank() && !NOT_AN_ADDRESS.matcher(url.strip()).find()) {
+                        links.add(new Link(target, url.strip(), tag.equals("a")));
                     }
                 }
             }

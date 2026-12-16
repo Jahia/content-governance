@@ -57,7 +57,8 @@ final class NodeSubject implements Subject {
         collectChildren(mainResource, language, into);
     }
 
-    static void collectChildren(JCRNodeWrapper parent, String language, List<Subject> into) throws RepositoryException {
+    private static void collectChildren(JCRNodeWrapper parent, String language, List<Subject> into)
+            throws RepositoryException {
         JCRNodeIteratorWrapper children = parent.getNodes();
         while (children.hasNext()) {
             JCRNodeWrapper child = (JCRNodeWrapper) children.nextNode();

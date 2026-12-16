@@ -3,7 +3,6 @@ package org.jahia.community.contentgovernance.core;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -205,24 +204,6 @@ public class AuditService {
                 startedAt);
         store.replace(List.of(run.replacement(stamp)));
         return run.outcome(groups, stamp);
-    }
-
-    public DraftIssues auditNode(
-            String siteKey,
-            JCRNodeWrapper saved,
-            String nodeType,
-            Collection<String> mixins,
-            String language,
-            Map<String, List<String>> draftValues)
-            throws RepositoryException {
-        Subject subject = DraftSubject.of(saved, nodeType, mixins, language, draftValues);
-        List<Subject> subjects = new ArrayList<>(List.of(subject));
-        if (saved != null && JcrUtils.isMainResource(saved)) {
-            NodeSubject.collectChildren(saved, language, subjects);
-        }
-        List<CheckGroup> groups = groupLoader.groupsFor(siteKey);
-        ServerRunner.Run run = ServerRunner.run(groupsOf(groups, ServerInspector.class, Scope.MAIN_RESOURCE), subjects);
-        return run.draft(groups, subject.nodeUuid());
     }
 
     public MainResourceIssues mainResource(JCRNodeWrapper mainResource, String language) throws RepositoryException {

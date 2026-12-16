@@ -16,6 +16,10 @@ import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Node;
+import org.jsoup.nodes.TextNode;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
@@ -32,6 +36,47 @@ public class ReadabilityInspector implements ServerInspector {
     static final int MAX_SENTENCE = 2000;
     static final int QUOTED_WORDS = 10;
     static final int QUOTED_ENDS = 4;
+    private static final String PARAGRAPH = "p";
+    private static final Set<String> UNREAD = Set.of("script", "style", "textarea", "title");
+    private static final Set<String> BLOCKS = Set.of(
+            "address",
+            "article",
+            "aside",
+            "blockquote",
+            "caption",
+            "dd",
+            "details",
+            "div",
+            "dl",
+            "dt",
+            "figcaption",
+            "figure",
+            "footer",
+            "form",
+            "h1",
+            "h2",
+            "h3",
+            "h4",
+            "h5",
+            "h6",
+            "header",
+            "hr",
+            "li",
+            "main",
+            "nav",
+            "ol",
+            PARAGRAPH,
+            "pre",
+            "section",
+            "summary",
+            "table",
+            "tbody",
+            "td",
+            "tfoot",
+            "th",
+            "thead",
+            "tr",
+            "ul");
 
     private static final IssueMessages MESSAGES = Common.messages(ReadabilityInspector.class, "messages.readability");
 
@@ -86,6 +131,43 @@ public class ReadabilityInspector implements ServerInspector {
 
     private record Sentence(Target target, String text, int words) {}
 
+    record Block(String tag, String text) {}
+
+    static List<Block> blocks(Element root) {
+        List<Block> blocks = new ArrayList<>();
+        StringBuilder current = new StringBuilder();
+        walk(root, PARAGRAPH, current, blocks);
+        flush(PARAGRAPH, current, blocks);
+        return blocks;
+    }
+
+    private static void walk(Element element, String blockTag, StringBuilder current, List<Block> blocks) {
+        for (Node child : element.childNodes()) {
+            if (child instanceof TextNode text) {
+                current.append(text.getWholeText());
+            } else if (child instanceof Element nested && !UNREAD.contains(nested.normalName())) {
+                String tag = nested.normalName();
+                if (tag.equals("br")) {
+                    current.append(' ');
+                } else if (BLOCKS.contains(tag)) {
+                    flush(blockTag, current, blocks);
+                    walk(nested, tag, current, blocks);
+                    flush(tag, current, blocks);
+                } else {
+                    walk(nested, blockTag, current, blocks);
+                }
+            }
+        }
+    }
+
+    private static void flush(String tag, StringBuilder current, List<Block> blocks) {
+        String text = current.toString().replaceAll("[\\s\u00A0]+", " ").strip();
+        if (!text.isEmpty()) {
+            blocks.add(new Block(tag, text));
+        }
+        current.setLength(0);
+    }
+
     @Override
     public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
         Subject main =
@@ -110,12 +192,12 @@ public class ReadabilityInspector implements ServerInspector {
             for (String property : richText) {
                 Target target = Target.property(subject.nodeUuid(), property, subject.language());
                 for (String value : subject.values(property)) {
-                    Html.Element html = Html.parse(value);
-                    h2 += html.find("h2").size();
-                    for (Html.Block block : Html.blocks(html)) {
+                    Element html = Jsoup.parseBodyFragment(value).body();
+                    h2 += html.getElementsByTag("h2").size();
+                    for (Block block : blocks(html)) {
                         texts.add(block.text());
                         int words = Text.words(block.text()).size();
-                        if (block.tag().equals("p")) {
+                        if (block.tag().equals(PARAGRAPH)) {
                             paragraphs++;
                             paragraphWords += words;
                         }

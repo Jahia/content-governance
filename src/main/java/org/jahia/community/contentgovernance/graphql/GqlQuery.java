@@ -4,15 +4,12 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.core.AuditService;
 import org.jahia.community.contentgovernance.core.CheckGroupLoader;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRSessionFactory;
-import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.decorator.JCRSiteNode;
 
 @GraphQLName("ContentGovernanceQuery")
@@ -20,45 +17,6 @@ public class GqlQuery {
 
     static final int DEFAULT_LIMIT = 100;
     static final int MAX_LIMIT = 1000;
-
-    @GraphQLField
-    @GraphQLName("auditNode")
-    @GraphQLNonNull
-    @GraphQLDescription(
-            "Runs the server groups of main resources on the draft values of a node, saved or not, and stores nothing")
-    public List<GqlIssue> auditNode(
-            @GraphQLName("path") @GraphQLNonNull @GraphQLDescription("The node, or the parent of a new node")
-                    String path,
-            @GraphQLName("language") @GraphQLNonNull String language,
-            @GraphQLName("nodeType") @GraphQLDescription("The primary type of a new node: path is then its parent")
-                    String nodeType,
-            @GraphQLName("mixins") List<String> mixins,
-            @GraphQLName("properties") List<GqlPropertyInput> properties) {
-        try {
-            JCRSessionWrapper session = Access.session(language);
-            JCRNodeWrapper node = session.getNode(path);
-            Access.requireEdit(node);
-            boolean isNew = nodeType != null;
-            JCRSiteNode site = node.getResolveSite();
-            if (site == null) {
-                throw new IllegalArgumentException("Not in a site: " + path);
-            }
-            Map<String, List<String>> drafts = new HashMap<>();
-            if (properties != null) {
-                properties.forEach(p -> drafts.put(p.getName(), p.getValues()));
-            }
-            return GqlIssue.of(Access.service(AuditService.class)
-                    .auditNode(
-                            site.getSiteKey(),
-                            isNew ? null : node,
-                            nodeType,
-                            mixins == null ? List.of() : mixins,
-                            language,
-                            drafts));
-        } catch (RepositoryException | RuntimeException e) {
-            throw Access.fail(e);
-        }
-    }
 
     @GraphQLField
     @GraphQLName("mainResource")

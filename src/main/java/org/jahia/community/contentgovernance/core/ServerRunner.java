@@ -7,7 +7,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -30,14 +29,6 @@ final class ServerRunner {
 
         AuditOutcome outcome(List<CheckGroup> groups, Stamp stamp) {
             return new AuditOutcome(groups, new StoredAudit(stamp, issues, failedGroupUuids));
-        }
-
-        DraftIssues draft(List<CheckGroup> groups, String nodeUuid) {
-            return new DraftIssues(
-                    groups,
-                    issues.stream()
-                            .filter(issue -> Objects.equals(issue.target().nodeUuid(), nodeUuid))
-                            .toList());
         }
     }
 

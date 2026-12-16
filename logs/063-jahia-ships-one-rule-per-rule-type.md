@@ -37,6 +37,9 @@
   - AI search: page: `contentInInitialHtml` and its setting `minWords` go; `dateModified` moves to SEO
     metadata and tags.
   - Template labels, which the test site had no rule of.
+  - The node audit of Content Editor ([008](008-content-editor-audits-draft-values.md),
+    [041](041-a-node-audit-reads-its-types-and-its-main-resource.md)): a later release designs it again, now
+    that groups read the rendered page.
 - **Names (2026-12-15).** The node types are `wcagARule`, `wcagAARule`, `a11yBestPracticesRule`,
   `seoBestPracticesRule`, `writingBestPracticesRule`, `seoRule` (SEO metadata and tags) and `siteRule`
   (Sitemap and AI search). One inspector serves the five axe node types.

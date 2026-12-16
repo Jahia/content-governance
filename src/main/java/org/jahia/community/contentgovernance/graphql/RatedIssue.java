@@ -18,13 +18,6 @@ record RatedIssue(Stamp stamp, Issue issue, CheckGroup group, boolean groupFaile
         return group.severity(issue.checkId(), issue.data());
     }
 
-    static List<RatedIssue> rateDraft(Collection<CheckGroup> groups, List<Issue> issues) {
-        Map<String, CheckGroup> byUuid = byUuid(groups);
-        List<RatedIssue> rated = new ArrayList<>();
-        issues.forEach(issue -> add(rated, byUuid, null, issue, false));
-        return rated;
-    }
-
     static List<RatedIssue> rate(Collection<CheckGroup> groups, List<StoredAudit> audits) {
         Map<String, CheckGroup> byUuid = byUuid(groups);
         Map<String, StoredAudit> latest = new HashMap<>();
