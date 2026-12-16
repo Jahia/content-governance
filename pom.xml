@@ -4,7 +4,7 @@
     <parent>
         <artifactId>jahia-modules</artifactId>
         <groupId>org.jahia.modules</groupId>
-        <version>8.2.2.0</version>
+        <version>8.2.2.9</version>
     </parent>
     <groupId>org.jahia.community</groupId>
     <artifactId>content-governance</artifactId>
@@ -18,8 +18,6 @@
         <jahia-module-type>module</jahia-module-type>
         <!-- Groups of checks live in the content folders of the system site: jContent offers their types where the module is on. -->
         <jahia-deploy-on-site>system</jahia-deploy-on-site>
-        <!-- The 8.2 parent sets <source>11</source> on the compiler plugin: release takes precedence. -->
-        <maven.compiler.release>17</maven.compiler.release>
         <graphql-dxm-provider.version>3.5.1</graphql-dxm-provider.version>
         <node.version>v22.14.0</node.version>
     </properties>
@@ -30,7 +28,7 @@
         <dependency>
             <groupId>org.jahia.server</groupId>
             <artifactId>jahia-impl</artifactId>
-            <version>8.2.2.0</version>
+            <version>8.2.2.9</version>
             <scope>provided</scope>
             <exclusions>
                 <exclusion>
@@ -106,6 +104,12 @@
             <scope>provided</scope>
         </dependency>
         <dependency>
+            <groupId>com.ibm.icu</groupId>
+            <artifactId>icu4j</artifactId>
+            <version>67.1</version>
+            <scope>provided</scope>
+        </dependency>
+        <dependency>
             <groupId>com.fasterxml.jackson.core</groupId>
             <artifactId>jackson-databind</artifactId>
             <version>${jackson.osgi.version}</version>
@@ -164,6 +168,13 @@
 
     <build>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <release>17</release>
+                </configuration>
+            </plugin>
             <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>

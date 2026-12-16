@@ -1,4 +1,4 @@
-# The development Jahia of content-governance 2: Jahia 8.2.2, the lowest version it supports, on MariaDB.
+# The development Jahia of content-governance 2: Jahia 8.2.2.9, the lowest version it supports, on MariaDB.
 # dev/jahia.sh drives it.
 name: content-governance2
 

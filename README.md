@@ -34,7 +34,7 @@ The design starts with a prototype in four parts ([001](logs/001-prototype-first
 
 ## Target platform
 
-- Jahia 8.2.2.x or later.
+- Jahia 8.2.2.9 or later.
 - app-shell 4 and jContent 3.8.2 or later.
 - The front-end stack of [014](logs/014-front-end-stack.md): TypeScript, gql.tada, Vitest, CSS
   modules, Moonstone, Vite, dprint and oxlint.

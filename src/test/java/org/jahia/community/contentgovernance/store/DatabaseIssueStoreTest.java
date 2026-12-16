@@ -16,6 +16,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TimeZone;
@@ -57,6 +58,8 @@ import org.junit.jupiter.api.Test;
 class DatabaseIssueStoreTest {
 
     private static final String URL = "jdbc:derby:memory:cg_issue_store_test";
+    private static final String ECO = "0f8e2b1c-3d4a-4b5c-8d6e-7f8091a2b3c4";
+    private static final String READ = "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d";
     private static final Instant AT = Instant.parse("2026-12-07T10:00:00.123456Z");
 
     private static StandardServiceRegistry registry;
@@ -413,33 +416,33 @@ class DatabaseIssueStoreTest {
         String page = uuid();
         put(
                 stamp(page, Origin.SERVER, "s"),
-                Set.of("eco", "read", "fixed"),
+                Set.of(ECO, READ, "fixed"),
                 List.of(
-                        measured("eco", page, "weight", "6000"),
-                        measured("eco", page, "weight", "7000"),
-                        measured("eco", page, "weight", "3000"),
-                        measured("eco", page, "weight", "1000"),
-                        measured("eco", page, "weight", "heavy"),
-                        new Issue("eco", "weight", Target.node(page), Map.of()),
-                        measured("read", page, "ease", "20"),
-                        measured("read", page, "ease", "50"),
-                        measured("read", page, "ease", "80"),
+                        measured(ECO, page, "weight", "6000"),
+                        measured(ECO, page, "weight", "7000"),
+                        measured(ECO, page, "weight", "3000"),
+                        measured(ECO, page, "weight", "1000"),
+                        measured(ECO, page, "weight", "heavy"),
+                        new Issue(ECO, "weight", Target.node(page), Map.of()),
+                        measured(READ, page, "ease", "20"),
+                        measured(READ, page, "ease", "50"),
+                        measured(READ, page, "ease", "80"),
                         measured("fixed", page, "check", "1"),
                         measured("fixed", page, "check", "9000")));
 
         assertEquals(
                 Set.of(
-                        new IssueCount(page, "eco", "weight", Severity.MAJOR, 2),
-                        new IssueCount(page, "eco", "weight", Severity.MINOR, 1),
-                        new IssueCount(page, "read", "ease", Severity.MAJOR, 1),
-                        new IssueCount(page, "read", "ease", Severity.MINOR, 1),
+                        new IssueCount(page, ECO, "weight", Severity.MAJOR, 2),
+                        new IssueCount(page, ECO, "weight", Severity.MINOR, 1),
+                        new IssueCount(page, READ, "ease", Severity.MAJOR, 1),
+                        new IssueCount(page, READ, "ease", Severity.MINOR, 1),
                         new IssueCount(page, "fixed", "check", null, 2)),
                 new HashSet<>(store.countIssues(
                         List.of(page),
                         "en",
                         List.of(
-                                new GradedCheck("eco", "weight", new Graded(Direction.MAX, 1500L, 5000L)),
-                                new GradedCheck("read", "ease", new Graded(Direction.MIN, 60L, 30L))))));
+                                new GradedCheck(ECO, "weight", new Graded(Direction.MAX, 1500L, 5000L)),
+                                new GradedCheck(READ, "ease", new Graded(Direction.MIN, 60L, 30L))))));
     }
 
     @Test
@@ -447,43 +450,30 @@ class DatabaseIssueStoreTest {
         String page = uuid();
         put(
                 stamp(page, Origin.SERVER, "s"),
-                Set.of("eco"),
-                List.of(measured("eco", page, "weight", "3000"), measured("eco", page, "weight", "1000")));
+                Set.of(ECO),
+                List.of(measured(ECO, page, "weight", "3000"), measured(ECO, page, "weight", "1000")));
 
         assertEquals(
-                List.of(new IssueCount(page, "eco", "weight", Severity.MAJOR, 1)),
+                List.of(new IssueCount(page, ECO, "weight", Severity.MAJOR, 1)),
                 store.countIssues(
                         List.of(page),
                         "en",
-                        List.of(new GradedCheck("eco", "weight", new Graded(Direction.MAX, 5000L, 1500L)))));
+                        List.of(new GradedCheck(ECO, "weight", new Graded(Direction.MAX, 5000L, 1500L)))));
     }
 
     @Test
-    void aQuoteInAGroupOrACheckDoesNotBreakTheQuery() {
-        String page = uuid();
-        put(
-                stamp(page, Origin.SERVER, "s"),
-                Set.of("o'group"),
-                List.of(measured("o'group", page, "it's", "6000"), measured("o'group", page, "it's", "10")));
-
-        assertEquals(
-                List.of(new IssueCount(page, "o'group", "it's", Severity.MINOR, 1)),
-                store.countIssues(
-                        List.of(page),
-                        "en",
-                        List.of(new GradedCheck("o'group", "it's", new Graded(Direction.MAX, 1500L, null)))));
-        assertEquals(
-                List.of(new IssueCount(page, "o'group", "it's", null, 2)),
-                store.countIssues(
-                        List.of(page),
-                        "en",
-                        List.of(new GradedCheck("o'group' or ''='", "it's", new Graded(Direction.MAX, 1500L, null)))));
-        assertThrows(
-                IllegalArgumentException.class,
-                () -> store.countIssues(
-                        List.of(page),
-                        "en",
-                        List.of(new GradedCheck("o\\'group", "it's", new Graded(Direction.MAX, 1500L, null)))));
+    void aGroupOrACheckThatIsNotSafeInALiteralIsRefused() {
+        List<String> pages = List.of(uuid());
+        Graded graded = new Graded(Direction.MAX, 1500L, null);
+        for (GradedCheck check : List.of(
+                new GradedCheck("o'group", "weight", graded),
+                new GradedCheck(ECO.toUpperCase(Locale.ROOT), "weight", graded),
+                new GradedCheck(ECO, "it's", graded),
+                new GradedCheck(ECO, "o\\'weight", graded),
+                new GradedCheck(ECO, "weight-2", graded),
+                new GradedCheck(ECO, "", graded))) {
+            assertThrows(IllegalArgumentException.class, () -> store.countIssues(pages, "en", List.of(check)));
+        }
     }
 
     private static Issue measured(String group, String mainResourceUuid, String check, String value) {

@@ -153,8 +153,8 @@ class CheckGroupTest {
     void aMessagePrintsTheThresholdThatTheIssuePassesNow() {
         CheckGroup group = group();
 
-        assertEquals("The page downloads 1600 KB, more than 1500 KB.", group.message(weight("1600"), Locale.ENGLISH));
-        assertEquals("The page downloads 6000 KB, more than 5000 KB.", group.message(weight("6000"), Locale.ENGLISH));
+        assertEquals("The page downloads 1,600 KB, more than 1,500 KB.", group.message(weight("1600"), Locale.ENGLISH));
+        assertEquals("The page downloads 6,000 KB, more than 5,000 KB.", group.message(weight("6000"), Locale.ENGLISH));
     }
 
     private static Issue weight(String bytes) {

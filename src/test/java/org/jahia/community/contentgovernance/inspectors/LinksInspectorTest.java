@@ -45,7 +45,7 @@ class LinksInspectorTest {
             return statuses;
         }
     };
-    private final LinksInspector inspector = new LinksInspector(fields(List.of("text"), List.of()), resolver);
+    private final LinksInspector inspector = new LinksInspector(fields(List.of("text")), resolver);
 
     private static CheckGroup group(Map<String, List<String>> settings) {
         Map<String, List<String>> all = new HashMap<>(Map.of(LinksInspector.CHECK_EXTERNAL, List.of("true")));

@@ -16,8 +16,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.function.Function;
+import java.util.regex.Pattern;
 import javax.persistence.LockModeType;
 import org.hibernate.Session;
 import org.hibernate.SessionFactory;
@@ -53,6 +55,7 @@ public class DatabaseIssueStore implements IssueStore {
     private static final Duration KEEP_EXPIRED = Duration.ofDays(1);
     // Oracle refuses more than 1000 values in one IN list.
     private static final int CHUNK = 500;
+    private static final Pattern CHECK_ID = Pattern.compile("[A-Za-z0-9]+");
     // Deadlock or lock timeout: 40001 on SQL Server, MySQL, MariaDB and Derby, 40P01 on PostgreSQL, 40XL1 and 40XL2 on
     // Derby.
     private static final Set<String> LOCK_CONFLICT_SQL_STATES = Set.of("40001", "40P01", "40XL1", "40XL2");
@@ -226,8 +229,8 @@ public class DatabaseIssueStore implements IssueStore {
         StringBuilder band = new StringBuilder("case");
         StringBuilder pastNone = new StringBuilder();
         for (GradedCheck graded : gradedChecks) {
-            String check =
-                    "i.groupUuid = " + literal(graded.groupUuid()) + " and i.checkId = " + literal(graded.checkId());
+            String check = "i.groupUuid = '" + uuidLiteral(graded.groupUuid()) + "' and i.checkId = '"
+                    + checkIdLiteral(graded.checkId()) + "'";
             Check.Graded levels = graded.check();
             if (levels.major() != null) {
                 band.append(" when ")
@@ -257,12 +260,26 @@ public class DatabaseIssueStore implements IssueStore {
         return "i.measureValue " + (direction == Direction.MAX ? ">" : "<") + " " + threshold;
     }
 
-    private static String literal(String value) {
-        // MySQL and MariaDB read a backslash in a literal as an escape.
-        if (value.indexOf('\\') >= 0) {
-            throw new IllegalArgumentException("A backslash cannot be written in a literal: " + value);
+    private static String uuidLiteral(String value) {
+        if (value == null || !value.equals(uuidOrNull(value))) {
+            throw new IllegalArgumentException("Not a lowercase UUID: " + value);
         }
-        return "'" + value.replace("'", "''") + "'";
+        return value;
+    }
+
+    private static String uuidOrNull(String value) {
+        try {
+            return UUID.fromString(value).toString();
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+    }
+
+    private static String checkIdLiteral(String value) {
+        if (value == null || !CHECK_ID.matcher(value).matches()) {
+            throw new IllegalArgumentException("Not a check id: " + value);
+        }
+        return value;
     }
 
     @Override

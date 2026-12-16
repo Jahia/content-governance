@@ -1,5 +1,8 @@
 package org.jahia.community.contentgovernance.api;
 
+import com.ibm.icu.text.MessageFormat;
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.MissingResourceException;
@@ -32,20 +35,30 @@ public final class BundleMessages implements IssueMessages {
     @Override
     public String message(Issue issue, Locale locale) {
         String key = keyOf.apply(issue);
+        Locale shown = locale == null ? Locale.ROOT : locale;
         try {
-            ResourceBundle bundle = ResourceBundle.getBundle(
-                    baseName, locale == null ? Locale.ROOT : locale, classLoader, NO_DEFAULT_LOCALE);
-            return fill(bundle.getString(key), issue.data());
+            ResourceBundle bundle = ResourceBundle.getBundle(baseName, shown, classLoader, NO_DEFAULT_LOCALE);
+            return fill(bundle.getString(key), issue.data(), shown);
         } catch (MissingResourceException e) {
             return key;
         }
     }
 
-    static String fill(String template, Map<String, String> data) {
-        String text = template;
-        for (Map.Entry<String, String> entry : data.entrySet()) {
-            text = text.replace("{" + entry.getKey() + "}", entry.getValue());
+    static String fill(String template, Map<String, String> data, Locale locale) {
+        Map<String, Object> arguments = new HashMap<>();
+        data.forEach((name, value) -> arguments.put(name, numberOrText(value)));
+        try {
+            return new MessageFormat(template, locale).format(arguments);
+        } catch (IllegalArgumentException e) {
+            return template;
         }
-        return text;
+    }
+
+    private static Object numberOrText(String value) {
+        try {
+            return new BigDecimal(value);
+        } catch (NumberFormatException e) {
+            return value;
+        }
     }
 }

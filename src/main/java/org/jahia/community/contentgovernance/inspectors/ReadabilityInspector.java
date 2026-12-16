@@ -17,6 +17,7 @@ import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 import org.jsoup.Jsoup;
+import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.Node;
 import org.jsoup.nodes.TextNode;
@@ -37,7 +38,11 @@ public class ReadabilityInspector implements ServerInspector {
     static final int QUOTED_WORDS = 10;
     static final int QUOTED_ENDS = 4;
     private static final String PARAGRAPH = "p";
-    private static final Set<String> UNREAD = Set.of("script", "style", "textarea", "title");
+    private static final String NOT_TEXT =
+            "script, style, noscript, template, svg, canvas, iframe, object, embed, audio, video, select, textarea,"
+                    + " button";
+    private static final String CHROME = "header, nav, footer, aside, [role=banner], [role=navigation],"
+            + " [role=contentinfo], [role=complementary], [role=search]";
     private static final Set<String> BLOCKS = Set.of(
             "address",
             "article",
@@ -80,16 +85,6 @@ public class ReadabilityInspector implements ServerInspector {
 
     private static final IssueMessages MESSAGES = Common.messages(ReadabilityInspector.class, "messages.readability");
 
-    private final TextFields fields;
-
-    public ReadabilityInspector() {
-        this(TextFields.DEFINITIONS);
-    }
-
-    ReadabilityInspector(TextFields fields) {
-        this.fields = fields;
-    }
-
     @Override
     public Set<String> groupNodeTypes() {
         return Set.of(GROUP_NODE_TYPE);
@@ -103,6 +98,11 @@ public class ReadabilityInspector implements ServerInspector {
     @Override
     public List<String> checkIds() {
         return List.of(FLESCH, LONG_PARAGRAPHS, LONG_SENTENCES, THIN_CONTENT, HEADING_OUTLINE);
+    }
+
+    @Override
+    public boolean readsRenderedPage() {
+        return true;
     }
 
     @Override
@@ -129,9 +129,51 @@ public class ReadabilityInspector implements ServerInspector {
         };
     }
 
-    private record Sentence(Target target, String text, int words) {}
+    record Sentence(String text, int words) {}
 
     record Block(String tag, String text) {}
+
+    record Measures(
+            int words,
+            int paragraphs,
+            long average,
+            int headings,
+            long perSection,
+            Integer score,
+            List<Sentence> sentences) {}
+
+    static Element scope(Document doc) {
+        Element main = doc.selectFirst("main, [role=main]");
+        Element root = (main == null ? doc.body() : main).clone();
+        root.select(NOT_TEXT).remove();
+        if (main == null) {
+            root.select(CHROME).remove();
+        }
+        return root;
+    }
+
+    static Measures measure(Element scope, String language) {
+        List<String> texts = new ArrayList<>();
+        List<Sentence> sentences = new ArrayList<>();
+        int paragraphs = 0;
+        int paragraphWords = 0;
+        for (Block block : blocks(scope)) {
+            texts.add(block.text());
+            if (block.tag().equals(PARAGRAPH)) {
+                paragraphs++;
+                paragraphWords += Text.wordCount(block.text());
+            }
+            Text.sentences(block.text()).forEach(s -> sentences.add(new Sentence(s, Text.wordCount(s))));
+        }
+        String text = String.join("\n", texts);
+        int words = Text.words(text).size();
+        int headings = scope.getElementsByTag("h2").size();
+        long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
+        // Rounded up, so that a text of more words than its sections allow is reported.
+        long perSection = (words + headings) / (headings + 1);
+        return new Measures(
+                words, paragraphs, average, headings, perSection, Text.readingEase(text, language), sentences);
+    }
 
     static List<Block> blocks(Element root) {
         List<Block> blocks = new ArrayList<>();
@@ -145,7 +187,7 @@ public class ReadabilityInspector implements ServerInspector {
         for (Node child : element.childNodes()) {
             if (child instanceof TextNode text) {
                 current.append(text.getWholeText());
-            } else if (child instanceof Element nested && !UNREAD.contains(nested.normalName())) {
+            } else if (child instanceof Element nested) {
                 String tag = nested.normalName();
                 if (tag.equals("br")) {
                     current.append(' ');
@@ -170,101 +212,46 @@ public class ReadabilityInspector implements ServerInspector {
 
     @Override
     public List<Issue> inspect(List<CheckGroup> groups, List<Subject> subjects) {
-        Subject main =
-                subjects.stream().filter(Common::isMainResource).findFirst().orElse(null);
-        if (main == null) {
-            return List.of();
-        }
-        String language = Common.languageOf(main.language());
-        List<String> texts = new ArrayList<>();
-        List<Sentence> sentences = new ArrayList<>();
-        int paragraphs = 0;
-        int paragraphWords = 0;
-        int h2 = 0;
-        int lineWords = 0;
-        for (Subject subject : subjects) {
-            for (String property : fields.singleLine(subject)) {
-                for (String value : subject.values(property)) {
-                    lineWords += Text.words(value).size();
-                }
-            }
-            List<String> richText = fields.richText(subject);
-            for (String property : richText) {
-                Target target = Target.property(subject.nodeUuid(), property, subject.language());
-                for (String value : subject.values(property)) {
-                    Element html = Jsoup.parseBodyFragment(value).body();
-                    h2 += html.getElementsByTag("h2").size();
-                    for (Block block : blocks(html)) {
-                        texts.add(block.text());
-                        int words = Text.words(block.text()).size();
-                        if (block.tag().equals(PARAGRAPH)) {
-                            paragraphs++;
-                            paragraphWords += words;
-                        }
-                        Text.sentences(block.text())
-                                .forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
-                    }
-                }
-            }
-            for (String property : fields.multiLine(subject)) {
-                if (richText.contains(property)) {
-                    continue;
-                }
-                Target target = Target.property(subject.nodeUuid(), property, subject.language());
-                for (String value : subject.values(property)) {
-                    for (String paragraph : value.split("\\R\\s*\\R")) {
-                        List<String> words = Text.words(paragraph);
-                        if (words.isEmpty()) {
-                            continue;
-                        }
-                        texts.add(paragraph);
-                        paragraphs++;
-                        paragraphWords += words.size();
-                        Text.sentences(paragraph)
-                                .forEach(s -> sentences.add(new Sentence(target, s, Text.wordCount(s))));
-                    }
-                }
-            }
-        }
-        String text = String.join("\n", texts);
-        int words = Text.words(text).size();
-        Integer score = Text.readingEase(text, language);
-        Target page = new Target(main.nodeUuid(), null, main.language(), Map.of());
+        Subject page = subjects.stream()
+                .filter(subject -> subject.renderedPage().isRendered())
+                .findFirst()
+                .orElseThrow(() -> new IllegalStateException("No rendered page to inspect"));
+        Measures measures = measure(scope(Jsoup.parse(page.renderedPage().html())), Common.languageOf(page.language()));
+        Target target = new Target(page.nodeUuid(), null, page.language(), Map.of());
+        Integer score = measures.score();
         List<Issue> issues = new ArrayList<>();
-        long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
-        // Rounded up, so that a text of more words than its sections allow is reported.
-        long perSection = (words + h2) / (h2 + 1);
         for (CheckGroup group : groups) {
             if (score != null && group.reports(FLESCH, score)) {
-                issues.add(new Issue(group.uuid(), FLESCH, page, Map.of(VALUE, String.valueOf(score))));
+                issues.add(new Issue(group.uuid(), FLESCH, target, Map.of(VALUE, String.valueOf(score))));
             }
-            if (group.reports(LONG_PARAGRAPHS, average)) {
-                issues.add(new Issue(group.uuid(), LONG_PARAGRAPHS, page, Map.of(VALUE, String.valueOf(average))));
+            if (group.reports(LONG_PARAGRAPHS, measures.average())) {
+                issues.add(new Issue(
+                        group.uuid(), LONG_PARAGRAPHS, target, Map.of(VALUE, String.valueOf(measures.average()))));
             }
-            sentences.stream()
+            measures.sentences().stream()
                     .filter(s -> group.reports(LONG_SENTENCES, s.words()))
                     .limit(MAX_SENTENCE_ISSUES)
                     .forEach(s -> issues.add(new Issue(
                             group.uuid(),
                             LONG_SENTENCES,
-                            s.target(),
+                            target,
                             Map.of(VALUE, String.valueOf(s.words()), SENTENCE, Common.clip(s.text(), MAX_SENTENCE)))));
-            if (group.reports(THIN_CONTENT, words + lineWords)) {
+            if (group.reports(THIN_CONTENT, measures.words())) {
                 issues.add(
-                        new Issue(group.uuid(), THIN_CONTENT, page, Map.of(VALUE, String.valueOf(words + lineWords))));
+                        new Issue(group.uuid(), THIN_CONTENT, target, Map.of(VALUE, String.valueOf(measures.words()))));
             }
-            if (group.reports(HEADING_OUTLINE, perSection)) {
+            if (group.reports(HEADING_OUTLINE, measures.perSection())) {
                 issues.add(new Issue(
                         group.uuid(),
                         HEADING_OUTLINE,
-                        page,
+                        target,
                         Map.of(
                                 VALUE,
-                                String.valueOf(perSection),
+                                String.valueOf(measures.perSection()),
                                 "words",
-                                String.valueOf(words),
+                                String.valueOf(measures.words()),
                                 "headings",
-                                String.valueOf(h2))));
+                                String.valueOf(measures.headings()))));
             }
         }
         return issues;

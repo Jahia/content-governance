@@ -1,22 +1,15 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import java.util.List;
 import java.util.Locale;
 import org.jahia.community.contentgovernance.api.BundleMessages;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Subject;
 
 final class Common {
 
-    static final List<String> MAIN_RESOURCES = List.of("jnt:page", "jmix:mainResource");
     static final String PROBLEM = "problem";
 
     private Common() {}
-
-    static boolean isMainResource(Subject subject) {
-        return MAIN_RESOURCES.stream().anyMatch(subject::isNodeType);
-    }
 
     static IssueMessages messages(Class<?> owner, String baseName) {
         return BundleMessages.of(owner, baseName, issue -> {
