@@ -33,7 +33,7 @@
       "check": "By check"
     },
     "state": {
-      "relevant": "Up to date",
+      "relevant": "Audited",
       "outdated": "Outdated",
       "notAudited": "Not audited"
     },

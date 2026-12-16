@@ -243,7 +243,7 @@ function MarkNote({ marked, className = "" }: { marked: Marked | undefined; clas
       component="output"
       iconStart={contained ? <Information /> : <Warning />}
       iconSize="small"
-      typographyProps={{ variant: "caption" }}
+      typographyProps={{ variant: "caption", isNowrap: false }}
       className={`${styles.markNote} ${contained ? styles.info : styles.warning} ${className}`}
     >
       {t(contained ? "issues.contained" : "issues.notFound")}
@@ -643,9 +643,9 @@ function GroupActions({
   const [marked, setMarked] = useState<Marked>();
   return (
     <div className={`${styles.actions} ${styles.groupActions}`}>
+      <MarkNote marked={marked} className={styles.noteLine} />
       <EditButton actions={actions} nodeUuid={nodeUuid} />
       <ShowButton actions={actions} target={target} severity={severity} onMarked={setMarked} />
-      <MarkNote marked={marked} className={styles.noteLine} />
     </div>
   );
 }

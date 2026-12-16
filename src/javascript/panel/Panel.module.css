@@ -88,6 +88,13 @@
   gap: var(--spacing-small, 8px);
 }
 
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-bottom: var(--spacing-medium);
+}
+
 .toolbar {
   display: flex;
   flex-wrap: wrap;

@@ -33,7 +33,7 @@
       "check": "Par vérification"
     },
     "state": {
-      "relevant": "À jour",
+      "relevant": "Audité",
       "outdated": "Obsolète",
       "notAudited": "Non audité"
     },

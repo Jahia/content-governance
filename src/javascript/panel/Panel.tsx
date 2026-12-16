@@ -183,6 +183,15 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   const expansion = useExpansion(new Set(topKeys.length === 1 ? topKeys : []));
   const allClosed = rowKeys.every((key) => !expansion.isOpen(key));
   const name = data?.labels.nodes.get(data.row.uuid)?.name;
+  const auditButton = (
+    <Button
+      color={data?.state === "RELEVANT" ? "default" : "accent"}
+      label={t(data?.state === "NOT_AUDITED" ? "panel.audit" : "panel.auditAgain")}
+      isLoading={auditing}
+      isDisabled={auditing}
+      onClick={audit}
+    />
+  );
 
   return (
     <aside ref={panel} className={styles.panel} aria-labelledby="content-governance-panel-title">
@@ -203,20 +212,16 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
       </div>
       <div className={styles.body}>
         <ErrorBoundary fallback={(error) => <ErrorNote error={error} />}>
-          <div className={styles.toolbar}>
-            <div className={styles.actions}>
-              <Button
-                color={data?.state === "RELEVANT" ? "default" : "accent"}
-                label={t(data?.state === "NOT_AUDITED" ? "panel.audit" : "panel.auditAgain")}
-                isLoading={auditing}
-                isDisabled={auditing}
-                onClick={audit}
-              />
-              {data && data.state !== "RELEVANT" && <StateChip state={data.state} />}
-              {data && <LastAudit stamps={data.row.stamps} />}
+          {!neverAudited && (
+            <div className={styles.toolbar}>
+              <div className={styles.actions}>
+                {auditButton}
+                {data?.state === "OUTDATED" && <StateChip state={data.state} />}
+                {data && <LastAudit stamps={data.row.stamps} />}
+              </div>
+              {data && data.row.issues.length > 0 && <ViewSwitch view={view} onChange={setView} />}
             </div>
-            {data && data.row.issues.length > 0 && <ViewSwitch view={view} onChange={setView} />}
-          </div>
+          )}
           {phase && (
             <div className={styles.running} aria-live="polite">
               <Loader size="small" />
@@ -246,7 +251,10 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
             </Typography>
           )}
           {neverAudited && (
-            <EmptyData title={t("panel.intro.title")} message={t("panel.intro.message")} />
+            <div className={styles.intro}>
+              <EmptyData title={t("panel.intro.title")} message={t("panel.intro.message")} />
+              {auditButton}
+            </div>
           )}
           {noIssue && (view === "content" || tabs.length === 0) && (
             <EmptyData title={t("issues.noIssue")} message={t("panel.none")} />

@@ -1,6 +1,7 @@
 # 057 — The panel reads quietly: a grey Outdated, a line for the progress, empty states, and a resize gap
 
-**Status:** accepted (2026-12-11), implemented (2026-12-11); revises
+**Status:** accepted (2026-12-11), implemented (2026-12-11); revised (2026-12-16): a main resource never audited
+shows the intro and its Audit button, without a chip; revises
 [016](016-issues-are-relevant-until-their-inputs-change.md) and
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md)
 
@@ -46,9 +47,11 @@
   other empty texts stay a line: no rule applies to the site (`issues.noRules`, with its link), no site rule applies
   (`issues.noSiteRules`), and the site rules have not run yet (`issues.siteNotAudited`).
 
-- **A main resource never audited** shows `EmptyData` with the title of its state, "Not audited", and its help, "No
-  audit is stored: start one to find the issues." (`issues.state.notAudited`, `issues.stateHelp.notAudited`),
-  while no audit runs. A main resource with no issue shows its `EmptyData` when its audit is outdated too, not
+- **A main resource never audited** shows, while no audit runs, `EmptyData` with an intro to content governance
+  (`panel.intro.title`, `panel.intro.message`), and the Audit button under it, centered. The toolbar and the chip
+  Not audited do not show: the intro already says that no audit ran. `EmptyData` of Moonstone has no place for an
+  action, so the button follows it in one centered column. Once an audit starts, the button returns to the toolbar,
+  where it loads. The toolbar shows the chip Outdated only. A main resource with no issue shows its `EmptyData` when its audit is outdated too, not
   only when it is up to date: its last audit still found nothing.
 
 - **The gap.** `useDock` writes the right padding of the content area of jContent to the variable `--dock-gap` of

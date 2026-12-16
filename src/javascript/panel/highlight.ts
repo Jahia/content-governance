@@ -3,10 +3,13 @@ import { closeOpenedBox, hoverBox, openBox, unhoverBox } from "./pageBuilderBox.
 
 const MARK = "content-governance-highlight";
 const HOVER = "content-governance-hover";
-const LINE = 2;
-const GAP = 2;
-// The frame of Page Builder does not load the variables of Moonstone: its danger, warning and gray, written out.
-const COLORS = { MAJOR: "#f44053", MINOR: "#ffbb00", container: "#7a7f88" };
+const SHOWN = { line: 3, style: "solid" };
+const HOVERED = { line: 2, style: "dashed" };
+type Look = typeof SHOWN;
+// From the element to the outer edge of a mark.
+const OFFSET = 4;
+// The frame of Page Builder does not load the variables of Moonstone: its danger, warning and accent, written out.
+const COLORS = { MAJOR: "#f44053", MINOR: "#ffbb00", container: "#00a0e3" };
 
 const colorOf = (marked: Marked, severity: string) =>
   marked === "container" ? COLORS.container : severity === "MAJOR" ? COLORS.MAJOR : COLORS.MINOR;
@@ -165,6 +168,7 @@ function draw(
   id: string,
   found: Found | null,
   severity: string,
+  look: Look,
 ): HTMLElement | null {
   doc.getElementById(id)?.remove();
   const view = doc.defaultView;
@@ -174,16 +178,20 @@ function draw(
   const { box, marked } = found;
   const color = colorOf(marked, severity);
   const page = doc.scrollingElement ?? doc.documentElement;
-  const offset = LINE + GAP;
   // Past the scrollable area of the page, the box would widen it.
-  const left = Math.max(box.left - offset, -view.scrollX);
-  const top = Math.max(box.top - offset, -view.scrollY);
-  const right = Math.min(box.right + offset, page.scrollWidth - view.scrollX);
-  const bottom = Math.min(box.bottom + offset, page.scrollHeight - view.scrollY);
+  const left = Math.max(box.left - OFFSET, -view.scrollX);
+  const top = Math.max(box.top - OFFSET, -view.scrollY);
+  const right = Math.min(box.right + OFFSET, page.scrollWidth - view.scrollX);
+  const bottom = Math.min(box.bottom + OFFSET, page.scrollHeight - view.scrollY);
   const mark = doc.createElement("div");
   mark.id = id;
   mark.setAttribute("aria-hidden", "true");
-  mark.style.cssText = `position:absolute;top:0;left:0;z-index:2147483647;box-sizing:border-box;border:${LINE}px dashed ${color};pointer-events:none`;
+  mark.style.cssText = `position:absolute;top:0;left:0;z-index:2147483647;box-sizing:border-box;border:${look.line}px ${look.style} ${color};pointer-events:none`;
+  if (look === SHOWN) {
+    // Hexadecimal alphas: a tint of 10%, a halo of 30%.
+    mark.style.background = `${color}1a`;
+    mark.style.boxShadow = `0 0 0 4px ${color}4d`;
+  }
   doc.body.append(mark);
   // The body can be positioned: the corner of the box at 0, 0 gives the origin of its coordinates.
   const origin = mark.getBoundingClientRect();
@@ -194,8 +202,58 @@ function draw(
   return mark;
 }
 
+// A page with nothing to scroll fires no scrollend, and some browsers have none: a moment without scroll events ends
+// the wait too.
+function afterScroll(doc: Document, then: () => void) {
+  const IDLE = 150;
+  let timer = setTimeout(done, IDLE);
+  function idle() {
+    clearTimeout(timer);
+    timer = setTimeout(done, IDLE);
+  }
+  function done() {
+    clearTimeout(timer);
+    doc.removeEventListener("scroll", idle, true);
+    doc.removeEventListener("scrollend", done, true);
+    then();
+  }
+  doc.addEventListener("scroll", idle, { capture: true, passive: true });
+  doc.addEventListener("scrollend", done, true);
+}
+
+const stillness = (view: Window) => view.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function ping(mark: HTMLElement, color: string) {
+  const view = mark.ownerDocument.defaultView;
+  if (!mark.isConnected || !view || stillness(view)) {
+    return;
+  }
+  const ring = mark.ownerDocument.createElement("div");
+  ring.style.cssText = `position:absolute;inset:-${SHOWN.line}px;outline:3px solid ${color};opacity:0;pointer-events:none`;
+  mark.append(ring);
+  ring
+    .animate(
+      [
+        { outlineOffset: "0px", opacity: 1 },
+        { outlineOffset: "18px", opacity: 0 },
+      ],
+      { duration: 700, easing: "ease-out", iterations: 2 },
+    )
+    .finished.then(
+      () => ring.remove(),
+      () => ring.remove(),
+    );
+}
+
 function drawShown(doc: Document, found: Found | null, severity: string): Marked {
-  draw(doc, MARK, found, severity)?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const mark = draw(doc, MARK, found, severity, SHOWN);
+  if (mark && found) {
+    if (!stillness(doc.defaultView as Window)) {
+      mark.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" });
+    }
+    mark.scrollIntoView({ behavior: "smooth", block: "center" });
+    afterScroll(doc, () => ping(mark, colorOf(found.marked, severity)));
+  }
   return found?.marked ?? null;
 }
 
@@ -242,7 +300,7 @@ export function hover(doc: Document, target: Locators, severity: string): void {
   if (path) {
     hoverBox(doc, path, colorOf("element", severity));
   } else {
-    hoverMark = draw(doc, HOVER, found, severity);
+    hoverMark = draw(doc, HOVER, found, severity, HOVERED);
   }
 }
 

@@ -349,6 +349,8 @@
   overflow-wrap: anywhere;
 }
 
-.noteLine {
-  flex-basis: 100%;
+/* Moonstone gives IconTextIcon the whole width. */
+.actions > .noteLine {
+  flex: 1 1 auto;
+  width: auto;
 }

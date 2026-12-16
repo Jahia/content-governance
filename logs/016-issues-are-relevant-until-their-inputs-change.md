@@ -3,8 +3,8 @@
 **Status:** accepted (2026-12-08), the aggregated date of change found (2026-12-09); revised by
 [045](045-the-api-rates-and-the-browser-presents.md): the API rates the state; by
 [057](057-the-panel-reads-quietly.md): the chip Outdated is grey; revised (2026-12-16): Last audit is the stamp the
-state compares, the oldest half, read from `ContentGovernanceMainResource.lastAudit`; merges 037 (2026-12-16); how
-to read the aggregated date is open
+state compares, the oldest half, read from `ContentGovernanceMainResource.lastAudit`; merges 037 (2026-12-16); revised
+(2026-12-16): Relevant reads "Audited"; how to read the aggregated date is open
 
 ## Decision
 
@@ -16,6 +16,9 @@ as it was when the audit ran. Each main resource therefore has one of three stat
 - **Outdated**: the main resource, one of its content nodes or one of its groups changed after its last audit. Its
   issues still show, marked as outdated.
 - **Not audited**: no audit of it is stored.
+
+A contributor reads them as "Audited", "Outdated" and "Not audited". Relevant read "Up to date" until 2026-12-16:
+"Audited" says what happened, and the date of the last audit beside it says when.
 
 **The rule of the state.** The API computes it when a reader asks for it
 ([045](045-the-api-rates-and-the-browser-presents.md)):
