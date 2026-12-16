@@ -101,6 +101,21 @@
   color: var(--color-warning_dark, #a15c00);
 }
 
+.info {
+  color: var(--color-accent_dark, #00579e);
+}
+
+.markNote {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-nano);
+  font-weight: 600;
+}
+
+.markNote > * {
+  color: inherit;
+}
+
 .snippet {
   display: -webkit-box;
   overflow: hidden;

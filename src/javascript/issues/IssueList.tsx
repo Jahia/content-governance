@@ -4,10 +4,13 @@ import {
   Chip,
   Collapsible,
   Edit,
+  IconTextIcon,
+  Information,
   Tab,
   TabItem,
   Typography,
   Visibility,
+  Warning,
 } from "@jahia/moonstone";
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -234,10 +237,17 @@ function MarkNote({ marked, className = "" }: { marked: Marked | undefined; clas
   if (marked === undefined || marked === "element") {
     return null;
   }
+  const contained = marked === "container";
   return (
-    <Typography variant="caption" className={`${styles.note} ${className}`}>
-      {t(marked === "container" ? "issues.contained" : "issues.notFound")}
-    </Typography>
+    <IconTextIcon
+      component="output"
+      iconStart={contained ? <Information /> : <Warning />}
+      iconSize="small"
+      typographyProps={{ variant: "caption" }}
+      className={`${styles.markNote} ${contained ? styles.info : styles.warning} ${className}`}
+    >
+      {t(contained ? "issues.contained" : "issues.notFound")}
+    </IconTextIcon>
   );
 }
 
