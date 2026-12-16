@@ -68,15 +68,6 @@ describe("runEcodesign", () => {
     ]);
   });
 
-  it("fails its group when the browser stopped counting the resources, and still checks the images", () => {
-    const many = Array.from({ length: 250 }, (_, index) =>
-      entry(`https://site.test/${index}.png`, "img", 1000),
-    );
-
-    expect(() => runEcodesign(groupOf({ requests: 300 }), pageOf(many, 10))).toThrow(/250/);
-    expect(runEcodesign(groupOf({ domSize: 100 }), pageOf(many, 10))).toEqual([]);
-  });
-
   it("measures nothing for a check that is off, and needs no threshold for it", () => {
     expect(runEcodesign(groupOf({}), pageOf(RESOURCES, 5000))).toEqual([]);
   });

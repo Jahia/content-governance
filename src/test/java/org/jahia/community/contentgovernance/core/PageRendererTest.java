@@ -18,6 +18,7 @@ import org.jahia.community.contentgovernance.core.PageRenderer.ThreadState;
 import org.jahia.services.content.JCRSessionFactory;
 import org.jahia.services.securityfilter.PermissionService;
 import org.jahia.services.securityfilter.ScopeDefinition;
+import org.jahia.services.usermanager.JahiaUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
@@ -121,6 +122,22 @@ class PageRendererTest {
         ThreadState during = PageRenderer.within(thread, PREVIEW, () -> thread.state);
 
         assertEquals(PREVIEW, during);
+        assertEquals(previous, thread.state);
+        assertEquals(List.of("set preview", "set live", "close"), thread.events);
+    }
+
+    @Test
+    void theServerHalfReadsAsTheContributorInPreviewThenTheThreadGetsItsOwnBack() throws Exception {
+        FakeThread thread = new FakeThread();
+        ThreadState previous = thread.state;
+        JahiaUser alice = (JahiaUser) Proxy.newProxyInstance(
+                JahiaUser.class.getClassLoader(),
+                new Class<?>[] {JahiaUser.class},
+                (proxy, method, args) -> method.getName().equals("equals") ? proxy == args[0] : null);
+
+        ThreadState during = PageRenderer.asContributor(thread, alice, Locale.FRENCH, () -> thread.state);
+
+        assertEquals(new ThreadState(alice, Locale.FRENCH, null, PageRenderer.PREVIEW, null, null), during);
         assertEquals(previous, thread.state);
         assertEquals(List.of("set preview", "set live", "close"), thread.events);
     }

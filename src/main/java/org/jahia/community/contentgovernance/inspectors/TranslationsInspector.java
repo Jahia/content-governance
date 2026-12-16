@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeSet;
+import javax.jcr.AccessDeniedException;
 import javax.jcr.ItemNotFoundException;
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
@@ -20,7 +21,8 @@ import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
 import org.jahia.services.content.JCRNodeWrapper;
-import org.jahia.services.content.JCRTemplate;
+import org.jahia.services.content.JCRSessionFactory;
+import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.decorator.JCRSiteNode;
 import org.osgi.service.component.annotations.Component;
 import org.slf4j.Logger;
@@ -94,26 +96,25 @@ public class TranslationsInspector implements ServerInspector {
 
     private static Map<String, Set<String>> missingInRepository(List<String> uuids) {
         try {
-            return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
-                Map<String, Set<String>> missing = new LinkedHashMap<>();
-                for (String uuid : uuids) {
-                    JCRNodeWrapper node;
-                    try {
-                        node = session.getNodeByIdentifier(uuid);
-                    } catch (ItemNotFoundException e) {
-                        continue;
-                    }
-                    Set<String> present = translations(node);
-                    JCRSiteNode site = node.getResolveSite();
-                    if (present.isEmpty() || site == null) {
-                        continue;
-                    }
-                    Set<String> lacking = new HashSet<>(site.getActiveLanguages());
-                    lacking.removeAll(present);
-                    missing.put(uuid, lacking);
+            JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default");
+            Map<String, Set<String>> missing = new LinkedHashMap<>();
+            for (String uuid : uuids) {
+                JCRNodeWrapper node;
+                try {
+                    node = session.getNodeByIdentifier(uuid);
+                } catch (ItemNotFoundException | AccessDeniedException e) {
+                    continue;
                 }
-                return missing;
-            });
+                Set<String> present = translations(node);
+                JCRSiteNode site = node.getResolveSite();
+                if (present.isEmpty() || site == null) {
+                    continue;
+                }
+                Set<String> lacking = new HashSet<>(site.getActiveLiveLanguages());
+                lacking.removeAll(present);
+                missing.put(uuid, lacking);
+            }
+            return missing;
         } catch (RepositoryException e) {
             logger.warn("Cannot read the translations of {} nodes", uuids.size(), e);
             throw new IllegalStateException(e);

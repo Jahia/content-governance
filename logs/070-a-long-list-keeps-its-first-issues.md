@@ -1,14 +1,14 @@
 # 070 — A long list keeps its first issues
 
-**Status:** accepted (2026-12-16), not implemented; revises
+**Status:** accepted (2026-12-16), implemented (2026-12-16); revises
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md)
 and [045](045-the-api-rates-and-the-browser-presents.md)
 
 ## Decision
 
-- **Each check keeps its first 100 issues.** Past 100, the issues of a check are cut, in the order in which its
-  inspector found them. The browser cuts before it sends; the server cuts any submission and any server
-  inspector the same way, so an inspector of another module gets the same rule.
+- **Each check of a foreign group keeps its first 100 issues.** Past 100, the issues of a check are cut, in the
+  order in which its inspector found them. The browser cuts before it sends, and `ForeignRunner` cuts any
+  submission the same way, whoever sends it. A server inspector is code of a module and is not cut.
 - **Length never refuses or fails.** No submission is refused and no group fails because a check has too many
   issues. The store keeps no count of the issues cut.
 

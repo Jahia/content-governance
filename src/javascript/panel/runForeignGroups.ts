@@ -30,9 +30,9 @@ type AxeWindow = Window & {
 };
 
 const LOAD_TIMEOUT = 60_000;
-const GROUP_TIMEOUT = 60_000;
-// The bound of ForeignRunner on the server.
-const MAX_ISSUES = 1000;
+const RESOURCE_BUFFER = 10_000;
+// Keep in step with ForeignRunner.MAX_PER_CHECK on the server.
+const MAX_PER_CHECK = 100;
 
 // A property label would clash with the label of the group.
 const FIELD_LABEL = "fieldLabel";
@@ -92,8 +92,7 @@ export async function runForeignGroups(
         if (!run) {
           throw new Error(`No foreign runner for ${group.nodeType}`);
         }
-        const deadline = AbortSignal.any([signal, AbortSignal.timeout(GROUP_TIMEOUT)]);
-        issues.push(...(await Promise.race([aborted(deadline), run(group, page)])));
+        issues.push(...firstIssues(await Promise.race([aborted(signal), run(group, page)])));
         ranGroupUuids.push(group.uuid);
       } catch (error) {
         console.warn(`Content governance: foreign group ${group.uuid} could not run`, error);
@@ -116,7 +115,7 @@ export async function runForeignGroups(
   } finally {
     frame.remove();
   }
-  return withinBounds({
+  return {
     issues: issues.map(({ groupUuid, checkId, nodeUuid, locator, data }) => ({
       groupUuid,
       checkId,
@@ -126,6 +125,15 @@ export async function runForeignGroups(
     })),
     ranGroupUuids,
     failedGroupUuids,
+  };
+}
+
+export function firstIssues<T extends { checkId: string }>(issues: readonly T[]): T[] {
+  const counts = new Map<string, number>();
+  return issues.filter((issue) => {
+    const count = (counts.get(issue.checkId) ?? 0) + 1;
+    counts.set(issue.checkId, count);
+    return count <= MAX_PER_CHECK;
   });
 }
 
@@ -159,6 +167,8 @@ function load(frame: HTMLIFrameElement, url: string, signal: AbortSignal): Promi
     });
     frame.src = url;
     document.body.append(frame);
+    // A page of the same origin reuses the window of the initial about:blank, so it keeps this buffer.
+    frame.contentWindow?.performance.setResourceTimingBufferSize(RESOURCE_BUFFER);
   });
   const limit = AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT)]);
   return Promise.race([aborted(limit), loaded]);
@@ -227,16 +237,4 @@ function elementOf(doc: Document, target: string | string[] | undefined): Elemen
   } catch {
     return null;
   }
-}
-
-function withinBounds(outcome: ForeignOutcome): ForeignOutcome {
-  if (outcome.issues.length <= MAX_ISSUES) {
-    return outcome;
-  }
-  const tooMany = new Set(outcome.issues.map((issue) => issue.groupUuid));
-  return {
-    issues: [],
-    ranGroupUuids: outcome.ranGroupUuids.filter((uuid) => !tooMany.has(uuid)),
-    failedGroupUuids: [...outcome.failedGroupUuids, ...tooMany],
-  };
 }

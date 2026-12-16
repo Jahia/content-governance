@@ -32,10 +32,9 @@ found these rules in the browser. Each one moves to the API:
 
 Kept in the browser:
 
-- **The bound of a foreign audit**. The browser keeps its copy of the 1000 issues of `ForeignRunner`, and
-  marks every rule that found an issue as failed when the audit goes over it (`runForeignRules.ts`). The
-  server refuses such an audit as a whole. Marking only the rules that make the audit too big would be
-  better, but it can wait.
+- **The first issues of each check**. The browser cuts each check of a group to its first 100 issues before it
+  sends them, and `ForeignRunner` cuts any submission the same way
+  ([070](070-a-long-list-keeps-its-first-issues.md)).
 
 Open:
 

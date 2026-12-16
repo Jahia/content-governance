@@ -84,6 +84,15 @@ class PageRenderer {
         }
     }
 
+    <T> T asContributor(JahiaUser user, String language, Callable<T> action) throws Exception {
+        return asContributor(thread, user, LanguageCodeConverters.languageCodeToLocale(language), action);
+    }
+
+    static <T> T asContributor(RenderThread thread, JahiaUser user, Locale locale, Callable<T> action)
+            throws Exception {
+        return within(thread, new ThreadState(user, locale, null, PREVIEW, null, null), action);
+    }
+
     static <T> T within(RenderThread thread, ThreadState state, Callable<T> action) throws Exception {
         ThreadState previous = thread.get();
         thread.set(state);

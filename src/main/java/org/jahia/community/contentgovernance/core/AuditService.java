@@ -128,35 +128,58 @@ public class AuditService {
         try {
             RenderedPage page = ServerRunner.renderedPage(
                     groups, () -> renderer.render(user, stamp.mainResourceUuid(), stamp.language(), url));
-            Replacement replacement = JCRTemplate.getInstance()
-                    .doExecuteWithSystemSessionAsUser(
-                            user, "default", LanguageCodeConverters.languageCodeToLocale(stamp.language()), session -> {
-                                List<Subject> content = new ArrayList<>();
-                                NodeSubject.collectContent(
-                                        session.getNodeByIdentifier(stamp.mainResourceUuid()),
-                                        stamp.language(),
-                                        page,
-                                        content);
-                                return ServerRunner.run(groups, page, content).replacement(stamp);
-                            });
+            Replacement replacement = renderer.asContributor(user, stamp.language(), () -> {
+                JCRSessionWrapper session = JCRSessionFactory.getInstance()
+                        .getCurrentUserSession(
+                                "default", LanguageCodeConverters.languageCodeToLocale(stamp.language()));
+                List<Subject> content = new ArrayList<>();
+                NodeSubject.collectContent(
+                        session.getNodeByIdentifier(stamp.mainResourceUuid()), stamp.language(), page, content);
+                return ServerRunner.run(groups, page, content).replacement(stamp);
+            });
             store.replace(List.of(replacement));
         } catch (ItemNotFoundException e) {
-            // Removed while queued: the removal listener purged it before this run.
-            try {
-                store.deleteMainResources(List.of(stamp.mainResourceUuid()));
-            } catch (RuntimeException storeError) {
-                logger.error("Server audit {} could not purge its removed main resource", stamp.auditId(), storeError);
+            if (exists(stamp.mainResourceUuid())) {
+                fail(groups, stamp, e);
+            } else {
+                // Removed while queued: the removal listener purged it before this run.
+                try {
+                    store.deleteMainResources(List.of(stamp.mainResourceUuid()));
+                } catch (RuntimeException storeError) {
+                    logger.error(
+                            "Server audit {} could not purge its removed main resource", stamp.auditId(), storeError);
+                }
             }
-        } catch (RepositoryException | RuntimeException e) {
-            logger.warn("Server audit {} of {} could not run", stamp.auditId(), stamp.mainResourceUuid(), e);
-            try {
-                Set<String> failed = groups.stream().map(CheckGroup::uuid).collect(Collectors.toSet());
-                store.replace(List.of(new Replacement(stamp, Set.of(), failed, List.of())));
-            } catch (RuntimeException storeError) {
-                logger.error("Server audit {} could not record its failed groups", stamp.auditId(), storeError);
-            }
+        } catch (Exception e) {
+            fail(groups, stamp, e);
         } finally {
             serverAudits.release();
+        }
+    }
+
+    private void fail(List<CheckGroup> groups, Stamp stamp, Exception e) {
+        logger.warn("Server audit {} of {} could not run", stamp.auditId(), stamp.mainResourceUuid(), e);
+        try {
+            Set<String> failed = groups.stream().map(CheckGroup::uuid).collect(Collectors.toSet());
+            store.replace(List.of(new Replacement(stamp, Set.of(), failed, List.of())));
+        } catch (RuntimeException storeError) {
+            logger.error("Server audit {} could not record its failed groups", stamp.auditId(), storeError);
+        }
+    }
+
+    // The contributor's session also misses a main resource that they can no longer read.
+    private static boolean exists(String uuid) {
+        try {
+            return JCRTemplate.getInstance().doExecuteWithSystemSession(session -> {
+                try {
+                    session.getNodeByIdentifier(uuid);
+                    return true;
+                } catch (ItemNotFoundException e) {
+                    return false;
+                }
+            });
+        } catch (RepositoryException e) {
+            return true;
         }
     }
 

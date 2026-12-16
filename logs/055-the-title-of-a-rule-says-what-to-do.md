@@ -27,11 +27,6 @@ is said by the labels of the checks and the messages of the issues
 - **No node holds `advice`.** The development Jahia was reset before the new definitions deployed: a JCR-SQL2 query
   for a group with `advice` returns none.
 
-Open:
-
-- The description of the title in the form still asks for what the contributor does or keeps to, such as "Links
-  say where they go", rather than a name: it should ask for a name.
-
 ## The original
 
 A v1 rule holds `label`, `advice` and `title` as translatable properties. The advice shows under the rule.

@@ -27,12 +27,12 @@ import org.jahia.community.contentgovernance.api.Target;
 final class ForeignRunner {
 
     static final Duration LIFETIME = Duration.ofMinutes(15);
-    static final int MAX_ISSUES = 1000;
     static final int MAX_PROPERTY = 255;
     static final int MAX_LANGUAGE = 32;
     static final int MAX_ENTRIES = 32;
     static final int MAX_KEY = 255;
     static final int MAX_VALUE = 8192;
+    static final int MAX_PER_CHECK = 100;
     private static final Pattern NODE_UUID =
             Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
 
@@ -101,9 +101,6 @@ final class ForeignRunner {
         if (!audit.version().equals(version)) {
             throw new ForeignAuditRejectedException("The content changed since the foreign audit opened");
         }
-        if (issues.size() > MAX_ISSUES) {
-            throw new ForeignAuditRejectedException("More than " + MAX_ISSUES + " issues");
-        }
         for (String reported : union(ranGroupUuids, failedGroupUuids)) {
             if (!audit.groupUuids().contains(reported)) {
                 throw new ForeignAuditRejectedException("The foreign audit does not expect group " + reported);
@@ -121,7 +118,7 @@ final class ForeignRunner {
         Map<String, CheckGroup> current = new HashMap<>();
         groups.forEach(group -> current.put(group.uuid(), group));
         List<Issue> accepted = new ArrayList<>();
-        for (Issue issue : issues) {
+        for (Issue issue : firstIssues(issues)) {
             checkBounds(issue);
             if (!audit.groupUuids().contains(issue.groupUuid())) {
                 throw new ForeignAuditRejectedException("The foreign audit does not expect group " + issue.groupUuid());
@@ -156,6 +153,14 @@ final class ForeignRunner {
 
     void reopen(ForeignAudit audit) {
         audits.putIfAbsent(audit.id(), audit);
+    }
+
+    private static List<Issue> firstIssues(List<Issue> issues) {
+        Map<String, Integer> counts = new HashMap<>();
+        return issues.stream()
+                .filter(issue ->
+                        counts.merge(issue.groupUuid() + "/" + issue.checkId(), 1, Integer::sum) <= MAX_PER_CHECK)
+                .toList();
     }
 
     private static Set<String> union(Set<String> a, Set<String> b) {

@@ -12,6 +12,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
+import java.util.stream.Stream;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -76,6 +78,58 @@ class ForeignRunnerTest {
 
         assertEquals(1, accepted.size());
         assertThrows(ForeignAuditRejectedException.class, () -> accept(audit.token(), "alice", "v1"));
+    }
+
+    @Test
+    void keepsTheFirstIssuesOfACheck() {
+        Issue[] issues = IntStream.range(0, 150)
+                .mapToObj(i -> new Issue(
+                        "group-1", CHECK_ID, Target.node(NODE_UUID), Map.of("shape", "well formed", "n", "" + i)))
+                .toArray(Issue[]::new);
+
+        List<Issue> accepted = accept(audit.token(), "alice", "v1", issues);
+
+        assertEquals(List.of(issues).subList(0, 100), accepted);
+    }
+
+    @Test
+    void cutsEachCheckOfEachGroupApart() {
+        CheckGroup second = new CheckGroup(
+                "group-2",
+                "test:foreignGroup",
+                new ShapeInspector(),
+                Scope.MAIN_RESOURCE,
+                Map.of(CHECK_ID, new Fixed(Severity.MAJOR)),
+                Map.of(),
+                "domain",
+                null);
+        ForeignAudit both = runner.open("alice", "site", "page-1", "en", "v1", List.of(group, second));
+        List<Issue> issues = IntStream.range(0, 120)
+                .boxed()
+                .flatMap(i -> Stream.of(
+                        new Issue(
+                                "group-1",
+                                CHECK_ID,
+                                Target.node(NODE_UUID),
+                                Map.of("shape", "well formed", "n", "" + i)),
+                        new Issue(
+                                "group-2",
+                                CHECK_ID,
+                                Target.node(NODE_UUID),
+                                Map.of("shape", "well formed", "n", "" + i))))
+                .toList();
+
+        List<Issue> accepted = runner.accept(
+                both.id(),
+                both.token(),
+                "alice",
+                "v1",
+                issues,
+                Set.of("group-1", "group-2"),
+                Set.of(),
+                List.of(group, second));
+
+        assertEquals(issues.subList(0, 200), accepted);
     }
 
     @Test

@@ -3,7 +3,7 @@
 **Status:** accepted (2026-12-09); the running audits revised by
 [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11): a later start expires the running audit it
 replaces; revised (2026-12-16): the server half reads the content in the session of the contributor, as
-[067](067-the-server-renders-the-page-as-the-contributor-in-preview.md) renders the page; not implemented
+[067](067-the-server-renders-the-page-as-the-contributor-in-preview.md) renders the page; implemented (2026-12-16)
 
 ## Decision
 
@@ -36,10 +36,13 @@ The details:
 - **Both stamps take the time at which the audit started**, not the time at which its issues were stored. A
   change made while the audit runs is then later than the stamp, so it makes the issues outdated
   ([016](016-issues-are-relevant-until-their-inputs-change.md)), which is true.
-- **The server half reads all the content.** It runs in a system session that acts as the contributor, after
-  their edit right was checked on the main resource. In the session of the contributor, the audit skipped the
-  content they cannot read, and its issues then erased the issues that an audit by another contributor had found
-  there. That is a false pass ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)).
+- **The server half reads as the contributor** (2026-12-16), in the session that renders the page
+  ([067](067-the-server-renders-the-page-as-the-contributor-in-preview.md)), after their edit right was checked on
+  the main resource. The content they cannot read is out of the audit, so its issues from the server half are
+  replaced by a run without them: the developer accepts that false pass ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)).
+  The targets of internal links are still checked in a system session
+  ([033](033-links-and-translations-read-the-repository.md)). A main resource the contributor can no longer read
+  fails the server groups, which keep their issues.
 - **A server half that cannot run at all** stores a stamp that lists all its rules as failed
   ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)). A main resource removed while its server half waits
   is purged from the store once more instead: the removal listener purged it first, and a stamp would outlive it.

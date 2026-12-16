@@ -17,8 +17,9 @@ The checks that need the page as a visitor gets it are foreign checks
   path as `selector`. A check of the page carries none.
 - `geoPageRule` fetches the URL again and counts the words of the HTML that the server sends, before any
   script runs.
-- `ecodesignRule` reads the Resource Timing entries of the frame and the images of the document. It keeps
-  at most 100 issues per check.
+- `ecodesignRule` reads the Resource Timing entries of the frame and the images of the document. The hidden frame
+  holds 10,000 Resource Timing entries, so a heavy page is measured whole; every foreign group keeps its first 100
+  issues per check ([070](070-a-long-list-keeps-its-first-issues.md)).
 - Each foreign inspector declares the shape of the issues of each check in `ForeignShape`: a selector or
   none, the data keys, the numeric keys and the problems. It refuses any other issue, and a measure under
   the setting of the rule.
