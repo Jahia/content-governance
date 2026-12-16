@@ -4,10 +4,13 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import graphql.schema.DataFetchingEnvironment;
 import java.util.List;
 import java.util.Set;
 import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.core.AuditService;
+import org.jahia.community.contentgovernance.core.RequestUrl;
+import org.jahia.modules.graphql.provider.dxm.util.ContextUtil;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.decorator.JCRSiteNode;
 
@@ -21,11 +24,13 @@ public class GqlMutation {
             + " and store their issues, and the foreign audit waits for the issues of the foreign groups")
     public GqlPageAudit auditPage(
             @GraphQLName("path") @GraphQLNonNull String path,
-            @GraphQLName("language") @GraphQLNonNull String language) {
+            @GraphQLName("language") @GraphQLNonNull String language,
+            DataFetchingEnvironment environment) {
         try {
             JCRNodeWrapper node = Access.session(language).getNode(path);
             Access.requireEdit(node);
-            return new GqlPageAudit(Access.service(AuditService.class).auditPage(node, language));
+            RequestUrl url = RequestUrl.of(ContextUtil.getHttpServletRequest(environment.getGraphQlContext()));
+            return new GqlPageAudit(Access.service(AuditService.class).auditPage(node, language, url));
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }

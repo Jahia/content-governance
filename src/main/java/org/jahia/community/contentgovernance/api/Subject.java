@@ -11,6 +11,10 @@ public interface Subject {
 
     List<String> values(String name);
 
+    default RenderedPage renderedPage() {
+        return RenderedPage.NONE;
+    }
+
     default String property(String name) {
         List<String> values = values(name);
         return values.isEmpty() ? null : values.get(0);

@@ -24,6 +24,7 @@ import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueStore;
 import org.jahia.community.contentgovernance.api.IssueStore.GradedCheck;
 import org.jahia.community.contentgovernance.api.Origin;
+import org.jahia.community.contentgovernance.api.RenderedPage;
 import org.jahia.community.contentgovernance.api.Replacement;
 import org.jahia.community.contentgovernance.api.RunningAudit;
 import org.jahia.community.contentgovernance.api.Scope;
@@ -36,6 +37,7 @@ import org.jahia.services.content.JCRSessionFactory;
 import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.JCRTemplate;
 import org.jahia.services.content.decorator.JCRSiteNode;
+import org.jahia.services.securityfilter.PermissionService;
 import org.jahia.services.usermanager.JahiaUser;
 import org.jahia.utils.LanguageCodeConverters;
 import org.osgi.service.component.annotations.Activate;
@@ -58,6 +60,7 @@ public class AuditService {
     private final ForeignRunner foreignRunner = new ForeignRunner(clock);
     private final Semaphore serverAudits = new Semaphore(MAX_SERVER_AUDITS);
     private ExecutorService executor;
+    private PageRenderer renderer;
 
     @Reference
     private CheckGroupLoader groupLoader;
@@ -65,9 +68,13 @@ public class AuditService {
     @Reference
     private IssueStore store;
 
+    @Reference
+    private PermissionService permissions;
+
     @Activate
     void activate() {
         executor = Executors.newFixedThreadPool(THREADS);
+        renderer = new PageRenderer(permissions);
     }
 
     @Deactivate
@@ -75,7 +82,8 @@ public class AuditService {
         executor.shutdownNow();
     }
 
-    public PageAuditReport auditPage(JCRNodeWrapper mainResource, String language) throws RepositoryException {
+    public PageAuditReport auditPage(JCRNodeWrapper mainResource, String language, RequestUrl url)
+            throws RepositoryException {
         requireEdit(mainResource);
         if (!JcrUtils.isMainResource(mainResource)) {
             throw new IllegalArgumentException("Not a page or a main resource: " + mainResource.getPath());
@@ -108,7 +116,7 @@ public class AuditService {
             if (!foreignGroups.isEmpty()) {
                 store.start(new RunningAudit(foreignStamp(foreignAudit), foreignAudit.expiresAt()));
             }
-            executor.execute(() -> runServerAudit(user, serverGroups, serverStamp));
+            executor.execute(() -> runServerAudit(user, serverGroups, serverStamp, url));
             return new PageAuditReport(foreignAudit, foreignGroups);
         } catch (RepositoryException | RuntimeException e) {
             serverAudits.release();
@@ -116,8 +124,10 @@ public class AuditService {
         }
     }
 
-    private void runServerAudit(JahiaUser user, List<CheckGroup> groups, Stamp stamp) {
+    private void runServerAudit(JahiaUser user, List<CheckGroup> groups, Stamp stamp, RequestUrl url) {
         try {
+            RenderedPage page = ServerRunner.renderedPage(
+                    groups, () -> renderer.render(user, stamp.mainResourceUuid(), stamp.language(), url));
             Replacement replacement = JCRTemplate.getInstance()
                     .doExecuteWithSystemSessionAsUser(
                             user, "default", LanguageCodeConverters.languageCodeToLocale(stamp.language()), session -> {
@@ -125,8 +135,9 @@ public class AuditService {
                                 NodeSubject.collectContent(
                                         session.getNodeByIdentifier(stamp.mainResourceUuid()),
                                         stamp.language(),
+                                        page,
                                         content);
-                                return ServerRunner.run(groups, content).replacement(stamp);
+                                return ServerRunner.run(groups, page, content).replacement(stamp);
                             });
             store.replace(List.of(replacement));
         } catch (ItemNotFoundException e) {

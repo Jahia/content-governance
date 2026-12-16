@@ -8,8 +8,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.RenderedPage;
 import org.jahia.community.contentgovernance.api.Replacement;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Stamp;
@@ -30,9 +32,37 @@ final class ServerRunner {
         AuditOutcome outcome(List<CheckGroup> groups, Stamp stamp) {
             return new AuditOutcome(groups, new StoredAudit(stamp, issues, failedGroupUuids));
         }
+
+        Run failing(Collection<String> uuids) {
+            Set<String> failed = new HashSet<>(failedGroupUuids);
+            failed.addAll(uuids);
+            return new Run(issues, groupUuids, failed);
+        }
     }
 
     private ServerRunner() {}
+
+    static RenderedPage renderedPage(Collection<CheckGroup> groups, Supplier<RenderedPage> render) {
+        return pageGroups(groups).isEmpty() ? RenderedPage.NONE : render.get();
+    }
+
+    static Run run(Collection<CheckGroup> groups, RenderedPage page, List<Subject> subjects) {
+        List<CheckGroup> pageGroups = pageGroups(groups);
+        if (page.isRendered() || pageGroups.isEmpty()) {
+            return run(groups, subjects);
+        }
+        List<CheckGroup> others =
+                groups.stream().filter(group -> !pageGroups.contains(group)).toList();
+        return run(others, subjects)
+                .failing(pageGroups.stream().map(CheckGroup::uuid).toList());
+    }
+
+    private static List<CheckGroup> pageGroups(Collection<CheckGroup> groups) {
+        return groups.stream()
+                .filter(group ->
+                        group.inspector() instanceof ServerInspector inspector && inspector.readsRenderedPage())
+                .toList();
+    }
 
     static Run run(Collection<CheckGroup> groups, List<Subject> subjects) {
         Map<ServerInspector, List<CheckGroup>> byInspector = new LinkedHashMap<>();
