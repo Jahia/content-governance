@@ -32,4 +32,13 @@ class TranslationsInspectorTest {
         assertEquals("de", issues.get(0).target().language());
         assertEquals(Map.of("languages", "de, fr"), issues.get(0).data());
     }
+
+    @Test
+    void lacksTheActiveLanguagesWithNoTranslationButTheDisabledOnes() {
+        List<String> active = List.of("de", "en", "fr");
+
+        assertEquals(Set.of("de", "fr"), TranslationsInspector.lacking(active, Set.of("en"), Set.of()));
+        assertEquals(Set.of("fr"), TranslationsInspector.lacking(active, Set.of("en"), Set.of("de", "it")));
+        assertEquals(Set.of(), TranslationsInspector.lacking(active, Set.of("en"), Set.of("de", "fr")));
+    }
 }

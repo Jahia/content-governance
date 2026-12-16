@@ -5,6 +5,7 @@ import { NAMESPACE } from "../i18n.ts";
 import { StateChip } from "./AuditSummary.tsx";
 import type { DomainTab } from "./domains.ts";
 import { CountColumns } from "./IssueList.tsx";
+import { jcontentUrl } from "./jcontentUrl.ts";
 import { DEFAULT_SORT, type Sort, type TableRow as Row } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
 
@@ -47,15 +48,6 @@ type Props = {
   onAudit?: (row: Row) => void;
   auditing?: string;
 };
-
-const contextPath = () => window.contextJsParameters?.contextPath ?? "";
-
-export function jcontentUrl(siteKey: string, language: string, path: string): string {
-  const site = `/sites/${siteKey}`;
-  const relative = path.startsWith(`${site}/`) ? path.slice(site.length) : path;
-  const mode = relative.startsWith("/contents/") ? "content-folders" : "pages";
-  return `${contextPath()}/jahia/jcontent/${siteKey}/${language}/${mode}${relative}`;
-}
 
 export function MainResourceTable(props: Props) {
   const { siteKey, language, rows, total, columns, onAudit, auditing } = props;

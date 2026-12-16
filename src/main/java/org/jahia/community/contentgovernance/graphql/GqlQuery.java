@@ -10,6 +10,7 @@ import org.jahia.community.contentgovernance.core.AuditService;
 import org.jahia.community.contentgovernance.core.CheckGroupLoader;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRSessionFactory;
+import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.decorator.JCRSiteNode;
 
 @GraphQLName("ContentGovernanceQuery")
@@ -123,11 +124,28 @@ public class GqlQuery {
         }
     }
 
-    private static void readSite(String siteKey) throws RepositoryException {
+    @GraphQLField
+    @GraphQLName("groupRoots")
+    @GraphQLNonNull
+    @GraphQLDescription("The content folders that hold the groups of one scope that apply to a site: the folder of the"
+            + " system site, then the folder of the site")
+    public List<GqlGroupRoot> groupRoots(
+            @GraphQLName("siteKey") @GraphQLNonNull String siteKey,
+            @GraphQLName("scope") @GraphQLNonNull GqlScope scope) {
+        try {
+            return GqlGroupRoot.of(siteKey, scope, readSite(siteKey)::getNode);
+        } catch (RepositoryException | RuntimeException e) {
+            throw Access.fail(e);
+        }
+    }
+
+    private static JCRSessionWrapper readSite(String siteKey) throws RepositoryException {
         if (!Access.SITE_KEY.matcher(siteKey).matches()) {
             throw new IllegalArgumentException("Invalid site key");
         }
         Access.requireUser();
-        JCRSessionFactory.getInstance().getCurrentUserSession("default").getNode("/sites/" + siteKey);
+        JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default");
+        session.getNode("/sites/" + siteKey);
+        return session;
     }
 }

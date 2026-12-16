@@ -7,6 +7,7 @@ import graphql.annotations.annotationTypes.GraphQLNonNull;
 import java.util.List;
 import javax.jcr.AccessDeniedException;
 import javax.jcr.ItemNotFoundException;
+import javax.jcr.PathNotFoundException;
 import javax.jcr.RepositoryException;
 import javax.jcr.nodetype.ConstraintViolationException;
 import org.jahia.community.contentgovernance.api.Target;
@@ -21,7 +22,7 @@ public class GqlTarget {
 
     @FunctionalInterface
     interface Nodes {
-        JCRNodeWrapper byUuid(String uuid) throws RepositoryException;
+        JCRNodeWrapper read(String uuidOrPath) throws RepositoryException;
     }
 
     private final Target target;
@@ -85,22 +86,22 @@ public class GqlTarget {
         return GqlEntry.of(target.extra());
     }
 
-    static GqlJcrNode gqlNode(String uuid, Nodes nodes) {
+    static GqlJcrNode gqlNode(String uuidOrPath, Nodes nodes) {
         try {
-            JCRNodeWrapper node = jcrNode(uuid, nodes);
+            JCRNodeWrapper node = jcrNode(uuidOrPath, nodes);
             return node == null ? null : SpecializedTypesHandler.getNode(node);
         } catch (RepositoryException | RuntimeException e) {
             throw Access.fail(e);
         }
     }
 
-    static JCRNodeWrapper jcrNode(String uuid, Nodes nodes) throws RepositoryException {
-        if (uuid == null) {
+    static JCRNodeWrapper jcrNode(String uuidOrPath, Nodes nodes) throws RepositoryException {
+        if (uuidOrPath == null) {
             return null;
         }
         try {
-            return nodes.byUuid(uuid);
-        } catch (ItemNotFoundException | AccessDeniedException e) {
+            return nodes.read(uuidOrPath);
+        } catch (ItemNotFoundException | PathNotFoundException | AccessDeniedException e) {
             return null;
         }
     }

@@ -17,9 +17,14 @@ export type { Client };
 
 export type Row = { uuid: string; path: string; stamps: Stamps; issues: Issue[] };
 
+/** A content folder that holds groups of checks; `readable` is false when it is gone or the reader cannot read it. */
+export type GroupRoot = { siteKey: string; path: string; readable: boolean };
+
 export type SiteIssues = {
   title: string;
   groups: CheckGroup[];
+  /** The folder of the site, then the folder of the system site. */
+  roots: GroupRoot[];
   site: Row;
   labels: Labels;
 };
@@ -49,7 +54,14 @@ export async function loadIssues(
   };
   const labels = toLabels(groups, labelledTargets(siteRow.issues), interfaceLanguage);
   const title = data.jcr.nodeByPath?.displayName ?? siteKey;
-  return { title, groups, site, labels };
+  const roots = present(data.contentGovernance.groupRoots).map(
+    ({ siteKey: owner, path, node }) => ({
+      siteKey: owner,
+      path,
+      readable: node !== null,
+    }),
+  );
+  return { title, groups, roots, site, labels };
 }
 
 export type TableRow = {

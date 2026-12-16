@@ -1,6 +1,6 @@
-directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
-
 directive @fetcher(name: String) on FIELD_DEFINITION
+
+directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
 
 """GraphQL representation of a Jahia ACL role"""
 type AclRole {
@@ -523,6 +523,22 @@ type ContentGovernanceForeignAudit {
   version: String!
 }
 
+"""
+The content folder of a site that holds its groups of checks of one scope
+"""
+type ContentGovernanceGroupRoot {
+  """
+  The folder, read in the session of the reader; null when it does not exist or the reader cannot read it
+  """
+  node: JCRNode
+  path: String!
+
+  """
+  The site of the folder: the site itself, or the system site, whose groups apply to every site
+  """
+  siteKey: String!
+}
+
 type ContentGovernanceIssue {
   auditId: String
   checkId: String!
@@ -673,6 +689,11 @@ type ContentGovernancePageAudit {
 }
 
 type ContentGovernanceQuery {
+  """
+  The content folders that hold the groups of one scope that apply to a site: the folder of the system site, then the folder of the site
+  """
+  groupRoots(siteKey: String!, scope: ContentGovernanceScope!): [ContentGovernanceGroupRoot]!
+
   """
   The groups of one scope that apply to a site, with their checks, and their domain for a page group; the groups of the system site, then of the site
   """
@@ -6371,8 +6392,6 @@ enum MulticriteriaEvaluation {
 
 """Root mutation type"""
 type Mutation {
-  contentGovernance: ContentGovernanceMutation!
-
   """JCR Mutation"""
   jcr(
     """
@@ -6383,6 +6402,7 @@ type Mutation {
     """Should save"""
     save: Boolean = true
   ): JCRMutation
+  contentGovernance: ContentGovernanceMutation!
   mutateWorkflows(definition: String): [WorkflowMutation]
 
   """Admin Mutation"""
@@ -6870,10 +6890,10 @@ type Query {
 
   """Main access field to the DX GraphQL Dashboard API"""
   dashboard: GqlDashboard
+  contentGovernance: ContentGovernanceQuery!
 
   """Admin Queries"""
   admin: AdminQuery!
-  contentGovernance: ContentGovernanceQuery!
 
   """JCR Queries"""
   jcr(

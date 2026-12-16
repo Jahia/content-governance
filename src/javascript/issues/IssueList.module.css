@@ -305,17 +305,22 @@
   box-shadow: 0 4px 4px -4px var(--color-gray60);
 }
 
-/* The head of a check row, its title where the chevron leaves it, in grey. */
+/* The head of a check row, in grey. */
 .emptyRow {
   display: flex;
   align-items: center;
+  gap: var(--moon-spacing-nano);
   /* The 40px button of a check row, and its line. */
   min-height: 41px;
-  padding: var(--spacing-small) var(--spacing-small) var(--spacing-small) 36px;
+  padding: var(--spacing-small);
   border-bottom: 1px solid var(--color-gray20);
 }
 
-.emptyRow > * {
+.emptyRow > svg {
+  flex-shrink: 0;
+}
+
+.emptyRow > :last-child {
   min-width: 0;
   font-size: 14px;
   font-weight: 600;

@@ -36,6 +36,7 @@ const link = new ApolloLink(
             contentGovernance: {
               __typename: "ContentGovernanceQuery",
               groups: [],
+              groupRoots: [],
               site: {
                 __typename: "ContentGovernanceMainResource",
                 uuid: "site",

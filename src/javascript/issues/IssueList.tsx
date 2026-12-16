@@ -1,6 +1,7 @@
 import {
   Button,
   ButtonToggle,
+  ChevronRight,
   Chip,
   Collapsible,
   Edit,
@@ -604,7 +605,8 @@ export function CheckTree({
     const title = checkLabel(labels, node.groupUuid, node.checkId);
     if (node.issues.length === 0) {
       return (
-        <div key={node.key} className={styles.emptyRow}>
+        <div key={node.key} className={`${styles.emptyRow} ${styles.note}`}>
+          <ChevronRight size="big" aria-hidden />
           <Typography className={styles.note}>{title}</Typography>
         </div>
       );

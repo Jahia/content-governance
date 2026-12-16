@@ -1,6 +1,8 @@
 package org.jahia.community.contentgovernance.inspectors;
 
 import java.util.ArrayList;
+import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +15,7 @@ import javax.jcr.ItemNotFoundException;
 import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
+import javax.jcr.Value;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -33,6 +36,7 @@ public class TranslationsInspector implements ServerInspector {
 
     static final String GROUP_NODE_TYPE = "contentgovernance:translations";
     static final String MISSING_TRANSLATIONS = "missingTranslations";
+    private static final String INVALID_LANGUAGES = "j:invalidLanguages";
 
     private static final IssueMessages MESSAGES = Common.messages(TranslationsInspector.class, "messages.translations");
     private static final Logger logger = LoggerFactory.getLogger(TranslationsInspector.class);
@@ -93,10 +97,19 @@ public class TranslationsInspector implements ServerInspector {
         return issues;
     }
 
+    /** The active languages that a node has no translation in, but the ones disabled on it. */
+    static Set<String> lacking(Collection<String> active, Set<String> present, Set<String> disabled) {
+        Set<String> lacking = new HashSet<>(active);
+        lacking.removeAll(present);
+        lacking.removeAll(disabled);
+        return lacking;
+    }
+
     private static Map<String, Set<String>> missingInRepository(List<String> uuids) {
         try {
             JCRSessionWrapper session = JCRSessionFactory.getInstance().getCurrentUserSession("default");
             Map<String, Set<String>> missing = new LinkedHashMap<>();
+            Map<String, Set<String>> disabled = new HashMap<>();
             for (String uuid : uuids) {
                 JCRNodeWrapper node;
                 try {
@@ -109,14 +122,43 @@ public class TranslationsInspector implements ServerInspector {
                 if (present.isEmpty() || site == null) {
                     continue;
                 }
-                Set<String> lacking = new HashSet<>(site.getActiveLiveLanguages());
-                lacking.removeAll(present);
-                missing.put(uuid, lacking);
+                missing.put(uuid, lacking(site.getActiveLiveLanguages(), present, disabled(node, disabled)));
             }
             return missing;
         } catch (RepositoryException e) {
             logger.warn("Cannot read the translations of {} nodes", uuids.size(), e);
             throw new IllegalStateException(e);
+        }
+    }
+
+    // Live hides a node in the languages of its j:invalidLanguages, and with it what renders through it.
+    private static Set<String> disabled(JCRNodeWrapper node, Map<String, Set<String>> known)
+            throws RepositoryException {
+        Set<String> disabled = known.get(node.getPath());
+        if (disabled != null) {
+            return disabled;
+        }
+        disabled = new HashSet<>();
+        if (node.hasProperty(INVALID_LANGUAGES)) {
+            for (Value value : node.getProperty(INVALID_LANGUAGES).getValues()) {
+                disabled.add(value.getString());
+            }
+        }
+        if (!node.isNodeType("jnt:page") && !node.isNodeType("jmix:mainResource")) {
+            JCRNodeWrapper parent = parent(node);
+            if (parent != null) {
+                disabled.addAll(disabled(parent, known));
+            }
+        }
+        known.put(node.getPath(), disabled);
+        return disabled;
+    }
+
+    private static JCRNodeWrapper parent(JCRNodeWrapper node) throws RepositoryException {
+        try {
+            return node.getParent();
+        } catch (ItemNotFoundException | AccessDeniedException e) {
+            return null;
         }
     }
 

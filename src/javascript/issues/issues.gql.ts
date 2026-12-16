@@ -94,6 +94,14 @@ export const SITE_QUERY = graphql(
         groups(siteKey: $siteKey, scope: $scope) {
           ...CheckGroupFields
         }
+        groupRoots(siteKey: $siteKey, scope: $scope) {
+          siteKey
+          path
+          node {
+            uuid
+            workspace
+          }
+        }
         site(siteKey: $siteKey, language: $language) {
           uuid
           path

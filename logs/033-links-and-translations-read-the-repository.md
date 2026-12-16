@@ -2,7 +2,7 @@
 
 **Status:** accepted (2026-12-10); revised by [068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md):
 Jahia decides which hosts a link check reaches; merges 031 (2026-12-16); revised (2026-12-16): a missing
-translation targets its first missing language
+translation targets its first missing language; revised (2026-12-16): a disabled language is not missing
 
 ## Decision
 
@@ -22,6 +22,11 @@ translation targets its first missing language
   languages of its site.
   - An issue targets the node in the first missing language, in alphabetical order, and its message lists them
     all. Edit opens Content Editor in that language, on an empty form that "Copy a language" fills.
+  - A language listed in `j:invalidLanguages` on the subject, or on an ancestor up to its main resource included,
+    is not missing. The walk stops at the main resource: a sub-page or a nested main resource opens at its own URL
+    whatever its ancestors disable.
+  - Known limit: content that renders on another page, through an absolute area or a reference, shows there in a
+    language that its own page disables, and is not reported for it.
 
 ## The original
 
@@ -34,3 +39,6 @@ its own runner.
 - A contributor fixes a field, so an issue on the field says where to act. The server reads the field even when
   the page does not show it.
 - The bounds keep an audit short.
+- Live hides a node in the languages of its `j:invalidLanguages`, and what renders through it: the editor chose
+  it, so reporting it, and all the content of a page disabled in a language, is noise. The audit reads `default`,
+  so a language disabled there counts before its publication.

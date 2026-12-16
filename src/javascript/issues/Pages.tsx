@@ -14,11 +14,12 @@ import {
   type Sort,
   type TableRow,
 } from "./loadIssues.ts";
-import { jcontentUrl, MainResourceTable, PAGE_SIZES } from "./MainResourceTable.tsx";
+import { jcontentUrl } from "./jcontentUrl.ts";
+import { MainResourceTable, PAGE_SIZES } from "./MainResourceTable.tsx";
 import { totalCounts } from "./model.ts";
 import { SitePage, useSiteIssues } from "./SitePage.tsx";
 import styles from "./SitePage.module.css";
-import { useAuditAll } from "./useAuditAll.ts";
+import { type AuditAllRun, useAuditAll } from "./useAuditAll.ts";
 
 const LISTED_PATHS = 5;
 
@@ -95,7 +96,7 @@ export default function Pages({ siteKey, language }: Props) {
         text: t("panel.auditError", { error: error.message }),
       }),
   });
-  const { run } = auditAll;
+  const { run, allRelevant, start, cancel } = auditAll;
   const columns = useMemo(() => domainTabs(data?.groups ?? [], []), [data]);
 
   const auditRow = (row: TableRow) =>
@@ -105,8 +106,22 @@ export default function Pages({ siteKey, language }: Props) {
       ),
     );
 
+  const auditAllButton = (
+    <Button
+      color="accent"
+      size="big"
+      label={t(allRelevant ? "issues.reauditAll" : "issues.auditAll")}
+      isDisabled={run !== undefined || auditing !== undefined || allRelevant === undefined}
+      onClick={start}
+    />
+  );
+
   return (
-    <SitePage title={t("issues.pages")} issues={issues}>
+    <SitePage
+      title={t("issues.pages")}
+      actions={data && data.groups.length > 0 ? auditAllButton : undefined}
+      issues={issues}
+    >
       {(site) =>
         site.groups.length === 0 ? (
           <section className={styles.section}>
@@ -131,10 +146,7 @@ export default function Pages({ siteKey, language }: Props) {
                   })}
                 </Typography>
                 <SeverityCounts {...totalCounts(rows.counts)} />
-                <AuditAllControl
-                  {...auditAll}
-                  isDisabled={auditing !== undefined || auditAll.allRelevant === undefined}
-                />
+                {run && <AuditAllProgress run={run} cancel={cancel} />}
               </div>
             )}
             {rows && (
@@ -169,25 +181,8 @@ export default function Pages({ siteKey, language }: Props) {
   );
 }
 
-function AuditAllControl({
-  run,
-  allRelevant,
-  start,
-  cancel,
-  isDisabled,
-}: ReturnType<typeof useAuditAll> & { isDisabled: boolean }) {
+function AuditAllProgress({ run, cancel }: { run: AuditAllRun; cancel: () => void }) {
   const { t } = useTranslation(NAMESPACE);
-  if (!run) {
-    return (
-      <Button
-        className={styles.auditAll}
-        color={allRelevant ? "default" : "accent"}
-        label={t(allRelevant ? "issues.reauditAll" : "issues.auditAll")}
-        isDisabled={isDisabled}
-        onClick={start}
-      />
-    );
-  }
   const label =
     run.total === undefined
       ? t("issues.auditAllListing")
