@@ -5,6 +5,7 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.SQLException;
 import java.time.Duration;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
@@ -283,18 +284,24 @@ public class DatabaseIssueStore implements IssueStore {
     }
 
     @Override
-    public Set<String> findAudited(Collection<String> mainResourceUuids, String language) {
-        return new HashSet<>(read(
+    public Map<String, Instant> findLastAudits(Collection<String> mainResourceUuids, String language) {
+        List<Object[]> latest = read(
                 mainResourceUuids,
                 language,
                 false,
                 (session, chunk) -> session.createQuery(
-                                "select distinct a.stamp.mainResourceUuid from AuditEntity a where"
-                                        + " a.stamp.mainResourceUuid in (:uuids) and a.stamp.language = :language",
-                                String.class)
+                                "select a.stamp.mainResourceUuid, max(a.stamp.startedAt) from AuditEntity a where"
+                                        + " a.stamp.mainResourceUuid in (:uuids) and a.stamp.language = :language"
+                                        + " group by a.stamp.mainResourceUuid, a.stamp.origin",
+                                Object[].class)
                         .setParameterList("uuids", chunk)
                         .setParameter("language", language)
-                        .list()));
+                        .list());
+        Map<String, Instant> lastAudits = new HashMap<>();
+        for (Object[] row : latest) {
+            lastAudits.merge((String) row[0], (Instant) row[1], (a, b) -> a.isBefore(b) ? a : b);
+        }
+        return lastAudits;
     }
 
     @Override
@@ -360,6 +367,19 @@ public class DatabaseIssueStore implements IssueStore {
         return running.stream()
                 .map(r -> new RunningAudit(r.stamp.toStamp(), r.expiresAt))
                 .toList();
+    }
+
+    @Override
+    public List<RunningAudit> findRunningByAuditId(String auditId) {
+        return transaction(session -> session
+                .createQuery(
+                        "select r from RunningEntity r where r.stamp.auditId = :auditId order by r.id",
+                        RunningEntity.class)
+                .setParameter("auditId", auditId)
+                .list()
+                .stream()
+                .map(r -> new RunningAudit(r.stamp.toStamp(), r.expiresAt))
+                .toList());
     }
 
     @Override

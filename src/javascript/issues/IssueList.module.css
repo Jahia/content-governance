@@ -76,11 +76,11 @@
 }
 
 .issueMajor > .issueHead {
-  background: var(--moon-color-danger_plain20);
+  --head-color: var(--moon-color-danger_plain20);
 }
 
 .issueMinor > .issueHead {
-  background: var(--moon-color-warning_plain20);
+  --head-color: var(--moon-color-warning_plain20);
 }
 
 .srOnly {
@@ -305,25 +305,30 @@
   box-shadow: 0 4px 4px -4px var(--color-gray60);
 }
 
+/* The head of a check row, its title where the chevron leaves it, in grey. */
 .emptyRow {
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--spacing-small);
+  align-items: center;
+  /* The 40px button of a check row, and its line. */
+  min-height: 41px;
   padding: var(--spacing-small) var(--spacing-small) var(--spacing-small) 36px;
+  border-bottom: 1px solid var(--color-gray20);
 }
 
-.emptyRow > :first-child {
+.emptyRow > * {
   min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
 }
 
-.emptyRow > :last-child {
-  flex-shrink: 0;
-  white-space: nowrap;
+.row .emptyRow:last-child {
+  border-bottom: none;
 }
 
 /* Across the width of the card, over its padding. */
 .issueHead {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--spacing-small);
@@ -331,10 +336,31 @@
   margin: calc(-1 * var(--spacing-small)) calc(-1 * var(--spacing-small)) var(--spacing-nano);
   padding: var(--spacing-nano) var(--spacing-small);
   border-radius: var(--moon-radius, 4px) var(--moon-radius, 4px) 0 0;
+  background: var(--head-color);
 }
 
 .issueHead > .actions {
   margin-left: auto;
+}
+
+/* The buttons show over the end of the head while the card is hovered or holds the focus. */
+@media (hover: hover) {
+  .issueHead > .actions {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    padding: 0 var(--spacing-small) 0 var(--spacing-large);
+    border-radius: 0 var(--moon-radius, 4px) 0 0;
+    background: linear-gradient(to right, transparent, var(--head-color) var(--spacing-large));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .issue:hover > .issueHead > .actions,
+  .issue:focus-within > .issueHead > .actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
 }
 
 .trail {

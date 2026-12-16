@@ -1,7 +1,8 @@
 # 033 — Links and translations read the repository; external links are bounded
 
 **Status:** accepted (2026-12-10); revised by [068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md):
-Jahia decides which hosts a link check reaches; merges 031 (2026-12-16)
+Jahia decides which hosts a link check reaches; merges 031 (2026-12-16); revised (2026-12-16): a missing
+translation targets its first missing language
 
 ## Decision
 
@@ -19,6 +20,8 @@ Jahia decides which hosts a link check reaches; merges 031 (2026-12-16)
     decides which hosts it reaches ([068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md)).
 - The Translations group compares the translations of each subject that has at least one with the active
   languages of its site.
+  - An issue targets the node in the first missing language, in alphabetical order, and its message lists them
+    all. Edit opens Content Editor in that language, on an empty form that "Copy a language" fills.
 
 ## The original
 

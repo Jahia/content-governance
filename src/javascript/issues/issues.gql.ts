@@ -28,6 +28,7 @@ export const IssueFields = graphql(
           ...NodeLabelFields
         }
         property
+        language
         propertyDefinition {
           displayName(language: $interfaceLanguage)
         }
@@ -113,6 +114,9 @@ export const MAIN_RESOURCES_QUERY = graphql(
       $siteKey: String!
       $language: String!
       $pathContains: String
+      $orderBy: ContentGovernanceMainResourceOrder
+      $ascending: Boolean
+      $domain: String
       $offset: Int
       $limit: Int
     ) {
@@ -121,6 +125,9 @@ export const MAIN_RESOURCES_QUERY = graphql(
           siteKey: $siteKey
           language: $language
           pathContains: $pathContains
+          orderBy: $orderBy
+          ascending: $ascending
+          domain: $domain
           offset: $offset
           limit: $limit
         ) {
@@ -154,6 +161,27 @@ export const MAIN_RESOURCES_QUERY = graphql(
   `,
   [StampFields],
 );
+
+export const MAIN_RESOURCE_STATES_QUERY = graphql(`
+  query ContentGovernanceMainResourceStates(
+    $siteKey: String!
+    $language: String!
+    $offset: Int
+    $limit: Int
+    $withState: Boolean!
+  ) {
+    contentGovernance {
+      mainResources(siteKey: $siteKey, language: $language, offset: $offset, limit: $limit) {
+        total
+        rows {
+          uuid
+          path
+          state @include(if: $withState)
+        }
+      }
+    }
+  }
+`);
 
 export const AUDIT_SITE_MUTATION = graphql(`
   mutation ContentGovernanceAuditSite($siteKey: String!, $language: String!) {

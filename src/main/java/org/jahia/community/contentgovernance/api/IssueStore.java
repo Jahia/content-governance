@@ -1,8 +1,9 @@
 package org.jahia.community.contentgovernance.api;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
+import java.util.Map;
 
 public interface IssueStore {
     void replace(List<Replacement> replacements);
@@ -13,13 +14,17 @@ public interface IssueStore {
     List<IssueCount> countIssues(
             Collection<String> mainResourceUuids, String language, Collection<GradedCheck> gradedChecks);
 
-    Set<String> findAudited(Collection<String> mainResourceUuids, String language);
+    /** The start of the last audit of each main resource audited in the language, as the state reads it. */
+    Map<String, Instant> findLastAudits(Collection<String> mainResourceUuids, String language);
 
     void start(RunningAudit audit);
 
     void expire(Stamp stamp);
 
     List<RunningAudit> findRunning(Collection<String> mainResourceUuids, String language);
+
+    /** The live and the expired running audits of every half of the audit. */
+    List<RunningAudit> findRunningByAuditId(String auditId);
 
     void deleteMainResources(Collection<String> mainResourceUuids);
 

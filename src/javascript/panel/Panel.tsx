@@ -124,11 +124,11 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   const actions = useMemo<IssueActions>(
     () => ({
       edit: globalThis.CE_API?.edit
-        ? (uuid) =>
+        ? (uuid, target) =>
             globalThis.CE_API?.edit({
               uuid,
               site: siteKey,
-              lang: language,
+              lang: target ?? language,
               isFullscreen: false,
               onClosedCallback: reload,
             })

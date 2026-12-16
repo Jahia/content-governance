@@ -1,3 +1,4 @@
+import type { Severity } from "../issues/model.ts";
 import type { Locators, Marked } from "../issues/showInPage.ts";
 import { closeOpenedBox, hoverBox, openBox, unhoverBox } from "./pageBuilderBox.ts";
 
@@ -11,7 +12,7 @@ const OFFSET = 4;
 // The frame of Page Builder does not load the variables of Moonstone: its danger, warning and accent, written out.
 const COLORS = { MAJOR: "#f44053", MINOR: "#ffbb00", container: "#00a0e3" };
 
-const colorOf = (marked: Marked, severity: string) =>
+const colorOf = (marked: Marked, severity: Severity) =>
   marked === "container" ? COLORS.container : severity === "MAJOR" ? COLORS.MAJOR : COLORS.MINOR;
 
 export function editFrameDocument(path: string, language: string): Document | null {
@@ -167,7 +168,7 @@ function draw(
   doc: Document,
   id: string,
   found: Found | null,
-  severity: string,
+  severity: Severity,
   look: Look,
 ): HTMLElement | null {
   doc.getElementById(id)?.remove();
@@ -245,7 +246,7 @@ function ping(mark: HTMLElement, color: string) {
     );
 }
 
-function drawShown(doc: Document, found: Found | null, severity: string): Marked {
+function drawShown(doc: Document, found: Found | null, severity: Severity): Marked {
   const mark = draw(doc, MARK, found, severity, SHOWN);
   if (mark && found) {
     if (!stillness(doc.defaultView as Window)) {
@@ -257,7 +258,7 @@ function drawShown(doc: Document, found: Found | null, severity: string): Marked
   return found?.marked ?? null;
 }
 
-export const highlight = (doc: Document, target: Locators, severity: string): Marked =>
+export const highlight = (doc: Document, target: Locators, severity: Severity): Marked =>
   drawShown(doc, find(doc, target), severity);
 
 // Page Builder has a box for the element of a node, not for an element inside it.
@@ -269,7 +270,7 @@ const boxPath = (found: Found | null) =>
 let shows = 0;
 
 /** Opens the box of the node that Show finds in Page Builder, else marks what it finds. */
-export async function show(doc: Document, target: Locators, severity: string): Promise<Marked> {
+export async function show(doc: Document, target: Locators, severity: Severity): Promise<Marked> {
   const shown = ++shows;
   const found = find(doc, target);
   const path = boxPath(found);
@@ -293,7 +294,7 @@ export async function show(doc: Document, target: Locators, severity: string): P
 let hoverMark: HTMLElement | null = null;
 
 /** Shows what Show finds without scrolling to it: hovers the box of a node, else draws a mark of its own. */
-export function hover(doc: Document, target: Locators, severity: string): void {
+export function hover(doc: Document, target: Locators, severity: Severity): void {
   unhover();
   const found = find(doc, target);
   const path = boxPath(found);

@@ -2,6 +2,7 @@ package org.jahia.community.contentgovernance.graphql;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -63,6 +64,12 @@ class GqlMainResourcesTest {
             count("c", "seo", "off", 9),
             count("d", "gone", "major", 5));
 
+    private static final Instant AT = Instant.parse("2026-12-16T10:00:00Z");
+
+    // d was never audited, and x is no main resource of the site.
+    private static final Map<String, Instant> LAST_AUDITS =
+            Map.of("a", AT.plusSeconds(20), "b", AT, "c", AT.plusSeconds(10), "x", AT.plusSeconds(30));
+
     private static CheckGroup group(String uuid, String domain) {
         return new CheckGroup(
                 uuid,
@@ -84,10 +91,22 @@ class GqlMainResourcesTest {
     }
 
     private static GqlMainResources page(String pathContains, String domain, int offset, int limit) {
+        return page(pathContains, GqlMainResourceOrder.ISSUES, false, domain, offset, limit);
+    }
+
+    private static GqlMainResources page(
+            String pathContains,
+            GqlMainResourceOrder orderBy,
+            boolean ascending,
+            String domain,
+            int offset,
+            int limit) {
         return new GqlMainResources(
-                new StoredCounts(GROUPS, ROWS, COUNTS, Set.of("a", "b", "c", "x")),
+                new StoredCounts(GROUPS, ROWS, COUNTS, LAST_AUDITS),
                 "en",
                 pathContains,
+                orderBy,
+                ascending,
                 domain,
                 offset,
                 limit);
@@ -112,6 +131,19 @@ class GqlMainResourcesTest {
         assertEquals(List.of("b", "a", "c", "d"), uuids(page(null, "seo", 0, 10)));
         assertEquals(List.of("c", "b", "a", "d"), uuids(page(null, "accessibility", 0, 10)));
         assertEquals(List.of("c", "a", "b", "d"), uuids(page(null, "translations", 0, 10)));
+    }
+
+    @Test
+    void sortsByTheLastAuditTheNeverAuditedAsTheOldest() {
+        assertEquals(
+                List.of("a", "c", "b", "d"), uuids(page(null, GqlMainResourceOrder.LAST_AUDIT, false, null, 0, 10)));
+        assertEquals(
+                List.of("d", "b", "c", "a"), uuids(page(null, GqlMainResourceOrder.LAST_AUDIT, true, null, 0, 10)));
+    }
+
+    @Test
+    void sortsTheFewestIssuesFirstWhenAscending() {
+        assertEquals(List.of("d", "a", "b", "c"), uuids(page(null, GqlMainResourceOrder.ISSUES, true, null, 0, 10)));
     }
 
     @Test

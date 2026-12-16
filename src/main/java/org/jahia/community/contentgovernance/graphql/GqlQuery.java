@@ -60,7 +60,7 @@ public class GqlQuery {
     @GraphQLName("mainResources")
     @GraphQLNonNull
     @GraphQLDescription("One page of the rows of the site view: the main resources of a site that you can read, pages"
-            + " included, the most major issues first, then the most minor issues, then by path")
+            + " included, by default the most major issues first, then the most minor issues, then by path")
     public GqlMainResources mainResources(
             @GraphQLName("siteKey") @GraphQLNonNull String siteKey,
             @GraphQLName("language") @GraphQLNonNull String language,
@@ -68,9 +68,13 @@ public class GqlQuery {
                     @GraphQLDescription("Keeps the rows whose path contains this text, in any case;"
                             + " every row when null or blank")
                     String pathContains,
+            @GraphQLName("orderBy") @GraphQLDescription("ISSUES by default") GqlMainResourceOrder orderBy,
+            @GraphQLName("ascending")
+                    @GraphQLDescription("The fewest issues or the oldest audit first; false by default")
+                    Boolean ascending,
             @GraphQLName("domain")
-                    @GraphQLDescription("Sorts by the issues of the domain of this node name, such as seo;"
-                            + " by the issues of every domain when null")
+                    @GraphQLDescription("With orderBy ISSUES, counts the issues of the domain of this node name, such"
+                            + " as seo; of every domain when null")
                     String domain,
             @GraphQLName("offset") @GraphQLDescription("The number of rows to skip; 0 by default") Integer offset,
             @GraphQLName("limit")
@@ -89,6 +93,8 @@ public class GqlQuery {
                     Access.service(AuditService.class).mainResourceCounts(siteKey, language),
                     language,
                     pathContains,
+                    orderBy == null ? GqlMainResourceOrder.ISSUES : orderBy,
+                    Boolean.TRUE.equals(ascending),
                     domain,
                     from,
                     size);

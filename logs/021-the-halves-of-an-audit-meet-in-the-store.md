@@ -3,7 +3,8 @@
 **Status:** accepted (2026-12-09); the running audits revised by
 [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11): a later start expires the running audit it
 replaces; revised (2026-12-16): the server half reads the content in the session of the contributor, as
-[067](067-the-server-renders-the-page-as-the-contributor-in-preview.md) renders the page; implemented (2026-12-16)
+[067](067-the-server-renders-the-page-as-the-contributor-in-preview.md) renders the page; implemented (2026-12-16);
+the cluster decided, implemented and verified on a 2-node cluster of Jahia 8.2.2.9 (2026-12-16)
 
 ## Decision
 
@@ -54,12 +55,20 @@ The details:
   ([008](008-content-editor-audits-draft-values.md)). The site audit stays synchronous too, until the site
   rules turn out to be slow.
 
-Open:
+- **On a cluster, the foreign audits and the queue of the server halves stay in the memory of the Jahia node
+  that received `auditPage` (2026-12-16).** Jahia keeps the user in the HTTP session and replicates no
+  session, so an authoring cluster needs sticky sessions anyway: moving the foreign audits to the running
+  table would buy nothing that Jahia does not already require. The running audits are in the store, so every
+  node shows them. A restart, a redeploy or a failover loses the audits in progress: a foreign half takes
+  about 2 seconds, so the contributor audits again. A submission to a node that does not hold its foreign
+  audit expires the running audit of its user, so the panel does not wait for it. A node checks that a main
+  resource still exists after a refresh of its session, so it sees a removal made on another node. The limit
+  of 8 server halves applies per node, and each node reaches the hosts of the link checks with its own proxy
+  settings.
 
-- The foreign audits and the queue of the server halves live in memory, on the Jahia node that received
-  `auditPage`. A cluster needs sticky sessions, and a restart loses the open foreign audits. The running audits
-  are in the store, so every node shows them.
-- A reader sees the issues of content that they cannot read, with their data, such as a matched text.
+- **A reader sees the stored issues of a main resource, whoever audited it (2026-12-16).** That includes the
+  issues of content that the reader cannot read, with their data, such as a matched text: the developer
+  accepts it. Only the audit of a contributor reads as that contributor.
 
 ## The original
 

@@ -1,8 +1,13 @@
-import type { Issue } from "./model.ts";
+import type { Issue, Severity } from "./model.ts";
 
 export type Counts = { major: number; minor: number };
 
-export type CheckIssues = { groupUuid: string; checkId: string; severity: string; issues: Issue[] };
+export type CheckIssues = {
+  groupUuid: string;
+  checkId: string;
+  severity: Severity;
+  issues: Issue[];
+};
 
 export type GroupIssues = Counts & { groupUuid: string; checks: CheckIssues[] };
 
@@ -14,8 +19,7 @@ export type ContentGroup = Counts & {
   issues: Issue[];
 };
 
-export const severityRank = (severity: string) =>
-  severity === "MAJOR" ? 0 : severity === "MINOR" ? 1 : 2;
+export const severityRank = (severity: Severity) => (severity === "MAJOR" ? 0 : 1);
 
 export function countSeverities(issues: readonly Issue[]): Counts {
   let major = 0;
@@ -113,3 +117,9 @@ export function inPageOrder(
   };
   return [...groups].sort((a, b) => place(a) - place(b));
 }
+
+/** The language of the issues of a content, when they all point to the same one. */
+export const sharedLanguage = (issues: readonly Issue[]) => {
+  const languages = new Set(issues.map((issue) => issue.target.language));
+  return languages.size === 1 ? ([...languages][0] ?? null) : null;
+};

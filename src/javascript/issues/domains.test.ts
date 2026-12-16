@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type CheckNode, checkTree, defaultTab, domainTabs, treeKeys } from "./domains.ts";
-import type { CheckGroup, Domain, Issue } from "./model.ts";
+import type { CheckGroup, Domain, Issue, Severity } from "./model.ts";
 
 const domain = (name: string, rank: number | null, title = name): Domain => ({ name, rank, title });
 
@@ -12,14 +12,18 @@ const group = (uuid: string, of: Domain): CheckGroup => ({
   checks: [{ id: "longSentences", label: null }],
 });
 
-const issue = (groupUuid: string, severity = "MAJOR", checkId = "longSentences"): Issue => ({
+const issue = (
+  groupUuid: string,
+  severity: Severity = "MAJOR",
+  checkId = "longSentences",
+): Issue => ({
   groupUuid,
   checkId,
   severity,
   groupFailed: false,
   message: "",
   path: "/sites/digitall/home",
-  target: { nodeUuid: null, property: null, selector: null },
+  target: { nodeUuid: null, property: null, language: null, selector: null },
 });
 
 const seo = domain("seo", 1, "SEO");

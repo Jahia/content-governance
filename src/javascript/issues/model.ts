@@ -1,18 +1,23 @@
-import { type FragmentOf, readFragment } from "gql.tada";
+import { type FragmentOf, type ResultOf, readFragment } from "gql.tada";
 import type { Counts } from "./groupIssues.ts";
 import { IssueFields, CheckGroupFields, StampFields } from "./issues.gql.ts";
 
 export type Target = {
   nodeUuid: string | null;
   property: string | null;
+  /** The language that the issue is about, such as a missing translation, when it is not the audited one. */
+  language: string | null;
   selector: string | null;
   editFrameSelector?: string;
 };
 
+/** A newer server can send a severity that this bundle does not know: it counts as minor. */
+export type Severity = ResultOf<typeof IssueFields>["severity"];
+
 export type Issue = {
   groupUuid: string;
   checkId: string;
-  severity: string;
+  severity: Severity;
   groupFailed: boolean;
   message: string;
   target: Target;
@@ -63,6 +68,7 @@ export const toIssues = (
       target: {
         nodeUuid: target.nodeUuid ?? null,
         property: target.property ?? null,
+        language: target.language ?? null,
         selector: locator("selector") ?? null,
         ...(editFrameSelector ? { editFrameSelector } : {}),
       },

@@ -1,6 +1,6 @@
-directive @fetcher(name: String) on FIELD_DEFINITION
-
 directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
+
+directive @fetcher(name: String) on FIELD_DEFINITION
 
 """GraphQL representation of a Jahia ACL role"""
 type AclRole {
@@ -408,7 +408,7 @@ type ContentGovernanceAudit {
   The groups that could not run in this audit: their stored issues come from an older audit
   """
   failedGroupUuids: [String]!
-  origin: String!
+  origin: ContentGovernanceOrigin!
 
   """When the audit started"""
   timestamp: String!
@@ -543,10 +543,10 @@ type ContentGovernanceIssue {
     """The language of the reader; English by default"""
     interfaceLanguage: String
   ): String!
-  origin: String
+  origin: ContentGovernanceOrigin
 
   """The severity that the group gives the check of the issue now"""
-  severity: String!
+  severity: ContentGovernanceSeverity!
   siteKey: String
   target: ContentGovernanceTarget!
   timestamp: String
@@ -592,6 +592,17 @@ type ContentGovernanceMainResource {
   """
   state: ContentGovernanceState
   uuid: String!
+}
+
+"""What sorts the rows of the site view, then their path"""
+enum ContentGovernanceMainResourceOrder {
+  """The major issues, then the minor issues, of every domain or of one"""
+  ISSUES
+
+  """
+  The start of the last audit; a main resource never audited is the oldest
+  """
+  LAST_AUDIT
 }
 
 """One page of the rows of the site view, and the counts of the site"""
@@ -641,6 +652,17 @@ type ContentGovernanceMutation {
   ): [ContentGovernanceIssue]!
 }
 
+"""Which half of a main resource audit ran the groups of an audit"""
+enum ContentGovernanceOrigin {
+  """The server groups, which content governance runs on the Jahia server"""
+  SERVER
+
+  """
+  The foreign groups, which the browser runs on the rendered page and submits
+  """
+  FOREIGN
+}
+
 """
 A main resource audit that started: the server groups run in the background, and the foreign groups run in the browser; read mainResource.auditState with this auditId until it is no longer RUNNING
 """
@@ -662,7 +684,7 @@ type ContentGovernanceQuery {
   mainResource(path: String!, language: String!): ContentGovernanceMainResource!
 
   """
-  One page of the rows of the site view: the main resources of a site that you can read, pages included, the most major issues first, then the most minor issues, then by path
+  One page of the rows of the site view: the main resources of a site that you can read, pages included, by default the most major issues first, then the most minor issues, then by path
   """
   mainResources(
     siteKey: String!
@@ -673,8 +695,14 @@ type ContentGovernanceQuery {
     """
     pathContains: String
 
+    """ISSUES by default"""
+    orderBy: ContentGovernanceMainResourceOrder
+
+    """The fewest issues or the oldest audit first; false by default"""
+    ascending: Boolean
+
     """
-    Sorts by the issues of the domain of this node name, such as seo; by the issues of every domain when null
+    With orderBy ISSUES, counts the issues of the domain of this node name, such as seo; of every domain when null
     """
     domain: String
 
@@ -701,7 +729,7 @@ type ContentGovernanceRunningAudit {
   After this time the audit no longer shows as running, whether it stored its issues or not
   """
   expiresAt: String!
-  origin: String!
+  origin: ContentGovernanceOrigin!
   startedAt: String!
   user: String!
 }
@@ -717,6 +745,17 @@ enum ContentGovernanceScope {
   The site: a contentgovernance:siteCheckGroup, in contents/content-governance-site
   """
   SITE
+}
+
+"""
+How much an issue matters, which the group sets for each check; no severity blocks publication
+"""
+enum ContentGovernanceSeverity {
+  """The contributor must fix the issue"""
+  MAJOR
+
+  """The issue is nice to fix"""
+  MINOR
 }
 
 type ContentGovernanceSiteAudit {
@@ -6332,6 +6371,8 @@ enum MulticriteriaEvaluation {
 
 """Root mutation type"""
 type Mutation {
+  contentGovernance: ContentGovernanceMutation!
+
   """JCR Mutation"""
   jcr(
     """
@@ -6346,7 +6387,6 @@ type Mutation {
 
   """Admin Mutation"""
   admin: AdminMutation!
-  contentGovernance: ContentGovernanceMutation!
 
   """Generate a new JWT token"""
   jwtToken(
@@ -6830,10 +6870,10 @@ type Query {
 
   """Main access field to the DX GraphQL Dashboard API"""
   dashboard: GqlDashboard
-  contentGovernance: ContentGovernanceQuery!
 
   """Admin Queries"""
   admin: AdminQuery!
+  contentGovernance: ContentGovernanceQuery!
 
   """JCR Queries"""
   jcr(

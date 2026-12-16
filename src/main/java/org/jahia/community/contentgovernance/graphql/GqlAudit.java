@@ -23,8 +23,8 @@ public class GqlAudit {
     @GraphQLField
     @GraphQLName("origin")
     @GraphQLNonNull
-    public String getOrigin() {
-        return stamp.origin().name();
+    public GqlOrigin getOrigin() {
+        return GqlOrigin.of(stamp.origin());
     }
 
     @GraphQLField

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { countSeverities, groupByContent, groupByCheckGroup, inPageOrder } from "./groupIssues.ts";
-import type { Issue } from "./model.ts";
+import {
+  countSeverities,
+  groupByContent,
+  groupByCheckGroup,
+  inPageOrder,
+  sharedLanguage,
+} from "./groupIssues.ts";
+import type { Issue, Severity } from "./model.ts";
 
 const issue = (
   groupUuid: string,
@@ -14,7 +20,7 @@ const issue = (
   groupFailed: false,
   message: `${checkId} on ${path}`,
   path,
-  target: { nodeUuid: null, property: null, selector: null },
+  target: { nodeUuid: null, property: null, language: null, selector: null },
   ...overrides,
 });
 
@@ -100,16 +106,21 @@ describe("groupByCheckGroup", () => {
 
 describe("groupByContent", () => {
   it("puts the issues of every group of checks and every property of one content together, major first", () => {
-    const description = { nodeUuid: "page", property: "jcr:description", selector: null };
+    const description = {
+      nodeUuid: "page",
+      property: "jcr:description",
+      language: null,
+      selector: null,
+    };
     const groups = groupByContent(
       ["readability", "length", "axe"],
       [
         issue("length", "tooLong", "/home", { target: description, severity: "MINOR" }),
         issue("axe", "imageAlt", "/home", {
-          target: { nodeUuid: "teaser", property: null, selector: "img" },
+          target: { nodeUuid: "teaser", property: null, language: null, selector: "img" },
         }),
         issue("readability", "longSentences", "/home", {
-          target: { nodeUuid: "page", property: "jcr:title", selector: null },
+          target: { nodeUuid: "page", property: "jcr:title", language: null, selector: null },
         }),
       ],
     );
@@ -126,10 +137,10 @@ describe("groupByContent", () => {
       [],
       [
         issue("axe", "imageAlt", "/home", {
-          target: { nodeUuid: null, property: null, selector: "img" },
+          target: { nodeUuid: null, property: null, language: null, selector: "img" },
         }),
         issue("length", "tooShort", "/home", {
-          target: { nodeUuid: "page", property: "jcr:title", selector: null },
+          target: { nodeUuid: "page", property: "jcr:title", language: null, selector: null },
         }),
       ],
       "page",
@@ -139,7 +150,7 @@ describe("groupByContent", () => {
   });
 
   it("keeps apart the same content seen from two main resources", () => {
-    const target = { nodeUuid: "shared", property: "text", selector: null };
+    const target = { nodeUuid: "shared", property: "text", language: null, selector: null };
     const groups = groupByContent(
       [],
       [
@@ -161,10 +172,10 @@ describe("inPageOrder", () => {
     ["footer", "/home/footer"],
     ["shared", "/sites/digitall/contents/shared"],
   ]);
-  const on = (nodeUuid: string | null, severity = "MAJOR") =>
+  const on = (nodeUuid: string | null, severity: Severity = "MAJOR") =>
     issue("r", "c", "/home", {
       severity,
-      target: { nodeUuid, property: null, selector: null },
+      target: { nodeUuid, property: null, language: null, selector: null },
     });
 
   it("puts the main resource first, then the nodes in the order of the page, then the nodes out of it", () => {
@@ -236,8 +247,25 @@ describe("countSeverities", () => {
       countSeverities([
         issue("r", "a", "/a"),
         issue("r", "b", "/a", { severity: "MINOR" }),
-        issue("r", "c", "/a", { severity: "INFO" }),
+        issue("r", "c", "/a", { severity: "INFO" as Severity }),
       ]),
     ).toEqual({ major: 1, minor: 2 });
+  });
+});
+
+describe("sharedLanguage", () => {
+  const inLanguage = (language: string | null) =>
+    issue("t", "missingTranslations", "/a", {
+      target: { nodeUuid: "n", property: null, language, selector: null },
+    });
+
+  it("opens the language that every issue of the content points to", () => {
+    expect(sharedLanguage([inLanguage("de"), inLanguage("de")])).toBe("de");
+  });
+
+  it("keeps the current language when the issues disagree or point to none", () => {
+    expect(sharedLanguage([inLanguage("de"), inLanguage(null)])).toBeNull();
+    expect(sharedLanguage([inLanguage("de"), inLanguage("fr")])).toBeNull();
+    expect(sharedLanguage([])).toBeNull();
   });
 });

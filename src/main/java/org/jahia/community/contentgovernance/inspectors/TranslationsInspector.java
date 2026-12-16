@@ -83,12 +83,11 @@ public class TranslationsInspector implements ServerInspector {
             if (lacking == null || lacking.isEmpty()) {
                 continue;
             }
+            TreeSet<String> sorted = new TreeSet<>(lacking);
+            Target target = new Target(uuid, null, sorted.first(), Map.of());
             for (CheckGroup group : groups) {
                 issues.add(new Issue(
-                        group.uuid(),
-                        MISSING_TRANSLATIONS,
-                        Target.node(uuid),
-                        Map.of("languages", String.join(", ", new TreeSet<>(lacking)))));
+                        group.uuid(), MISSING_TRANSLATIONS, target, Map.of("languages", String.join(", ", sorted))));
             }
         }
         return issues;

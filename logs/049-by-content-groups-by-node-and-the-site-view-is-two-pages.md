@@ -28,7 +28,12 @@ once.
 - The head of a group shows the icon of the primary type of its node, its name, then its counts as chips at the
   right ([056](056-counts-are-standard-chips-in-their-own-columns.md)).
 - An open group shows one Edit button above its issues, and Show for a content inside the page, at the right
-  ([061](061-the-head-of-an-issue-carries-its-severity.md)).
+  ([061](061-the-head-of-an-issue-carries-its-severity.md)). Edit opens Content Editor in the language of the
+  target of an issue, such as a missing translation, or in the language of jContent. The Edit of a group opens
+  the language that all its issues point to, and the language of jContent when they disagree (2026-12-16).
+- The Edit and Show buttons of an issue show while its card is hovered or holds the focus, over the end of its
+  head, so the name of the node uses the whole width the rest of the time. A screen without hover shows them
+  always, beside the name (2026-12-16).
 - Each issue shows the domain and the title of its group, such as "SEO & GEO › SEO metadata and tags", on a head
   colored by its severity ([061](061-the-head-of-an-issue-carries-its-severity.md)), then its message. The label of
   the property starts the message, as in "Body: …" ([060](060-an-issue-reads-the-same-in-both-views.md)). The name

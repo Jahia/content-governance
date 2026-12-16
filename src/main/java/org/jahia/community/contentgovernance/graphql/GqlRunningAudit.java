@@ -19,8 +19,8 @@ public class GqlRunningAudit {
     @GraphQLField
     @GraphQLName("origin")
     @GraphQLNonNull
-    public String getOrigin() {
-        return audit.stamp().origin().name();
+    public GqlOrigin getOrigin() {
+        return GqlOrigin.of(audit.stamp().origin());
     }
 
     @GraphQLField

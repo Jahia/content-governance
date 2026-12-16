@@ -53,8 +53,8 @@ public class GqlIssue {
     @GraphQLName("severity")
     @GraphQLNonNull
     @GraphQLDescription("The severity that the group gives the check of the issue now")
-    public String getSeverity() {
-        return rated.severity().name();
+    public GqlSeverity getSeverity() {
+        return GqlSeverity.of(rated.severity());
     }
 
     @GraphQLField
@@ -118,8 +118,8 @@ public class GqlIssue {
 
     @GraphQLField
     @GraphQLName("origin")
-    public String getOrigin() {
-        return stamp.origin().name();
+    public GqlOrigin getOrigin() {
+        return GqlOrigin.of(stamp.origin());
     }
 
     @GraphQLField

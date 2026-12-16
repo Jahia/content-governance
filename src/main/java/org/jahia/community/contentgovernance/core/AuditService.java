@@ -56,8 +56,8 @@ public class AuditService {
 
     private static final Logger logger = LoggerFactory.getLogger(AuditService.class);
 
-    private final Clock clock = Clock.systemUTC();
-    private final ForeignRunner foreignRunner = new ForeignRunner(clock);
+    private final Clock clock;
+    private final ForeignRunner foreignRunner;
     private final Semaphore serverAudits = new Semaphore(MAX_SERVER_AUDITS);
     private ExecutorService executor;
     private PageRenderer renderer;
@@ -70,6 +70,17 @@ public class AuditService {
 
     @Reference
     private PermissionService permissions;
+
+    public AuditService() {
+        clock = Clock.systemUTC();
+        foreignRunner = new ForeignRunner(clock);
+    }
+
+    AuditService(IssueStore store, ForeignRunner foreignRunner) {
+        this.store = store;
+        this.clock = Clock.systemUTC();
+        this.foreignRunner = foreignRunner;
+    }
 
     @Activate
     void activate() {
@@ -171,6 +182,8 @@ public class AuditService {
     private static boolean exists(String uuid) {
         try {
             return JCRTemplate.getInstance().doExecuteWithSystemSession(session -> {
+                // Syncs with the cluster, so that a removal made on another node shows.
+                session.refresh(false);
                 try {
                     session.getNodeByIdentifier(uuid);
                     return true;
@@ -186,7 +199,7 @@ public class AuditService {
     public AuditOutcome submitForeignIssues(
             String auditId, String token, List<Issue> issues, Set<String> ranGroupUuids, Set<String> failedGroupUuids)
             throws RepositoryException {
-        ForeignAudit foreignAudit = foreignRunner.authenticate(auditId, token, currentUser());
+        ForeignAudit foreignAudit = authenticate(auditId, token, currentUser());
         JCRSessionWrapper session = JCRSessionFactory.getInstance()
                 .getCurrentUserSession("default", LanguageCodeConverters.languageCodeToLocale(foreignAudit.language()));
         JCRNodeWrapper mainResource = session.getNodeByIdentifier(foreignAudit.mainResourceUuid());
@@ -219,6 +232,31 @@ public class AuditService {
             throw e;
         }
         return new AuditOutcome(groups, new StoredAudit(stamp, accepted, failedGroupUuids));
+    }
+
+    ForeignAudit authenticate(String auditId, String token, String user) {
+        try {
+            return foreignRunner.authenticate(auditId, token, user);
+        } catch (ForeignAuditRejectedException e) {
+            if (auditId != null && !foreignRunner.isOpen(auditId)) {
+                expireForeignHalf(auditId, user);
+            }
+            throw e;
+        }
+    }
+
+    private void expireForeignHalf(String auditId, String user) {
+        try {
+            for (RunningAudit running : store.findRunningByAuditId(auditId)) {
+                Stamp stamp = running.stamp();
+                if (stamp.origin() == Origin.FOREIGN && stamp.user().equals(user)) {
+                    store.expire(stamp);
+                }
+            }
+        } catch (RuntimeException storeError) {
+            logger.error(
+                    "Unknown foreign audit {} could not expire after its issues were refused", auditId, storeError);
+        }
     }
 
     public AuditOutcome auditSite(JCRSiteNode site, String language) throws RepositoryException {
@@ -285,7 +323,10 @@ public class AuditService {
             });
         }
         return new StoredCounts(
-                groups, mainResources, store.countIssues(uuids, language, graded), store.findAudited(uuids, language));
+                groups,
+                mainResources,
+                store.countIssues(uuids, language, graded),
+                store.findLastAudits(uuids, language));
     }
 
     public List<MainResourceIssues> mainResources(

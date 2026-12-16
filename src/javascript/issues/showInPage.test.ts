@@ -9,7 +9,7 @@ const issue = (target: Partial<Issue["target"]>): Issue => ({
   groupFailed: false,
   message: "Message",
   path: "/sites/digitall/home",
-  target: { nodeUuid: null, property: null, selector: null, ...target },
+  target: { nodeUuid: null, property: null, language: null, selector: null, ...target },
 });
 
 describe("issueLocators", () => {

@@ -1,22 +1,32 @@
 import { Button, EmptyData, OpenInNew, SearchInput, Typography } from "@jahia/moonstone";
-import {
-  DataTable,
-  type DataTableColumn,
-  TableCellActions,
-  TableRow,
-} from "@jahia/moonstone/DataTable";
+import { DataTable, type DataTableColumn } from "@jahia/moonstone/DataTable";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { StateChip } from "./AuditSummary.tsx";
 import type { DomainTab } from "./domains.ts";
 import { CountColumns } from "./IssueList.tsx";
-import type { TableRow as Row } from "./loadIssues.ts";
+import { DEFAULT_SORT, type Sort, type TableRow as Row } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
 
 export const PAGE_SIZES = [25, 50, 100];
 
-/** A domain column reads the counts of the row: its key only names it. */
-type GridRow = Row & Record<`domain:${string}`, undefined>;
+/** A domain column and the actions read the row: their keys only name them. */
+type GridRow = Row & Record<`domain:${string}` | "actions", undefined>;
+
+const DOMAIN = "domain:";
+const LAST_AUDIT = "stamps";
+
+// The fewest issues first would list the clean pages: a second click on a domain returns to the default order instead.
+function nextSort(sort: Sort, key: string): Sort {
+  if (key === LAST_AUDIT) {
+    if (sort.by !== "lastAudit") {
+      return { by: "lastAudit", ascending: true };
+    }
+    return sort.ascending ? { by: "lastAudit", ascending: false } : DEFAULT_SORT;
+  }
+  const domain = key.slice(DOMAIN.length);
+  return sort.by === "issues" && sort.domain === domain ? DEFAULT_SORT : { by: "issues", domain };
+}
 
 type Props = {
   siteKey: string;
@@ -27,6 +37,8 @@ type Props = {
   columns: readonly DomainTab[];
   search: string;
   onSearch: (search: string) => void;
+  sort: Sort;
+  onSort: (sort: Sort) => void;
   page: number;
   onPage: (page: number) => void;
   size: number;
@@ -47,7 +59,7 @@ export function jcontentUrl(siteKey: string, language: string, path: string): st
 
 export function MainResourceTable(props: Props) {
   const { siteKey, language, rows, total, columns, onAudit, auditing } = props;
-  const { search, onSearch, page, onPage, size, onSize } = props;
+  const { search, onSearch, sort, onSort, page, onPage, size, onSize } = props;
   const { t, i18n } = useTranslation(NAMESPACE);
 
   const dataColumns: DataTableColumn<GridRow>[] = [
@@ -88,18 +100,20 @@ export function MainResourceTable(props: Props) {
       ),
     },
     ...columns.map((column): DataTableColumn<GridRow> => ({
-      key: `domain:${column.key}`,
+      key: `${DOMAIN}${column.key}`,
       label: column.title,
       width: "104px",
+      isSortable: true,
       render: ({ data: row }) => {
         const counts = row.counts.get(column.key);
         return counts && <CountColumns counts={counts} />;
       },
     })),
     {
-      key: "stamps",
+      key: LAST_AUDIT,
       label: t("issues.column.lastAudit"),
       width: "120px",
+      isSortable: true,
       render: ({ data: row }) => {
         const latest = row.stamps.lastAudit;
         return (
@@ -113,6 +127,35 @@ export function MainResourceTable(props: Props) {
           )
         );
       },
+    },
+    // A column of its own, not a cell after the row: DataTable measures those after each render that changes its
+    // data or renderRow, and the header shows them at the wrong width for a frame.
+    {
+      key: "actions",
+      label: "",
+      width: "96px",
+      align: "right",
+      cellProps: { "aria-label": t("issues.column.actions") },
+      render: ({ data: row }) => (
+        <div className={styles.actions}>
+          <Button
+            variant="ghost"
+            size="small"
+            label={t("panel.audit")}
+            isLoading={auditing === row.uuid}
+            isDisabled={!onAudit || auditing !== undefined}
+            onClick={() => onAudit?.(row)}
+          />
+          <a
+            href={jcontentUrl(siteKey, language, row.path)}
+            className={styles.icon}
+            aria-label={t("issues.open")}
+            title={t("issues.open")}
+          >
+            <OpenInNew />
+          </a>
+        </div>
+      ),
     },
   ];
 
@@ -130,39 +173,10 @@ export function MainResourceTable(props: Props) {
         primaryKey="uuid"
         data={rows as GridRow[]}
         columns={dataColumns}
-        renderRow={({ id, data: row, render }) => (
-          <TableRow key={id}>
-            {render({
-              after: (
-                <TableCellActions
-                  key="actions"
-                  width="auto"
-                  aria-label={t("issues.column.actions")}
-                  actions={
-                    <>
-                      <Button
-                        variant="ghost"
-                        size="small"
-                        label={t("panel.audit")}
-                        isLoading={auditing === row.uuid}
-                        isDisabled={!onAudit || auditing !== undefined}
-                        onClick={() => onAudit?.(row)}
-                      />
-                      <a
-                        href={jcontentUrl(siteKey, language, row.path)}
-                        className={styles.icon}
-                        aria-label={t("issues.open")}
-                        title={t("issues.open")}
-                      >
-                        <OpenInNew />
-                      </a>
-                    </>
-                  }
-                />
-              ),
-            })}
-          </TableRow>
-        )}
+        enableSorting
+        sortBy={sort.by === "lastAudit" ? LAST_AUDIT : `${DOMAIN}${sort.domain ?? ""}`}
+        sortDirection={sort.by === "lastAudit" && sort.ascending ? "ascending" : "descending"}
+        onSortChange={(key) => onSort(nextSort(sort, key))}
         {...(total > PAGE_SIZES[0]
           ? {
               enablePagination: true,

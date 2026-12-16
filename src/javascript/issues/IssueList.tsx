@@ -16,7 +16,7 @@ import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "re
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import type { CheckNode, DomainTab } from "./domains.ts";
-import type { ContentGroup, Counts, GroupIssues } from "./groupIssues.ts";
+import { sharedLanguage, type ContentGroup, type Counts, type GroupIssues } from "./groupIssues.ts";
 import { compactHtml } from "./compactHtml.ts";
 import styles from "./IssueList.module.css";
 import {
@@ -28,7 +28,7 @@ import {
   groupTrail,
   type Trail,
 } from "./labels.ts";
-import type { Issue, CheckGroup } from "./model.ts";
+import type { Issue, CheckGroup, Severity } from "./model.ts";
 import { issueLocators, lineLocators, type Locators, type Marked } from "./showInPage.ts";
 import type { Expansion } from "./useExpansion.ts";
 import { reveal, useScrollingBar } from "./useScrollingBar.ts";
@@ -36,13 +36,14 @@ import { reveal, useScrollingBar } from "./useScrollingBar.ts";
 export type View = "content" | "check";
 
 export type IssueActions = {
-  edit?: (nodeUuid: string) => void;
-  show?: (target: Locators, severity: string) => Promise<Marked>;
+  /** Opens Content Editor in the given language, or in the current one. */
+  edit?: (nodeUuid: string, language: string | null) => void;
+  show?: (target: Locators, severity: Severity) => Promise<Marked>;
   /** Shows what Show shows without scrolling to it, and null stops. */
-  hover?: (target: Locators | null, severity: string) => void;
+  hover?: (target: Locators | null, severity: Severity) => void;
 };
 
-function useHover(actions: IssueActions | undefined, target: Locators | null, severity: string) {
+function useHover(actions: IssueActions | undefined, target: Locators | null, severity: Severity) {
   const hovering = useRef(false);
   const hover = actions?.hover;
   useEffect(
@@ -211,7 +212,7 @@ function ShowButton({
 }: {
   actions?: IssueActions;
   target: Locators | null;
-  severity: string;
+  severity: Severity;
   onMarked: (marked: Marked) => void;
 }) {
   const { t } = useTranslation(NAMESPACE);
@@ -251,7 +252,15 @@ function MarkNote({ marked, className = "" }: { marked: Marked | undefined; clas
   );
 }
 
-function EditButton({ actions, nodeUuid }: { actions?: IssueActions; nodeUuid: string | null }) {
+function EditButton({
+  actions,
+  nodeUuid,
+  language,
+}: {
+  actions?: IssueActions;
+  nodeUuid: string | null;
+  language: string | null;
+}) {
   const { t } = useTranslation(NAMESPACE);
   if (!actions?.edit || !nodeUuid) {
     return null;
@@ -263,7 +272,7 @@ function EditButton({ actions, nodeUuid }: { actions?: IssueActions; nodeUuid: s
       size="small"
       icon={<Edit />}
       label={t("issues.edit")}
-      onClick={() => edit(nodeUuid)}
+      onClick={() => edit(nodeUuid, language)}
     />
   );
 }
@@ -411,7 +420,13 @@ function IssueItem({
         <div className={styles.issueHead}>
           {head}
           <div className={styles.actions}>
-            {nodeButtons && <EditButton actions={actions} nodeUuid={nodeUuid ?? pageUuid} />}
+            {nodeButtons && (
+              <EditButton
+                actions={actions}
+                nodeUuid={nodeUuid ?? pageUuid}
+                language={issue.target.language}
+              />
+            )}
             <ShowButton
               actions={actions}
               target={target}
@@ -506,7 +521,7 @@ function Row({
   icon,
   actions,
   target = null,
-  severity = "",
+  severity = "MINOR",
   children,
 }: {
   rowKey: string;
@@ -517,7 +532,7 @@ function Row({
   icon?: ReactNode;
   actions?: IssueActions;
   target?: Locators | null;
-  severity?: string;
+  severity?: Severity;
   children: ReactNode;
 }) {
   const { onMouseEnter, onMouseLeave } = useHover(actions, target, severity);
@@ -585,16 +600,12 @@ export function CheckTree({
   actions?: IssueActions;
   pageUuid?: string | null;
 }) {
-  const { t } = useTranslation(NAMESPACE);
   return nodes.map((node) => {
     const title = checkLabel(labels, node.groupUuid, node.checkId);
     if (node.issues.length === 0) {
       return (
         <div key={node.key} className={styles.emptyRow}>
           <Typography className={styles.note}>{title}</Typography>
-          <Typography variant="caption" className={styles.note}>
-            {t("issues.noIssue")}
-          </Typography>
         </div>
       );
     }
@@ -632,19 +643,21 @@ export const contentKey = (group: ContentGroup) => `content:${group.key}`;
 function GroupActions({
   actions,
   nodeUuid,
+  language,
   target,
   severity,
 }: {
   actions?: IssueActions;
   nodeUuid: string | null;
+  language: string | null;
   target: Locators | null;
-  severity: string;
+  severity: Severity;
 }) {
   const [marked, setMarked] = useState<Marked>();
   return (
     <div className={`${styles.actions} ${styles.groupActions}`}>
       <MarkNote marked={marked} className={styles.noteLine} />
-      <EditButton actions={actions} nodeUuid={nodeUuid} />
+      <EditButton actions={actions} nodeUuid={nodeUuid} language={language} />
       <ShowButton actions={actions} target={target} severity={severity} onMarked={setMarked} />
     </div>
   );
@@ -688,6 +701,7 @@ export function ContentGroups({
           <GroupActions
             actions={actions}
             nodeUuid={group.nodeUuid}
+            language={sharedLanguage(group.issues)}
             target={target}
             severity={severity}
           />

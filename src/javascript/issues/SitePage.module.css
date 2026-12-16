@@ -25,6 +25,32 @@
   gap: var(--spacing-small, 8px);
 }
 
+.auditAll {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small, 8px);
+  margin-left: auto;
+}
+
+.progress {
+  display: grid;
+  gap: var(--spacing-nano, 4px);
+  width: 280px;
+}
+
+.progress progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--color-accent);
+}
+
+.current {
+  overflow: hidden;
+  color: var(--color-gray_dark60, #6b6b6b);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .error {
   color: var(--color-danger, #c00);
 }

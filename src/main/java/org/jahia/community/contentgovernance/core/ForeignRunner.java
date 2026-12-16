@@ -155,6 +155,10 @@ final class ForeignRunner {
         audits.putIfAbsent(audit.id(), audit);
     }
 
+    boolean isOpen(String auditId) {
+        return auditId != null && audits.containsKey(auditId);
+    }
+
     private static List<Issue> firstIssues(List<Issue> issues) {
         Map<String, Integer> counts = new HashMap<>();
         return issues.stream()

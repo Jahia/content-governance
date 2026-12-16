@@ -29,6 +29,7 @@ class TranslationsInspectorTest {
                         subject(null, Set.of(), Map.of())));
         assertEquals(1, issues.size());
         assertEquals("a", issues.get(0).target().nodeUuid());
+        assertEquals("de", issues.get(0).target().language());
         assertEquals(Map.of("languages", "de, fr"), issues.get(0).data());
     }
 }

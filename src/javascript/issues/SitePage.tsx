@@ -60,8 +60,10 @@ export function useSiteIssues(siteKey: string, language: string, scope: Scope) {
     error: result?.request === request ? result.error : undefined,
     loading: !result?.data && !result?.error,
     notice,
+    setNotice,
     auditing,
     audit,
+    refresh: () => setReads((count) => count + 1),
   };
 }
 

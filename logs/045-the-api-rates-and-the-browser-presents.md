@@ -4,7 +4,7 @@
 [016](016-issues-are-relevant-until-their-inputs-change.md) and extends
 [022](022-the-api-rates-what-the-core-stored.md); revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a
 rule has no advice; revised (2026-12-16): `lastAudit` in the API; revised by
-[070](070-a-long-list-keeps-its-first-issues.md): a submission keeps the first 100 issues of each check
+[070](070-a-long-list-keeps-its-first-issues.md): a submission keeps the first 100 issues of each check; revised (2026-12-16): severity and origin are enums
 
 ## Decision
 
@@ -74,6 +74,10 @@ Open:
   [055](055-the-title-of-a-rule-says-what-to-do.md), the field `advice` is gone, and `Domains` reads the titles
   only.
 - `checkTree` no longer shows the issues of a check that its rule does not enable: the API returns none.
+- **Severity and origin are enums (2026-12-16)**: `ContentGovernanceSeverity` (`MAJOR`, `MINOR`) and
+  `ContentGovernanceOrigin` (`SERVER`, `FOREIGN`), on the issues, the audits and the running audits. After the
+  first release, a `String!` that became an enum would break a client, and a value added to an enum does not. The
+  browser still counts a severity that it does not know as minor, for a bundle older than the server.
 - **The end of an audit**: `ContentGovernanceMainResource.auditState(auditId: String!)`, of the enum
   `ContentGovernanceAuditState`: `RUNNING`, `STORED` or `LOST`, read on the row of the main resource in the
   language of the audit. The panel and the site view read it every 2 seconds after the foreign half, until it is

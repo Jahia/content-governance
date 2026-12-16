@@ -303,6 +303,24 @@ class DatabaseIssueStoreTest {
     }
 
     @Test
+    void theRunningAuditsOfAnAuditAreFoundByItsIdLiveOrExpired() {
+        String page = uuid();
+        String auditId = uuid();
+        Instant expires = AT.plusSeconds(900);
+        store.start(new RunningAudit(stamp(page, Origin.SERVER, auditId), expires));
+        store.start(new RunningAudit(stamp(page, Origin.FOREIGN, auditId), expires));
+        store.start(new RunningAudit(stamp(uuid(), Origin.FOREIGN, uuid()), expires));
+        store.expire(stamp(page, Origin.SERVER, auditId));
+
+        assertEquals(
+                List.of(
+                        new RunningAudit(stamp(page, Origin.SERVER, auditId), AT),
+                        new RunningAudit(stamp(page, Origin.FOREIGN, auditId), expires)),
+                store.findRunningByAuditId(auditId));
+        assertEquals(List.of(), store.findRunningByAuditId(uuid()));
+    }
+
+    @Test
     void deletionsRemoveMainResourcesAndGroups() {
         String page = uuid();
         String other = uuid();
@@ -407,8 +425,25 @@ class DatabaseIssueStoreTest {
                         new IssueCount(page, "r2", "other", null, 1),
                         new IssueCount(page, "r3", "check", null, 1)),
                 new HashSet<>(store.countIssues(List.of(page, clean, uuid()), "en", List.of())));
-        assertEquals(Set.of(page, clean), store.findAudited(List.of(page, clean, uuid()), "en"));
-        assertEquals(Set.of(page), store.findAudited(List.of(page, clean), "fr"));
+        assertEquals(
+                Set.of(page, clean),
+                store.findLastAudits(List.of(page, clean, uuid()), "en").keySet());
+        assertEquals(
+                Set.of(page), store.findLastAudits(List.of(page, clean), "fr").keySet());
+    }
+
+    @Test
+    void theLastAuditStartsAtTheOldestOfTheLatestStampOfEachOrigin() {
+        String page = uuid();
+        String server = uuid();
+        put(new Stamp("site", page, "en", Origin.SERVER, "tester", "a", AT), Set.of("r1"), List.of());
+        put(new Stamp("site", page, "en", Origin.FOREIGN, "tester", "a", AT.plusSeconds(1)), Set.of("r2"), List.of());
+        put(new Stamp("site", page, "en", Origin.SERVER, "tester", "b", AT.plusSeconds(5)), Set.of("r1"), List.of());
+        put(new Stamp("site", server, "en", Origin.SERVER, "tester", "c", AT.plusSeconds(9)), Set.of("r1"), List.of());
+
+        assertEquals(
+                Map.of(page, AT.plusSeconds(1), server, AT.plusSeconds(9)),
+                store.findLastAudits(List.of(page, server, uuid()), "en"));
     }
 
     @Test

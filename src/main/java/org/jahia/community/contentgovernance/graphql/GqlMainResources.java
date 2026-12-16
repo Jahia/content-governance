@@ -4,6 +4,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.time.Instant;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
@@ -25,7 +26,15 @@ public class GqlMainResources {
     private final List<MainResourcePath> page;
     private final int total;
 
-    GqlMainResources(StoredCounts stored, String language, String pathContains, String domain, int offset, int limit) {
+    GqlMainResources(
+            StoredCounts stored,
+            String language,
+            String pathContains,
+            GqlMainResourceOrder orderBy,
+            boolean ascending,
+            String domain,
+            int offset,
+            int limit) {
         this.stored = stored;
         this.language = language;
         Map<String, CheckGroup> groups = DomainCounts.byUuid(stored.groups());
@@ -38,13 +47,15 @@ public class GqlMainResources {
         }
         DomainCounts none = new DomainCounts(groups);
         String needle = pathContains == null ? "" : pathContains.trim().toLowerCase(Locale.ROOT);
+        Comparator<MainResourcePath> order = orderBy == GqlMainResourceOrder.LAST_AUDIT
+                ? Comparator.comparing(row -> stored.lastAudits().getOrDefault(row.uuid(), Instant.MIN))
+                : Comparator.comparingLong((MainResourcePath row) ->
+                                byRow.getOrDefault(row.uuid(), none).major(domain))
+                        .thenComparingLong(
+                                row -> byRow.getOrDefault(row.uuid(), none).minor(domain));
         List<MainResourcePath> matching = stored.mainResources().stream()
                 .filter(row -> row.path().toLowerCase(Locale.ROOT).contains(needle))
-                .sorted(Comparator.comparingLong((MainResourcePath row) ->
-                                -byRow.getOrDefault(row.uuid(), none).major(domain))
-                        .thenComparingLong(
-                                row -> -byRow.getOrDefault(row.uuid(), none).minor(domain))
-                        .thenComparing(MainResourcePath::path))
+                .sorted((ascending ? order : order.reversed()).thenComparing(MainResourcePath::path))
                 .toList();
         total = matching.size();
         page = matching.subList(Math.min(offset, total), Math.min(offset + limit, total));
@@ -89,7 +100,7 @@ public class GqlMainResources {
     @GraphQLDescription("The number of those main resources with a stored audit in the language, whatever pathContains")
     public int getAuditedCount() {
         return (int) stored.mainResources().stream()
-                .filter(row -> stored.audited().contains(row.uuid()))
+                .filter(row -> stored.lastAudits().containsKey(row.uuid()))
                 .count();
     }
 

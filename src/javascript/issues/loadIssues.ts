@@ -72,15 +72,29 @@ export type MainResourcePage = {
   counts: DomainCounts;
 };
 
+/** The issues of every domain or of one, the most first; or the last audit, a main resource never audited the oldest. */
+export type Sort =
+  | { by: "issues"; domain: string | null }
+  | { by: "lastAudit"; ascending: boolean };
+
+export const DEFAULT_SORT: Sort = { by: "issues", domain: null };
+
 export async function loadMainResources(
   client: Client,
   siteKey: string,
   language: string,
-  page: { pathContains: string; offset: number; limit: number },
+  { sort, ...page }: { pathContains: string; sort: Sort; offset: number; limit: number },
 ): Promise<MainResourcePage> {
   const { data } = await client.query({
     query: MAIN_RESOURCES_QUERY,
-    variables: { siteKey, language, ...page },
+    variables: {
+      siteKey,
+      language,
+      ...page,
+      ...(sort.by === "lastAudit"
+        ? { orderBy: "LAST_AUDIT", ascending: sort.ascending }
+        : { orderBy: "ISSUES", domain: sort.domain }),
+    },
     fetchPolicy: "network-only",
   });
   const { rows, counts, total, mainResourceCount, auditedCount } =
