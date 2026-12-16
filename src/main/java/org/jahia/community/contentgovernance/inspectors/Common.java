@@ -1,9 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
-import java.util.Locale;
 import org.jahia.community.contentgovernance.api.BundleMessages;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.IssueMessages;
+import org.jahia.utils.LanguageCodeConverters;
 
 final class Common {
 
@@ -36,10 +36,8 @@ final class Common {
     }
 
     static String languageOf(String code) {
-        if (code == null) {
-            return "";
-        }
-        int cut = code.indexOf('_') < 0 ? code.indexOf('-') : code.indexOf('_');
-        return (cut < 0 ? code : code.substring(0, cut)).toLowerCase(Locale.ROOT);
+        return code == null
+                ? ""
+                : LanguageCodeConverters.languageCodeToLocale(code).getLanguage();
     }
 }

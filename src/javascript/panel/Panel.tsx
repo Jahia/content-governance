@@ -77,17 +77,21 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     if (runningElsewhere.length === 0) {
       return;
     }
-    const timer = setInterval(() => {
-      client
-        .query({ query: RUNNING_QUERY, variables: { path, language }, fetchPolicy: "network-only" })
-        .then(({ data: row }) => {
-          if (toStamps(row.contentGovernance.mainResource).running.length === 0) {
-            reload();
-          }
-        })
-        .catch(() => {});
-    }, POLL_INTERVAL);
-    return () => clearInterval(timer);
+    const subscription = client
+      .watchQuery({
+        query: RUNNING_QUERY,
+        variables: { path, language },
+        fetchPolicy: "network-only",
+        pollInterval: POLL_INTERVAL,
+        // An error would end the subscription, and its polling with it.
+        errorPolicy: "all",
+      })
+      .subscribe(({ data: row }) => {
+        if (row && toStamps(row.contentGovernance.mainResource).running.length === 0) {
+          reload();
+        }
+      });
+    return () => subscription.unsubscribe();
   }, [runningElsewhere.length, client, path, language, reload]);
 
   const audit = () => {

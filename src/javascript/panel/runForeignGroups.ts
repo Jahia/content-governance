@@ -23,7 +23,10 @@ export type ForeignOutcome = {
 export type Nodes = { editFrameUrl: string; uuids: NodeUuids };
 
 type AxeWindow = Window & {
-  axe?: { run: (context: Document, options: RunOptions) => Promise<AxeResults> };
+  axe?: {
+    run: (context: Document, options: RunOptions) => Promise<AxeResults>;
+    getRules: () => { ruleId: string }[];
+  };
 };
 
 const LOAD_TIMEOUT = 60_000;
@@ -34,10 +37,14 @@ const MAX_ISSUES = 1000;
 const FIELD_LABEL = "fieldLabel";
 const HEADING_ORDER = "headingOrder";
 
-export const toAxeId = (checkId: string) =>
-  checkId === FIELD_LABEL ? "label" : checkId.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-export const toCheckId = (axeId: string) =>
-  axeId === "label" ? FIELD_LABEL : axeId.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+/** The ids of the rules of axe-core by the ids of their checks, which drop the dashes of a CND name. */
+export const axeIdsByCheckId = (ruleIds: readonly string[]): ReadonlyMap<string, string> =>
+  new Map(
+    ruleIds.map((ruleId) => [
+      ruleId === "label" ? FIELD_LABEL.toLowerCase() : ruleId.replaceAll("-", ""),
+      ruleId,
+    ]),
+  );
 
 const RUNNERS: Record<
   string,
@@ -159,14 +166,21 @@ async function runAxe(group: ForeignCheckGroup, page: Page): Promise<ForeignIssu
   if (!win.axe) {
     throw new Error("axe-core did not start in the page");
   }
+  const axeIds = axeIdsByCheckId(win.axe.getRules().map(({ ruleId }) => ruleId));
+  const checkIdOf = new Map(
+    checkIds.flatMap((checkId) => {
+      const axeId = axeIds.get(checkId.toLowerCase());
+      return axeId ? [[axeId, checkId] as const] : [];
+    }),
+  );
   const results = await win.axe.run(win.document, {
-    runOnly: { type: "rule", values: checkIds.map(toAxeId) },
+    runOnly: { type: "rule", values: [...checkIdOf.keys()] },
     resultTypes: ["violations"],
     iframes: false,
   });
   return results.violations.flatMap((violation) => {
-    const checkId = toCheckId(violation.id);
-    return checkIds.includes(checkId)
+    const checkId = checkIdOf.get(violation.id);
+    return checkId
       ? violation.nodes.map((node) => {
           const element = elementOf(page.doc, node.target[0]);
           // In a shadow tree, the element is the host: the markup of axe is the one of the element.

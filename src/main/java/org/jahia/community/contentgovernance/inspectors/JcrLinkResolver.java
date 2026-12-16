@@ -1,19 +1,9 @@
 package org.jahia.community.contentgovernance.inspectors;
 
 import java.io.IOException;
-import java.io.InputStream;
-import java.net.Inet4Address;
-import java.net.Inet6Address;
-import java.net.InetAddress;
 import java.net.URI;
-import java.net.UnknownHostException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
@@ -23,9 +13,16 @@ import java.util.concurrent.Executors;
 import java.util.regex.Pattern;
 import javax.jcr.ItemNotFoundException;
 import javax.jcr.RepositoryException;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.HttpHeaders;
+import org.apache.hc.core5.util.Timeout;
 import org.jahia.services.content.JCRSessionWrapper;
 import org.jahia.services.content.JCRTemplate;
 import org.jahia.services.content.decorator.JCRSiteNode;
+import org.jahia.services.notification.HttpClientService;
+import org.jahia.services.notification.SsrfProtectionDnsResolver;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -34,8 +31,14 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
     private static final Logger logger = LoggerFactory.getLogger(JcrLinkResolver.class);
     private static final String EDIT = "default";
     private static final String LIVE = "live";
-    private static final Duration TIMEOUT = Duration.ofSeconds(5);
+    private static final Timeout TIMEOUT = Timeout.ofSeconds(5);
     private static final int PARALLEL = 4;
+    private final HttpClientService http;
+
+    JcrLinkResolver(HttpClientService http) {
+        this.http = http;
+    }
+
     private static final Pattern UUID = Pattern.compile("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}");
 
     @Override
@@ -91,10 +94,6 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
 
     @Override
     public Map<String, Integer> external(Set<String> urls) {
-        HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(TIMEOUT)
-                .followRedirects(HttpClient.Redirect.NEVER)
-                .build();
         ExecutorService pool = Executors.newFixedThreadPool(PARALLEL, runnable -> {
             Thread thread = new Thread(runnable, "content-governance-links");
             thread.setDaemon(true);
@@ -103,7 +102,7 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
         try {
             Map<String, CompletableFuture<Integer>> futures = new LinkedHashMap<>();
             for (String url : urls) {
-                futures.put(url, CompletableFuture.supplyAsync(() -> status(client, url), pool));
+                futures.put(url, CompletableFuture.supplyAsync(() -> status(url), pool));
             }
             Map<String, Integer> statuses = new LinkedHashMap<>();
             futures.forEach((url, future) -> {
@@ -118,62 +117,37 @@ final class JcrLinkResolver implements LinksInspector.Resolver {
         }
     }
 
-    private static Integer status(HttpClient client, String url) {
+    private Integer status(String url) {
         URI uri;
         try {
             uri = URI.create(url.replace(" ", "%20"));
         } catch (IllegalArgumentException e) {
             return 0;
         }
-        if (uri.getHost() == null || !isPublicHost(uri.getHost())) {
+        if (uri.getHost() == null) {
             return null;
         }
         try {
-            int status = send(client, uri, "HEAD");
-            return status == 405 || status == 501 ? send(client, uri, "GET") : status;
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+            int status = send("HEAD", uri);
+            return status == 405 || status == 501 ? send("GET", uri) : status;
+        } catch (SsrfProtectionDnsResolver.SsrfBlockedException e) {
             return null;
         } catch (IOException | RuntimeException e) {
             return 0;
         }
     }
 
-    private static int send(HttpClient client, URI uri, String method) throws IOException, InterruptedException {
-        HttpRequest request = HttpRequest.newBuilder(uri)
-                .method(method, HttpRequest.BodyPublishers.noBody())
-                .timeout(TIMEOUT)
-                .header("User-Agent", "Jahia-Content-Governance")
-                .build();
-        HttpResponse<InputStream> response = client.send(request, HttpResponse.BodyHandlers.ofInputStream());
-        response.body().close();
-        return response.statusCode();
-    }
-
-    static boolean isPublicHost(String host) {
-        try {
-            InetAddress[] addresses = InetAddress.getAllByName(host);
-            return addresses.length > 0 && List.of(addresses).stream().allMatch(JcrLinkResolver::isPublic);
-        } catch (UnknownHostException e) {
-            // The request then fails, and the link is reported as unreachable.
-            return true;
+    private int send(String method, URI uri) throws IOException {
+        HttpUriRequestBase request = new HttpUriRequestBase(method, uri);
+        CloseableHttpClient client = http.getHttpClient(uri.toString());
+        request.setConfig(http.getRequestConfigBuilder(client)
+                .setRedirectsEnabled(false)
+                .setConnectTimeout(TIMEOUT)
+                .setResponseTimeout(TIMEOUT)
+                .build());
+        request.setHeader(HttpHeaders.USER_AGENT, "Jahia-Content-Governance");
+        try (CloseableHttpResponse response = client.execute(request)) {
+            return response.getCode();
         }
-    }
-
-    static boolean isPublic(InetAddress address) {
-        if (address.isAnyLocalAddress()
-                || address.isLoopbackAddress()
-                || address.isLinkLocalAddress()
-                || address.isSiteLocalAddress()
-                || address.isMulticastAddress()) {
-            return false;
-        }
-        byte[] bytes = address.getAddress();
-        if (address instanceof Inet4Address) {
-            int first = bytes[0] & 0xff;
-            int second = bytes[1] & 0xff;
-            return first != 0 && !(first == 100 && second >= 64 && second <= 127);
-        }
-        return address instanceof Inet6Address && (bytes[0] & 0xfe) != 0xfc;
     }
 }

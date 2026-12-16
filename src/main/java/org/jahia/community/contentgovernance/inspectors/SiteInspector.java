@@ -3,10 +3,7 @@ package org.jahia.community.contentgovernance.inspectors;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.time.Duration;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -14,6 +11,13 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import org.apache.hc.client5.http.classic.methods.HttpGet;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.ParseException;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.util.Timeout;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -22,7 +26,12 @@ import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
+import org.jahia.services.notification.HttpClientService;
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
+import org.jsoup.parser.Parser;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 @Component(service = Inspector.class)
 public class SiteInspector implements ServerInspector {
@@ -55,19 +64,22 @@ public class SiteInspector implements ServerInspector {
     private static final IssueMessages MESSAGES = Common.messages(SiteInspector.class, "messages.site");
 
     interface Fetcher {
-        Fetched fetch(String url) throws IOException, InterruptedException;
+        Fetched fetch(String url) throws IOException;
     }
 
     record Fetched(int status, String body) {}
 
-    private final Fetcher fetcher;
+    private Fetcher fetcher;
 
-    public SiteInspector() {
-        this(SiteInspector::get);
-    }
+    public SiteInspector() {}
 
     SiteInspector(Fetcher fetcher) {
         this.fetcher = fetcher;
+    }
+
+    @Reference
+    void setHttpClientService(HttpClientService http) {
+        fetcher = url -> get(http, url);
     }
 
     @Override
@@ -110,13 +122,13 @@ public class SiteInspector implements ServerInspector {
                     found.put(INVALID_SITEMAP, data);
                 }
             }
-            String origin = origin(root);
+            URI origin = origin(root);
             if (origin == null) {
                 found.put(ROBOTS_PRESENT, Map.of(Common.PROBLEM, "noUrl"));
                 found.put(LLMS_PRESENT, Map.of(Common.PROBLEM, "noUrl"));
             } else {
                 if (robots) {
-                    String url = origin + "/robots.txt";
+                    String url = origin.resolve("/robots.txt").toString();
                     Fetched fetched = fetch(url);
                     if (fetched.status() != 200) {
                         found.put(ROBOTS_PRESENT, missing(url, fetched));
@@ -125,7 +137,7 @@ public class SiteInspector implements ServerInspector {
                     }
                 }
                 if (llms) {
-                    String url = origin + "/llms.txt";
+                    String url = origin.resolve("/llms.txt").toString();
                     Fetched fetched = fetch(url);
                     if (fetched.status() != 200) {
                         found.put(LLMS_PRESENT, missing(url, fetched));
@@ -144,6 +156,16 @@ public class SiteInspector implements ServerInspector {
     }
 
     static String sitemapUrl(String root) {
+        URI web = webRoot(root);
+        if (web == null) {
+            return null;
+        }
+        // URI.resolve drops the last segment of a path that does not end with a slash.
+        URI folder = web.getPath().endsWith("/") ? web : URI.create(web + "/");
+        return folder.resolve("sitemap.xml").toString();
+    }
+
+    private static URI webRoot(String root) {
         if (root == null || root.isBlank()) {
             return null;
         }
@@ -157,8 +179,7 @@ public class SiteInspector implements ServerInspector {
                 || uri.getHost() == null) {
             return null;
         }
-        String base = uri.toString();
-        return (base.endsWith("/") ? base.substring(0, base.length() - 1) : base) + "/sitemap.xml";
+        return uri;
     }
 
     private Map<String, String> sitemapProblem(String url) {
@@ -169,8 +190,9 @@ public class SiteInspector implements ServerInspector {
         if (fetched.status() != 200) {
             return Map.of(Common.PROBLEM, "status", "status", String.valueOf(fetched.status()));
         }
-        String head = fetched.body().length() > 4096 ? fetched.body().substring(0, 4096) : fetched.body();
-        if (!head.contains("<urlset") && !head.contains("<sitemapindex")) {
+        Element root = Jsoup.parse(fetched.body(), "", Parser.xmlParser()).firstElementChild();
+        String name = root == null ? "" : root.tag().localName();
+        if (!name.equals("urlset") && !name.equals("sitemapindex")) {
             return Map.of(Common.PROBLEM, "notSitemap");
         }
         return null;
@@ -186,9 +208,6 @@ public class SiteInspector implements ServerInspector {
         try {
             return fetcher.fetch(url);
         } catch (IOException e) {
-            return new Fetched(0, "");
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
             return new Fetched(0, "");
         }
     }
@@ -206,35 +225,25 @@ public class SiteInspector implements ServerInspector {
         return false;
     }
 
-    /** The scheme, host and port of the root URL of the site, where crawlers look for robots.txt and llms.txt. */
-    static String origin(String root) {
-        if (root == null || root.isBlank()) {
-            return null;
-        }
-        URI uri;
-        try {
-            uri = new URI(root.strip());
-        } catch (URISyntaxException e) {
-            return null;
-        }
-        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
-        if (!scheme.equals("http") && !scheme.equals("https") || uri.getHost() == null) {
-            return null;
-        }
-        return scheme + "://" + uri.getHost() + (uri.getPort() < 0 ? "" : ":" + uri.getPort());
+    /** The root of the host of the site, where crawlers look for robots.txt and llms.txt. */
+    static URI origin(String root) {
+        URI web = webRoot(root);
+        return web == null ? null : web.resolve("/");
     }
 
-    private static Fetched get(String url) throws IOException, InterruptedException {
-        HttpClient client = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .followRedirects(HttpClient.Redirect.NORMAL)
-                .build();
-        HttpRequest request = HttpRequest.newBuilder(URI.create(url))
-                .timeout(Duration.ofSeconds(10))
-                .GET()
-                .build();
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        String body = response.body();
-        return new Fetched(response.statusCode(), body.length() > MAX_BODY ? body.substring(0, MAX_BODY) : body);
+    private static Fetched get(HttpClientService http, String url) throws IOException {
+        CloseableHttpClient client = http.getHttpClient(url);
+        HttpGet request = new HttpGet(url);
+        request.setConfig(http.getRequestConfigBuilder(client)
+                .setConnectTimeout(Timeout.ofSeconds(5))
+                .setResponseTimeout(Timeout.ofSeconds(10))
+                .build());
+        try (CloseableHttpResponse response = client.execute(request)) {
+            HttpEntity entity = response.getEntity();
+            String body = entity == null ? "" : EntityUtils.toString(entity, StandardCharsets.UTF_8, MAX_BODY);
+            return new Fetched(response.getCode(), body);
+        } catch (ParseException e) {
+            throw new IOException(e);
+        }
     }
 }

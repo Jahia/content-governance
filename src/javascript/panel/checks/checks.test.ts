@@ -1,20 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { languageOf, toAxeId, toCheckId } from "../runForeignGroups.ts";
+import { axeIdsByCheckId, languageOf } from "../runForeignGroups.ts";
 import { threshold } from "./page.ts";
 
 describe("the ids of the axe checks", () => {
-  it("turn back into the ids of axe-core", () => {
-    for (const id of [
+  it("find the ids of axe-core", () => {
+    const axeIds = axeIdsByCheckId([
       "image-alt",
       "html-xml-lang-mismatch",
-      "landmark-no-duplicate-contentinfo",
+      "label",
       "p-as-heading",
-    ]) {
-      expect(toAxeId(toCheckId(id))).toBe(id);
-    }
-    expect(toCheckId("image-alt")).toBe("imageAlt");
-    expect(toCheckId("label")).toBe("fieldLabel");
-    expect(toAxeId("fieldLabel")).toBe("label");
+    ]);
+    expect(axeIds.get("imagealt")).toBe("image-alt");
+    expect(axeIds.get("htmlxmllangmismatch")).toBe("html-xml-lang-mismatch");
+    expect(axeIds.get("fieldlabel")).toBe("label");
+    expect(axeIds.get("label")).toBeUndefined();
   });
 });
 

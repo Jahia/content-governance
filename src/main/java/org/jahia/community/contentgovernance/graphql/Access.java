@@ -23,7 +23,6 @@ final class Access {
 
     static final String EDIT_PERMISSION = "jcr:write";
     static final Pattern SITE_KEY = Pattern.compile("[A-Za-z0-9_-]{1,64}");
-    private static final Pattern LANGUAGE = Pattern.compile("[A-Za-z]{2,3}([_-][A-Za-z0-9]{2,8}){0,3}");
     private static final String DENIED = "Permission denied or not found";
     private static final Logger logger = LoggerFactory.getLogger(Access.class);
 
@@ -31,7 +30,7 @@ final class Access {
 
     static JCRSessionWrapper session(String language) throws RepositoryException {
         requireUser();
-        if (language == null || !LANGUAGE.matcher(language).matches()) {
+        if (!isLanguageCode(language)) {
             throw new IllegalArgumentException("Invalid language");
         }
         return JCRSessionFactory.getInstance()
@@ -42,10 +41,14 @@ final class Access {
         if (interfaceLanguage == null) {
             return Locale.ENGLISH;
         }
-        if (!LANGUAGE.matcher(interfaceLanguage).matches()) {
+        if (!isLanguageCode(interfaceLanguage)) {
             throw new IllegalArgumentException("Invalid interface language");
         }
         return LanguageCodeConverters.languageCodeToLocale(interfaceLanguage);
+    }
+
+    private static boolean isLanguageCode(String code) {
+        return code != null && !code.isEmpty() && LanguageCodeConverters.isValidLanguageCode(code);
     }
 
     static void requireUser() throws AccessDeniedException {

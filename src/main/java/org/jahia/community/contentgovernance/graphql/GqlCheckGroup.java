@@ -4,10 +4,13 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.stream.Collectors;
 import javax.jcr.RepositoryException;
+import org.apache.commons.lang3.StringUtils;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.graphql.Domains.GroupTexts;
 
@@ -116,11 +119,10 @@ public class GqlCheckGroup {
     }
 
     static String humanize(String name) {
-        String words = name.replaceFirst("^[^:]*:", "")
-                .replaceAll("([a-z0-9])([A-Z])", "$1 $2")
-                .replaceAll("[-_.]+", " ")
-                .trim()
+        String words = Arrays.stream(StringUtils.splitByCharacterTypeCamelCase(name.substring(name.indexOf(':') + 1)))
+                .filter(StringUtils::isAlphanumeric)
+                .collect(Collectors.joining(" "))
                 .toLowerCase(Locale.ROOT);
-        return words.isEmpty() ? name : Character.toUpperCase(words.charAt(0)) + words.substring(1);
+        return words.isEmpty() ? name : StringUtils.capitalize(words);
     }
 }

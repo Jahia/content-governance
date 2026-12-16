@@ -14,7 +14,7 @@ describe("markup", () => {
       '<h3 class="lead">\n    Digitall is a global network of digital agencies with offices in 20 countries\n  </h3>',
     );
     expect(markup(heading)).toBe('<h3 class="lead">Digitall is a global network of digital…');
-    expect(compactHtml(markup(heading))).toBe("<h3>Digitall is a global network of digital…");
+    expect(compactHtml(markup(heading))).toBe("<h3>Digitall is a global network of digital…</h3>");
   });
 
   it("keeps the children as tags without attributes, on one line", () => {
@@ -33,7 +33,7 @@ describe("markup", () => {
           ),
         ),
       ),
-    ).toBe("<div><span>Fees</span><a>Read more about the…");
+    ).toBe("<div><span>Fees</span><a>Read more about the…</a></div>");
     expect(markup(element("<ul><li>One item of the list here</li><li>Two</li></ul>"))).toBe(
       "<ul><li>One item of the list here</li><li>Two…",
     );

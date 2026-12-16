@@ -14,6 +14,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.apache.commons.lang3.StringUtils;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
@@ -22,9 +23,11 @@ import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
+import org.jahia.services.notification.HttpClientService;
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Element;
 import org.osgi.service.component.annotations.Component;
+import org.osgi.service.component.annotations.Reference;
 
 @Component(service = Inspector.class)
 public class LinksInspector implements ServerInspector {
@@ -63,15 +66,20 @@ public class LinksInspector implements ServerInspector {
     private record Link(Target target, String url, boolean anchor) {}
 
     private final TextFields fields;
-    private final Resolver resolver;
+    private Resolver resolver;
 
     public LinksInspector() {
-        this(TextFields.DEFINITIONS, new JcrLinkResolver());
+        this.fields = TextFields.DEFINITIONS;
     }
 
     LinksInspector(TextFields fields, Resolver resolver) {
         this.fields = fields;
         this.resolver = resolver;
+    }
+
+    @Reference
+    void setHttpClientService(HttpClientService http) {
+        resolver = new JcrLinkResolver(http);
     }
 
     @Override
@@ -234,10 +242,11 @@ public class LinksInspector implements ServerInspector {
 
     static String jcrPath(String url) {
         String path = url;
-        int end = indexOfAny(path, '?', '#');
+        int end = StringUtils.indexOfAny(path, "?#");
         if (end >= 0) {
             path = path.substring(0, end);
         }
+        // URLDecoder reads a + as a space, as in a form.
         Matcher matcher = JCR_PATH.matcher(URLDecoder.decode(path.replace("+", "%2B"), StandardCharsets.UTF_8));
         if (!matcher.find()) {
             return null;
@@ -250,11 +259,5 @@ public class LinksInspector implements ServerInspector {
             found = found.substring(0, found.length() - 1);
         }
         return found;
-    }
-
-    private static int indexOfAny(String text, char a, char b) {
-        int i = text.indexOf(a);
-        int j = text.indexOf(b);
-        return i < 0 ? j : j < 0 ? i : Math.min(i, j);
     }
 }

@@ -1,4 +1,4 @@
-import { collapseSpace } from "../../issues/compactHtml.ts";
+import { collapseSpace, strippedHtml } from "../../issues/compactHtml.ts";
 
 export type ForeignCheckGroup = {
   uuid: string;
@@ -50,63 +50,30 @@ export function threshold(group: ForeignCheckGroup, checkId: string): number {
 export const MARKUP_LENGTH = 48;
 const ATTRIBUTE_LENGTH = 80;
 const START_TAG_LENGTH = 400;
-const VOID = new Set([
-  "area",
-  "base",
-  "br",
-  "col",
-  "embed",
-  "hr",
-  "img",
-  "input",
-  "link",
-  "meta",
-  "source",
-  "track",
-  "wbr",
-]);
-const CODE = new Set(["script", "style", "noscript", "template"]);
 
 export function markup(element: Element): string {
-  const compact = collapseSpace(compactOf(element, 2 * MARKUP_LENGTH));
+  const compact = collapseSpace(strippedHtml([element]));
   const short = compact.length > MARKUP_LENGTH ? cut(compact, MARKUP_LENGTH) : compact;
   return startTag(element) + short.slice(element.localName.length + 2);
 }
 
 function startTag(element: Element): string {
-  let tag = `<${element.localName}`;
+  const shell = element.cloneNode(false) as Element;
+  for (const name of shell.getAttributeNames()) {
+    shell.removeAttribute(name);
+  }
+  let more = false;
   for (const { name, value } of element.attributes) {
-    if (tag.length > START_TAG_LENGTH) {
-      tag += " …";
+    if (shell.outerHTML.length > START_TAG_LENGTH) {
+      more = true;
       break;
     }
-    const shown = clip(value.replace(/\s+/g, " "), ATTRIBUTE_LENGTH).replaceAll('"', "&quot;");
-    tag += value ? ` ${name}="${shown}"` : ` ${name}`;
+    shell.setAttribute(name, clip(value.replace(/\s+/g, " "), ATTRIBUTE_LENGTH));
   }
-  return `${tag}>`;
-}
-
-function compactOf(element: Element, limit: number): string {
-  let html = "";
-  const write = (node: Node) => {
-    if (html.length > limit) {
-      return;
-    }
-    if (node.nodeType === Node.TEXT_NODE) {
-      html += (node.nodeValue ?? "").replace(/\s+/g, " ").replaceAll("<", "&lt;");
-    } else if (node.nodeType === Node.ELEMENT_NODE) {
-      const tag = (node as Element).localName;
-      html += `<${tag}>`;
-      if (!VOID.has(tag)) {
-        if (!CODE.has(tag)) {
-          node.childNodes.forEach(write);
-        }
-        html += `</${tag}>`;
-      }
-    }
-  };
-  write(element);
-  return html;
+  const html = shell.outerHTML;
+  const end = `</${shell.localName}>`;
+  const tag = html.endsWith(end) ? html.slice(0, -end.length) : html;
+  return more ? `${tag.slice(0, -1)} …>` : tag;
 }
 
 function cut(html: string, max: number): string {

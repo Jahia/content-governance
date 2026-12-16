@@ -2,7 +2,9 @@ package org.jahia.community.contentgovernance.inspectors;
 
 import static org.jahia.community.contentgovernance.api.CheckGroup.VALUE;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -21,6 +23,8 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.nodes.Node;
 import org.jsoup.nodes.TextNode;
+import org.jsoup.select.NodeTraversor;
+import org.jsoup.select.NodeVisitor;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
@@ -161,12 +165,13 @@ public class ReadabilityInspector implements ServerInspector {
             texts.add(block.text());
             if (block.tag().equals(PARAGRAPH)) {
                 paragraphs++;
-                paragraphWords += Text.wordCount(block.text());
+                paragraphWords += Text.wordCount(block.text(), language);
             }
-            Text.sentences(block.text()).forEach(s -> sentences.add(new Sentence(s, Text.wordCount(s))));
+            Text.sentences(block.text(), language)
+                    .forEach(s -> sentences.add(new Sentence(s, Text.wordCount(s, language))));
         }
         String text = String.join("\n", texts);
-        int words = Text.words(text).size();
+        int words = Text.words(text, language).size();
         int headings = scope.getElementsByTag("h2").size();
         long average = paragraphs == 0 ? 0 : Math.round((double) paragraphWords / paragraphs);
         // Rounded up, so that a text of more words than its sections allow is reported.
@@ -178,28 +183,31 @@ public class ReadabilityInspector implements ServerInspector {
     static List<Block> blocks(Element root) {
         List<Block> blocks = new ArrayList<>();
         StringBuilder current = new StringBuilder();
-        walk(root, PARAGRAPH, current, blocks);
-        flush(PARAGRAPH, current, blocks);
-        return blocks;
-    }
-
-    private static void walk(Element element, String blockTag, StringBuilder current, List<Block> blocks) {
-        for (Node child : element.childNodes()) {
-            if (child instanceof TextNode text) {
-                current.append(text.getWholeText());
-            } else if (child instanceof Element nested) {
-                String tag = nested.normalName();
-                if (tag.equals("br")) {
+        Deque<String> open = new ArrayDeque<>(List.of(PARAGRAPH));
+        NodeVisitor visitor = new NodeVisitor() {
+            @Override
+            public void head(Node node, int depth) {
+                if (node instanceof TextNode text) {
+                    current.append(text.getWholeText());
+                } else if (node instanceof Element element
+                        && element.normalName().equals("br")) {
                     current.append(' ');
-                } else if (BLOCKS.contains(tag)) {
-                    flush(blockTag, current, blocks);
-                    walk(nested, tag, current, blocks);
-                    flush(tag, current, blocks);
-                } else {
-                    walk(nested, blockTag, current, blocks);
+                } else if (node instanceof Element element && BLOCKS.contains(element.normalName())) {
+                    flush(open.peek(), current, blocks);
+                    open.push(element.normalName());
                 }
             }
-        }
+
+            @Override
+            public void tail(Node node, int depth) {
+                if (node instanceof Element element && BLOCKS.contains(element.normalName())) {
+                    flush(open.pop(), current, blocks);
+                }
+            }
+        };
+        root.childNodes().forEach(child -> NodeTraversor.traverse(visitor, child));
+        flush(PARAGRAPH, current, blocks);
+        return blocks;
     }
 
     private static void flush(String tag, StringBuilder current, List<Block> blocks) {

@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class BundleMessagesTest {
 
+    private static final String NNBSP = "\u202F";
     private static final String WORDS_EN = "{value, plural, one {# word} other {# words}}";
     private static final String WORDS_FR = "{value, plural, one {# mot} other {# mots}}";
 
@@ -32,8 +33,8 @@ class BundleMessagesTest {
     @Test
     void aLargeNumberIsFormattedForTheLocale() {
         assertEquals("1,234 words", fill(WORDS_EN, "1234", Locale.ENGLISH));
-        assertEquals("1 234 mots", fill(WORDS_FR, "1234", Locale.FRENCH));
-        assertEquals("1 234 Ko", fill("{value, number} Ko", "1234", Locale.FRENCH));
+        assertEquals("1" + NNBSP + "234 mots", fill(WORDS_FR, "1234", Locale.FRENCH));
+        assertEquals("1" + NNBSP + "234 Ko", fill("{value, number} Ko", "1234", Locale.FRENCH));
         assertEquals("1,234 KB", fill("{value, number} KB", "1234", Locale.ENGLISH));
     }
 

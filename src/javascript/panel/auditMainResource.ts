@@ -80,17 +80,29 @@ export async function auditMainResource(
     }
   }
   onPhase({ step: "storing" });
-  for (;;) {
-    signal.throwIfAborted();
-    const { data: row } = await client.query({
-      query: AUDIT_STATE_QUERY,
-      variables: { path, language, auditId: audit.auditId },
-      fetchPolicy: "network-only",
+  signal.throwIfAborted();
+  const watch = client.watchQuery({
+    query: AUDIT_STATE_QUERY,
+    variables: { path, language, auditId: audit.auditId },
+    fetchPolicy: "network-only",
+    pollInterval: POLL_INTERVAL,
+  });
+  let subscription: { unsubscribe: () => void } | undefined;
+  try {
+    const state = await new Promise<AuditEnd["state"]>((resolve, reject) => {
+      signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+      subscription = watch.subscribe({
+        next: ({ data: row }) => {
+          const state = row?.contentGovernance.mainResource.auditState;
+          if (state && state !== "RUNNING") {
+            resolve(state);
+          }
+        },
+        error: reject,
+      });
     });
-    const state = row.contentGovernance.mainResource.auditState;
-    if (state !== "RUNNING") {
-      return { state, foreignError, failedGroupUuids };
-    }
-    await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL));
+    return { state, foreignError, failedGroupUuids };
+  } finally {
+    subscription?.unsubscribe();
   }
 }

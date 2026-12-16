@@ -151,9 +151,10 @@ public class SeoInspector implements ServerInspector {
 
     private static List<Found> found(Document doc) {
         List<Found> found = new ArrayList<>();
-        long title = doc.title().length();
+        long title = doc.title().codePointCount(0, doc.title().length());
         long description = meta(doc, "name", "description")
-                .map(tag -> tag.attr("content").strip().length())
+                .map(tag -> tag.attr("content").strip())
+                .map(text -> text.codePointCount(0, text.length()))
                 .orElse(0);
         for (String checkId : List.of(TITLE_TOO_SHORT, TITLE_TOO_LONG)) {
             found.add(new Found(checkId, Map.of(CheckGroup.VALUE, String.valueOf(title)), title));

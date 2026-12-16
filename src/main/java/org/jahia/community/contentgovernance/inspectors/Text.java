@@ -1,5 +1,8 @@
 package org.jahia.community.contentgovernance.inspectors;
 
+import com.ibm.icu.text.BreakIterator;
+import com.ibm.icu.util.ULocale;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -31,26 +34,31 @@ final class Text {
             "pt", Pattern.compile("[aeiouáàâãéêíóôõú]+"));
     private static final Pattern HIATUS = Pattern.compile("[aeiouy][ëïü]");
     private static final Pattern NOT_LETTER = Pattern.compile("[^\\p{L}]");
-    private static final Pattern NOT_WORD = Pattern.compile("[^\\p{L}\\p{N}'’-]");
     private static final Pattern SPACES = Pattern.compile("\\s+");
-    private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.!?…])\\s+|\\s*\\n\\s*");
 
     private Text() {}
 
-    static List<String> words(String text) {
-        return Arrays.stream(SPACES.split(text.strip()))
-                .map(word -> NOT_WORD.matcher(word).replaceAll(""))
-                .filter(word -> !word.isEmpty())
-                .toList();
+    static List<String> words(String text, String language) {
+        BreakIterator boundaries = BreakIterator.getWordInstance(new ULocale(language));
+        boundaries.setText(text);
+        List<String> words = new ArrayList<>();
+        for (int start = boundaries.first(), end = boundaries.next();
+                end != BreakIterator.DONE;
+                start = end, end = boundaries.next()) {
+            if (boundaries.getRuleStatus() >= BreakIterator.WORD_NONE_LIMIT) {
+                words.add(text.substring(start, end));
+            }
+        }
+        return words;
     }
 
-    static int wordCount(String sentence) {
-        return words(sentence).size();
+    static int wordCount(String sentence, String language) {
+        return words(sentence, language).size();
     }
 
     /** "One two … nine ten.": the first and the last words of a sentence of more than {@code maxWords} words. */
     static String byItsEnds(String sentence, int maxWords, int ends) {
-        if (wordCount(sentence) <= maxWords) {
+        if (wordCount(sentence, "") <= maxWords) {
             return sentence;
         }
         List<String> tokens = Arrays.asList(SPACES.split(sentence.strip()));
@@ -59,20 +67,29 @@ final class Text {
                 + String.join(" ", tokens.subList(tokens.size() - ends, tokens.size()));
     }
 
-    static List<String> sentences(String text) {
-        return Arrays.stream(SENTENCE_END.split(text))
-                .map(String::strip)
-                .filter(s -> wordCount(s) > 1)
-                .toList();
+    static List<String> sentences(String text, String language) {
+        // The ss=standard keyword keeps an abbreviation such as "e.g." from ending a sentence.
+        BreakIterator boundaries = BreakIterator.getSentenceInstance(new ULocale(language + "@ss=standard"));
+        boundaries.setText(text);
+        List<String> sentences = new ArrayList<>();
+        for (int start = boundaries.first(), end = boundaries.next();
+                end != BreakIterator.DONE;
+                start = end, end = boundaries.next()) {
+            String sentence = text.substring(start, end).strip();
+            if (wordCount(sentence, language) > 1) {
+                sentences.add(sentence);
+            }
+        }
+        return sentences;
     }
 
     static Integer readingEase(String text, String language) {
         DoubleBinaryOperator formula = FORMULAS.get(language);
-        List<String> words = words(text);
+        List<String> words = words(text, language);
         if (formula == null || words.size() < MIN_SCORED_WORDS) {
             return null;
         }
-        int sentences = Math.max(1, sentences(text).size());
+        int sentences = Math.max(1, sentences(text, language).size());
         double asl = (double) words.size() / sentences;
         double asw = words.stream().mapToInt(word -> syllables(word, language)).sum() / (double) words.size();
         return (int) Math.round(Math.min(100, Math.max(0, formula.applyAsDouble(asl, asw))));
