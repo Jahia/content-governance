@@ -5,7 +5,7 @@ import { ErrorBoundary, ErrorNote } from "../ErrorBoundary.tsx";
 import { NAMESPACE } from "../i18n.ts";
 import { auditNotice } from "../issues/auditNotice.ts";
 import { LastAudit, Notice, type NoticeProps, StateChip } from "../issues/AuditSummary.tsx";
-import { checkTree, defaultTab, domainTabs, treeKeys } from "../issues/domains.ts";
+import { checkTree, domainTabs, treeKeys } from "../issues/domains.ts";
 import { groupByContent, inPageOrder } from "../issues/groupIssues.ts";
 import {
   CheckTree,
@@ -155,7 +155,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     () => (data ? domainTabs(checkGroups, data.row.issues, data.counts) : []),
     [data, checkGroups],
   );
-  const tab = tabs.find((candidate) => candidate.key === tabKey) ?? defaultTab(tabs);
+  const tab = tabs.find((candidate) => candidate.key === tabKey) ?? tabs[0];
   const audited = data !== undefined && data.state !== "NOT_AUDITED";
   const noIssue = audited && data.row.issues.length === 0;
   const neverAudited = data?.state === "NOT_AUDITED" && !auditing && runningElsewhere.length === 0;

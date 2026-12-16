@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type CheckNode, checkTree, defaultTab, domainTabs, treeKeys } from "./domains.ts";
+import { type CheckNode, checkTree, domainTabs, treeKeys } from "./domains.ts";
 import type { CheckGroup, Domain, Issue, Severity } from "./model.ts";
 
 const domain = (name: string, rank: number | null, title = name): Domain => ({ name, rank, title });
@@ -62,22 +62,6 @@ describe("domainTabs", () => {
       ["accessibility", 0, 0],
       ["seo", 3, 2],
     ]);
-  });
-
-  it("opens the first tab with a major issue, else the first with an issue", () => {
-    expect(
-      defaultTab(
-        domainTabs(
-          groups,
-          [issue("sitemap"), issue("axe", "MINOR")],
-          counts({ seo: [1, 0], accessibility: [0, 1] }),
-        ),
-      )?.key,
-    ).toBe("seo");
-    expect(
-      defaultTab(domainTabs(groups, [issue("sitemap", "MINOR")], counts({ seo: [0, 1] })))?.key,
-    ).toBe("seo");
-    expect(defaultTab(domainTabs(groups, []))?.key).toBe("accessibility");
   });
 });
 

@@ -50,8 +50,8 @@ once.
   its title and two chips, the major count then the minor count
   ([056](056-counts-are-standard-chips-in-their-own-columns.md)). The tabs stay on one line that scrolls
   sideways ([057](057-the-panel-reads-quietly.md)), sticky at the top of the panel.
-- The panel opens the first tab with a major issue, else the first tab with an issue. The choice of the
-  contributor lasts until the panel or the page closes.
+- The panel always opens the first tab (2026-12-16), as the domains are ordered, whatever its issues. The
+  choice of the contributor lasts until the panel or the page closes.
 - The checkbox "Show checks with no issue" shows the checks that pass.
 
 **In both views.**

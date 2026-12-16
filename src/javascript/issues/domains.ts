@@ -41,9 +41,6 @@ export function domainTabs(
     .map(({ tab }) => ({ ...tab, ...(counts.get(tab.key) ?? { major: 0, minor: 0 }) }));
 }
 
-export const defaultTab = (tabs: readonly DomainTab[]): DomainTab | undefined =>
-  tabs.find((tab) => tab.major > 0) ?? tabs.find((tab) => tab.issues.length > 0) ?? tabs[0];
-
 export type CheckNode = Counts & {
   /** `<group uuid>/<check id>`. */
   key: string;
