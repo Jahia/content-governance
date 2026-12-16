@@ -33,7 +33,19 @@ class BundleMessagesTest {
     void aLargeNumberIsFormattedForTheLocale() {
         assertEquals("1,234 words", fill(WORDS_EN, "1234", Locale.ENGLISH));
         assertEquals("1 234 mots", fill(WORDS_FR, "1234", Locale.FRENCH));
-        assertEquals("1 234 Ko", fill("{value} Ko", "1234", Locale.FRENCH));
+        assertEquals("1 234 Ko", fill("{value, number} Ko", "1234", Locale.FRENCH));
+        assertEquals("1,234 KB", fill("{value, number} KB", "1234", Locale.ENGLISH));
+    }
+
+    @Test
+    void digitsInATextArgumentAreWrittenAsTheyAre() {
+        assertEquals(
+                "/12345 in 2026",
+                BundleMessages.fill("{url} in {year}", Map.of("url", "/12345", "year", "2026"), Locale.ENGLISH));
+        assertEquals("12345", fill("{value}", "12345", Locale.FRENCH));
+        assertEquals(
+                "12345 and 12,345 words",
+                BundleMessages.fill("{url} and " + WORDS_EN, Map.of("url", "12345", "value", "12345"), Locale.ENGLISH));
     }
 
     @Test
