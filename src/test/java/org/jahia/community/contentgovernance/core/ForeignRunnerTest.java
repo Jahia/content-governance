@@ -50,7 +50,7 @@ class ForeignRunnerTest {
             new ShapeInspector(),
             Map.of(CHECK_ID, new Fixed(Severity.MAJOR)),
             Map.of(),
-            List.of(),
+            "domain",
             null);
     private final ForeignAudit audit = runner.open("alice", "site", "page-1", "en", "v1", List.of(group));
 

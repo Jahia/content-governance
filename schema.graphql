@@ -447,46 +447,29 @@ type ContentGovernanceCheck {
 }
 
 """
-The issues of one domain of the first level, by the severity that their group gives their check now
+The issues of one domain, by the severity that their group gives their check now
 """
 type ContentGovernanceCounts {
-  """
-  The path of the folder of the first level, such as seo; empty for the groups outside any domain
-  """
+  """The node name of the domain, such as seo"""
   domain: String!
   major: Int!
   minor: Int!
 }
 
 """
-The domain of a group: the folders from contents/content-governance of its site to the group
+The domain of a group, a contentgovernance:domain under contents/content-governance of its site; a site domain and a system site domain with the same node name are one domain
 """
 type ContentGovernanceDomain {
-  """
-  Each folder of the path, from the first level, the tab of the panel, down to the group
-  """
-  levels: [ContentGovernanceDomainLevel]!
-
-  """
-  The path of the domain from contents/content-governance, such as seo or accessibility/forms; a site group and a system group with the same path are in the same domain
-  """
-  path: String!
-}
-
-"""One folder of the path of a domain"""
-type ContentGovernanceDomainLevel {
+  """The node name of the domain, such as seo"""
   name: String!
 
-  """The path of the folder from contents/content-governance"""
-  path: String!
-
   """
-  The position of the folder among the folders of its parent, in the order of the system site, then of the site; null when the level is not a content folder
+  The position of the domain, in the order of the system site, then of the site; null when no domain has the name
   """
   rank: Int
 
   """
-  The jcr:title of the folder in the language of the reader, then in English, then its name; the system site is read first, then the site
+  The jcr:title of the domain in the language of the reader, then in English, then its name; the system site is read first, then the site
   """
   title(
     """The language of the reader; English by default"""
@@ -553,7 +536,7 @@ type ContentGovernanceMainResource {
   """
   audits: [ContentGovernanceAudit]!
 
-  """The stored issues for each domain of the first level that holds one"""
+  """The stored issues for each domain that holds one"""
   counts: [ContentGovernanceCounts]!
   issues: [ContentGovernanceIssue]!
   path: String!
@@ -578,7 +561,7 @@ type ContentGovernanceMainResources {
   auditedCount: Int!
 
   """
-  The issues of every main resource of the site that you can read, whatever pathContains, for each domain of the first level that holds one
+  The issues of every main resource of the site that you can read, whatever pathContains, for each domain that holds one
   """
   counts: [ContentGovernanceCounts]!
 
@@ -645,7 +628,7 @@ type ContentGovernanceQuery {
     pathContains: String
 
     """
-    Sorts by the issues of this domain of the first level, such as seo, or empty for the groups outside any domain; by the issues of every domain when null
+    Sorts by the issues of the domain of this node name, such as seo; by the issues of every domain when null
     """
     domain: String
 
@@ -669,10 +652,8 @@ type ContentGovernanceCheckGroup {
   """The enabled checks of the group, ordered by id"""
   checks: [ContentGovernanceCheck]!
 
-  """
-  The domain of the group, its folder under contents/content-governance; null for a group outside any domain, and in a foreign audit
-  """
-  domain: ContentGovernanceDomain
+  """The domain of the group under contents/content-governance"""
+  domain: ContentGovernanceDomain!
 
   """
   The jcr:lastModified of the group, which makes a main resource audited before it outdated; null when the group has none

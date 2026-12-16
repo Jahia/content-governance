@@ -11,8 +11,6 @@ import org.jahia.community.contentgovernance.api.Severity;
 /** The issues that {@link RatedIssue} drops count nowhere: of a disabled check, of a group that is gone, or hidden. */
 final class DomainCounts {
 
-    static final String NO_DOMAIN = "";
-
     private final Map<String, CheckGroup> groups;
     private final Map<String, long[]> byDomain = new TreeMap<>();
 
@@ -24,10 +22,6 @@ final class DomainCounts {
         Map<String, CheckGroup> byUuid = new TreeMap<>();
         groups.forEach(group -> byUuid.put(group.uuid(), group));
         return byUuid;
-    }
-
-    static String domainOf(CheckGroup group) {
-        return group.domain().isEmpty() ? NO_DOMAIN : group.domain().get(0);
     }
 
     void add(String groupUuid, String checkId, Map<String, String> data, long count) {
@@ -44,7 +38,7 @@ final class DomainCounts {
 
     private void add(CheckGroup group, Severity severity, long count) {
         if (severity != null) {
-            byDomain.computeIfAbsent(domainOf(group), domain -> new long[2])[severity == Severity.MAJOR ? 0 : 1] +=
+            byDomain.computeIfAbsent(group.domain(), domain -> new long[2])[severity == Severity.MAJOR ? 0 : 1] +=
                     count;
         }
     }

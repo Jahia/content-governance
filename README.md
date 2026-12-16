@@ -17,7 +17,6 @@ compatibility with v1 (`../content-governance`). The project is building its pro
 | [`dev/jahia.sh`](dev/jahia.sh)                                  | The script that starts, provisions, deploys to, stops and resets the development Jahia.                                                                       |
 | [`dev/provisioning.yml`](dev/provisioning.yml)                  | The modules, the demo sites, and the module with `dev/enable-on-sites.groovy`, which enables it on Digitall and Luxe, that `dev/jahia.sh provision` installs. |
 | [`dev/deploy.yml`](dev/deploy.yml)                              | The module that `dev/jahia.sh deploy` installs.                                                                                                               |
-| [`dev/seed-rules.sh`](dev/seed-rules.sh)                        | Creates the domain folders and one group of checks of each group type in the system site: `dev/seed-rules.sh <base-url>`.                                     |
 | [`dev/bench.sh`](dev/bench.sh)                                  | Times an audit of every row of a site, the reads, a second run, a site audit and a foreign audit: `dev/bench.sh <base-url> <site-key>`.                       |
 | [`dev/make-bench-pages.sh`](dev/make-bench-pages.sh)            | Creates the bench pages in Digitall, the same dataset for every store: `dev/make-bench-pages.sh <base-url> [count]`.                                          |
 | [`dev/store-contract.groovy`](dev/store-contract.groovy)        | The checks of the contract of the issue store (`IssueStore`), which run on the active store, inside Jahia.                                                    |
@@ -49,7 +48,7 @@ dev/jahia.sh init <license.xml>   # writes .env, which git ignores
 dev/jahia.sh up                   # starts Jahia and MariaDB, then waits until Jahia answers
 mvn clean install
 dev/jahia.sh provision            # run once, on a new environment
-dev/jahia.sh deploy               # installs the module, seeds the groups of checks
+dev/jahia.sh deploy               # installs the module
 ```
 
 Jahia answers at http://localhost:8080 with the user `root` and the password `root1234`. The Java
@@ -66,11 +65,32 @@ debugger listens on port 8000.
 `dev/jahia.sh deploy` installs the module again and leaves the sites alone: a site where you disabled
 the module keeps it disabled.
 
+The first start of the module seeds the groups of checks of the system site, once. Remove the
+`content-governance` folder of a system site that an older build seeded, then deploy.
+
 `dev/jahia.sh down` stops the containers and keeps the data. `dev/jahia.sh reset` removes the
 containers and their data.
 
 `yarn format` formats the files with dprint, and `yarn format:check` checks them. dprint formats
 Java with `palantir-java-format`, which `mise install` puts on the `PATH`.
+
+## Groups of checks
+
+`contents/content-governance` of a site holds its domains, and each domain holds groups of checks.
+The groups of the system site apply to every site but the sites that a group excludes. The groups of
+another site apply to that site only.
+
+- **The system site gets the defaults once.** The first start of the module creates the four
+  domains and one group of each of the 11 group types in the system site. It never runs again: an
+  upgrade does not bring back a domain or a group that you renamed or deleted.
+- **A site gets an empty root.** Jahia copies `contents/content-governance` into a site when the
+  module is enabled on it.
+- **Domains merge by node name.** A domain of a site and a domain of the system site with the same
+  node name, such as `seo-geo`, are one tab of the panel and of the site view. A domain with another
+  name is a tab of its own.
+- **Disabling with purge deletes the tree for good.** When the Module Manager disables the module on
+  a site and deletes its content, it deletes `contents/content-governance` of that site, its domains
+  and its groups, in both workspaces. On the system site, the default groups do not come back.
 
 ## Credits
 
@@ -90,7 +110,7 @@ allows personal and commercial use, with this attribution:
 
 | Icon                                         | Node type                                | Attribution                                                                                                                       |
 | -------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `contentgovernancemix_checkGroups.png`       | `contentgovernancemix:checkGroups`       | [Shield icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/shield)                                         |
+| `contentgovernance_root.png`                 | `contentgovernance:root`                 | [Shield icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/shield)                                         |
 | `contentgovernance_a11yBestPractices.png`    | `contentgovernance:a11yBestPractices`    | [Accessability icons created by Stockio - Flaticon](https://www.flaticon.com/free-icons/accessability)                            |
 | `contentgovernance_ecodesign.png`            | `contentgovernance:ecodesign`            | [Leaf icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/leaf)                                             |
 | `contentgovernance_links.png`                | `contentgovernance:links`                | [Link icons created by Magnific - Flaticon](https://www.flaticon.com/free-icons/link)                                             |

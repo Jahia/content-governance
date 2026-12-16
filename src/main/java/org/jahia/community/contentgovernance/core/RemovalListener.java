@@ -60,13 +60,7 @@ public class RemovalListener extends DefaultEventListener {
         try {
             Set<String> groups = new HashSet<>();
             Set<String> mainResources = new HashSet<>();
-            removed(events).forEach((id, path) -> {
-                // A content folder holds groups and main resources, such as news items: purge both by id.
-                if (mayBeGroup(path)) {
-                    groups.add(id);
-                }
-                mainResources.add(id);
-            });
+            removed(events).forEach((id, path) -> (isGroup(path) ? groups : mainResources).add(id));
             if (!mainResources.isEmpty()) {
                 store.deleteMainResources(mainResources);
             }
@@ -92,7 +86,7 @@ public class RemovalListener extends DefaultEventListener {
         return removed;
     }
 
-    static boolean mayBeGroup(String path) {
+    static boolean isGroup(String path) {
         return CheckGroupLoader.ownerOf(path) != null;
     }
 

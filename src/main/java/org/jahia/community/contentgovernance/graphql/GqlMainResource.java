@@ -90,7 +90,7 @@ public class GqlMainResource {
     @GraphQLField
     @GraphQLName("counts")
     @GraphQLNonNull
-    @GraphQLDescription("The stored issues for each domain of the first level that holds one")
+    @GraphQLDescription("The stored issues for each domain that holds one")
     public List<GqlCounts> getCounts() {
         DomainCounts counts = new DomainCounts(DomainCounts.byUuid(row.stored().groups()));
         row.stored()

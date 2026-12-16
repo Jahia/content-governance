@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Times the issue store on one site: an audit of every row of the site view, one main resource at a time, each
 # timed until its server half stored its issues, reads, the rows, a second run that replaces the issues, the site
-# audit, then a main resource audit and the submission of fabricated foreign issues. Run dev/seed-rules.sh first.
+# audit, then a main resource audit and the submission of fabricated foreign issues, with the groups of checks that
+# the module seeds in the system site.
 #
 #   dev/bench.sh <base-url> <site-key>  JAHIA_USER and JAHIA_PASSWORD override root / root1234
 set -euo pipefail
@@ -10,7 +11,6 @@ BASE="${1:?usage: dev/bench.sh <base-url> <site-key>}"
 BASE="${BASE%/}"
 SITE="${2:?usage: dev/bench.sh <base-url> <site-key>}"
 LANGUAGE=en
-GROUPS=/sites/systemsite/contents/content-governance
 OUT=$(mktemp)
 trap 'rm -f "$OUT"' EXIT
 

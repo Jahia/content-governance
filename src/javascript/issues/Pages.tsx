@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { auditMainResource } from "../panel/auditMainResource.ts";
 import type { NoticeProps } from "./AuditSummary.tsx";
-import { domainTabs, OTHER } from "./domains.ts";
+import { domainTabs } from "./domains.ts";
 import { SeverityCounts } from "./IssueList.tsx";
 import { loadMainResources, type MainResourcePage, type TableRow } from "./loadIssues.ts";
 import { jcontentUrl, MainResourceTable, PAGE_SIZES } from "./MainResourceTable.tsx";
@@ -50,11 +50,8 @@ export default function Pages({ siteKey, language }: Props) {
 
   const rows = result?.data;
   const columns = useMemo(
-    () =>
-      domainTabs(data?.groups.filter((group) => group.scope === "MAIN_RESOURCE") ?? [], []).filter(
-        (tab) => tab.key !== OTHER || rows?.counts.has(OTHER),
-      ),
-    [data, rows],
+    () => domainTabs(data?.groups.filter((group) => group.scope === "MAIN_RESOURCE") ?? [], []),
+    [data],
   );
 
   const auditRow = (row: TableRow) =>

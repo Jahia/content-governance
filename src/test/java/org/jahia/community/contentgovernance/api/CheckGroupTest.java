@@ -62,7 +62,7 @@ class CheckGroupTest {
                 INSPECTOR,
                 Map.of("severe", new Fixed(Severity.MINOR), "weight", max(1500L, 5000L)),
                 Map.of(),
-                List.of(),
+                "domain",
                 null);
     }
 

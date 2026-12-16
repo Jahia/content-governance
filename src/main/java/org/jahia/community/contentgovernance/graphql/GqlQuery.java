@@ -69,9 +69,8 @@ public class GqlQuery {
                             + " every row when null or blank")
                     String pathContains,
             @GraphQLName("domain")
-                    @GraphQLDescription(
-                            "Sorts by the issues of this domain of the first level, such as seo, or empty for the"
-                                    + " groups outside any domain; by the issues of every domain when null")
+                    @GraphQLDescription("Sorts by the issues of the domain of this node name, such as seo;"
+                            + " by the issues of every domain when null")
                     String domain,
             @GraphQLName("offset") @GraphQLDescription("The number of rows to skip; 0 by default") Integer offset,
             @GraphQLName("limit")

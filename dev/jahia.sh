@@ -5,7 +5,7 @@
 #   dev/jahia.sh up                   starts Jahia and MariaDB, and waits until Jahia answers
 #   dev/jahia.sh provision            installs app-shell 4 and jContent 3.8.2, imports Digitall and Luxe, installs
 #                                     the module that mvn install built and enables it on Digitall and Luxe (once)
-#   dev/jahia.sh deploy               installs the module that mvn install built, and seeds the groups of checks
+#   dev/jahia.sh deploy               installs the module that mvn install built
 #   dev/jahia.sh down                 stops the containers and keeps the data
 #   dev/jahia.sh reset                removes the containers and their data
 set -euo pipefail
@@ -87,7 +87,6 @@ case "${1:-}" in
             -F "file=@$jar;filename=content-governance.jar" \
             "$JAHIA_URL/modules/api/provisioning"
         echo
-        JAHIA_PASSWORD="$(password)" "$ROOT/dev/seed-rules.sh" "$JAHIA_URL"
         echo "Deployed."
         ;;
     down)

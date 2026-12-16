@@ -50,8 +50,8 @@ class GqlMainResourcesTest {
         }
     };
 
-    private static final List<CheckGroup> GROUPS = List.of(
-            group("seo", List.of("seo", "tags")), group("a11y", List.of("accessibility")), group("loose", List.of()));
+    private static final List<CheckGroup> GROUPS =
+            List.of(group("seo", "seo"), group("a11y", "accessibility"), group("loose", "translations"));
 
     private static final List<MainResourcePath> ROWS = List.of(
             path("a", "/sites/s/home/About"),
@@ -68,7 +68,7 @@ class GqlMainResourcesTest {
             count("c", "seo", "off", 9),
             count("d", "gone", "major", 5));
 
-    private static CheckGroup group(String uuid, List<String> domain) {
+    private static CheckGroup group(String uuid, String domain) {
         return new CheckGroup(
                 uuid,
                 "test:group",
@@ -115,7 +115,7 @@ class GqlMainResourcesTest {
     void sortsByTheIssuesOfOneDomain() {
         assertEquals(List.of("b", "a", "c", "d"), uuids(page(null, "seo", 0, 10)));
         assertEquals(List.of("c", "b", "a", "d"), uuids(page(null, "accessibility", 0, 10)));
-        assertEquals(List.of("c", "a", "b", "d"), uuids(page(null, DomainCounts.NO_DOMAIN, 0, 10)));
+        assertEquals(List.of("c", "a", "b", "d"), uuids(page(null, "translations", 0, 10)));
     }
 
     @Test
@@ -145,7 +145,7 @@ class GqlMainResourcesTest {
                 INSPECTOR,
                 Map.of("weight", new Graded(Direction.MAX, 1500L, 5000L)),
                 Map.of(),
-                List.of("ecodesign"),
+                "ecodesign",
                 null);
         DomainCounts counts = new DomainCounts(DomainCounts.byUuid(List.of(group)));
         counts.add("eco", "weight", Map.of("value", "6000"), 1);
@@ -163,7 +163,7 @@ class GqlMainResourcesTest {
     @Test
     void countsTheSiteByDomainWithoutDisabledChecksOrGroupsThatAreGone() {
         assertEquals(
-                Map.of("seo", List.of(1, 3), "accessibility", List.of(2, 1), "", List.of(0, 1)),
+                Map.of("seo", List.of(1, 3), "accessibility", List.of(2, 1), "translations", List.of(0, 1)),
                 counts(page("blog", null, 0, 10).getCounts()));
     }
 }

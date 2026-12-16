@@ -109,7 +109,6 @@
   },
   "domains": {
     "label": "Domaines",
-    "other": "Autres groupes de vérifications",
     "none": "Le dernier audit n’a rien trouvé à corriger dans ce domaine."
   },
   "properties": {

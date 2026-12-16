@@ -44,15 +44,15 @@ export const checkLabel = (labels: Labels, groupUuid: string, checkId: string): 
 export const groupLabel = (labels: Labels, groupUuid: string): string =>
   labels.groups.get(groupUuid)?.label ?? groupUuid;
 
-export type Trail = { domains: string[]; group: string };
+export type Trail = { domain: string | undefined; group: string };
 
 export function groupTrail(
   labels: Labels,
   groups: readonly CheckGroup[],
   groupUuid: string,
 ): Trail {
-  const levels = groups.find((group) => group.uuid === groupUuid)?.domain?.levels ?? [];
-  return { domains: levels.map((level) => level.title), group: groupLabel(labels, groupUuid) };
+  const domain = groups.find((group) => group.uuid === groupUuid)?.domain.title;
+  return { domain, group: groupLabel(labels, groupUuid) };
 }
 
 async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {

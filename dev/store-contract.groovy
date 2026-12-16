@@ -627,10 +627,10 @@ try {
         }
     }
     if (!hasGroupRoot) {
-        lines << "SKIP removal listener on groups: no " + groupRoot + ", run dev/seed-rules.sh"
+        lines << "SKIP removal listener on groups: no " + groupRoot + ", which the module seeds when it starts"
     } else {
         def groupUuid = jcr { session ->
-            def group = session.getNode(groupRoot).addNode("cg2-contract-domain", "jnt:contentFolder")
+            def group = session.getNode(groupRoot).addNode("cg2-contract-domain", "contentgovernance:domain")
                     .addNode("group", "contentgovernance:site")
             group.setProperty("excludedSites", session.getNode("/sites").getNodes().collect { it.getName() } as String[])
             session.save()
@@ -642,7 +642,7 @@ try {
             session.save()
             null
         }
-        check("removal listener: removing a domain folder deletes the issues of its groups, and only those") {
+        check("removal listener: removing a domain deletes the issues of its groups, and only those") {
             eventually { groupsOf(issuesOf([p7], "en")) == [r1] } ?:
                     "got " + groupsOf(issuesOf([p7], "en"))
         }

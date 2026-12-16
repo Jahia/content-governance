@@ -7,14 +7,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/** {@code domain} is empty for a group outside any domain; {@code lastModified} is null when unknown. */
+/** {@code domain} is the node name of the domain of the group; {@code lastModified} is null when unknown. */
 public record CheckGroup(
         String uuid,
         String nodeType,
         Inspector inspector,
         Map<String, Check> checks,
         Map<String, List<String>> properties,
-        List<String> domain,
+        String domain,
         Instant lastModified) {
 
     public static final String VALUE = "value";
@@ -26,7 +26,7 @@ public record CheckGroup(
         Objects.requireNonNull(inspector);
         checks = Map.copyOf(checks);
         properties = Map.copyOf(properties);
-        domain = List.copyOf(domain);
+        Objects.requireNonNull(domain);
     }
 
     /** Null when the issue is hidden or the check is not enabled. */

@@ -182,8 +182,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
     ? rows.content.map(contentKey)
     : (rows?.tree ?? []).filter((node) => node.major + node.minor > 0).map((node) => node.key);
   const expansion = useExpansion(new Set(topKeys.length === 1 ? topKeys : []));
-  const shownKeys = rows?.tree ? treeKeys(rows.tree, expansion.isOpen) : rowKeys;
-  const allClosed = shownKeys.every((key) => !expansion.isOpen(key));
+  const allClosed = rowKeys.every((key) => !expansion.isOpen(key));
   const name = data?.labels.nodes.get(data.row.uuid)?.name;
 
   return (

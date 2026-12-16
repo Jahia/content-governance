@@ -3,6 +3,7 @@ package org.jahia.community.contentgovernance.graphql;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -10,45 +11,40 @@ import org.junit.jupiter.api.Test;
 class DomainsTest {
 
     @Test
-    void aFolderThatBothSitesHoldKeepsTheRankOfTheSystemSiteAndTheSiteAppendsItsOwn() {
-        Domains.Tree tree = new Domains.Tree();
-        tree.add("", "seo", Map.of("en", "SEO"));
-        tree.add("", "accessibility", Map.of("en", "Accessibility"));
-        tree.add("", "brand", Map.of());
-        tree.add("", "accessibility", Map.of("fr", "Accessibilité"));
-        assertEquals("seo/titles", tree.add("seo", "titles", Map.of()));
-        assertEquals("seo/titles/length/max", tree.add(tree.add("seo/titles", "length", Map.of()), "max", Map.of()));
+    void aDomainThatBothSitesHoldKeepsTheRankOfTheSystemSiteAndTheSiteAppendsItsOwn() {
+        Map<String, Domains.Domain> domains = new HashMap<>();
+        Domains.merge(domains, "seo", Map.of("en", "SEO"));
+        Domains.merge(domains, "accessibility", Map.of("en", "Accessibility"));
+        Domains.merge(domains, "brand", Map.of());
+        Domains.merge(domains, "accessibility", Map.of("fr", "Accessibilité"));
 
-        assertEquals(0, tree.folders.get("seo").rank());
-        assertEquals(1, tree.folders.get("accessibility").rank());
-        assertEquals(2, tree.folders.get("brand").rank());
-        assertEquals(0, tree.folders.get("seo/titles").rank());
-        assertEquals(0, tree.folders.get("seo/titles/length/max").rank());
+        assertEquals(0, domains.get("seo").rank());
+        assertEquals(1, domains.get("accessibility").rank());
+        assertEquals(2, domains.get("brand").rank());
         assertEquals(
                 Map.of("en", "Accessibility", "fr", "Accessibilité"),
-                tree.folders.get("accessibility").titles());
+                domains.get("accessibility").titles());
     }
 
     @Test
-    void theFirstSiteThatTitlesAFolderInALanguageWins() {
-        Domains.Tree tree = new Domains.Tree();
-        tree.add("", "seo", Map.of("en", "SEO"));
-        tree.add("", "seo", Map.of("en", "Search", "fr", "Référencement"));
+    void theFirstSiteThatTitlesADomainInALanguageWins() {
+        Map<String, Domains.Domain> domains = new HashMap<>();
+        Domains.merge(domains, "seo", Map.of("en", "SEO"));
+        Domains.merge(domains, "seo", Map.of("en", "Search", "fr", "Référencement"));
 
         assertEquals(
-                Map.of("en", "SEO", "fr", "Référencement"),
-                tree.folders.get("seo").titles());
+                Map.of("en", "SEO", "fr", "Référencement"), domains.get("seo").titles());
     }
 
     @Test
     void theTitleFallsBackToEnglishThenToTheName() {
-        Domains.Folder folder = new Domains.Folder("health", 0, Map.of("en", "Content health", "fr", " "));
+        Domains.Domain domain = new Domains.Domain("health", 0, Map.of("en", "Content health", "fr", " "));
 
-        assertEquals("Content health", Domains.title(folder, "health", Locale.FRENCH));
-        assertEquals("Content health", Domains.title(folder, "health", Locale.GERMAN));
+        assertEquals("Content health", Domains.title(domain, "health", Locale.FRENCH));
+        assertEquals("Content health", Domains.title(domain, "health", Locale.GERMAN));
         assertEquals(
                 "Santé",
-                Domains.title(new Domains.Folder("health", 0, Map.of("fr", "Santé")), "health", Locale.FRANCE));
+                Domains.title(new Domains.Domain("health", 0, Map.of("fr", "Santé")), "health", Locale.FRANCE));
         assertEquals("health", Domains.title(null, "health", Locale.ENGLISH));
     }
 

@@ -10,17 +10,16 @@ import javax.jcr.Node;
 import javax.jcr.NodeIterator;
 import javax.jcr.RepositoryException;
 import org.jahia.community.contentgovernance.core.CheckGroupLoader;
-import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
 import org.jahia.services.content.JCRTemplate;
 
 /** Read once for one request. */
 final class Domains {
 
-    static final String FOLDER_TYPE = "jnt:contentFolder";
+    static final String DOMAIN_TYPE = "contentgovernance:domain";
     static final String TITLE = "jcr:title";
 
-    record Folder(String name, int rank, Map<String, String> titles) {}
+    record Domain(String name, int rank, Map<String, String> titles) {}
 
     /** No name when the group is gone. */
     record GroupTexts(String name, Map<String, String> titles) {
@@ -28,28 +27,32 @@ final class Domains {
     }
 
     private final String siteKey;
-    private Map<String, Folder> folders;
+    private Map<String, Domain> domains;
     private final Map<String, GroupTexts> groupTexts = new HashMap<>();
 
     Domains(String siteKey) {
         this.siteKey = siteKey;
     }
 
-    /** Null when no site holds the folder. */
-    synchronized Folder folder(String path) throws RepositoryException {
-        if (folders == null) {
-            folders = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
-                Tree tree = new Tree();
+    /** Null when no site holds a domain of this name. */
+    synchronized Domain domain(String name) throws RepositoryException {
+        if (domains == null) {
+            domains = JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
+                Map<String, Domain> found = new HashMap<>();
                 for (String owner : new LinkedHashSet<>(List.of(CheckGroupLoader.SYSTEM_SITE, siteKey))) {
                     String root = CheckGroupLoader.domainRootOf(owner);
                     if (session.nodeExists(root)) {
-                        walk(tree, session.getNode(root), "");
+                        for (JCRNodeWrapper domain : session.getNode(root).getNodes()) {
+                            if (domain.isNodeType(DOMAIN_TYPE)) {
+                                merge(found, domain.getName(), translations(domain, TITLE));
+                            }
+                        }
                     }
                 }
-                return tree.folders;
+                return found;
             });
         }
-        return folders.get(path);
+        return domains.get(name);
     }
 
     synchronized GroupTexts groupTexts(String uuid) throws RepositoryException {
@@ -68,13 +71,13 @@ final class Domains {
         return texts;
     }
 
-    private static void walk(Tree tree, JCRNodeWrapper folder, String parent) throws RepositoryException {
-        JCRNodeIteratorWrapper children = folder.getNodes();
-        while (children.hasNext()) {
-            JCRNodeWrapper child = (JCRNodeWrapper) children.nextNode();
-            if (child.isNodeType(FOLDER_TYPE)) {
-                walk(tree, child, tree.add(parent, child.getName(), translations(child, TITLE)));
-            }
+    /** A domain of the site that the system site has too keeps the rank of the system site. */
+    static void merge(Map<String, Domain> domains, String name, Map<String, String> titles) {
+        Domain known = domains.get(name);
+        if (known == null) {
+            domains.put(name, new Domain(name, domains.size(), new HashMap<>(titles)));
+        } else {
+            titles.forEach(known.titles()::putIfAbsent);
         }
     }
 
@@ -92,8 +95,8 @@ final class Domains {
         return values;
     }
 
-    static String title(Folder folder, String name, Locale locale) {
-        String title = folder == null ? null : title(folder.titles(), locale);
+    static String title(Domain domain, String name, Locale locale) {
+        String title = domain == null ? null : title(domain.titles(), locale);
         return title == null ? name : title;
     }
 
@@ -105,23 +108,5 @@ final class Domains {
             }
         }
         return null;
-    }
-
-    static final class Tree {
-
-        final Map<String, Folder> folders = new HashMap<>();
-        private final Map<String, Integer> sizes = new HashMap<>();
-
-        String add(String parent, String name, Map<String, String> titles) {
-            String path = parent.isEmpty() ? name : parent + "/" + name;
-            Folder known = folders.get(path);
-            if (known == null) {
-                int rank = sizes.merge(parent, 1, Integer::sum) - 1;
-                folders.put(path, new Folder(name, rank, new HashMap<>(titles)));
-            } else {
-                titles.forEach(known.titles()::putIfAbsent);
-            }
-            return path;
-        }
     }
 }

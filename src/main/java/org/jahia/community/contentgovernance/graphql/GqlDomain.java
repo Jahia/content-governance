@@ -4,39 +4,54 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLField;
 import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
-import java.util.ArrayList;
-import java.util.List;
+import javax.jcr.RepositoryException;
 
 @GraphQLName("ContentGovernanceDomain")
-@GraphQLDescription("The domain of a group: the folders from contents/content-governance of its site to the group")
+@GraphQLDescription("The domain of a group, a contentgovernance:domain under contents/content-governance of its site;"
+        + " a site domain and a system site domain with the same node name are one domain")
 public class GqlDomain {
 
-    private final List<String> names;
+    private final String name;
     private final Domains domains;
 
-    GqlDomain(List<String> names, Domains domains) {
-        this.names = names;
+    GqlDomain(String name, Domains domains) {
+        this.name = name;
         this.domains = domains;
     }
 
     @GraphQLField
-    @GraphQLName("path")
+    @GraphQLName("name")
     @GraphQLNonNull
-    @GraphQLDescription("The path of the domain from contents/content-governance, such as seo or accessibility/forms;"
-            + " a site group and a system group with the same path are in the same domain")
-    public String getPath() {
-        return String.join("/", names);
+    @GraphQLDescription("The node name of the domain, such as seo")
+    public String getName() {
+        return name;
     }
 
     @GraphQLField
-    @GraphQLName("levels")
-    @GraphQLNonNull
-    @GraphQLDescription("Each folder of the path, from the first level, the tab of the panel, down to the group")
-    public List<GqlDomainLevel> getLevels() {
-        List<GqlDomainLevel> levels = new ArrayList<>();
-        for (int i = 0; i < names.size(); i++) {
-            levels.add(new GqlDomainLevel(names.get(i), String.join("/", names.subList(0, i + 1)), domains));
+    @GraphQLName("rank")
+    @GraphQLDescription("The position of the domain, in the order of the system site, then of the site;"
+            + " null when no domain has the name")
+    public Integer getRank() {
+        try {
+            Domains.Domain domain = domains.domain(name);
+            return domain == null ? null : domain.rank();
+        } catch (RepositoryException | RuntimeException e) {
+            throw Access.fail(e);
         }
-        return levels;
+    }
+
+    @GraphQLField
+    @GraphQLName("title")
+    @GraphQLNonNull
+    @GraphQLDescription("The jcr:title of the domain in the language of the reader, then in English, then its name;"
+            + " the system site is read first, then the site")
+    public String getTitle(
+            @GraphQLName("interfaceLanguage") @GraphQLDescription("The language of the reader; English by default")
+                    String interfaceLanguage) {
+        try {
+            return Domains.title(domains.domain(name), name, Access.interfaceLocale(interfaceLanguage));
+        } catch (RepositoryException | RuntimeException e) {
+            throw Access.fail(e);
+        }
     }
 }

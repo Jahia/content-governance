@@ -4,9 +4,13 @@
 <contentgovernance = 'http://www.jahia.org/contentgovernance/nt/2.0'>
 <contentgovernancemix = 'http://www.jahia.org/contentgovernance/mix/2.0'>
 
-[contentgovernancemix:checkGroups] > jmix:droppableContent mixin
+[contentgovernance:root] > jnt:content, mix:title, jmix:list, jmix:droppableContent, jmix:hiddenType, jmix:visibleInContentTree
+ + * (contentgovernance:domain)
 
-[contentgovernance:checkGroup] > jnt:content, mix:title, jmix:editorialContent, contentgovernancemix:checkGroups abstract
+[contentgovernance:domain] > jnt:content, mix:title, jmix:list, jmix:visibleInContentTree
+ + * (contentgovernance:checkGroup)
+
+[contentgovernance:checkGroup] > jnt:content, mix:title, jmix:editorialContent abstract
  - excludedSites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
 
 [contentgovernance:seo] > contentgovernance:checkGroup

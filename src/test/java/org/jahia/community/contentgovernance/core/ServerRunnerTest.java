@@ -117,7 +117,7 @@ class ServerRunnerTest {
 
     private static CheckGroup group(String uuid, ServerInspector inspector) {
         return new CheckGroup(
-                uuid, "test:group", inspector, Map.of("check", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+                uuid, "test:group", inspector, Map.of("check", new Fixed(Severity.MAJOR)), Map.of(), "domain", null);
     }
 
     @Test

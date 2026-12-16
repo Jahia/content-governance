@@ -6,8 +6,7 @@ import graphql.annotations.annotationTypes.GraphQLName;
 import graphql.annotations.annotationTypes.GraphQLNonNull;
 
 @GraphQLName("ContentGovernanceCounts")
-@GraphQLDescription(
-        "The issues of one domain of the first level, by the severity that their group gives their check now")
+@GraphQLDescription("The issues of one domain, by the severity that their group gives their check now")
 public class GqlCounts {
 
     private final String domain;
@@ -23,8 +22,7 @@ public class GqlCounts {
     @GraphQLField
     @GraphQLName("domain")
     @GraphQLNonNull
-    @GraphQLDescription(
-            "The path of the folder of the first level, such as seo; empty for the groups outside any domain")
+    @GraphQLDescription("The node name of the domain, such as seo")
     public String getDomain() {
         return domain;
     }

@@ -20,10 +20,6 @@ public class GqlCheckGroup {
     private final CheckGroup group;
     private final Domains domains;
 
-    GqlCheckGroup(CheckGroup group) {
-        this(group, null);
-    }
-
     GqlCheckGroup(CheckGroup group, Domains domains) {
         this.group = group;
         this.domains = domains;
@@ -87,10 +83,10 @@ public class GqlCheckGroup {
 
     @GraphQLField
     @GraphQLName("domain")
-    @GraphQLDescription("The domain of the group, its folder under contents/content-governance; null for a group"
-            + " outside any domain, and in a foreign audit")
+    @GraphQLNonNull
+    @GraphQLDescription("The domain of the group under contents/content-governance")
     public GqlDomain getDomain() {
-        return domains == null || group.domain().isEmpty() ? null : new GqlDomain(group.domain(), domains);
+        return new GqlDomain(group.domain(), domains);
     }
 
     @GraphQLField
@@ -107,7 +103,7 @@ public class GqlCheckGroup {
     }
 
     private GroupTexts texts() throws RepositoryException {
-        return (domains == null ? new Domains(null) : domains).groupTexts(group.uuid());
+        return domains.groupTexts(group.uuid());
     }
 
     static String title(GroupTexts texts, String uuid, Locale locale) {

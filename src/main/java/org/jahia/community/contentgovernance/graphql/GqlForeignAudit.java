@@ -64,6 +64,7 @@ public class GqlForeignAudit {
     @GraphQLName("groups")
     @GraphQLNonNull
     public List<GqlCheckGroup> getGroups() {
-        return groups.stream().map(GqlCheckGroup::new).toList();
+        Domains domains = new Domains(foreignAudit.siteKey());
+        return groups.stream().map(group -> new GqlCheckGroup(group, domains)).toList();
     }
 }

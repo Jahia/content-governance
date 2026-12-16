@@ -97,7 +97,7 @@ public class GqlMainResources {
     @GraphQLName("counts")
     @GraphQLNonNull
     @GraphQLDescription("The issues of every main resource of the site that you can read, whatever pathContains, for"
-            + " each domain of the first level that holds one")
+            + " each domain that holds one")
     public List<GqlCounts> getCounts() {
         return site.toGql();
     }

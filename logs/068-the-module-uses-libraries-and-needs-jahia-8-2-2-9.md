@@ -13,6 +13,9 @@
   can use the HTTP client of Jahia with its SSRF protection, which 8.2.2.8 adds.
 - **The literals of the Pages table are checked, not escaped.** Only numbers, check ids of letters and digits,
   and group UUIDs in their canonical form become literals of its `CASE`; any other value is refused.
+- **Jahia decides which hosts the link checks reach.** The module keeps no address check of its own. With
+  `jahia.httpClient.blockInternalAddresses=false`, the default, it checks links to intranet and private
+  addresses; when an admin sets it to `true`, Jahia refuses them on every hop and the link is "not checked".
 
 ## The original
 
@@ -27,9 +30,3 @@ cases that a library already solved, such as HTML entities, quotes in a message 
 language. Jahia exports ICU4J 67.1 in every 8.2 release, without a version from 8.2.3, so the module imports
 it with no version range and adds no weight; embedding it would add 13 MB. Jahia 8.2.2.11 is tagged but not
 public, so 8.2.2.9 is the latest 8.2.2 release a customer can install.
-
-## Open points
-
-- A next step moves to libraries what the sweep of 2026-12-16 found: the HTTP client of Jahia for links and
-  sitemaps, the browser parser for the HTML of issues, `BreakIterator` for words and sentences, the polling of
-  Apollo, and the small URL, language and markup helpers.

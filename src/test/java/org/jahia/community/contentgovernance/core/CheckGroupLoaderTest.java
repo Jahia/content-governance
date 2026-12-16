@@ -119,43 +119,23 @@ class CheckGroupLoaderTest {
     }
 
     @Test
-    void readsTheGroupsOfEveryContentFolderOfASite() {
+    void readsTheGroupsUnderTheRootOfASite() {
         assertEquals(
-                "SELECT * FROM [contentgovernance:checkGroup] WHERE ISDESCENDANTNODE('/sites/digitall/contents')",
+                "SELECT * FROM [contentgovernance:checkGroup] WHERE"
+                        + " ISDESCENDANTNODE('/sites/digitall/contents/content-governance')",
                 CheckGroupLoader.query("digitall"));
         assertEquals(
-                "SELECT * FROM [contentgovernance:checkGroup] WHERE ISDESCENDANTNODE('/sites/o''brien/contents')",
+                "SELECT * FROM [contentgovernance:checkGroup] WHERE"
+                        + " ISDESCENDANTNODE('/sites/o''brien/contents/content-governance')",
                 CheckGroupLoader.query("o'brien"));
     }
 
     @Test
-    void findsTheSiteWhoseContentFoldersHoldAPath() {
+    void findsTheSiteWhoseRootHoldsAPath() {
         assertEquals(
                 "systemsite", CheckGroupLoader.ownerOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
-        assertEquals("digitall", CheckGroupLoader.ownerOf("/sites/digitall/contents/forbidden-terms"));
-        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents"));
-        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/home/contents/group"));
-        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/files/contents/group"));
-    }
-
-    @Test
-    void theDomainOfAGroupIsItsFoldersUnderTheDomainRootOfItsSite() {
-        assertEquals(
-                List.of("seo"), CheckGroupLoader.domainOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
-        assertEquals(
-                List.of("accessibility", "forms"),
-                CheckGroupLoader.domainOf("/sites/digitall/contents/content-governance/accessibility/forms/labels"));
-        assertEquals(
-                List.of("accessibility", "forms", "labels", "aria"),
-                CheckGroupLoader.domainOf(
-                        "/sites/digitall/contents/content-governance/accessibility/forms/labels/aria/roles"));
-    }
-
-    @Test
-    void aGroupInTheDomainRootOrOutsideOfItHasNoDomain() {
-        assertEquals(
-                List.of(), CheckGroupLoader.domainOf("/sites/digitall/contents/content-governance/about-in-titles"));
-        assertEquals(List.of(), CheckGroupLoader.domainOf("/sites/digitall/contents/news/forbidden-terms"));
-        assertEquals(List.of(), CheckGroupLoader.domainOf("/sites/digitall/home/content-governance/seo/group"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/forbidden-terms"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/home/contents/content-governance/seo/group"));
     }
 }

@@ -58,7 +58,7 @@ class GqlStateTest {
                 inspector(scope),
                 Map.of("a", new Fixed(Severity.MAJOR)),
                 Map.of(),
-                List.of(),
+                "domain",
                 lastModified == null ? null : Instant.parse(lastModified));
     }
 

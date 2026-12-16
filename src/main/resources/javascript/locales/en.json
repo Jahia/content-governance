@@ -109,7 +109,6 @@
   },
   "domains": {
     "label": "Domains",
-    "other": "Other groups of checks",
     "none": "The last audit found nothing to fix in this domain."
   },
   "properties": {

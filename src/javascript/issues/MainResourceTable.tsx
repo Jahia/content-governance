@@ -105,7 +105,7 @@ export function MainResourceTable(props: Props) {
     },
     ...columns.map((column): DataTableColumn<GridRow> => ({
       key: `domain:${column.key}`,
-      label: column.title ?? t("domains.other"),
+      label: column.title,
       width: "104px",
       render: ({ data: row }) => {
         const counts = row.counts.get(column.key);

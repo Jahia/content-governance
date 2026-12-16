@@ -24,11 +24,8 @@ export type Issue = {
   previous?: string;
 };
 
-/** `rank` is its position among the folders of its parent. */
-export type DomainLevel = { name: string; path: string; rank: number | null; title: string };
-
-/** The folders from `contents/content-governance` to a group: the first level is a tab, the second a section. */
-export type Domain = { path: string; levels: DomainLevel[] };
+/** A domain is a tab; `rank` is its position, in the order of the system site, then of the site. */
+export type Domain = { name: string; rank: number | null; title: string };
 
 export type Check = { id: string; label: string | null };
 
@@ -37,7 +34,7 @@ export type CheckGroup = {
   nodeType: string;
   scope: string;
   title: string;
-  domain: Domain | null;
+  domain: Domain;
   checks: Check[];
 };
 
@@ -75,10 +72,9 @@ export const toGroups = (
   groups: readonly (FragmentOf<typeof CheckGroupFields> | null)[],
 ): CheckGroup[] =>
   present(groups).map((fields) => {
-    const { domain, checks, ...group } = readFragment(CheckGroupFields, fields);
+    const { checks, ...group } = readFragment(CheckGroupFields, fields);
     return {
       ...group,
-      domain: domain ? { path: domain.path, levels: present(domain.levels) } : null,
       checks: present(checks).map((check) => ({ ...check, label: check.label ?? null })),
     };
   });
@@ -88,7 +84,7 @@ export const toStamps = (row: FragmentOf<typeof StampFields>): Stamps => {
   return { audits: present(audits), running: present(running) };
 };
 
-/** By the path of a domain of the first level, `OTHER` for the groups outside any domain. */
+/** By the node name of a domain. */
 export type DomainCounts = ReadonlyMap<string, Counts>;
 
 export const toCounts = (

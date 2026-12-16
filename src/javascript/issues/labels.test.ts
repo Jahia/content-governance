@@ -49,34 +49,30 @@ describe("shorten", () => {
 });
 
 describe("groupTrail", () => {
-  const level = (path: string, title: string) => ({ name: path, path, rank: 0, title });
   const groups = [
     {
       uuid: "labels",
       nodeType: "contentgovernance:wcagA",
       scope: "MAIN_RESOURCE",
       title: "Labels of fields",
-      domain: {
-        path: "accessibility/forms",
-        levels: [level("accessibility", "Accessibility"), level("accessibility/forms", "Forms")],
-      },
+      domain: { name: "accessibility", rank: 0, title: "Accessibility" },
       checks: [],
     },
   ];
   const labels = { ...NO_LABELS, groups: new Map([["labels", { label: "Labels of fields" }]]) };
 
-  it("reads the folders of the domain, then the title of the group", () => {
+  it("reads the title of the domain, then the title of the group", () => {
     expect(groupTrail(labels, groups, "labels")).toEqual({
-      domains: ["Accessibility", "Forms"],
+      domain: "Accessibility",
       group: "Labels of fields",
     });
   });
 
-  it("reads the title alone for a group with no domain", () => {
+  it("reads the title alone for a group it does not know", () => {
     expect(
       groupTrail({ ...labels, groups: new Map([["x", { label: "X" }]]) }, groups, "x"),
     ).toEqual({
-      domains: [],
+      domain: undefined,
       group: "X",
     });
   });

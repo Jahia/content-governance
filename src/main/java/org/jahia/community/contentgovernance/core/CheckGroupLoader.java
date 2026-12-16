@@ -40,8 +40,7 @@ public class CheckGroupLoader {
 
     private static final Logger logger = LoggerFactory.getLogger(CheckGroupLoader.class);
     private static final Set<String> COMMON = Set.of(EXCLUDED_SITES);
-    private static final Pattern IN_CONTENTS = Pattern.compile("/sites/([^/]+)/contents/.+");
-    private static final Pattern IN_DOMAIN = Pattern.compile("/sites/[^/]+/contents/" + DOMAIN_ROOT + "/(.+)/[^/]+");
+    private static final Pattern IN_ROOT = Pattern.compile("/sites/([^/]+)/contents/" + DOMAIN_ROOT + "/.+");
 
     @Reference
     private InspectorRegistry inspectors;
@@ -62,26 +61,17 @@ public class CheckGroupLoader {
     }
 
     public static String ownerOf(String path) {
-        Matcher matcher = IN_CONTENTS.matcher(path);
+        Matcher matcher = IN_ROOT.matcher(path);
         return matcher.matches() ? matcher.group(1) : null;
     }
 
-    static String contentsOf(String siteKey) {
-        return "/sites/" + siteKey + "/contents";
-    }
-
     public static String domainRootOf(String siteKey) {
-        return contentsOf(siteKey) + "/" + DOMAIN_ROOT;
-    }
-
-    public static List<String> domainOf(String path) {
-        Matcher matcher = IN_DOMAIN.matcher(path);
-        return matcher.matches() ? List.of(matcher.group(1).split("/")) : List.of();
+        return "/sites/" + siteKey + "/contents/" + DOMAIN_ROOT;
     }
 
     static String query(String siteKey) {
         return "SELECT * FROM [" + GROUP_TYPE + "] WHERE ISDESCENDANTNODE('"
-                + contentsOf(siteKey).replace("'", "''") + "')";
+                + domainRootOf(siteKey).replace("'", "''") + "')";
     }
 
     public static boolean appliesTo(String owner, List<String> excludedSites, String siteKey) {
@@ -90,7 +80,7 @@ public class CheckGroupLoader {
 
     private static List<JCRNodeWrapper> groupNodes(JCRSessionWrapper session, String owner) throws RepositoryException {
         List<JCRNodeWrapper> nodes = new ArrayList<>();
-        if (!session.nodeExists(contentsOf(owner))) {
+        if (!session.nodeExists(domainRootOf(owner))) {
             return nodes;
         }
         JCRNodeIteratorWrapper iterator = session.getWorkspace()
@@ -132,7 +122,7 @@ public class CheckGroupLoader {
                         inspector.numericChecks().keySet(),
                         JcrUtils.defaults(node.getPrimaryNodeType()),
                         properties),
-                domainOf(node.getPath()),
+                node.getParent().getName(),
                 lastModified);
     }
 

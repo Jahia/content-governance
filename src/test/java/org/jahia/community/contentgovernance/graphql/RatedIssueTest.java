@@ -68,7 +68,7 @@ class RatedIssueTest {
                 INSPECTOR,
                 Map.of("a", new Fixed(Severity.MINOR), "b", new Fixed(Severity.MAJOR)),
                 Map.of(),
-                List.of(),
+                "domain",
                 null);
 
         List<RatedIssue> rated = RatedIssue.rate(List.of(group), audit(issue("group", "a"), issue("group", "b")));
@@ -81,7 +81,7 @@ class RatedIssueTest {
     @Test
     void hidesTheIssuesOfADisabledCheckOrOfAGroupThatIsGone() {
         CheckGroup group = new CheckGroup(
-                "group", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+                "group", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), "domain", null);
 
         List<RatedIssue> rated = RatedIssue.rate(
                 List.of(group), audit(issue("group", "a"), issue("group", "disabled"), issue("gone", "a")));
@@ -118,7 +118,7 @@ class RatedIssueTest {
                 INSPECTOR,
                 Map.of("weight", new Graded(Direction.MAX, minor, major)),
                 Map.of(),
-                List.of(),
+                "domain",
                 null);
     }
 
@@ -129,9 +129,9 @@ class RatedIssueTest {
     @Test
     void marksTheIssuesOfAGroupThatFailedInTheLatestAuditOfTheirOrigin() {
         CheckGroup kept = new CheckGroup(
-                "kept", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+                "kept", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), "domain", null);
         CheckGroup fresh = new CheckGroup(
-                "fresh", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+                "fresh", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), "domain", null);
         Stamp older = stamp(Origin.SERVER, "2026-12-01T10:00:00Z");
         Stamp latest = stamp(Origin.SERVER, "2026-12-08T10:00:00Z");
         Stamp foreign = stamp(Origin.FOREIGN, "2026-12-09T10:00:00Z");
@@ -151,7 +151,7 @@ class RatedIssueTest {
     @Test
     void aSiteThatAGroupNewlyExcludesReadsNoneOfItsStoredIssues() {
         CheckGroup group = new CheckGroup(
-                "group", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), List.of(), null);
+                "group", "test:group", INSPECTOR, Map.of("a", new Fixed(Severity.MAJOR)), Map.of(), "domain", null);
         List<StoredAudit> audits =
                 List.of(new StoredAudit(stamp(Origin.SERVER, "2026-12-08T10:00:00Z"), List.of(issue("group", "a"))));
 

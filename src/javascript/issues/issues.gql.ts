@@ -46,13 +46,9 @@ export const CheckGroupFields = graphql(`
       label(interfaceLanguage: $interfaceLanguage)
     }
     domain {
-      path
-      levels {
-        name
-        path
-        rank
-        title(interfaceLanguage: $interfaceLanguage)
-      }
+      name
+      rank
+      title(interfaceLanguage: $interfaceLanguage)
     }
   }
 `);

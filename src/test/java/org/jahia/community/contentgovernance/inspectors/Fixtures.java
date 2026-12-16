@@ -18,7 +18,7 @@ final class Fixtures {
             String id, Inspector inspector, Map<String, Check> checks, Map<String, List<String>> properties) {
         String nodeType =
                 inspector.groupNodeTypes().stream().sorted().findFirst().orElseThrow();
-        return new CheckGroup(id, nodeType, inspector, checks, properties, List.of(), null);
+        return new CheckGroup(id, nodeType, inspector, checks, properties, "domain", null);
     }
 
     record MapSubject(String nodeUuid, String language, Set<String> types, Map<String, List<String>> properties)

@@ -12,7 +12,7 @@ import {
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
-import type { DomainTab, TreeNode } from "./domains.ts";
+import type { CheckNode, DomainTab } from "./domains.ts";
 import type { ContentGroup, Counts, GroupIssues } from "./groupIssues.ts";
 import { compactHtml } from "./compactHtml.ts";
 import styles from "./IssueList.module.css";
@@ -157,7 +157,7 @@ export function DomainTabs({
     >
       <Tab className={styles.domains} role="tablist" aria-label={t("domains.label")}>
         {tabs.map((tab) => {
-          const title = tab.title ?? t("domains.other");
+          const { title } = tab;
           const spoken = spokenCounts(t, tab);
           return (
             <TabItem
@@ -369,11 +369,11 @@ function IssueItem({
       weight="semiBold"
       isNowrap
       className={styles.trail}
-      title={[...trail.domains, trail.group].join(" › ")}
+      title={[trail.domain, trail.group].filter(Boolean).join(" › ")}
     >
-      {trail.domains.length > 0 && (
+      {trail.domain && (
         <>
-          <strong>{trail.domains.join(" › ")}</strong>
+          <strong>{trail.domain}</strong>
           {" › "}
         </>
       )}
@@ -480,10 +480,9 @@ export function CheckGroupSections({
   ));
 }
 
-type RowVariant = "folder" | "content" | "check";
+type RowVariant = "content" | "check";
 
 const ROW_STYLES: Record<RowVariant, string> = {
-  folder: styles.folderRow,
   content: styles.contentRow,
   check: styles.checkRow,
 };
@@ -570,7 +569,7 @@ export function CheckTree({
   actions,
   pageUuid = null,
 }: {
-  nodes: readonly TreeNode[];
+  nodes: readonly CheckNode[];
   labels: Labels;
   expansion: Expansion;
   actions?: IssueActions;
@@ -578,26 +577,6 @@ export function CheckTree({
 }) {
   const { t } = useTranslation(NAMESPACE);
   return nodes.map((node) => {
-    if (node.kind === "folder") {
-      return (
-        <Row
-          key={node.key}
-          rowKey={node.key}
-          title={node.title}
-          counts={node}
-          variant="folder"
-          expansion={expansion}
-        >
-          <CheckTree
-            nodes={node.children}
-            labels={labels}
-            expansion={expansion}
-            actions={actions}
-            pageUuid={pageUuid}
-          />
-        </Row>
-      );
-    }
     const title = checkLabel(labels, node.groupUuid, node.checkId);
     if (node.issues.length === 0) {
       return (

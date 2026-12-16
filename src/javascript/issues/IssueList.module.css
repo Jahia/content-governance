@@ -249,13 +249,6 @@
   margin-right: var(--spacing-nano);
 }
 
-.folderRow.folderRow > button > span {
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 19px;
-  letter-spacing: 0.04em;
-}
-
 .contentRow.contentRow > button > span,
 .checkRow.checkRow > button > span {
   font-size: 14px;
