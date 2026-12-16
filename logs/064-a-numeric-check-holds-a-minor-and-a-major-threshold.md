@@ -3,7 +3,7 @@
 **Status:** accepted (2026-12-15); revises [018](018-a-rule-has-checks.md),
 [044](044-rules-and-domains-take-their-title-from-jcr-title.md) and
 [040](040-the-form-of-a-rule-reads-rule-settings-checks.md); implemented (2026-12-16): 15 graded checks; emptying a
-field on a Jahia not verified; merges 011 (2026-12-16)
+field verified on Jahia 8.2.2.9 (2026-12-16); merges 011 (2026-12-16)
 
 ## Decision
 
@@ -64,10 +64,10 @@ The numeric checks of the first v2 release, 15 in all:
 
 The other checks keep their severity. `checkExternalLinks` of Links stays a boolean setting.
 
-Open:
-
-- To verify on a Jahia: Content Editor removes the property of an emptied field and does not write its default
-  again, and Jahia lets a contributor remove a property that was created with the node.
+Verified on Jahia 8.2.2.9 (2026-12-16): Content Editor removes the property of an emptied field, the
+reopened form shows it empty, and the next audit reports no issue at that level. Emptying `titleTooShortMinor`
+of the SEO group, with `titleTooShortMajor` empty by default, took the title issue off the home page of
+Digitall.
 
 ## The original
 

@@ -39,7 +39,9 @@ The details:
 - **The server half reads as the contributor** (2026-12-16), in the session that renders the page
   ([067](067-the-server-renders-the-page-as-the-contributor-in-preview.md)), after their edit right was checked on
   the main resource. The content they cannot read is out of the audit, so its issues from the server half are
-  replaced by a run without them: the developer accepts that false pass ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)).
+  replaced by a run without them, a false pass ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)).
+  The developer accepts it: an audit must not leak to a contributor what they cannot read, through an issue,
+  its message or its target.
   The targets of internal links are still checked in a system session
   ([033](033-links-and-translations-read-the-repository.md)). A main resource the contributor can no longer read
   fails the server groups, which keep their issues.

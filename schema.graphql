@@ -1,6 +1,6 @@
-directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
-
 directive @fetcher(name: String) on FIELD_DEFINITION
+
+directive @mapping(node: String, property: String, ignoreDefaultQueries: Boolean) on OBJECT | FIELD_DEFINITION
 
 """GraphQL representation of a Jahia ACL role"""
 type AclRole {
@@ -57,8 +57,8 @@ type AdminQuery {
   """Version of the running Jahia instance"""
   version: String! @deprecated(reason: "Deprecated")
 
-  """Get user administration endpoint"""
-  userAdmin: UserAdminQuery
+  """Get user group endpoint"""
+  userGroup: UserGroupQuery
 
   """List all available locales in the JVM"""
   availableLocales(
@@ -66,14 +66,14 @@ type AdminQuery {
     language: String!
   ): [GqlLocale]
 
-  """Jahia admin tools"""
-  tools: AdminTools
-
   """Mount point query extension API"""
   mountPoint: GqlMountPointQuery
 
-  """Get user group endpoint"""
-  userGroup: UserGroupQuery
+  """Get user administration endpoint"""
+  userAdmin: UserAdminQuery
+
+  """Jahia admin tools"""
+  tools: AdminTools
 
   """Personal API tokens queries"""
   personalApiTokens: PersonalApiTokensQuery
@@ -446,6 +446,37 @@ type ContentGovernanceCheck {
   threshold: Long
 }
 
+type ContentGovernanceCheckGroup {
+  """The enabled checks of the group, ordered by id"""
+  checks: [ContentGovernanceCheck]!
+
+  """
+  The domain of a page group under contents/content-governance; null for a site group
+  """
+  domain: ContentGovernanceDomain
+
+  """
+  The jcr:lastModified of the group, which makes a main resource audited before it outdated; null when the group has none
+  """
+  lastModified: String
+  nodeType: String!
+
+  """
+  The settings of the group, each with the default of its group type when the group has no value; the values of a multiple setting are joined with commas
+  """
+  properties: [ContentGovernanceEntry]!
+  scope: ContentGovernanceScope!
+
+  """
+  The jcr:title of the group in the language of the reader, then in English, then its node name as words
+  """
+  title(
+    """The language of the reader; English by default"""
+    interfaceLanguage: String
+  ): String!
+  uuid: String!
+}
+
 """
 The issues of one domain, by the severity that their group gives their check now
 """
@@ -484,9 +515,9 @@ type ContentGovernanceEntry {
 
 type ContentGovernanceForeignAudit {
   expiresAt: String!
+  groups: [ContentGovernanceCheckGroup]!
   id: String!
   mainResourceUuid: String!
-  groups: [ContentGovernanceCheckGroup]!
   startedAt: String!
   token: String!
   version: String!
@@ -496,6 +527,12 @@ type ContentGovernanceIssue {
   auditId: String
   checkId: String!
   data: [ContentGovernanceEntry]!
+
+  """
+  True when the group could not run in the latest audit of this origin: the issue may be outdated
+  """
+  groupFailed: Boolean!
+  groupUuid: String!
   language: String
   mainResourceUuid: String
 
@@ -507,12 +544,6 @@ type ContentGovernanceIssue {
     interfaceLanguage: String
   ): String!
   origin: String
-
-  """
-  True when the group could not run in the latest audit of this origin: the issue may be outdated
-  """
-  groupFailed: Boolean!
-  groupUuid: String!
 
   """The severity that the group gives the check of the issue now"""
   severity: String!
@@ -621,6 +652,11 @@ type ContentGovernancePageAudit {
 
 type ContentGovernanceQuery {
   """
+  The groups of one scope that apply to a site, with their checks, and their domain for a page group; the groups of the system site, then of the site
+  """
+  groups(siteKey: String!, scope: ContentGovernanceScope!): [ContentGovernanceCheckGroup]!
+
+  """
   One main resource, a page included, as a row of the site view: its latest audits, its running audits and its stored issues
   """
   mainResource(path: String!, language: String!): ContentGovernanceMainResource!
@@ -650,45 +686,9 @@ type ContentGovernanceQuery {
   ): ContentGovernanceMainResources!
 
   """
-  The groups of one scope that apply to a site, with their checks, and their domain for a page group; the groups of the system site, then of the site
-  """
-  groups(siteKey: String!, scope: ContentGovernanceScope!): [ContentGovernanceCheckGroup]!
-
-  """
   The site itself: its latest site audit and the stored issues of the site groups
   """
   site(siteKey: String!, language: String!): ContentGovernanceMainResource!
-}
-
-type ContentGovernanceCheckGroup {
-  """The enabled checks of the group, ordered by id"""
-  checks: [ContentGovernanceCheck]!
-
-  """
-  The domain of a page group under contents/content-governance; null for a site group
-  """
-  domain: ContentGovernanceDomain
-
-  """
-  The jcr:lastModified of the group, which makes a main resource audited before it outdated; null when the group has none
-  """
-  lastModified: String
-  nodeType: String!
-
-  """
-  The settings of the group, each with the default of its group type when the group has no value; the values of a multiple setting are joined with commas
-  """
-  properties: [ContentGovernanceEntry]!
-  scope: ContentGovernanceScope!
-
-  """
-  The jcr:title of the group in the language of the reader, then in English, then its node name as words
-  """
-  title(
-    """The language of the reader; English by default"""
-    interfaceLanguage: String
-  ): String!
-  uuid: String!
 }
 
 """
@@ -1219,125 +1219,13 @@ type GenericJCRNode implements JCRNode {
   """true if node is under a mounted node"""
   isExternal: Boolean!
 
-  """Render URL in ajax mode"""
-  ajaxRenderUrl: String
-
-  """
-  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
-  """
-  displayableNode: JCRNode
-
-  """Gets the fully rendered content for this node"""
-  renderedContent(
-    """
-    Name of the view (leave null for default). This is the value of j:view property.
-    """
-    view: String
-
-    """
-    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
-    """
-    templateType: String
-
-    """
-    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
-    """
-    contextConfiguration: String
-
-    """Language"""
-    language: String
-
-    """Main resource path"""
-    mainResourcePath: String
-
-    """Is edit mode"""
-    isEditMode: Boolean
-
-    """
-    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
-    """
-    requestAttributes: [InputRenderRequestAttributeInput]
-  ): RenderedNode
-
-  """
-  Check if the node as a renderable template associated with it (not a view a template).
-  """
-  isDisplayableNode: Boolean
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
   """
   GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
   """
   site: JCRSite
+
+  """Retrieve lock info of the current node"""
+  lockInfo: LockInfo
 
   """Get vanity URLs from the current node filtered by the parameters"""
   vanityUrls(
@@ -1385,8 +1273,120 @@ type GenericJCRNode implements JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """Retrieve lock info of the current node"""
-  lockInfo: LockInfo
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Render URL in ajax mode"""
+  ajaxRenderUrl: String
+
+  """
+  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
+  """
+  displayableNode: JCRNode
+
+  """Gets the fully rendered content for this node"""
+  renderedContent(
+    """
+    Name of the view (leave null for default). This is the value of j:view property.
+    """
+    view: String
+
+    """
+    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
+    """
+    templateType: String
+
+    """
+    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
+    """
+    contextConfiguration: String
+
+    """Language"""
+    language: String
+
+    """Main resource path"""
+    mainResourcePath: String
+
+    """Is edit mode"""
+    isEditMode: Boolean
+
+    """
+    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
+    """
+    requestAttributes: [InputRenderRequestAttributeInput]
+  ): RenderedNode
+
+  """
+  Check if the node as a renderable template associated with it (not a view a template).
+  """
+  isDisplayableNode: Boolean
 }
 
 """ACL properties and list of access control entry"""
@@ -2940,11 +2940,11 @@ input InputContentGovernanceEntryInput {
 input InputContentGovernanceIssueInput {
   checkId: String!
   data: [InputContentGovernanceEntryInput]
+  groupUuid: String!
   language: String
   locator: [InputContentGovernanceEntryInput]
   nodeUuid: String!
   property: String
-  groupUuid: String!
 }
 
 """
@@ -3496,12 +3496,6 @@ type JCRMutation {
     pathOrId: String!
   ): Boolean
 
-  """Vanity URL Mutation"""
-  mutateVanityUrls(
-    """Paths or UUIDs of vanity URL nodes to mutate"""
-    pathsOrIds: [String]!
-  ): [VanityUrlMappingMutation]
-
   """Paste a single node to a different parent node"""
   pasteNode(
     """Paste mode, either COPY or MOVE"""
@@ -3543,6 +3537,12 @@ type JCRMutation {
     """
     namingConflictResolution: NodeNamingConflictResolutionStrategy = FAIL
   ): [JCRNodeMutation]
+
+  """Vanity URL Mutation"""
+  mutateVanityUrls(
+    """Paths or UUIDs of vanity URL nodes to mutate"""
+    pathsOrIds: [String]!
+  ): [VanityUrlMappingMutation]
 }
 
 """GraphQL representation of a JCR node"""
@@ -3881,125 +3881,13 @@ interface JCRNode {
   """true if node is under a mounted node"""
   isExternal: Boolean!
 
-  """Render URL in ajax mode"""
-  ajaxRenderUrl: String
-
-  """
-  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
-  """
-  displayableNode: JCRNode
-
-  """Gets the fully rendered content for this node"""
-  renderedContent(
-    """
-    Name of the view (leave null for default). This is the value of j:view property.
-    """
-    view: String
-
-    """
-    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
-    """
-    templateType: String
-
-    """
-    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
-    """
-    contextConfiguration: String
-
-    """Language"""
-    language: String
-
-    """Main resource path"""
-    mainResourcePath: String
-
-    """Is edit mode"""
-    isEditMode: Boolean
-
-    """
-    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
-    """
-    requestAttributes: [InputRenderRequestAttributeInput]
-  ): RenderedNode
-
-  """
-  Check if the node as a renderable template associated with it (not a view a template).
-  """
-  isDisplayableNode: Boolean
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
   """
   GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
   """
   site: JCRSite
+
+  """Retrieve lock info of the current node"""
+  lockInfo: LockInfo
 
   """Get vanity URLs from the current node filtered by the parameters"""
   vanityUrls(
@@ -4047,8 +3935,120 @@ interface JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """Retrieve lock info of the current node"""
-  lockInfo: LockInfo
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Render URL in ajax mode"""
+  ajaxRenderUrl: String
+
+  """
+  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
+  """
+  displayableNode: JCRNode
+
+  """Gets the fully rendered content for this node"""
+  renderedContent(
+    """
+    Name of the view (leave null for default). This is the value of j:view property.
+    """
+    view: String
+
+    """
+    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
+    """
+    templateType: String
+
+    """
+    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
+    """
+    contextConfiguration: String
+
+    """Language"""
+    language: String
+
+    """Main resource path"""
+    mainResourcePath: String
+
+    """Is edit mode"""
+    isEditMode: Boolean
+
+    """
+    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
+    """
+    requestAttributes: [InputRenderRequestAttributeInput]
+  ): RenderedNode
+
+  """
+  Check if the node as a renderable template associated with it (not a view a template).
+  """
+  isDisplayableNode: Boolean
 }
 
 """Aggregations on JCR Nodes"""
@@ -4347,18 +4347,25 @@ type JCRNodeMutation {
 
   """Return zip mutation"""
   zip: ZipFileMutation
+  startWorkflow(definition: String, language: String): Boolean
 
-  """Add wip information"""
-  createWipInfo(
-    """Work in progress information to save"""
-    wipInfo: InputwipInfo!
-  ): Boolean
+  """Add vanity URL"""
+  addVanityUrl(
+    """The list of vanity url to create"""
+    vanityUrlInputList: [InputVanityUrl]!
+  ): [VanityUrlMappingMutation]
 
-  """Mutate wip information"""
-  mutateWipInfo(
-    """Work in progress information to save"""
-    wipInfo: InputwipInfo!
-  ): Boolean
+  """Update a vanity URL"""
+  mutateVanityUrl(
+    """The url to edit"""
+    url: String!
+  ): VanityUrlMappingMutation
+
+  """Update vanity URLs"""
+  mutateVanityUrls(
+    """Filter by languages"""
+    languages: [String]
+  ): [VanityUrlMappingMutation]
 
   """
   Reorders the children in the requested order. A child that the current user cannot move keeps its position, and the other children fill the remaining positions. Fails when the current user cannot write the node, or cannot read one of the children that the ordering list of the edit form shows.
@@ -4396,7 +4403,18 @@ type JCRNodeMutation {
     """Languages to publish the node in"""
     languages: [String]
   ): Boolean
-  startWorkflow(definition: String, language: String): Boolean
+
+  """Add wip information"""
+  createWipInfo(
+    """Work in progress information to save"""
+    wipInfo: InputwipInfo!
+  ): Boolean
+
+  """Mutate wip information"""
+  mutateWipInfo(
+    """Work in progress information to save"""
+    wipInfo: InputwipInfo!
+  ): Boolean
 
   """Unlock all nodes under the specified node"""
   clearAllLocks: Boolean
@@ -4412,24 +4430,6 @@ type JCRNodeMutation {
     """Type of lock, defaults to user"""
     type: String = "user"
   ): Boolean
-
-  """Add vanity URL"""
-  addVanityUrl(
-    """The list of vanity url to create"""
-    vanityUrlInputList: [InputVanityUrl]!
-  ): [VanityUrlMappingMutation]
-
-  """Update a vanity URL"""
-  mutateVanityUrl(
-    """The url to edit"""
-    url: String!
-  ): VanityUrlMappingMutation
-
-  """Update vanity URLs"""
-  mutateVanityUrls(
-    """Filter by languages"""
-    languages: [String]
-  ): [VanityUrlMappingMutation]
 }
 
 """GraphQL representation of a JCR node type"""
@@ -5446,125 +5446,13 @@ type JCRSite implements JCRNode {
   """true if node is under a mounted node"""
   isExternal: Boolean!
 
-  """Render URL in ajax mode"""
-  ajaxRenderUrl: String
-
-  """
-  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
-  """
-  displayableNode: JCRNode
-
-  """Gets the fully rendered content for this node"""
-  renderedContent(
-    """
-    Name of the view (leave null for default). This is the value of j:view property.
-    """
-    view: String
-
-    """
-    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
-    """
-    templateType: String
-
-    """
-    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
-    """
-    contextConfiguration: String
-
-    """Language"""
-    language: String
-
-    """Main resource path"""
-    mainResourcePath: String
-
-    """Is edit mode"""
-    isEditMode: Boolean
-
-    """
-    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
-    """
-    requestAttributes: [InputRenderRequestAttributeInput]
-  ): RenderedNode
-
-  """
-  Check if the node as a renderable template associated with it (not a view a template).
-  """
-  isDisplayableNode: Boolean
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
   """
   GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
   """
   site: JCRSite
+
+  """Retrieve lock info of the current node"""
+  lockInfo: LockInfo
 
   """Get vanity URLs from the current node filtered by the parameters"""
   vanityUrls(
@@ -5612,8 +5500,120 @@ type JCRSite implements JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """Retrieve lock info of the current node"""
-  lockInfo: LockInfo
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Render URL in ajax mode"""
+  ajaxRenderUrl: String
+
+  """
+  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
+  """
+  displayableNode: JCRNode
+
+  """Gets the fully rendered content for this node"""
+  renderedContent(
+    """
+    Name of the view (leave null for default). This is the value of j:view property.
+    """
+    view: String
+
+    """
+    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
+    """
+    templateType: String
+
+    """
+    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
+    """
+    contextConfiguration: String
+
+    """Language"""
+    language: String
+
+    """Main resource path"""
+    mainResourcePath: String
+
+    """Is edit mode"""
+    isEditMode: Boolean
+
+    """
+    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
+    """
+    requestAttributes: [InputRenderRequestAttributeInput]
+  ): RenderedNode
+
+  """
+  Check if the node as a renderable template associated with it (not a view a template).
+  """
+  isDisplayableNode: Boolean
 }
 
 """Site language representation"""
@@ -6332,6 +6332,20 @@ enum MulticriteriaEvaluation {
 
 """Root mutation type"""
 type Mutation {
+  """JCR Mutation"""
+  jcr(
+    """
+    The name of the workspace to fetch the node from; either 'edit', 'live', or null to use 'edit' by default
+    """
+    workspace: Workspace = EDIT
+
+    """Should save"""
+    save: Boolean = true
+  ): JCRMutation
+  mutateWorkflows(definition: String): [WorkflowMutation]
+
+  """Admin Mutation"""
+  admin: AdminMutation!
   contentGovernance: ContentGovernanceMutation!
 
   """Generate a new JWT token"""
@@ -6346,26 +6360,11 @@ type Mutation {
     ips: [String]
   ): JWTToken
 
-  """Admin Mutation"""
-  admin: AdminMutation!
-
   """Main access field to the DX GraphQL Form mutation API"""
   forms: GqlEditorFormMutations
 
   """Main access field to the jContent mutation API"""
   jcontent: GqlJContentMutations
-  mutateWorkflows(definition: String): [WorkflowMutation]
-
-  """JCR Mutation"""
-  jcr(
-    """
-    The name of the workspace to fetch the node from; either 'edit', 'live', or null to use 'edit' by default
-    """
-    workspace: Workspace = EDIT
-
-    """Should save"""
-    save: Boolean = true
-  ): JCRMutation
 }
 
 enum NodeNamingConflictResolutionStrategy {
@@ -6826,15 +6825,15 @@ type Query {
   """Main access field to the jContent API"""
   jcontent: GqlJContent
 
+  """Tag Queries"""
+  tag: JCRTags
+
   """Main access field to the DX GraphQL Dashboard API"""
   dashboard: GqlDashboard
+  contentGovernance: ContentGovernanceQuery!
 
   """Admin Queries"""
   admin: AdminQuery!
-  contentGovernance: ContentGovernanceQuery!
-
-  """Retrieves the number of active workflow tasks for the current user"""
-  workflow: WorkflowService
 
   """JCR Queries"""
   jcr(
@@ -6847,8 +6846,8 @@ type Query {
   """Get the current user"""
   currentUser: Current_32_user
 
-  """Tag Queries"""
-  tag: JCRTags
+  """Retrieves the number of active workflow tasks for the current user"""
+  workflow: WorkflowService
 
   """default finder for categoryById"""
   categoryById(
@@ -7055,6 +7054,12 @@ enum Status {
 
 """Root subscription type"""
 type Subscription {
+  """Subscription on publication jobs"""
+  subscribeToPublicationJob(
+    """Subscribe only to job with matching user keys"""
+    userKeyFilter: [String]
+  ): GqlPublicationEvent
+
   """
   Lock the node for edition and subscribe to hold the lock. The node is automatically unlocked when the client disconnect or close the connection
   """
@@ -7065,12 +7070,6 @@ type Subscription {
     """An ID generated client side used to identify the lock"""
     editorID: String!
   ): String
-
-  """Subscription on publication jobs"""
-  subscribeToPublicationJob(
-    """Subscribe only to job with matching user keys"""
-    userKeyFilter: [String]
-  ): GqlPublicationEvent
 
   """Subscription on workflows"""
   workflowEvent: GqlWorkflowEvent
@@ -7739,125 +7738,13 @@ type VanityUrl implements JCRNode {
   """true if node is under a mounted node"""
   isExternal: Boolean!
 
-  """Render URL in ajax mode"""
-  ajaxRenderUrl: String
-
-  """
-  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
-  """
-  displayableNode: JCRNode
-
-  """Gets the fully rendered content for this node"""
-  renderedContent(
-    """
-    Name of the view (leave null for default). This is the value of j:view property.
-    """
-    view: String
-
-    """
-    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
-    """
-    templateType: String
-
-    """
-    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
-    """
-    contextConfiguration: String
-
-    """Language"""
-    language: String
-
-    """Main resource path"""
-    mainResourcePath: String
-
-    """Is edit mode"""
-    isEditMode: Boolean
-
-    """
-    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
-    """
-    requestAttributes: [InputRenderRequestAttributeInput]
-  ): RenderedNode
-
-  """
-  Check if the node as a renderable template associated with it (not a view a template).
-  """
-  isDisplayableNode: Boolean
-
-  """Returns a list of types allowed under the provided node"""
-  allowedChildNodeTypes(
-    """Whether all sub-types of allowed child node types should be included"""
-    includeSubTypes: Boolean = true
-
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]
-
-  """Returns the node definition that applies to this node."""
-  definition: JCRNodeDefinition
-
-  """
-  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
-  """
-  mixinTypes(
-    """Filter by GraphQL fields values"""
-    fieldFilter: InputFieldFiltersInput
-  ): [JCRNodeType]!
-
-  """Get the primary node type of this node"""
-  primaryNodeType: JCRNodeType!
-
-  """
-  Reports if the current node matches the nodetype(s) passed in parameter
-  """
-  isNodeType(
-    """Node type name"""
-    type: InputNodeTypesInput!
-  ): Boolean!
-
-  """
-  Returns the details of the visibility conditions evaluation for the node.
-  """
-  visibilityDetails: [VisibilityConditionEvaluationResult]
-
-  """
-  Return if a node of type jnt:condition is matching for the current node.
-  """
-  isConditionMatching: Boolean
-
-  """
-  Returns true if the node is visible according to the visibility conditions defined for its type.
-  """
-  isVisible: Boolean
-
-  """
-  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
-  """
-  defaultWipInfo: wipInfo
-
-  """Read work in progress information for a given node"""
-  wipInfo: wipInfo
-
-  """Aggregated publication info about the JCR node"""
-  aggregatedPublicationInfo(
-    """Publication language"""
-    language: String!
-
-    """
-    Whether to take sub-nodes into account when calculating the aggregated publication status
-    """
-    subNodes: Boolean = false
-
-    """
-    Whether to take references into account when calculating the aggregated publication status
-    """
-    references: Boolean = false
-  ): GqlPublicationInfo!
-
   """
   GraphQL representation of the site the JCR node belongs to, or the system site in case the node does not belong to any site
   """
   site: JCRSite
+
+  """Retrieve lock info of the current node"""
+  lockInfo: LockInfo
 
   """Get vanity URLs from the current node filtered by the parameters"""
   vanityUrls(
@@ -7905,8 +7792,120 @@ type VanityUrl implements JCRNode {
   """Returns edit lock status of the current node object"""
   lockedAndCannotBeEdited: Boolean
 
-  """Retrieve lock info of the current node"""
-  lockInfo: LockInfo
+  """
+  Returns the details of the visibility conditions evaluation for the node.
+  """
+  visibilityDetails: [VisibilityConditionEvaluationResult]
+
+  """
+  Return if a node of type jnt:condition is matching for the current node.
+  """
+  isConditionMatching: Boolean
+
+  """
+  Returns true if the node is visible according to the visibility conditions defined for its type.
+  """
+  isVisible: Boolean
+
+  """Returns a list of types allowed under the provided node"""
+  allowedChildNodeTypes(
+    """Whether all sub-types of allowed child node types should be included"""
+    includeSubTypes: Boolean = true
+
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]
+
+  """Returns the node definition that applies to this node."""
+  definition: JCRNodeDefinition
+
+  """
+  Returns an array of <code>NodeType</code> objects representing the mixin node types in effect for this node.
+  """
+  mixinTypes(
+    """Filter by GraphQL fields values"""
+    fieldFilter: InputFieldFiltersInput
+  ): [JCRNodeType]!
+
+  """Get the primary node type of this node"""
+  primaryNodeType: JCRNodeType!
+
+  """
+  Reports if the current node matches the nodetype(s) passed in parameter
+  """
+  isNodeType(
+    """Node type name"""
+    type: InputNodeTypesInput!
+  ): Boolean!
+
+  """Aggregated publication info about the JCR node"""
+  aggregatedPublicationInfo(
+    """Publication language"""
+    language: String!
+
+    """
+    Whether to take sub-nodes into account when calculating the aggregated publication status
+    """
+    subNodes: Boolean = false
+
+    """
+    Whether to take references into account when calculating the aggregated publication status
+    """
+    references: Boolean = false
+  ): GqlPublicationInfo!
+
+  """
+  Read default Work in progress information. Set by "wip.checkbox.checked" system proprety
+  """
+  defaultWipInfo: wipInfo
+
+  """Read work in progress information for a given node"""
+  wipInfo: wipInfo
+
+  """Render URL in ajax mode"""
+  ajaxRenderUrl: String
+
+  """
+  Returns the first parent of the current node that can be displayed in full page. If no matching node is found, null is returned.
+  """
+  displayableNode: JCRNode
+
+  """Gets the fully rendered content for this node"""
+  renderedContent(
+    """
+    Name of the view (leave null for default). This is the value of j:view property.
+    """
+    view: String
+
+    """
+    Template type. Possible values could be 'html', 'json' etc. Default is 'html'.
+    """
+    templateType: String
+
+    """
+    Rendering context configuration. Possible values include 'module', 'gwt', 'page'. Default is 'module'.
+    """
+    contextConfiguration: String
+
+    """Language"""
+    language: String
+
+    """Main resource path"""
+    mainResourcePath: String
+
+    """Is edit mode"""
+    isEditMode: Boolean
+
+    """
+    Additional request attributes to be included in request. Array of name value pairs: [{name:"templateSet", value:"true"}]
+    """
+    requestAttributes: [InputRenderRequestAttributeInput]
+  ): RenderedNode
+
+  """
+  Check if the node as a renderable template associated with it (not a view a template).
+  """
+  isDisplayableNode: Boolean
 }
 
 type VanityUrlMappingMutation {
