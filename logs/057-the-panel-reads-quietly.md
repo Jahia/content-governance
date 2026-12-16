@@ -1,7 +1,7 @@
 # 057 — The panel reads quietly: a grey Outdated, a line for the progress, empty states, and a resize gap
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) and
+[016](016-issues-are-relevant-until-their-inputs-change.md) and
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md)
 
 ## Decision

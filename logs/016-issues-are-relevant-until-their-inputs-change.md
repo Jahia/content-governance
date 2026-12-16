@@ -1,22 +1,42 @@
-# 016 — Stored issues are relevant until their content or their rules change
+# 016 — Stored issues are relevant until their content or their groups change
 
-**Status:** accepted (2026-12-08), the site view added the same day, its rows extended to every main resource, the aggregated date of change found (2026-12-09); how to read it is open
+**Status:** accepted (2026-12-08), the aggregated date of change found (2026-12-09); revised by
+[045](045-the-api-rates-and-the-browser-presents.md): the API rates the state; by [057](057-the-panel-reads-quietly.md):
+the chip Outdated is grey; revised (2026-12-16): Last audit is the stamp the state compares, the oldest half, read
+from `ContentGovernanceMainResource.lastAudit`; merges 037 (2026-12-16); how to read the aggregated date is open
 
 ## Decision
 
-The issues of an audit are stored ([013](013-issues-are-the-current-state.md)), and they describe the page
-as it was when the audit ran. Each page therefore has one of three states:
+The issues of an audit are stored ([013](013-issues-are-the-current-state.md)), and they describe the main resource
+as it was when the audit ran. Each main resource therefore has one of three states:
 
-- **Relevant**: its last audit ran after the last change to the page and its content, and after the last
-  change to the rules that apply to it.
-- **Outdated**: the page, one of its content nodes or one of its rules changed after its last audit. Its
+- **Relevant**: its last audit ran after the last change to the main resource and its content, and after the last
+  change to the groups that apply to it.
+- **Outdated**: the main resource, one of its content nodes or one of its groups changed after its last audit. Its
   issues still show, marked as outdated.
 - **Not audited**: no audit of it is stored.
 
-A change to a content node under the page counts as a change to the page, even when the page node itself did
-not change. A rule that was added, edited or deleted after the audit makes the audit outdated too. An audit
-is dated by the time it started ([021](021-the-halves-of-an-audit-meet-in-the-store.md)), so a change made
-while it runs makes it outdated.
+**The rule of the state.** The API computes it when a reader asks for it
+([045](045-the-api-rates-and-the-browser-presents.md)):
+
+- **Not audited**: no stamp is stored.
+- Otherwise, the last audit is the latest stamp of each origin, server and foreign, and the oldest of them: the
+  start of the oldest half of the last audit (`lastAudit`). Each half keeps its stamp
+  ([020](020-a-rule-that-cannot-run-keeps-its-issues.md), [021](021-the-halves-of-an-audit-meet-in-the-store.md)).
+  The main resource is **outdated** when its last change comes at or after that start, and **relevant** before it.
+- The last change is the latest of two dates:
+  - the aggregated date of change of the main resource, in the content language, as the GraphQL API of Jahia
+    computes it: `aggregatedLastModifiedDate(language, recursionTypesFilter: {multi: NONE, types: ["jnt:page",
+    "jmix:mainResource"]})`. It walks the content of the main resource and stops at sub-pages and at main
+    resources, as an audit does.
+  - the latest `jcr:lastModified` of the page groups that apply to the site
+    ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)). A change to any of them makes every main
+    resource of the site outdated.
+
+A change to a content node under the main resource counts as a change to it, even when its own node did not
+change. A group that was added, edited or deleted after the audit makes the audit outdated too. An audit is dated
+by the time it started ([021](021-the-halves-of-an-audit-meet-in-the-store.md)), so a change made while it runs
+makes it outdated.
 
 The aggregated date of change of a page, as of December 2026:
 
@@ -36,52 +56,46 @@ The aggregated date of change of a page, as of December 2026:
   [jahia-private#5213](https://github.com/Jahia/jahia-private/issues/5213) was closed as its duplicate. The
   need came from the `lastmod` date of the sitemap ([sitemap#257](https://github.com/Jahia/sitemap/issues/257)).
 
-The site audit runs only the site rules, such as a valid sitemap or `robots.txt`, which are simple and
-cheap. It does not run the audits of the main resources again. The site view reads their stored issues, and
-shows their counts and their list with the state of each main resource. From the list, a contributor starts
-the audit of one main resource at a time. This keeps every page reachable without loading the server or the
-contributor's browser with the audit of a whole site.
+The site audit runs only the site groups, such as a valid sitemap or `robots.txt`, which are simple and cheap.
+It does not run the audits of the main resources again. The site view reads their stored issues, and shows their
+counts with the state of each main resource ([039](039-the-site-view-is-a-table-of-the-main-resources.md)). From
+there, a contributor starts the audit of one main resource at a time. This keeps every page reachable without
+loading the server or the contributor's browser with the audit of a whole site.
 
-The site view is a matrix: one row for each main resource of the site, pages included, and one column for
-each rule of the site and each of its enabled checks. A cell counts the issues of its main resource and
-check, with the severity that the rule gives the check now. A main resource such as a blog post or a news
-item has its own row, as a page does: the audit of a page stops at the main resources under it.
+The store keeps the latest stamp of each main resource, language and origin, from every audit, an audit with no
+issue included, and an older stamp while it still holds the issues of a group that failed since
+([020](020-a-rule-that-cannot-run-keeps-its-issues.md)). A main resource audited with no issue and one never
+audited therefore differ, and the server audit and the foreign audit of a main resource each have their own date,
+the time at which the audit started.
 
-- **Rows** come from one JCR query of the pages and main resources of the site, in the session of the
-  reader, one page of rows at a time, ordered by creation date. Every main resource shows, audited or not,
-  and a reader sees only those they can read. The JCR-SQL2 of Jahia has no `UNION`, so the query selects
-  `nt:base` and lists `jnt:page`, every primary type that extends `jmix:mainResource`, and the mixin itself.
-  It reads the types from the registry at each call, so a module that adds a type adds its rows.
-- **Cells** come from the store, which returns the issues of the main resources of one page of rows at once.
-  A rule that could not run in the latest audit marks its cell and its issues as possibly outdated
-  ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)).
-- **Columns** come from the rules of the site: a column with no issue still shows, as a check that passes.
-- **The state** of a row comes from its stamps. The store keeps the latest stamp of each main resource,
-  language and origin, from every audit, an audit with no issue included, and an older stamp while it still
-  holds the issues of a rule that failed since ([020](020-a-rule-that-cannot-run-keeps-its-issues.md)). A main resource audited with no
-  issue and one never audited therefore differ, and the server audit and the foreign audit of a main
-  resource each have their own date, the time at which the audit started. A row also shows its running audits
-  ([021](021-the-halves-of-an-audit-meet-in-the-store.md)).
+Declined:
+
+- **Only the groups that created issues make a main resource outdated.** A group that finds nothing on a page
+  today may find an issue after its change, so every group counts.
 
 Open:
 
-- Whether to read `j:aggregatedLastModified` once Jahia stores it, and to compute the date on read until
-  then, stopping at pages and main resources as the audit does.
+- Whether to read `j:aggregatedLastModified` once Jahia stores it.
 - Whether a content node that was only moved changes the date. A content node shared by reference does not:
   references are out of the scope of [jahia-private#4164](https://github.com/Jahia/jahia-private/issues/4164).
-- Whether a change to the rules makes every page of the sites they apply to outdated, or only the pages
-  where the changed rule created issues or could create them.
+- A deleted group does not make a main resource outdated: its date is gone with it.
+- A site group does not make the site audit outdated: Site audit shows the date of its last audit only.
 
 ## The original
 
 The v1 panel shows the latest audit of a page, stored with its date, and v1 keeps the last 10 runs of each
-page. No comparison between an audit and the later changes of its page or its rules was found. v1 uses
-"freshness" for a different thing: a GEO rule on the age of the content (`LlmsFreshness`, `staleDays` in
+page. Its browser reads the aggregated date of change of the page, stopping at sub-pages, next to its stored audits
+(`auditHistory.js`), but no comparison between an audit and the later changes of its page or its rules was found.
+v1 uses "freshness" for a different thing: a GEO rule on the age of the content (`LlmsFreshness`, `staleDays` in
 `SiteScanServlet`). The GEO site audit walks the whole site.
+
+The first version of v2 planned the site view as a matrix of main resources and checks, and computed the state in
+the browser.
 
 ## Why
 
 An audit costs time on the server and in the browser, and a main resource audit needs the rendered page in a
-browser, so the site audit cannot run every main resource audit again. Stored issues are only useful if the contributor can
-tell whether they still describe the page: a fixed issue that still shows, or a new problem that does not,
-would make every count of the site audit wrong.
+browser, so the site audit cannot run every main resource audit again. Stored issues are only useful if the
+contributor can tell whether they still describe the page: a fixed issue that still shows, or a new problem that
+does not, would make every count of the site audit wrong. The dates exist in Jahia already, so content governance
+rates each main resource before Jahia stores the dates it needs.

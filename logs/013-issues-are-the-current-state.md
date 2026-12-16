@@ -13,8 +13,7 @@ So the issue store keeps the latest issues of each rule on each target, and no h
 - A save stores nothing.
 - A main resource audit targets a main resource: a `jnt:page`, or a node of a type that extends `jmix:mainResource`.
 
-The storage: JCR nodes under the main resource and database tables were compared behind one issue store
-interface, and the database won (2026-12-09). The store is a set of tables in the database of Jahia
+The store is a set of tables in the database of Jahia
 ([025](025-the-issue-store-is-a-set-of-tables-in-the-jahia-database.md)).
 
 Measuring progress over time is a future feature ([future ideas](future-ideas.md)).

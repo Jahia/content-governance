@@ -1,6 +1,6 @@
 # 068 — The module uses libraries, and needs Jahia 8.2.2.9
 
-**Status:** accepted (2026-12-16), not implemented
+**Status:** accepted (2026-12-16); implemented (2026-12-16)
 
 ## Decision
 

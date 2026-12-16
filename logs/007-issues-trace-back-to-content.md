@@ -10,8 +10,8 @@ rules and inspectors. Proposed shapes: `{nodeUuid, property?, language?, range?}
 
 Tracing an issue back to content works in three tiers:
 
-1. A rule that reads a value targets the property itself. A rule on the meta description is a server rule of main resources:
-   it inspects the property, not the rendered HTML ([017](017-the-inspector-decides-the-scope.md)).
+1. A rule that reads a value targets the property itself, such as a link in a rich text
+   ([033](033-links-and-translations-read-the-repository.md)).
 2. A foreign rule finds an element in the rendered HTML, and the element resolves to its nearest content
    node through the markers of the edit-mode render. (To verify on jContent 3.8: the wrapper with
    `jahiatype="module"` and the path of the node.)

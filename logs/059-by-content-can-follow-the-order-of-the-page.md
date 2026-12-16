@@ -1,14 +1,14 @@
 # 059 — By content can follow the order of the page
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[035](035-issues-group-by-content-or-by-rule-major-first.md) and
-[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md); revised (2026-12-16): the group of the main
+resource is found by uuid, not by path
 
 ## Decision
 
 - **A checkbox, "Preserve page order"**, in By content, where "Show checks with no issue" sits in By check, and
   kept the same way. Checked, the groups follow the order of the nodes in the page instead of the major issues
-  first ([035](035-issues-group-by-content-or-by-rule-major-first.md)).
+  first ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)).
 - **The order is the order of the markers.** `pageOrder(doc)` lists the paths of the markers
   `[jahiatype="module"]` of a document in document order, the first time each path appears. That is the order of
   their start tags in the HTML, and a list comes before its children.

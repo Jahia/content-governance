@@ -1,55 +1,69 @@
-# 044 — Rules and domains take their title from `jcr:title`
+# 044 — Groups and domains take their title from `jcr:title`, and a check its label from its property
 
-**Status:** accepted (2026-12-10); revises [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md);
-revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a title says what to do, a rule has no advice
+**Status:** accepted (2026-12-10); revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a group has no
+advice; by [066](066-groups-of-checks-live-in-a-tree-of-module-types.md): a domain is a `contentgovernance:domain`;
+merges 036 (2026-12-16)
 
 ## Decision
 
-- **The title of a rule is `jcr:title`.** `contentgovernance:rule` extends `mix:title`, whose `jcr:title` is
-  translatable, in place of its own `label` property, which held the same text. jContent shows the title in
-  its lists, its tree, its search and its pickers, which read the display name of a node: "Accessible rich
-  texts" in place of `rich-text`.
-- **The title of a domain is the `jcr:title` of its folder.** `jnt:contentFolder` already extends `mix:title`,
-  so a folder needs no new type: "Accessibility" in place of `accessibility`
-  ([043](043-domains-are-tabs-and-sections.md)).
-- The UI reads the title of a rule in the interface language, then in English, then its node name as words,
-  as it read `label` ([036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md)). The GraphQL API
-  returns the title of each level of a domain with the same fallback.
-- The form of every rule shows the field `jcr:title` first, labelled "Title", with its own tooltip through
-  the `labelKey` and `descriptionKey` of the form: the declaring type of `jcr:title` is `mix:title`, so its
-  label comes from Jahia otherwise.
-- `dev/seed-rules.sh` gives every domain folder and every rule an English and a French title. A rule title
-  names the rule within its domain, such as "Accessibility of the rendered page" in the domain
-  Accessibility. Since [055](055-the-title-of-a-rule-says-what-to-do.md), a title says what to do, such as "Every visitor can read and use the page".
-- **The name of a rule type is short**, such as "Rich texts" or "Accessibility (axe)", so that the Type
-  column of jContent shows it whole. The "New content" menu groups the rule types under "Content governance
-  rules" ([029](029-rules-live-in-the-content-folders-of-each-site.md)), so their names drop the word "rule".
-  The description of each type keeps the long text.
+**Titles.**
+
+- **The title of a group is `jcr:title`.** `contentgovernance:checkGroup` extends `mix:title`, whose `jcr:title` is
+  translatable. jContent shows the title in its lists, its tree, its search and its pickers, which read the display
+  name of a node: "Readability" in place of `readability`.
+- **The title of a domain is the `jcr:title` of its node.** `contentgovernance:domain` extends `mix:title` too:
+  "Accessibility" in place of `accessibility` ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)).
+- The API reads the title of a group in the interface language, then in English, then its node name as words. It
+  returns the title of a domain with the same fallback
+  ([045](045-the-api-rates-and-the-browser-presents.md)).
+- The form of every group shows the field `jcr:title` first, labelled "Title", with its own tooltip through the
+  `labelKey` and `descriptionKey` of the form: the declaring type of `jcr:title` is `mix:title`, so its label comes
+  from Jahia otherwise.
+- **The name of a group type is short**, such as "Readability" or "WCAG A", so that the Type column of jContent
+  shows it whole. The description of each type keeps the long text.
+
+**Labels.**
+
+- **The label of a check is the label of its property** on the group type, in the interface language. Content
+  Editor shows the same label in the form of the group, so a contributor reads one name for a check in the form
+  and in the issues. The API returns it as `ContentGovernanceCheck.label`, so a group type that another module adds
+  shows its labels with no change to content governance (constraint 8).
+- The labels come from the resource bundle of the module that declares the group type, with the keys of Jahia:
+  `contentgovernance_readability.flesch`. A numeric check holds no property of its own, so the bundle keeps its
+  label under its id, with the same key ([064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md)).
+  Jahia returns the name of the property when no bundle labels it, so the UI then shows the id as words:
+  `imageAlt` reads "Image alt".
+- The label of a content is its `displayName` in the content language, and the label of a field is the label of
+  the property definition, read from the content in the interface language. A property that the content does not
+  hold, such as an empty `jcr:description`, shows its name as words.
 - **The French resource bundle is in ASCII.** Jahia reads the resource bundle of a module as ISO-8859-1, and
   showed "MÃ©tadonnÃ©es SEO" for the UTF-8 file. Every character beyond ASCII is a `\uXXXX` escape, and
-  `dev/rule-forms.mjs` writes the bundles that way.
-
-Removing `label` is a major change of the definitions, which Jahia refuses on a running server: the lab
-unregistered the node types of the module before the deployment, and its rules were seeded again.
-No upgrade moves `label` to `jcr:title`: v2 was never released, so no rule from before this log exists.
+  `dev/group-forms.mjs` writes the bundles that way. `GroupTypesTest` checks it.
 
 Declined:
 
-- **Keeping `label` next to `jcr:title`.** Two titles for one rule would differ, and jContent reads only
-  `jcr:title`.
-
-Open:
-
-- `advice` could become `jcr:description`, which `jnt:content` has through `jmix:description`. It was not
-  checked how jContent shows that property. Settled by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice.
+- **Keeping a `label` property next to `jcr:title`.** Two titles for one group would differ, and jContent reads
+  only `jcr:title`.
+- **A label of a check in the bundle of the inspector**, next to its messages
+  ([015](015-every-text-is-translated.md)). It needs a new method in the core API, and it gives a check a second
+  name, different from the one in the form of the group.
+- **Labels of the checks in the locales of the UI.** They would list the checks of one module, and miss the checks
+  of a group type that another module adds.
 
 ## The original
 
-A v1 rule holds `label`, `advice` and `title` as translatable properties, and its folders have system names
-only. jContent shows the system names of the folders and of the rules.
+A v1 rule holds `label`, `advice` and `title` as translatable properties, and its folders have system names only.
+jContent shows the system names of the folders and of the rules. A check of v1 is a rule, so the label of the
+rule is the label of the check.
+
+The first version of v2 gave a rule its own `label` property and its domain folder a system name, and showed the
+id of each check, such as `tooShort`. Removing `label` was a major change of the definitions, which Jahia refuses
+on a running server: the lab unregistered the node types of the module before the deployment.
 
 ## Why
 
 The developer read raw system names in jContent: `accessibility`, `rich-text`, and a Type column cut to
-"Rich text accessibility …". `jcr:title` is where Jahia looks for the title of any node, so one property
-serves jContent, the panel and the site view, in every language (constraint 15 of `prompt.md`).
+"Rich text accessibility …". `jcr:title` is where Jahia looks for the title of any node, so one property serves
+jContent, the panel and the site view, in every language (constraint 15 of `prompt.md`). A check is a property of
+its group type, so Jahia already knows where its label lives and how to translate it, and a contributor cannot
+read an id such as `tooShort`.

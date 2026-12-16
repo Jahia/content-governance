@@ -1,8 +1,8 @@
 # 054 — A site where the module is disabled shows none of its entries
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[028](028-the-panel-audits-the-main-resource-in-jcontent.md): when the button shows; and
-[029](029-rules-live-in-the-content-folders-of-each-site.md): a site where the module is off
+[038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md): when the button shows; and
+[066](066-groups-of-checks-live-in-a-tree-of-module-types.md): a site where the module is off
 
 ## Decision
 
@@ -17,7 +17,7 @@ On a site where the module is disabled, jContent shows none of the entries of th
   **Site audit**. The address of one of the pages shows "App not found".
 
 The system site keeps the module, since its content folders hold the rules of Jahia
-([029](029-rules-live-in-the-content-folders-of-each-site.md)). jContent shows no Additional menu on the
+([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)). jContent shows no Additional menu on the
 system site.
 
 The module is on a site when the installed modules of the site, as jContent reads them

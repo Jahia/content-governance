@@ -1,7 +1,7 @@
 # 058 — A system rule names the sites it skips
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[029](029-rules-live-in-the-content-folders-of-each-site.md) and
+[066](066-groups-of-checks-live-in-a-tree-of-module-types.md) and
 [040](040-the-form-of-a-rule-reads-rule-settings-checks.md)
 
 ## Decision
@@ -10,7 +10,7 @@
   sites where a rule applies, gives way to `excludedSites`, a choice list of the sites where it does not. Empty,
   the rule applies to every site, as an empty `sites` did.
 - **A site rule** still applies to its own site only, and ignores the field
-  ([029](029-rules-live-in-the-content-folders-of-each-site.md)).
+  ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)).
 - The CND, the form of a rule and the resource bundles say so: the label of the field, its tooltip, and the
   description of its fieldset.
 - **Outdated audits.** A change of `excludedSites` concerns the sites that it no longer excludes, whose audits

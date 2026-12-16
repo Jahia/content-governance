@@ -1,7 +1,6 @@
 # 060 — An issue reads the same in both views
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[035](035-issues-group-by-content-or-by-rule-major-first.md),
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md),
 [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md),
 [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md) and

@@ -1,7 +1,7 @@
 # 051 — Show in the page marks an element, or the container that hides it
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[035](035-issues-group-by-content-or-by-rule-major-first.md),
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md),
 [038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md),
 [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md) and
 [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md); revised by

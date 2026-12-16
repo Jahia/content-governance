@@ -40,10 +40,10 @@ reads them in the interface language, with a fallback, is open.
 Open:
 
 - How a language added in a later version reaches the labels and the advice of the Jahia-provided rules
-  already seeded, since an upgrade never changes an existing rule ([006](006-upgrades-only-add-rules.md)).
+  already seeded, since an upgrade never changes an existing rule ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)).
   Since [055](055-the-title-of-a-rule-says-what-to-do.md), the title only: a rule has no advice.
 - jContent edits a translation in a language of the system site, which can differ from the language of the
-  contributor's interface ([004](004-rules-live-in-the-system-site.md)).
+  contributor's interface ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)).
 - The explanation that an AI rule writes is free text in one language (part 3).
 
 ## The original

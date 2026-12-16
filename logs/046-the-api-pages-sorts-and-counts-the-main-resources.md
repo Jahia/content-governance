@@ -1,8 +1,11 @@
 # 046 — The API pages, sorts and counts the main resources
 
 **Status:** accepted (2026-12-11); implemented (2026-12-11); the business need open; revises
-[039](039-the-site-view-is-a-table-of-the-main-resources.md) and
-[043](043-domains-are-tabs-and-sections.md)
+[039](039-the-site-view-is-a-table-of-the-main-resources.md) and the tabs of
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md); revised by
+[064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md): the count of a graded check is banded in SQL; by
+[066](066-groups-of-checks-live-in-a-tree-of-module-types.md): every page group has a domain, and a site group counts
+nowhere
 
 ## Decision
 
@@ -18,8 +21,7 @@ MCP server or a report, needs it too:
 - the counts of major and minor issues of each main resource, in each domain of the first level: the
   columns of the table, and the labels of the tabs of the panel;
 - the same counts for the site, its totals and the number of audited main resources;
-- the order of the rows, most major issues first, in the whole site or in one domain, as the tabs of
-  [043](043-domains-are-tabs-and-sections.md) filter the table;
+- the order of the rows, most major issues first, in the whole site or in one domain;
 - the filter of the rows by path.
 
 The API returns counts per domain, and no tree of domains. `countSeverities`, which counts any severity that
@@ -27,11 +29,10 @@ is not major as minor, goes away from the site view.
 
 **The layout stays in the browser.** It arranges the data that the API rated:
 
-- the tabs and the sections, built from `ContentGovernanceRule.domain` and the `rank` of its levels. The
-  server already merges the folders of the system site and of the site, and orders them
-  ([043](043-domains-are-tabs-and-sections.md));
-- the switch between "By content" and "By rule", the order inside a group, major first, and the checks
-  with no issue ([035](035-issues-group-by-content-or-by-rule-major-first.md));
+- the tabs, built from the domain of each group and its `rank`. The server already merges the domains of the
+  system site and of the site, and orders them ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md));
+- the switch between "By content" and "By check", the order inside a group, major first, and the checks
+  with no issue ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md));
 - the tab that the panel opens first, the first with a major issue.
 
 Open:
@@ -62,9 +63,10 @@ Open:
 - **The counts**: `counts: [ContentGovernanceCounts]!`, on each row, on `mainResource` and on the page, one
   entry for each domain of the first level that holds an issue: `domain: String!`, `major: Int!`,
   `minor: Int!`. `domain` is the path of the folder of the first level, as the browser keyed its tabs.
-- **The rules outside any domain** count under the empty string, and `domain: ""` sorts by them. The browser
-  already keyed the "Other rules" tab by `""`. Null means "every domain" for the `domain` argument, so it
-  cannot also name a domain.
+- **Every page group has a domain** since [066](066-groups-of-checks-live-in-a-tree-of-module-types.md): the JCR
+  refuses a group outside a domain, so the "Other rules" of the first version, counted under the empty string, is
+  gone. A site group has no domain, and its issues count nowhere (`DomainCounts`). Null means "every domain" for
+  the `domain` argument.
 - **The counting strategy**: the API rates the counts in memory over grouped rows, in one pass per request.
   - The JCR query of the main resources of the site lists their uuid and path, in the session of the reader,
     with no sort: the sort is in memory.
@@ -76,9 +78,11 @@ Open:
     count for a disabled check or a deleted rule. The rows are then filtered, sorted and cut in memory.
   - Only the rows of the page read their audits, their running audits and their issues, under the lock of
     [025](025-the-issue-store-is-a-set-of-tables-in-the-jahia-database.md).
-  - A plain SQL count could not rate: the severity and the checks of a rule change without a new audit. A
-    rating in SQL, with the enabled pairs of rule and check and their severity as parameters, was not needed:
-    the grouped rows are few, and the JCR query costs more than their rating.
+  - A plain SQL count could not rate: the severity and the checks of a rule change without a new audit. The
+    grouped rows are few, and the JCR query costs more than their rating. Since
+    [064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md), the issues of a graded check are banded into
+    major, minor or hidden in SQL, with one `CASE` branch per graded check, because their severity depends on
+    their measure; the other checks are still rated in memory.
 - **The bench** (`dev/bench.sh` on Digitall, MariaDB, pages of `dev/make-bench-pages.sh`), the wall time of
   one request:
 
@@ -98,8 +102,8 @@ Open:
   only.
 - **The site view** reads one page at a time: the search, debounced by 300 ms, the page and the size of the
   page are the variables of the query, and an audit reads the page again. The summary shows
-  `mainResourceCount`, `auditedCount` and the totals of `counts`. The columns of the table are the tabs of
-  the rules, and "Other rules" shows when the counts of the site hold `""`. `loadStates`, the query of the state
+  `mainResourceCount`, `auditedCount` and the totals of `counts`. The columns of the table are the domains.
+  `loadStates`, the query of the state
   of one row, `domainColumns` and `countsByDomain` are gone.
 - **The panel** labels its tabs and shows its totals with `mainResource.counts`. `domainTabs` takes the counts
   of the API; the tabs, the sections, the switch, the order inside a group and the default tab stay in the
@@ -107,8 +111,8 @@ Open:
 - **No "By rule" list on the site view.** The site view has no switch and no tabs since it split into the
   "Page overview" page, a table with one column for each domain, and the "Site audit" page, the
   issues of the site rules grouped by rule. Nothing in it reads the issues of every main resource, so nothing
-  else pages. The `domain` argument waits for the tabs of
-  [043](043-domains-are-tabs-and-sections.md) on that page.
+  else pages. No view uses the `domain` argument: the site view declined tabs
+  ([039](039-the-site-view-is-a-table-of-the-main-resources.md)).
 
 ## The original
 

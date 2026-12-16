@@ -1,9 +1,8 @@
 # 056 — Counts are standard chips, in their own columns
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[035](035-issues-group-by-content-or-by-rule-major-first.md),
-[043](043-domains-are-tabs-and-sections.md) and
-[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md) and
+[039](039-the-site-view-is-a-table-of-the-main-resources.md)
 
 ## Decision
 
@@ -19,7 +18,7 @@ for major, `warning` for minor. The pill of the prototype, which joins the two c
   chevron, the icon of the type of the node, the name, then the counts.
 - **A cell of the table of Page overview** ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)), one for each domain, shows its two chips the same way, in a column
   for each severity.
-- Each chip keeps its tooltip ([035](035-issues-group-by-content-or-by-rule-major-first.md)) and a text for
+- Each chip keeps its tooltip ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)) and a text for
   screen readers, such as "4 major issues", since it shows a number only.
 
 ## Implemented (2026-12-11)
@@ -28,7 +27,7 @@ for major, `warning` for minor. The pill of the prototype, which joins the two c
   the count only. Its tooltip is the meaning of the severity, `issues.severityHelp`: "Major: must be fixed" and
   "Minor: nice to fix", in French "Majeure : à corriger" and "Mineure : à corriger si possible", the wording of
   `severity.properties`. Before, no chip showed the tooltip of
-  [035](035-issues-group-by-content-or-by-rule-major-first.md). The totals in the head of the panel and of Page
+  [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md). The totals in the head of the panel and of Page
   overview (`SeverityCounts`) keep their words, such as "29 major", and take the same tooltip.
 - **The text for screen readers.** The chips are hidden from screen readers, and a hidden text reads the counts,
   `issues.spoken`: "4 major issues, 1 minor issue", in French "4 problèmes majeurs, 1 problème mineur".

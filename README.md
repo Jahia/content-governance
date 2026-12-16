@@ -2,7 +2,7 @@
 
 content-governance 2 is a redesign of the Jahia module content-governance, version 2.0.0, without
 compatibility with v1 (`../content-governance`). The project is building its prototype
-([001](logs/001-prototype-first.md)).
+([069](logs/069-the-first-v2-release-is-a-prototype-whose-data-model-must-last.md)).
 
 ## Resources
 
@@ -24,7 +24,7 @@ compatibility with v1 (`../content-governance`). The project is building its pro
 
 ## Plan
 
-The design starts with a prototype in four parts ([001](logs/001-prototype-first.md)):
+The design starts with a prototype in four parts ([069](logs/069-the-first-v2-release-is-a-prototype-whose-data-model-must-last.md)):
 
 1. The inspector SPI and the issue store.
 2. The UI.

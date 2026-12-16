@@ -1,7 +1,9 @@
 # 021 — The two halves of a main resource audit run apart and meet in the store
 
-**Status:** accepted (2026-12-09); the running audits revised by [045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11): a later start expires
-the running audit it replaces
+**Status:** accepted (2026-12-09); the running audits revised by
+[045](045-the-api-rates-and-the-browser-presents.md) (2026-12-11): a later start expires the running audit it
+replaces; revised (2026-12-16): the server half reads the content in the session of the contributor, as
+[067](067-the-server-renders-the-page-as-the-contributor-in-preview.md) renders the page; not implemented
 
 ## Decision
 

@@ -1,7 +1,8 @@
 # 052 — An audit spares the exchanges with the server
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); revises
-[048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md)
+[048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md); revised (2026-12-16): the open point of the labels
+is settled by `ContentGovernanceTarget.node`, null for a node that is gone
 
 ## Decision
 

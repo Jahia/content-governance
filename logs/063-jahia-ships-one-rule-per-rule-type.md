@@ -1,7 +1,9 @@
 # 063 — Jahia ships one rule per rule type, and the defaults of the type are the values it ships
 
-**Status:** accepted (2026-12-15), not implemented; settles the severity of each shipped check, open in
-[018](018-a-rule-has-checks.md); revises [018](018-a-rule-has-checks.md): the axe checks span five rule types
+**Status:** accepted (2026-12-15); settles the severity of each shipped check, open in
+[018](018-a-rule-has-checks.md); revises [018](018-a-rule-has-checks.md): the axe checks span five rule types;
+implemented (2026-12-16): 11 group types and 131 checks in the CND, defaults checked by `GroupTypesTest`; the
+names revised by [065](065-a-rule-is-a-group-of-checks.md): no suffix
 
 ## Decision
 
@@ -10,8 +12,8 @@
 - **The defaults of a rule type are the values that Jahia ships.** `definitions.cnd` holds them as the
   defaults of its properties. A contributor who creates a rule, for example after deleting one by mistake,
   gets a form filled in with the values that Jahia verified. A shipped rule sets no value of its own. A test
-  checks that the defaults of the CND match the appendix. How a release writes the shipped rules stays the
-  question of [006](006-upgrades-only-add-rules.md).
+  checks that the defaults of the CND match the appendix. A patch writes the shipped rules once
+  ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)).
 - **The axe checks span five rule types.** The accessibility rule type held 96 checks across several domains,
   in one form. It splits into WCAG A (61 checks), WCAG AA (6) and three rule types for the best practices of
   axe-core, which no WCAG level requires:
@@ -37,12 +39,12 @@
   - AI search: page: `contentInInitialHtml` and its setting `minWords` go; `dateModified` moves to SEO
     metadata and tags.
   - Template labels, which the test site had no rule of.
-  - The node audit of Content Editor ([008](008-content-editor-audits-draft-values.md),
-    [041](041-a-node-audit-reads-its-types-and-its-main-resource.md)): a later release designs it again, now
-    that groups read the rendered page.
-- **Names (2026-12-15).** The node types are `wcagARule`, `wcagAARule`, `a11yBestPracticesRule`,
-  `seoBestPracticesRule`, `writingBestPracticesRule`, `seoRule` (SEO metadata and tags) and `siteRule`
-  (Sitemap and AI search). One inspector serves the five axe node types.
+  - The node audit of Content Editor ([008](008-content-editor-audits-draft-values.md)): a later release
+    designs it again, now that groups read the rendered page.
+- **Names.** The node types have no suffix since [065](065-a-rule-is-a-group-of-checks.md): `wcagA`, `wcagAA`,
+  `a11yBestPractices`, `seoBestPractices`, `writingBestPractices`, `seo` (SEO metadata and tags), `site` (Sitemap
+  and AI search), `readability`, `links`, `translations` and `ecodesign`. One inspector serves the five axe node
+  types.
 - **One autoplay check.** `noAutoplayAudio` of WCAG A and `autoplay` of Ecodesign both report a video or a
   sound that plays on its own. `noAutoplayAudio` is Disabled, and `autoplay` stays Minor.
 - **More than one h1 is not an issue.** WCAG and HTML allow several h1, and axe-core has no check for it.

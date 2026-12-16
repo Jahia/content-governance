@@ -1,7 +1,9 @@
 # 032 — The checks of the rendered page run in the browser
 
 **Status:** accepted (2026-12-10); verified on Jahia 8.2.2 with the Digitall About page; revised by
-[048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md): the issues of an element find their node
+[048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md): the issues of an element find their node; revised
+by [067](067-the-server-renders-the-page-as-the-contributor-in-preview.md): SEO and the checks of the GEO page run
+on the server, on the rendered page
 
 ## Decision
 

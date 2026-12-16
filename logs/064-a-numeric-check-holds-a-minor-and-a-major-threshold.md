@@ -1,11 +1,14 @@
 # 064 — A numeric check holds a minor and a major threshold
 
-**Status:** accepted (2026-12-15), not implemented; revises [011](011-measures-are-minor-issues.md),
-[018](018-a-rule-has-checks.md), [036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md) and
-[040](040-the-form-of-a-rule-reads-rule-settings-checks.md)
+**Status:** accepted (2026-12-15); revises [018](018-a-rule-has-checks.md),
+[044](044-rules-and-domains-take-their-title-from-jcr-title.md) and
+[040](040-the-form-of-a-rule-reads-rule-settings-checks.md); implemented (2026-12-16): 15 graded checks; emptying a
+field on a Jahia not verified; merges 011 (2026-12-16)
 
 ## Decision
 
+- **A measure is an issue.** A page over 1.5 MB or a reading ease below a limit is an issue of a numeric check,
+  like any other issue. There is no separate kind of rule for facts or scores.
 - **Two thresholds replace the severity and the setting.** A numeric check `<id>` has no severity property
   and no setting of its own. It holds two long properties, `<id>Minor` and `<id>Major`, such as
   `pageWeightMinor` and `pageWeightMajor`. An empty property turns its level off, and two empty properties
@@ -68,7 +71,11 @@ Open:
 
 ## The original
 
-A numeric check holds a severity and one setting, such as `pageWeight` and `maxBytes`. Two levels need two
+v1 measure rules always pass and carry values (`readability.statistics`, `seo.tags`, `ecodesign.webVitals`). A
+rule's `view` (card, fact, score) and `valueLabels` decide how the v1 panel shows them. The layout also holds
+`view.*` entries, which are displays rather than rules.
+
+In v2 before this log, a measure was an issue of a check that was minor by default. A numeric check holds a severity and one setting, such as `pageWeight` and `maxBytes`. Two levels need two
 rules of the same type: Digitall has an Ecodesign rule that is minor past 1.5 MB and another one that is major
 past 5 MB. A page past 5 MB gets two issues for one measure, one minor and one major, and the panel cannot tell
 the two rules apart. A threshold of bytes is a count of bytes, such as 1048576 for 1 MB.
@@ -77,4 +84,5 @@ the two rules apart. A threshold of bytes is a count of bytes, such as 1048576 f
 
 A contributor thinks of a measure in levels: a page is a bit too heavy, or much too heavy. Two thresholds on one
 check say it in one rule and one issue. Reading the severity from the measure keeps what
-[018](018-a-rule-has-checks.md) gives a severity: a more lenient threshold needs no new audit.
+[018](018-a-rule-has-checks.md) gives a severity: a more lenient threshold needs no new audit. One issue model for
+everything keeps the inspectors, the store and the panel simple.

@@ -1,6 +1,7 @@
 # 067 — The server renders the page as the contributor, in preview
 
-**Status:** accepted (2026-12-16), not implemented
+**Status:** accepted (2026-12-16); implemented (2026-12-16), verified on Jahia 8.2.3.7 and 8.2.2.9 with Digitall
+and Luxe; Links and Translations do not read as the contributor yet
 
 ## Decision
 

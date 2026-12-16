@@ -48,6 +48,8 @@ the content-versioning module, and none of its domain:
 
 Declined:
 
+- **JCR nodes under the main resource.** They were compared with the tables behind one issue store interface,
+  and the tables won (2026-12-09).
 - **JDBC without Hibernate.** It is less code at run time, but content-versioning, the reference for a module that
   stores rows in the database of Jahia, uses Hibernate, and a second stack would need its own review.
 - **The `SessionFactory` of Jahia core.** Core does not expose it.

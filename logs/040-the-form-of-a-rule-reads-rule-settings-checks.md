@@ -1,6 +1,7 @@
 # 040 — The form of a rule reads Rule, Settings, Checks, and every field explains itself
 
-**Status:** accepted (2026-12-10), verified in Content Editor on jContent 3.8.2; revised by [055](055-the-title-of-a-rule-says-what-to-do.md): no
+**Status:** accepted (2026-12-10), verified in Content Editor on jContent 3.8.2; revised by
+[055](055-the-title-of-a-rule-says-what-to-do.md): no
 `advice` field; revised by [058](058-a-system-rule-names-the-sites-it-skips.md): the field `excludedSites`
 
 ## Decision
@@ -10,7 +11,7 @@
 1. **Rule**, the `content` section relabelled: a fieldset "What contributors read" with `label` and
    `advice` (since [055](055-the-title-of-a-rule-says-what-to-do.md), `jcr:title` only, whose description says how to write it), then a
    fieldset "Where the rule applies" with `sites`, whose description states the rules of
-   [029](029-rules-live-in-the-content-folders-of-each-site.md) and that the folder of a rule is its domain.
+   [066](066-groups-of-checks-live-in-a-tree-of-module-types.md) and that the folder of a rule is its domain.
    Since [058](058-a-system-rule-names-the-sites-it-skips.md), the field is `excludedSites`, "Excluded sites".
 2. **Settings**: the settings of the rule type, such as `pattern` or `maxBytes`, in the order of the CND.
 3. **Checks**: one choice list per check. Its fieldset description states what major, minor and disabled
@@ -43,16 +44,13 @@ of the module, `resources/content-governance*.properties`, with the keys of Jahi
 - The label of each rule type and of the category `contentgovernancemix:rules`, which the menu "New content"
   shows, and a description per type, `<type>_description`.
 - The label of every property, and a tooltip, `<type>.<property>.ui.tooltip`, which Content Editor 3.8 shows
-  under the label. A tooltip gives an example for each value that a contributor types: a pattern such as
-  `(?i)\bclick here\b` and the flags that RE2/J accepts ([023](023-regexp-rules-run-in-linear-time.md)), node
-  types such as `jnt:bigText`, properties such as `jcr:title`, a limit such as 160 characters, which is the
-  default value of the setting when it has one.
+  under the label. A tooltip gives an example for each value that a contributor types, such as a limit of 160 characters, which is the default value of the setting when it has one.
 - The label of an axe check is the help text of its axe-core rule, in English or in French from the locales
   of axe-core, and its tooltip is the description and the id of the axe-core rule. The panel shows the same
-  labels ([036](036-a-check-is-labelled-by-the-property-of-its-rule-type.md)).
+  labels ([044](044-rules-and-domains-take-their-title-from-jcr-title.md)).
 - The choice list of severities reads "Major: must be fixed", "Minor: nice to fix" and "Disabled: does not
   run", so each of the 100 choice lists of an axe rule says what it does, with no fieldset description.
-- `sites` is a choice list of the sites ([029](029-rules-live-in-the-content-folders-of-each-site.md)).
+- `sites` is a choice list of the sites ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)).
   Since [058](058-a-system-rule-names-the-sites-it-skips.md), `excludedSites` is, and its tooltip says that a system rule
   applies to every site except the sites listed, and a site rule to its own site only.
 

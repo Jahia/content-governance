@@ -1,8 +1,10 @@
 # 045 — The API rates, and the browser presents
 
 **Status:** accepted (2026-12-11); implemented (2026-12-11); revises
-[037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md) and extends
-[022](022-the-api-rates-what-the-core-stored.md); revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a rule has no advice
+[016](016-issues-are-relevant-until-their-inputs-change.md) and extends
+[022](022-the-api-rates-what-the-core-stored.md); revised by [055](055-the-title-of-a-rule-says-what-to-do.md): a
+rule has no advice; revised (2026-12-16): `lastAudit` in the API; revised by
+[070](070-a-long-list-keeps-its-first-issues.md): a submission keeps the first 100 issues of each check
 
 ## Decision
 
@@ -11,7 +13,7 @@ and arranges it ([046](046-the-api-pages-sorts-and-counts-the-main-resources.md)
 found these rules in the browser. Each one moves to the API:
 
 - **The state of a main resource**: relevant, outdated or not audited. The browser computes it now
-  ([037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md)) from the aggregated date of
+  ([016](016-issues-are-relevant-until-their-inputs-change.md)) from the aggregated date of
   Jahia and from the `jcr:lastModified` of the rules. It reads the dates of the rules through the query of
   the labels, which falls back to no label when it fails. A failure then drops the dates of the rules, and
   an outdated main resource shows as relevant. The API returns the state.
@@ -55,7 +57,7 @@ Open:
 
 - **The state**: `ContentGovernanceMainResource.state`, of the enum `ContentGovernanceState`: `RELEVANT`,
   `OUTDATED` or `NOT_AUDITED`, the style of the other values of the API, such as `MAJOR`. The rule is the rule
-  of [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md).
+  of [016](016-issues-are-relevant-until-their-inputs-change.md).
   - The field is computed when a query asks for it, so `mainResources` pays nothing without it. A main resource
     with no stamp needs no walk.
   - The aggregated date is the one of the GraphQL API of Jahia: the field calls
@@ -63,13 +65,13 @@ Open:
   - The rules carry their `jcr:lastModified` (`Rule.lastModified`), read with the rules, so no side query can
     drop it. A failed walk fails the field, and no state shows.
   - The field is null for the row of the site (`site`): the state of the site rules stays open
-    ([037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md)).
+    ([016](016-issues-are-relevant-until-their-inputs-change.md)).
 - **The labels**: `ContentGovernanceRule.title(interfaceLanguage): String!`, in the language of the reader,
   then in English, then the node name as words; `advice(interfaceLanguage): String`, with the same fallback
   and no name; `lastModified: String`, ISO-8601. The browser reads no node type and no rule node: a check is
   labelled by `ContentGovernanceCheck.label`, else by its id as words. A rule always has a title, so no label
   of a rule type shows. The titles and the advice of the rules are read with the domain folders, once for
-  one request (`Domains`), as [043](043-domains-are-tabs-and-sections.md) reads the folders. Since
+  one request (`Domains`), as the domains are read ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)). Since
   [055](055-the-title-of-a-rule-says-what-to-do.md), the field `advice` is gone, and `Domains` reads the titles only.
 - `checkTree` no longer shows the issues of a check that its rule does not enable: the API returns none.
 - **The end of an audit**: `ContentGovernanceMainResource.auditState(auditId: String!)`, of the enum
@@ -145,5 +147,5 @@ next to its stored audits (`auditHistory.js`).
 ## Why
 
 A rule in two places drifts, and a failure of a side query changes a business result without a word. Every
-other client of the API, such as the MCP server, would have to copy the rule. [037](037-the-browser-rates-a-main-resource-as-relevant-or-outdated.md)
+other client of the API, such as the MCP server, would have to copy the rule. [016](016-issues-are-relevant-until-their-inputs-change.md)
 kept the state in the browser as the cheapest step. The review showed what that step costs.

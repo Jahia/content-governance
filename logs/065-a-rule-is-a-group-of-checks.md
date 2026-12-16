@@ -1,7 +1,7 @@
 # 065 — A rule is a group of checks, and one inspector serves several group types
 
-**Status:** accepted (2026-12-15), not implemented; revises [003](003-the-rule-type-selects-its-inspector.md),
-[019](019-a-rule-type-is-a-node-type-and-an-inspector.md) and the [glossary](glossary.md)
+**Status:** accepted (2026-12-15); revises [019](019-a-rule-type-is-a-node-type-and-an-inspector.md) and the
+[glossary](glossary.md); implemented (2026-12-16)
 
 ## Decision
 
@@ -18,7 +18,7 @@
     `contentgovernance:readability`;
   - the columns of the issue store say `group_uuid` and `failed_groups`.
 - **The earlier logs keep their words.** A log up to 064 says rule and rule type; read them as group of
-  checks and group type.
+  checks and group type. The logs that a merge rewrote on 2026-12-16 use the new words.
 
 ## The original
 
