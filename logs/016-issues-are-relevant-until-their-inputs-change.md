@@ -1,9 +1,10 @@
 # 016 — Stored issues are relevant until their content or their groups change
 
 **Status:** accepted (2026-12-08), the aggregated date of change found (2026-12-09); revised by
-[045](045-the-api-rates-and-the-browser-presents.md): the API rates the state; by [057](057-the-panel-reads-quietly.md):
-the chip Outdated is grey; revised (2026-12-16): Last audit is the stamp the state compares, the oldest half, read
-from `ContentGovernanceMainResource.lastAudit`; merges 037 (2026-12-16); how to read the aggregated date is open
+[045](045-the-api-rates-and-the-browser-presents.md): the API rates the state; by
+[057](057-the-panel-reads-quietly.md): the chip Outdated is grey; revised (2026-12-16): Last audit is the stamp the
+state compares, the oldest half, read from `ContentGovernanceMainResource.lastAudit`; merges 037 (2026-12-16); how
+to read the aggregated date is open
 
 ## Decision
 

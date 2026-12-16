@@ -23,8 +23,8 @@ check of one rule.
   inspector does for its problems.
 
 The inspector declares the checks of each rule type with its scope
-([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)). The id of a check is the name of its property, in camelCase:
-the CND lexer of Jahia reads a hyphen as the start of a property definition, so an axe rule id such as
+([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)). The id of a check is the name of its property, in
+camelCase: the CND lexer of Jahia reads a hyphen as the start of a property definition, so an axe rule id such as
 `image-alt` becomes the check `imageAlt`. A rule with no enabled check does not run.
 
 An issue carries the uuid of its rule and the id of its check, and no severity. Its severity is read from
@@ -41,9 +41,9 @@ A disabled check does not run. The axe inspector gives axe-core only the enabled
 runner refuses an issue of a check that is not enabled
 ([009](009-foreign-issues-are-bound-to-an-audit.md)).
 
-A check that a later version adds has no property on the rules that exist, and a missing property means
-disabled. An upgrade never changes an existing rule ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)), so the release
-notes list the new checks, and contributors enable them.
+A check that a later version adds has no property on the rules that exist, and a missing property means disabled.
+An upgrade never changes an existing rule ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)), so the
+release notes list the new checks, and contributors enable them.
 
 The id of a check is the message code of its issues ([015](015-every-text-is-translated.md)). The labels of
 the check properties come from resource bundles, which a build step can generate from the 17 locale files of

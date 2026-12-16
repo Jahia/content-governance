@@ -1,26 +1,26 @@
 # 038 — The panel docks beside the page, audits the main resource, and points to the content of each issue
 
 **Status:** accepted (2026-12-10); revised by [048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md): the
-issue of an element finds its node; by [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md):
-a box marks the element, and the markup is short; by
+issue of an element finds its node; by [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md): a
+box marks the element, and the markup is short; by
 [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): when Show in the page shows, and a
 hidden element marks its container; by [054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md):
 the button shows only on a site where the module is enabled; by [057](057-the-panel-reads-quietly.md): the progress
 is a line with a loader, and the gap beside the panel resizes it; by
 [060](060-an-issue-reads-the-same-in-both-views.md): Show in the page reads "Show", and the buttons of an issue sit
-at the right of its top line; by [062](062-show-and-hover-borrow-the-chrome-of-page-builder-by-a-hack.md): Show on a
-node opens its box in Page Builder; revised (2026-12-16): the message at the end also names the groups that failed
-on the server, and a frame sent to another origin or an audit aborted by closing the panel fails its groups; by
-[070](070-a-long-list-keeps-its-first-issues.md): a check keeps its first 100 issues; merges 028 (2026-12-16)
+at the right of its top line; by [062](062-show-and-hover-borrow-the-chrome-of-page-builder-by-a-hack.md): Show on
+a node opens its box in Page Builder; revised (2026-12-16): the message at the end also names the groups that
+failed on the server, and a frame sent to another origin or an audit aborted by closing the panel fails its groups;
+by [070](070-a-long-list-keeps-its-first-issues.md): a check keeps its first 100 issues; merges 028 (2026-12-16)
 
 ## Decision
 
 - **The button.** The panel opens from a button in the header of jContent, like v1: an `action` with the target
-  `headerPrimaryActions:890`, labelled "Content governance". The button shows when the path that jContent shows,
-  or the `path` that the header gives the action, is a `jnt:page` or a `jmix:mainResource`, such as a news item,
-  on a site where the module is enabled ([054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md)).
-  It follows that path and the content language of jContent, and a click opens or closes the panel. A change of
-  the main resource or of its language starts a new panel.
+  `headerPrimaryActions:890`, labelled "Content governance". The button shows when the path that jContent shows, or
+  the `path` that the header gives the action, is a `jnt:page` or a `jmix:mainResource`, such as a news item, on a
+  site where the module is enabled ([054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md)).
+  It follows that path and the content language of jContent, and a click opens or closes the panel. A change of the
+  main resource or of its language starts a new panel.
 - **Docked.** The panel opens under the header of jContent, on the right of its content area, and the content area
   narrows by the width of the panel, as the preview of jContent does. The contributor drags the width, 560 pixels
   by default ([057](057-the-panel-reads-quietly.md)). The header, its search, its preview and its publication

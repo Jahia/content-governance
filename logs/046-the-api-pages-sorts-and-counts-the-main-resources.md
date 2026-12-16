@@ -4,8 +4,8 @@
 [039](039-the-site-view-is-a-table-of-the-main-resources.md) and the tabs of
 [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md); revised by
 [064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md): the count of a graded check is banded in SQL; by
-[066](066-groups-of-checks-live-in-a-tree-of-module-types.md): every page group has a domain, and a site group counts
-nowhere
+[066](066-groups-of-checks-live-in-a-tree-of-module-types.md): every page group has a domain, and a site group
+counts nowhere
 
 ## Decision
 

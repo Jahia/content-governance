@@ -1,20 +1,22 @@
 # 055 — The labels of the checks and the messages say what to do, and a group has no advice
 
 **Status:** accepted (2026-12-11), implemented (2026-12-11); the reserved name `sites` revised by
-[058](058-a-system-rule-names-the-sites-it-skips.md): `excludedSites`; revised (2026-12-16): the title of a group is a
-name, as the patch of [066](066-groups-of-checks-live-in-a-tree-of-module-types.md) seeds it, and what to do is said
-by the labels of the checks and the messages of the issues
+[058](058-a-system-rule-names-the-sites-it-skips.md): `excludedSites`; revised (2026-12-16): the title of a group
+is a name, as the patch of [066](066-groups-of-checks-live-in-a-tree-of-module-types.md) seeds it, and what to do
+is said by the labels of the checks and the messages of the issues
 
 ## Decision
 
-- **The title of a group is a name**, `jcr:title` ([044](044-rules-and-domains-take-their-title-from-jcr-title.md)),
-  such as "Readability" or "WCAG A", as the patch of [066](066-groups-of-checks-live-in-a-tree-of-module-types.md)
-  seeds it. It says which group a contributor reads, in the panel and in jContent.
+- **The title of a group is a name**, `jcr:title`
+  ([044](044-rules-and-domains-take-their-title-from-jcr-title.md)), such as "Readability" or "WCAG A", as the
+  patch of [066](066-groups-of-checks-live-in-a-tree-of-module-types.md) seeds it. It says which group a
+  contributor reads, in the panel and in jContent.
 - **What to do is said by the check and the issue.** The label of a check names the problem or the expected
   practice, such as the help text of an axe-core rule, "Images must have alternative text"
   ([040](040-the-form-of-a-rule-reads-rule-settings-checks.md)). The message of an issue says what is wrong and
   where: "Forbidden term "leading"", "A sentence has 32 words, more than 25".
-- **The `advice` property is gone**: from the CND, the form of a group, the GraphQL API, the panel and the site page.
+- **The `advice` property is gone**: from the CND, the form of a group, the GraphQL API, the panel and the site
+  page.
 
 ## Implemented (2026-12-11)
 

@@ -75,10 +75,11 @@ v1 measure rules always pass and carry values (`readability.statistics`, `seo.ta
 rule's `view` (card, fact, score) and `valueLabels` decide how the v1 panel shows them. The layout also holds
 `view.*` entries, which are displays rather than rules.
 
-In v2 before this log, a measure was an issue of a check that was minor by default. A numeric check holds a severity and one setting, such as `pageWeight` and `maxBytes`. Two levels need two
-rules of the same type: Digitall has an Ecodesign rule that is minor past 1.5 MB and another one that is major
-past 5 MB. A page past 5 MB gets two issues for one measure, one minor and one major, and the panel cannot tell
-the two rules apart. A threshold of bytes is a count of bytes, such as 1048576 for 1 MB.
+In v2 before this log, a measure was an issue of a check that was minor by default. A numeric check holds a
+severity and one setting, such as `pageWeight` and `maxBytes`. Two levels need two rules of the same type: Digitall
+has an Ecodesign rule that is minor past 1.5 MB and another one that is major past 5 MB. A page past 5 MB gets two
+issues for one measure, one minor and one major, and the panel cannot tell the two rules apart. A threshold of
+bytes is a count of bytes, such as 1048576 for 1 MB.
 
 ## Why
 

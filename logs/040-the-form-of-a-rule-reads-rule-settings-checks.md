@@ -43,8 +43,9 @@ of the module, `resources/content-governance*.properties`, with the keys of Jahi
 
 - The label of each rule type and of the category `contentgovernancemix:rules`, which the menu "New content"
   shows, and a description per type, `<type>_description`.
-- The label of every property, and a tooltip, `<type>.<property>.ui.tooltip`, which Content Editor 3.8 shows
-  under the label. A tooltip gives an example for each value that a contributor types, such as a limit of 160 characters, which is the default value of the setting when it has one.
+- The label of every property, and a tooltip, `<type>.<property>.ui.tooltip`, which Content Editor 3.8 shows under
+  the label. A tooltip gives an example for each value that a contributor types, such as a limit of 160 characters,
+  which is the default value of the setting when it has one.
 - The label of an axe check is the help text of its axe-core rule, in English or in French from the locales
   of axe-core, and its tooltip is the description and the id of the axe-core rule. The panel shows the same
   labels ([044](044-rules-and-domains-take-their-title-from-jcr-title.md)).

@@ -2,15 +2,15 @@
 
 **Status:** accepted (2026-12-10), implemented (2026-12-10), logged on 2026-12-11; revised by
 [050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md): the head of an open group sticks;
-revised on 2026-12-11: the icon of the type of a node, the label of Expand all, and the line of the options
-above the tabs; by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): only an issue of an
+revised on 2026-12-11: the icon of the type of a node, the label of Expand all, and the line of the options above
+the tabs; by [051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md): only an issue of an
 element shows in the page, and a line of By check carries the buttons of its node; by
 [056](056-counts-are-standard-chips-in-their-own-columns.md): the counts are chips at the right of a row; by
 [057](057-the-panel-reads-quietly.md): the tabs on one line that scrolls; by
 [059](059-by-content-can-follow-the-order-of-the-page.md): the order of the page in By content; by
 [060](060-an-issue-reads-the-same-in-both-views.md): the top line of an issue; by
-[061](061-the-head-of-an-issue-carries-its-severity.md): the rule as plain text, the buttons of a group at the right;
-merges 035 and the tabs of 043 (2026-12-16); the site view moved to
+[061](061-the-head-of-an-issue-carries-its-severity.md): the rule as plain text, the buttons of a group at the
+right; merges 035 and the tabs of 043 (2026-12-16); the site view moved to
 [039](039-the-site-view-is-a-table-of-the-main-resources.md) (2026-12-16)
 
 ## Decision
@@ -61,8 +61,9 @@ once.
 - The panel keeps one line per issue, each with its markup and its Show
   ([051](051-show-in-the-page-marks-an-element-or-the-container-that-hides-it.md)).
 - A group lists all its issues. The fold of the first versions, 5 issues and "Show N more issues", is dropped on
-  purpose: the head of an open group sticks ([050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md)),
-  so a long group no longer hides where the next one starts.
+  purpose: the head of an open group sticks
+  ([050](050-the-markup-of-an-issue-is-short-and-a-box-marks-its-element.md)), so a long group no longer hides
+  where the next one starts.
 - The panel lists the groups of main resources only. The site groups have their own page, Site audit
   ([039](039-the-site-view-is-a-table-of-the-main-resources.md)): on a page, their checks would read as passing.
 - When one row only holds issues, a group in By content or a check in By check, it opens on its own, whether or not

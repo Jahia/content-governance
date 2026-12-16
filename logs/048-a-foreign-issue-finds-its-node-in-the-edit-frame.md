@@ -185,10 +185,11 @@ selector (`locateInFrame`), and offers Edit only when the check named the proper
 
 ## Why
 
-Every foreign issue pointed to the main resource, so "By content" could not show an axe issue next to the
-issues of the server on the same content ([007](007-issues-trace-back-to-content.md),
-[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)), and Edit opened the page. A selector of the
-preview often misses in Page Builder, which adds its own markup
+Every foreign issue pointed to the main resource, so "By content" could not show an axe issue next to the issues of
+the server on the same content ([007](007-issues-trace-back-to-content.md),
+[049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)), and Edit opened the page. A selector of
+the preview often misses in Page Builder, which adds its own markup
 ([038](038-the-panel-docks-and-points-to-the-content-of-an-issue.md)): a list of candidates from the most to the
 least specific finds the element more often, and the markers of the edit frame name its node. Part 4 of the
-prototype comes before part 3 ([069](069-the-first-v2-release-is-a-prototype-whose-data-model-must-last.md)): a fixer needs to know what it fixes.
+prototype comes before part 3 ([069](069-the-first-v2-release-is-a-prototype-whose-data-model-must-last.md)): a
+fixer needs to know what it fixes.

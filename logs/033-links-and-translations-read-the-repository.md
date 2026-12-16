@@ -14,9 +14,9 @@ Jahia decides which hosts a link check reaches; merges 031 (2026-12-16)
     published, or found.
   - A link to a host of the site, such as `http://<server name>/...`, is a hard-coded URL.
   - An `http:` resource on the page is mixed content.
-  - An external link is checked with `HEAD`, then `GET` on 405 or 501, with no redirect, a timeout of
-    5 seconds, 4 threads and at most 50 URLs per audit. The setting `checkExternalLinks` turns it off. The HTTP
-    client of Jahia decides which hosts it reaches ([068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md)).
+  - An external link is checked with `HEAD`, then `GET` on 405 or 501, with no redirect, a timeout of 5 seconds, 4
+    threads and at most 50 URLs per audit. The setting `checkExternalLinks` turns it off. The HTTP client of Jahia
+    decides which hosts it reaches ([068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md)).
 - The Translations group compares the translations of each subject that has at least one with the active
   languages of its site.
 

@@ -18,17 +18,17 @@ for major, `warning` for minor. The pill of the prototype, which joins the two c
   chevron, the icon of the type of the node, the name, then the counts.
 - **A cell of the table of Page overview** ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)), one for each domain, shows its two chips the same way, in a column
   for each severity.
-- Each chip keeps its tooltip ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)) and a text for
-  screen readers, such as "4 major issues", since it shows a number only.
+- Each chip keeps its tooltip ([049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md)) and a text
+  for screen readers, such as "4 major issues", since it shows a number only.
 
 ## Implemented (2026-12-11)
 
-- **The chip.** `CountChip` (`IssueList.tsx`) is a `Chip` of Moonstone, `danger` or `warning`, and its label is
-  the count only. Its tooltip is the meaning of the severity, `issues.severityHelp`: "Major: must be fixed" and
-  "Minor: nice to fix", in French "Majeure : à corriger" and "Mineure : à corriger si possible", the wording of
+- **The chip.** `CountChip` (`IssueList.tsx`) is a `Chip` of Moonstone, `danger` or `warning`, and its label is the
+  count only. Its tooltip is the meaning of the severity, `issues.severityHelp`: "Major: must be fixed" and "Minor:
+  nice to fix", in French "Majeure : à corriger" and "Mineure : à corriger si possible", the wording of
   `severity.properties`. Before, no chip showed the tooltip of
-  [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md). The totals in the head of the panel and of Page
-  overview (`SeverityCounts`) keep their words, such as "29 major", and take the same tooltip.
+  [049](049-by-content-groups-by-node-and-the-site-view-is-two-pages.md). The totals in the head of the panel and
+  of Page overview (`SeverityCounts`) keep their words, such as "29 major", and take the same tooltip.
 - **The text for screen readers.** The chips are hidden from screen readers, and a hidden text reads the counts,
   `issues.spoken`: "4 major issues, 1 minor issue", in French "4 problèmes majeurs, 1 problème mineur".
 - **A tab.** `TabItem` takes a string label, so the chips go in its icon slot, moved after the label. Its

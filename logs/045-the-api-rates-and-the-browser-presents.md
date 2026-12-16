@@ -66,13 +66,14 @@ Open:
     drop it. A failed walk fails the field, and no state shows.
   - The field is null for the row of the site (`site`): the state of the site rules stays open
     ([016](016-issues-are-relevant-until-their-inputs-change.md)).
-- **The labels**: `ContentGovernanceRule.title(interfaceLanguage): String!`, in the language of the reader,
-  then in English, then the node name as words; `advice(interfaceLanguage): String`, with the same fallback
-  and no name; `lastModified: String`, ISO-8601. The browser reads no node type and no rule node: a check is
-  labelled by `ContentGovernanceCheck.label`, else by its id as words. A rule always has a title, so no label
-  of a rule type shows. The titles and the advice of the rules are read with the domain folders, once for
-  one request (`Domains`), as the domains are read ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)). Since
-  [055](055-the-title-of-a-rule-says-what-to-do.md), the field `advice` is gone, and `Domains` reads the titles only.
+- **The labels**: `ContentGovernanceRule.title(interfaceLanguage): String!`, in the language of the reader, then in
+  English, then the node name as words; `advice(interfaceLanguage): String`, with the same fallback and no name;
+  `lastModified: String`, ISO-8601. The browser reads no node type and no rule node: a check is labelled by
+  `ContentGovernanceCheck.label`, else by its id as words. A rule always has a title, so no label of a rule type
+  shows. The titles and the advice of the rules are read with the domain folders, once for one request (`Domains`),
+  as the domains are read ([066](066-groups-of-checks-live-in-a-tree-of-module-types.md)). Since
+  [055](055-the-title-of-a-rule-says-what-to-do.md), the field `advice` is gone, and `Domains` reads the titles
+  only.
 - `checkTree` no longer shows the issues of a check that its rule does not enable: the API returns none.
 - **The end of an audit**: `ContentGovernanceMainResource.auditState(auditId: String!)`, of the enum
   `ContentGovernanceAuditState`: `RUNNING`, `STORED` or `LOST`, read on the row of the main resource in the
@@ -146,6 +147,7 @@ next to its stored audits (`auditHistory.js`).
 
 ## Why
 
-A rule in two places drifts, and a failure of a side query changes a business result without a word. Every
-other client of the API, such as the MCP server, would have to copy the rule. [016](016-issues-are-relevant-until-their-inputs-change.md)
-kept the state in the browser as the cheapest step. The review showed what that step costs.
+A rule in two places drifts, and a failure of a side query changes a business result without a word. Every other
+client of the API, such as the MCP server, would have to copy the rule.
+[016](016-issues-are-relevant-until-their-inputs-change.md) kept the state in the browser as the cheapest step. The
+review showed what that step costs.

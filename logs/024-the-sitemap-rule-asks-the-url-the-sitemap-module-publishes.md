@@ -1,13 +1,14 @@
 # 024 — The site group reads the URLs that the sitemap module publishes
 
 **Status:** accepted (2026-12-09), verified on Jahia 8.2.2.9 with sitemap 5.6.0-SNAPSHOT; the hosts revised by
-[068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md): Jahia decides which hosts a request reaches; merges
-034 (2026-12-16)
+[068](068-the-module-uses-libraries-and-needs-jahia-8-2-2-9.md): Jahia decides which hosts a request reaches;
+merges 034 (2026-12-16)
 
 ## Decision
 
-The site group, `contentgovernance:site` "Sitemap and AI search" ([063](063-jahia-ships-one-rule-per-rule-type.md)),
-runs in the site audit. Its inspector requests three files of the public URL of the site.
+The site group, `contentgovernance:site` "Sitemap and AI search"
+([063](063-jahia-ships-one-rule-per-rule-type.md)), runs in the site audit. Its inspector requests three files of
+the public URL of the site.
 
 - **The sitemap.** The inspector requests `<root>/sitemap.xml`, where `<root>` is the `sitemapIndexURL` property
   that the sitemap module of Jahia stores on the site (mixin `jseomix:sitemap`). An administrator sets it in the

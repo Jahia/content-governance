@@ -24,15 +24,16 @@ as the SEO module does. Each opens on the site and the content language that jCo
   reads the rows again when it ends. A contributor starts the audit of one main resource at a time
   ([016](016-issues-are-relevant-until-their-inputs-change.md)).
 
-**Site audit** (`contentGovernance/site`): the **Audit the site** button, which calls `auditSite`, the date
-of the last site audit ([026](026-the-site-view-reads-the-stored-site-audit.md)), and the issues of every site group,
+**Site audit** (`contentGovernance/site`): the **Audit the site** button, which calls `auditSite`, the date of the
+last site audit ([026](026-the-site-view-reads-the-stored-site-audit.md)), and the issues of every site group,
 grouped by group, then by check, with no tabs.
 
 - When a group could not run, the page names it.
 - Issues of one check with the same message at the same place show as one line, such as "… (×4)". Only a selector
   tells them apart, and the page cannot show an element in the page.
 - A line keeps the node and the property of its issue under its message, and its card keeps the border of its
-  severity ([060](060-an-issue-reads-the-same-in-both-views.md), [061](061-the-head-of-an-issue-carries-its-severity.md)).
+  severity ([060](060-an-issue-reads-the-same-in-both-views.md),
+  [061](061-the-head-of-an-issue-carries-its-severity.md)).
 
 Declined:
 
