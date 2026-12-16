@@ -1,6 +1,6 @@
 import type { AuditState } from "./auditState.ts";
 import { MAIN_RESOURCES_QUERY, SITE_QUERY } from "./issues.gql.ts";
-import { type Client, type Labels, loadLabels } from "./labels.ts";
+import { type Client, type Labels, labelledTargets, shorten, toLabels } from "./labels.ts";
 import {
   type DomainCounts,
   type Issue,
@@ -47,7 +47,7 @@ export async function loadIssues(
     stamps: toStamps(siteRow),
     issues: toIssues(siteRow.path, siteRow.issues),
   };
-  const labels = await loadLabels(client, groups, [], language, interfaceLanguage);
+  const labels = toLabels(groups, labelledTargets(siteRow.issues), interfaceLanguage);
   const title = data.jcr.nodeByPath?.displayName ?? siteKey;
   return { title, groups, site, labels };
 }
@@ -55,6 +55,8 @@ export async function loadIssues(
 export type TableRow = {
   uuid: string;
   path: string;
+  /** Undefined when the node cannot be read. */
+  name: string | undefined;
   stamps: Stamps;
   state: AuditState | undefined;
   counts: DomainCounts;
@@ -91,6 +93,7 @@ export async function loadMainResources(
     rows: present(rows).map((row) => ({
       uuid: row.uuid,
       path: row.path,
+      name: row.node?.displayName ? shorten(row.node.displayName) : undefined,
       stamps: toStamps(row),
       state: row.state ?? undefined,
       counts: toCounts(row.counts),

@@ -88,6 +88,17 @@ class GqlStateTest {
     }
 
     @Test
+    void theLastAuditIsTheOldestOfTheLatestStampOfEachOriginAsTheStateReadsIt() {
+        Stamp foreign = stamp(Origin.FOREIGN, "2026-12-10T10:05:00Z");
+        Stamp server = stamp(Origin.SERVER, "2026-12-10T10:00:00Z");
+
+        assertEquals(
+                server, GqlState.lastAudit(List.of(stamp(Origin.SERVER, "2026-12-01T10:00:00Z"), server, foreign)));
+        assertEquals(foreign, GqlState.lastAudit(List.of(stamp(Origin.SERVER, "2026-12-11T10:00:00Z"), foreign)));
+        assertNull(GqlState.lastAudit(List.of()));
+    }
+
+    @Test
     void theLastChangeIsTheLatestOfTheContentAndOfTheGroupsOfMainResources() {
         Instant content = Instant.parse("2026-12-08T10:00:00Z");
 

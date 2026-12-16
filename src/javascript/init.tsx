@@ -2,6 +2,7 @@ import { toIconComponentFunction } from "@jahia/moonstone";
 import { registry } from "@jahia/ui-extender";
 import { lazy, Suspense } from "react";
 import { useSelector } from "react-redux";
+import { ErrorBoundary, ErrorNote } from "./ErrorBoundary.tsx";
 import { i18n, MODULE, NAMESPACE } from "./i18n.ts";
 import type { JahiaState } from "./jahiaState.ts";
 import { PanelAction } from "./panel/PanelAction.tsx";
@@ -18,9 +19,11 @@ function SiteRoute({ Page }: { Page: typeof Pages }) {
   const siteKey = useSelector((state: JahiaState) => state.site) ?? "";
   const language = useSelector((state: JahiaState) => state.language) ?? "";
   return (
-    <Suspense fallback={null}>
-      <Page key={`${siteKey}/${language}`} siteKey={siteKey} language={language} />
-    </Suspense>
+    <ErrorBoundary key={`${siteKey}/${language}`} fallback={(error) => <ErrorNote error={error} />}>
+      <Suspense fallback={null}>
+        <Page siteKey={siteKey} language={language} />
+      </Suspense>
+    </ErrorBoundary>
   );
 }
 

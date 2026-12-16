@@ -100,14 +100,15 @@ export function groupByContent(
 export function inPageOrder(
   groups: readonly ContentGroup[],
   order: readonly string[],
+  pageUuid: string | null,
   pathOf: (nodeUuid: string) => string | undefined,
 ): ContentGroup[] {
   const places = new Map(order.map((path, index) => [path, index]));
-  const place = ({ nodeUuid, path }: ContentGroup) => {
-    const nodePath = nodeUuid ? pathOf(nodeUuid) : path;
-    if (nodePath === path) {
+  const place = ({ nodeUuid }: ContentGroup) => {
+    if (nodeUuid === null || nodeUuid === pageUuid) {
       return -1;
     }
+    const nodePath = pathOf(nodeUuid);
     return (nodePath === undefined ? undefined : places.get(nodePath)) ?? order.length;
   };
   return [...groups].sort((a, b) => place(a) - place(b));

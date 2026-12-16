@@ -17,6 +17,9 @@ const LEGACY_FORMATS: Record<string, string> = {
   gif: "GIF",
 };
 const FONT = /\.(woff2?|ttf|otf|eot)(\?|#|$)/i;
+// The default size of the Resource Timing buffer: the browser drops the entries after it.
+const RESOURCE_BUFFER = 250;
+const MEASURED = ["pageWeight", "requests", "thirdParty", "heavyAssets", "webFonts"];
 
 const sizeOf = (entry: PerformanceResourceTiming) =>
   entry.transferSize || entry.encodedBodySize || 0;
@@ -45,6 +48,11 @@ export function runEcodesign(group: ForeignCheckGroup, page: Page): ForeignIssue
   const { win, doc } = page;
   const navigation = win.performance.getEntriesByType("navigation") as PerformanceResourceTiming[];
   const resources = win.performance.getEntriesByType("resource") as PerformanceResourceTiming[];
+  if (resources.length >= RESOURCE_BUFFER && MEASURED.some((checkId) => checks.has(checkId))) {
+    throw new Error(
+      `The page loads at least ${RESOURCE_BUFFER} resources, more than the browser counts`,
+    );
+  }
   const all = [...navigation, ...resources];
   const issues: ForeignIssue[] = [];
   const counts = new Map<string, number>();

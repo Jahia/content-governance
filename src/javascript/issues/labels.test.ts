@@ -1,5 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { checkLabel, humanize, iconUrl, NO_LABELS, groupTrail, shorten } from "./labels.ts";
+import {
+  checkLabel,
+  humanize,
+  iconUrl,
+  type LabelledTarget,
+  NO_LABELS,
+  groupTrail,
+  shorten,
+  toLabels,
+} from "./labels.ts";
 
 describe("humanize", () => {
   it("reads an id with no label as words", () => {
@@ -74,5 +83,37 @@ describe("groupTrail", () => {
       domain: undefined,
       group: "X",
     });
+  });
+});
+
+describe("toLabels", () => {
+  const node = (uuid: string) =>
+    ({
+      uuid,
+      workspace: "EDIT",
+      path: `/sites/digitall/home/${uuid}`,
+      displayName: `Name of ${uuid}`,
+      primaryNodeType: { name: "jnt:text", displayName: "Text", icon: "/icons/text" },
+    }) as unknown as LabelledTarget["node"];
+
+  it("labels each node that the API returned, and skips a target whose node is gone", () => {
+    const labels = toLabels(
+      [],
+      [
+        { node: node("a"), property: "text", propertyLabel: "Body" },
+        { node: null, property: "jcr:title", propertyLabel: null },
+        { node: node("a"), property: "jcr:title", propertyLabel: "jcr:title" },
+        { node: node("c") },
+      ],
+      "en",
+    );
+
+    expect([...labels.nodes.keys()]).toEqual(["a", "c"]);
+    expect(labels.nodes.get("a")).toMatchObject({
+      name: "Name of a",
+      type: "Text",
+      icon: "/icons/text.png",
+    });
+    expect(labels.nodes.get("a")?.properties.get("text")).toBe("Body");
   });
 });

@@ -3,7 +3,9 @@
     "nav": "Gouvernance du contenu",
     "pages": "Pages",
     "siteAudit": "Audit du site",
+    "crashed": "Cette vue de la gouvernance du contenu a échoué : {{error}}",
     "error": "Les problèmes n’ont pas pu être lus : {{error}}",
+    "unlabelledNode": "Un contenu de la page, dont le nom n’a pas pu être lu",
     "groupFailed": "Peut-être obsolète : le groupe de vérifications n’a pas pu s’exécuter lors du dernier audit.",
     "severity": {
       "MAJOR": "Majeure",

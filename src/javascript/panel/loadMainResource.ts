@@ -1,5 +1,5 @@
 import type { AuditState } from "../issues/auditState.ts";
-import { type Labels, loadLabels } from "../issues/labels.ts";
+import { type Labels, labelledTargets, toLabels } from "../issues/labels.ts";
 import type { Client, Row } from "../issues/loadIssues.ts";
 import {
   type DomainCounts,
@@ -45,11 +45,9 @@ export async function loadMainResource(
     };
   });
   const stamps = toStamps(mainResource);
-  const labels = await loadLabels(
-    client,
+  const labels = toLabels(
     groups,
-    [{ nodeUuid: mainResource.uuid, property: null }, ...issues.map((issue) => issue.target)],
-    language,
+    [{ node: mainResource.node }, ...labelledTargets(mainResource.issues)],
     interfaceLanguage,
   );
   return {

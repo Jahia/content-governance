@@ -1,28 +1,49 @@
 import { graphql } from "gql.tada";
 
-export const IssueFields = graphql(`
-  fragment IssueFields on ContentGovernanceIssue {
-    groupUuid
-    checkId
-    severity
-    groupFailed
-    message(interfaceLanguage: $interfaceLanguage)
-    target {
-      nodeUuid
-      property
-      locator {
-        key
-        value
-      }
+export const NodeLabelFields = graphql(`
+  fragment NodeLabelFields on JCRNode {
+    uuid
+    workspace
+    path
+    displayName(language: $language)
+    primaryNodeType {
+      name
+      displayName(language: $interfaceLanguage)
+      icon
     }
   }
 `);
 
+export const IssueFields = graphql(
+  `
+    fragment IssueFields on ContentGovernanceIssue {
+      groupUuid
+      checkId
+      severity
+      groupFailed
+      message(interfaceLanguage: $interfaceLanguage)
+      target {
+        nodeUuid
+        node {
+          ...NodeLabelFields
+        }
+        property
+        propertyDefinition {
+          displayName(language: $interfaceLanguage)
+        }
+        locator {
+          key
+          value
+        }
+      }
+    }
+  `,
+  [NodeLabelFields],
+);
+
 export const StampFields = graphql(`
   fragment StampFields on ContentGovernanceMainResource {
-    audits {
-      origin
-      auditId
+    lastAudit {
       user
       timestamp
     }
@@ -59,7 +80,7 @@ export const SITE_QUERY = graphql(
       $sitePath: String!
       $scope: ContentGovernanceScope!
       $language: String!
-      $interfaceLanguage: String
+      $interfaceLanguage: String!
     ) {
       jcr {
         nodeByPath(path: $sitePath) {
@@ -114,6 +135,11 @@ export const MAIN_RESOURCES_QUERY = graphql(
           rows {
             uuid
             path
+            node {
+              uuid
+              workspace
+              displayName(language: $language)
+            }
             state
             ...StampFields
             counts {
@@ -135,35 +161,6 @@ export const AUDIT_SITE_MUTATION = graphql(`
       auditSite(siteKey: $siteKey, language: $language) {
         auditId
         failedGroupUuids
-      }
-    }
-  }
-`);
-
-export const NODES_QUERY = graphql(`
-  query ContentGovernanceNodes(
-    $uuids: [String!]!
-    $properties: [String]
-    $language: String!
-    $interfaceLanguage: String!
-  ) {
-    jcr {
-      nodesById(uuids: $uuids) {
-        uuid
-        workspace
-        path
-        displayName(language: $language)
-        primaryNodeType {
-          name
-          displayName(language: $interfaceLanguage)
-          icon
-        }
-        properties(names: $properties, language: $language) {
-          name
-          definition {
-            displayName(language: $interfaceLanguage)
-          }
-        }
       }
     }
   }

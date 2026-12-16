@@ -87,7 +87,8 @@ public class GqlIssue {
     @GraphQLName("target")
     @GraphQLNonNull
     public GqlTarget getTarget() {
-        return new GqlTarget(issue.target());
+        return new GqlTarget(
+                issue.target(), uuid -> Access.session(stamp.language()).getNodeByIdentifier(uuid));
     }
 
     @GraphQLField

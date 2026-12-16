@@ -4,6 +4,7 @@ import graphql.annotations.annotationTypes.GraphQLDescription;
 import graphql.annotations.annotationTypes.GraphQLName;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -25,15 +26,22 @@ public enum GqlState {
     @GraphQLDescription("No audit of the main resource is stored")
     NOT_AUDITED;
 
-    /** The oldest of the latest stamp of each origin is the start of the last audit. */
     static GqlState of(Collection<Stamp> stamps, Instant lastChange) {
-        Map<Origin, Instant> latest = new HashMap<>();
-        stamps.forEach(stamp -> latest.merge(stamp.origin(), stamp.timestamp(), (a, b) -> b.isAfter(a) ? b : a));
-        if (latest.isEmpty()) {
+        Stamp last = lastAudit(stamps);
+        if (last == null) {
             return NOT_AUDITED;
         }
-        Instant start = latest.values().stream().min(Instant::compareTo).orElseThrow();
-        return lastChange == null || lastChange.isBefore(start) ? RELEVANT : OUTDATED;
+        return lastChange == null || lastChange.isBefore(last.timestamp()) ? RELEVANT : OUTDATED;
+    }
+
+    /** The oldest of the latest stamp of each origin: its start is the start of the last audit. Null for none. */
+    static Stamp lastAudit(Collection<Stamp> stamps) {
+        Map<Origin, Stamp> latest = new HashMap<>();
+        stamps.forEach(stamp ->
+                latest.merge(stamp.origin(), stamp, (a, b) -> b.timestamp().isAfter(a.timestamp()) ? b : a));
+        return latest.values().stream()
+                .min(Comparator.comparing(Stamp::timestamp))
+                .orElse(null);
     }
 
     static Instant lastChange(Instant contentChanged, Collection<CheckGroup> groups) {

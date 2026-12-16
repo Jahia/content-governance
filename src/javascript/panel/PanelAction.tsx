@@ -2,6 +2,7 @@ import { useApolloClient } from "@apollo/client";
 import { type ComponentType, lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useSelector } from "react-redux";
+import { ErrorBoundary } from "../ErrorBoundary.tsx";
 import { MODULE } from "../i18n.ts";
 import type { JahiaState } from "../jahiaState.ts";
 import { IS_MAIN_RESOURCE_QUERY } from "./panel.gql.ts";
@@ -29,17 +30,23 @@ export function PanelAction({ path, language, render: Render, ...rest }: Props) 
     if (!pagePath) {
       return;
     }
+    let live = true;
     client.query({ query: IS_MAIN_RESOURCE_QUERY, variables: { path: pagePath } }).then(
       ({ data }) => {
         const node = data.jcr.nodeByPath;
         const modules = node?.site?.installedModulesWithAllDependencies ?? [];
-        setMainResource({
-          path: pagePath,
-          shows: Boolean(node?.isNodeType) && modules.includes(MODULE),
-        });
+        if (live) {
+          setMainResource({
+            path: pagePath,
+            shows: Boolean(node?.isNodeType) && modules.includes(MODULE),
+          });
+        }
       },
-      () => setMainResource({ path: pagePath, shows: false }),
+      () => live && setMainResource({ path: pagePath, shows: false }),
     );
+    return () => {
+      live = false;
+    };
   }, [client, pagePath]);
 
   if (
@@ -56,16 +63,17 @@ export function PanelAction({ path, language, render: Render, ...rest }: Props) 
       <Render {...rest} onClick={() => setOpen((isOpen) => !isOpen)} />
       {open &&
         createPortal(
-          <Suspense fallback={null}>
-            <Panel
-              key={`${pagePath}/${contentLanguage}`}
-              client={client}
-              siteKey={siteKey}
-              path={pagePath}
-              language={contentLanguage}
-              onClose={() => setOpen(false)}
-            />
-          </Suspense>,
+          <ErrorBoundary key={`${pagePath}/${contentLanguage}`}>
+            <Suspense fallback={null}>
+              <Panel
+                client={client}
+                siteKey={siteKey}
+                path={pagePath}
+                language={contentLanguage}
+                onClose={() => setOpen(false)}
+              />
+            </Suspense>
+          </ErrorBoundary>,
           document.body,
         )}
     </>

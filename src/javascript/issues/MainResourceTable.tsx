@@ -5,15 +5,12 @@ import {
   TableCellActions,
   TableRow,
 } from "@jahia/moonstone/DataTable";
-import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { StateChip } from "./AuditSummary.tsx";
-import { latestStamps } from "./auditState.ts";
 import type { DomainTab } from "./domains.ts";
 import { CountColumns } from "./IssueList.tsx";
-import { loadNodeLabels, type NodeLabel } from "./labels.ts";
-import type { Client, TableRow as Row } from "./loadIssues.ts";
+import type { TableRow as Row } from "./loadIssues.ts";
 import styles from "./MainResourceTable.module.css";
 
 export const PAGE_SIZES = [25, 50, 100];
@@ -22,7 +19,6 @@ export const PAGE_SIZES = [25, 50, 100];
 type GridRow = Row & Record<`domain:${string}`, undefined>;
 
 type Props = {
-  client: Client;
   siteKey: string;
   language: string;
   rows: readonly Row[];
@@ -50,28 +46,16 @@ export function jcontentUrl(siteKey: string, language: string, path: string): st
 }
 
 export function MainResourceTable(props: Props) {
-  const { client, siteKey, language, rows, total, columns, onAudit, auditing } = props;
+  const { siteKey, language, rows, total, columns, onAudit, auditing } = props;
   const { search, onSearch, page, onPage, size, onSize } = props;
   const { t, i18n } = useTranslation(NAMESPACE);
-  const [names, setNames] = useState<Map<string, NodeLabel>>();
-  const uuids = rows.map((row) => row.uuid).join(",");
-
-  useEffect(() => {
-    let live = true;
-    loadNodeLabels(client, uuids ? uuids.split(",") : [], [], language, i18n.language).then(
-      (labels) => live && setNames(labels),
-    );
-    return () => {
-      live = false;
-    };
-  }, [client, uuids, language, i18n.language]);
 
   const dataColumns: DataTableColumn<GridRow>[] = [
     {
       key: "path",
       label: t("issues.column.mainResource"),
       render: ({ data: row }) => {
-        const name = names?.get(row.uuid)?.name;
+        const { name } = row;
         return (
           <div className={styles.name}>
             <a href={jcontentUrl(siteKey, language, row.path)}>
@@ -117,7 +101,7 @@ export function MainResourceTable(props: Props) {
       label: t("issues.column.lastAudit"),
       width: "120px",
       render: ({ data: row }) => {
-        const [latest] = latestStamps(row.stamps.audits);
+        const latest = row.stamps.lastAudit;
         return (
           latest && (
             <Typography variant="caption" className={styles.date}>

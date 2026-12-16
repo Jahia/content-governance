@@ -3,8 +3,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { auditMainResource } from "../panel/auditMainResource.ts";
-import type { NoticeProps } from "./AuditSummary.tsx";
+import { auditNotice } from "./auditNotice.ts";
 import { domainTabs } from "./domains.ts";
+import { groupLabel } from "./labels.ts";
 import { SeverityCounts } from "./IssueList.tsx";
 import { loadMainResources, type MainResourcePage, type TableRow } from "./loadIssues.ts";
 import { jcontentUrl, MainResourceTable, PAGE_SIZES } from "./MainResourceTable.tsx";
@@ -19,7 +20,7 @@ type Props = { siteKey: string; language: string };
 type Result = { error?: string; data?: MainResourcePage };
 
 export default function Pages({ siteKey, language }: Props) {
-  const { t } = useTranslation(NAMESPACE);
+  const { t, i18n } = useTranslation(NAMESPACE);
   const issues = useSiteIssues(siteKey, language, "MAIN_RESOURCE");
   const { client, reads, data, auditing, audit } = issues;
   const [search, setSearch] = useState("");
@@ -53,13 +54,8 @@ export default function Pages({ siteKey, language }: Props) {
 
   const auditRow = (row: TableRow) =>
     audit(row.uuid, (apollo, signal) =>
-      auditMainResource(apollo, row.path, language, signal).then(
-        ({ state, foreignError }): NoticeProps | undefined => {
-          if (foreignError) {
-            return { variant: "danger", text: t("panel.foreignError", { error: foreignError }) };
-          }
-          return state === "STORED" ? undefined : { variant: "warning", text: t("panel.lost") };
-        },
+      auditMainResource(apollo, row.path, language, signal).then((end) =>
+        auditNotice(end, (uuid) => (data ? groupLabel(data.labels, uuid) : uuid), t, i18n.language),
       ),
     );
 
@@ -93,7 +89,6 @@ export default function Pages({ siteKey, language }: Props) {
             )}
             {rows && (
               <MainResourceTable
-                client={client}
                 siteKey={siteKey}
                 language={language}
                 rows={rows.rows}

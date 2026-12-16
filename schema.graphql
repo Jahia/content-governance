@@ -539,6 +539,16 @@ type ContentGovernanceMainResource {
   """The stored issues for each domain that holds one"""
   counts: [ContentGovernanceCounts]!
   issues: [ContentGovernanceIssue]!
+
+  """
+  The audit that dates the stored issues, the one whose start the state compares: the oldest of the latest audit of each origin; null when the main resource was never audited
+  """
+  lastAudit: ContentGovernanceAudit
+
+  """
+  The node of the main resource, read in the session of the reader; null for the site, or when the node no longer exists or the reader cannot read it
+  """
+  node: JCRNode
   path: String!
 
   """
@@ -738,8 +748,18 @@ enum ContentGovernanceState {
 type ContentGovernanceTarget {
   language: String
   locator: [ContentGovernanceEntry]!
+
+  """
+  The node of the issue, read in the session of the reader; null when the issue has no node, or when its node no longer exists or the reader cannot read it
+  """
+  node: JCRNode
   nodeUuid: String
   property: String
+
+  """
+  The definition of the property of the issue on its node; null when the issue names no property, when its node cannot be read, or when no type of the node defines the property
+  """
+  propertyDefinition: JCRPropertyDefinition
 }
 
 """Simple node count aggregation"""

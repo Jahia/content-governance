@@ -646,23 +646,26 @@ export function ContentGroups({
   labels,
   expansion,
   actions,
+  pageUuid,
 }: {
   groups: readonly ContentGroup[];
   checkGroups: readonly CheckGroup[];
   labels: Labels;
   expansion: Expansion;
   actions?: IssueActions;
+  pageUuid: string;
 }) {
+  const { t } = useTranslation(NAMESPACE);
   return groups.map((group) => {
     const node = group.nodeUuid ? labels.nodes.get(group.nodeUuid) : undefined;
-    const isMainResource = !node || node.path === group.path;
-    const target = isMainResource ? null : { nodePath: node.path };
+    const isMainResource = group.nodeUuid === null || group.nodeUuid === pageUuid;
+    const target = !isMainResource && node ? { nodePath: node.path } : null;
     const severity = group.major > 0 ? "MAJOR" : "MINOR";
     return (
       <Row
         key={group.key}
         rowKey={contentKey(group)}
-        title={node?.name ?? group.path}
+        title={node?.name ?? (isMainResource ? group.path : t("issues.unlabelledNode"))}
         counts={group}
         variant="content"
         expansion={expansion}

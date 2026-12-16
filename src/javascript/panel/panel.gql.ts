@@ -1,5 +1,10 @@
 import { graphql, parse, type TadaDocumentNode } from "gql.tada";
-import { IssueFields, CheckGroupFields, StampFields } from "../issues/issues.gql.ts";
+import {
+  IssueFields,
+  CheckGroupFields,
+  NodeLabelFields,
+  StampFields,
+} from "../issues/issues.gql.ts";
 
 export const IS_MAIN_RESOURCE_QUERY = graphql(`
   query ContentGovernanceIsMainResource($path: String!) {
@@ -40,7 +45,7 @@ export const MAIN_RESOURCE_QUERY = graphql(
       $siteKey: String!
       $path: String!
       $language: String!
-      $interfaceLanguage: String
+      $interfaceLanguage: String!
     ) {
       contentGovernance {
         groups(siteKey: $siteKey, scope: MAIN_RESOURCE) {
@@ -49,6 +54,9 @@ export const MAIN_RESOURCE_QUERY = graphql(
         mainResource(path: $path, language: $language) {
           uuid
           path
+          node {
+            ...NodeLabelFields
+          }
           state
           ...StampFields
           counts {
@@ -67,7 +75,7 @@ export const MAIN_RESOURCE_QUERY = graphql(
       }
     }
   `,
-  [IssueFields, CheckGroupFields, StampFields],
+  [IssueFields, CheckGroupFields, StampFields, NodeLabelFields],
 );
 
 export const RUNNING_QUERY = graphql(
@@ -88,6 +96,10 @@ export const AUDIT_STATE_QUERY = graphql(`
     contentGovernance {
       mainResource(path: $path, language: $language) {
         auditState(auditId: $auditId)
+        audits {
+          auditId
+          failedGroupUuids
+        }
       }
     }
   }

@@ -1,6 +1,7 @@
 import type { ApolloClient } from "@apollo/client";
 import { i18n, NAMESPACE } from "../i18n.ts";
-import { NODES_QUERY } from "./issues.gql.ts";
+import { type FragmentOf, readFragment } from "gql.tada";
+import { IssueFields, NodeLabelFields } from "./issues.gql.ts";
 import { present, type CheckGroup } from "./model.ts";
 
 export type Client = ApolloClient<object>;
@@ -55,14 +56,6 @@ export function groupTrail(
   return { domain, group: groupLabel(labels, groupUuid) };
 }
 
-async function safely<T>(read: () => Promise<T>, fallback: T): Promise<T> {
-  try {
-    return await read();
-  } catch {
-    return fallback;
-  }
-}
-
 /** Jahia shows the name, or the name with `_` for `:`, when no resource bundle labels a property. */
 const isLabel = (name: string, label: string | null | undefined): label is string =>
   Boolean(label) && label !== name && label !== name.replace(":", "_");
@@ -75,71 +68,63 @@ export function propertyLabel(labels: Labels, nodeUuid: string | null, property:
   return (nodeUuid && labels.nodes.get(nodeUuid)?.properties.get(property)) ?? humanize(property);
 }
 
-export async function loadNodeLabels(
-  client: Client,
-  uuids: readonly string[],
-  properties: readonly string[],
-  language: string,
-  interfaceLanguage: string,
-): Promise<Map<string, NodeLabel>> {
-  const unique = [...new Set(uuids)];
-  if (unique.length === 0) {
-    return new Map();
+type NodeFields = FragmentOf<typeof NodeLabelFields>;
+
+export type LabelledTarget = {
+  node: NodeFields | null | undefined;
+  property?: string | null;
+  propertyLabel?: string | null;
+};
+
+export const labelledTargets = (
+  issues: readonly (FragmentOf<typeof IssueFields> | null)[],
+): LabelledTarget[] =>
+  present(issues).map((fields) => {
+    const { target } = readFragment(IssueFields, fields);
+    return {
+      node: target.node,
+      property: target.property,
+      propertyLabel: target.propertyDefinition?.displayName,
+    };
+  });
+
+function ownLabel(property: string, label: string | null | undefined, interfaceLanguage: string) {
+  if (isLabel(property, label)) {
+    return label;
   }
-  // nodesById fails as a whole when one node is gone, so a missing label falls back to the path.
-  return safely(async () => {
-    const { data } = await client.query({
-      query: NODES_QUERY,
-      variables: {
-        uuids: unique,
-        properties: [...new Set(properties)],
-        language,
-        interfaceLanguage,
-      },
-      fetchPolicy: "network-only",
-    });
-    return new Map(
-      present(data.jcr.nodesById).map((node): [string, NodeLabel] => [
-        node.uuid,
-        {
-          path: node.path,
-          name: shorten(node.displayName ?? node.path),
-          type: node.primaryNodeType.displayName ?? node.primaryNodeType.name ?? "",
-          icon: iconUrl(node.primaryNodeType.icon),
-          properties: new Map(
-            present(node.properties ?? []).flatMap((property): [string, string][] => {
-              const label = property.definition?.displayName;
-              if (isLabel(property.name, label)) {
-                return [[property.name, label]];
-              }
-              const own = i18n.t(`properties.${property.name.replace(":", "_")}`, {
-                ns: NAMESPACE,
-                lng: interfaceLanguage,
-                defaultValue: "",
-              });
-              return own ? [[property.name, own]] : [];
-            }),
-          ),
-        },
-      ]),
-    );
-  }, new Map());
+  return i18n.t(`properties.${property.replace(":", "_")}`, {
+    ns: NAMESPACE,
+    lng: interfaceLanguage,
+    defaultValue: "",
+  });
 }
 
-export async function loadLabels(
-  client: Client,
+export function toLabels(
   groups: readonly CheckGroup[],
-  targets: readonly { nodeUuid: string | null; property: string | null }[],
-  language: string,
+  targets: readonly LabelledTarget[],
   interfaceLanguage: string,
-): Promise<Labels> {
-  const nodes = await loadNodeLabels(
-    client,
-    present(targets.map((target) => target.nodeUuid)),
-    present(targets.map((target) => target.property)),
-    language,
-    interfaceLanguage,
-  );
+): Labels {
+  const nodes = new Map<string, NodeLabel & { properties: Map<string, string> }>();
+  for (const target of targets) {
+    if (!target.node) {
+      continue;
+    }
+    const node = readFragment(NodeLabelFields, target.node);
+    const known = nodes.get(node.uuid) ?? {
+      path: node.path,
+      name: shorten(node.displayName ?? node.path),
+      type: node.primaryNodeType.displayName ?? node.primaryNodeType.name ?? "",
+      icon: iconUrl(node.primaryNodeType.icon),
+      properties: new Map<string, string>(),
+    };
+    nodes.set(node.uuid, known);
+    const label = target.property
+      ? ownLabel(target.property, target.propertyLabel, interfaceLanguage)
+      : "";
+    if (target.property && label) {
+      known.properties.set(target.property, label);
+    }
+  }
   return {
     groups: new Map(
       groups.map((group): [string, GroupLabel] => [group.uuid, { label: group.title }]),

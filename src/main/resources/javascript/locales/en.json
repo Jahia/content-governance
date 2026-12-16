@@ -3,7 +3,9 @@
     "nav": "Content governance",
     "pages": "Pages",
     "siteAudit": "Site audit",
+    "crashed": "This view of content governance failed: {{error}}",
     "error": "The issues could not be read: {{error}}",
+    "unlabelledNode": "A content of the page, whose name could not be read",
     "groupFailed": "Possibly outdated: the group of checks could not run in the latest audit.",
     "severity": {
       "MAJOR": "Major",

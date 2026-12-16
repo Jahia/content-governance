@@ -1,4 +1,5 @@
 import type { Client } from "../issues/loadIssues.ts";
+import { present } from "../issues/model.ts";
 import {
   AUDIT_PAGE_MUTATION,
   AUDIT_STATE_QUERY,
@@ -13,7 +14,7 @@ const POLL_INTERVAL = 2000;
 export type AuditEnd = {
   state: "STORED" | "LOST";
   foreignError?: string;
-  /** The foreign groups that could not run in the browser: they keep their previous issues. */
+  /** The groups that could not run, on the server or in the browser: they keep their previous issues. */
   failedGroupUuids: string[];
 };
 
@@ -65,10 +66,14 @@ export async function auditMainResource(
   if (groups.length > 0) {
     onPhase({ step: "foreign", groups: groups.length });
     const url = `${contextPath}/cms/render/default/${language}${path}.html`;
-    const outcome = await runForeignGroups(url, groups, foreignAudit.mainResourceUuid, language, {
-      editFrameUrl: editFrameUrl(path, language),
-      uuids: (paths) => nodeUuids(client, paths),
-    });
+    const outcome = await runForeignGroups(
+      url,
+      groups,
+      foreignAudit.mainResourceUuid,
+      language,
+      { editFrameUrl: editFrameUrl(path, language), uuids: (paths) => nodeUuids(client, paths) },
+      signal,
+    );
     failedGroupUuids = outcome.failedGroupUuids;
     try {
       await client.mutate({
@@ -89,19 +94,30 @@ export async function auditMainResource(
   });
   let subscription: { unsubscribe: () => void } | undefined;
   try {
-    const state = await new Promise<AuditEnd["state"]>((resolve, reject) => {
+    const { state, stored } = await new Promise<{
+      state: AuditEnd["state"];
+      stored: string[];
+    }>((resolve, reject) => {
       signal.addEventListener("abort", () => reject(signal.reason), { once: true });
       subscription = watch.subscribe({
         next: ({ data: row }) => {
-          const state = row?.contentGovernance.mainResource.auditState;
-          if (state && state !== "RUNNING") {
-            resolve(state);
+          const mainResource = row?.contentGovernance.mainResource;
+          const state = mainResource?.auditState;
+          if (mainResource && state && state !== "RUNNING") {
+            const stored = mainResource.audits.flatMap((stamp) =>
+              stamp?.auditId === audit.auditId ? present(stamp.failedGroupUuids) : [],
+            );
+            resolve({ state, stored });
           }
         },
         error: reject,
       });
     });
-    return { state, foreignError, failedGroupUuids };
+    return {
+      state,
+      foreignError,
+      failedGroupUuids: [...new Set([...failedGroupUuids, ...stored])],
+    };
   } finally {
     subscription?.unsubscribe();
   }

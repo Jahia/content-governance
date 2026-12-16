@@ -38,11 +38,12 @@ export type CheckGroup = {
   checks: Check[];
 };
 
-export type Stamp = { origin: string; auditId: string; user: string; timestamp: string };
+/** The audit that dates the stored issues, as the state reads it. */
+export type LastAudit = { user: string; timestamp: string };
 
 export type Running = { origin: string; auditId: string; user: string; startedAt: string };
 
-export type Stamps = { audits: Stamp[]; running: Running[] };
+export type Stamps = { lastAudit: LastAudit | null; running: Running[] };
 
 export const present = <T>(items: readonly (T | null | undefined)[]): T[] =>
   items.filter((item): item is T => item !== null && item !== undefined);
@@ -80,8 +81,8 @@ export const toGroups = (
   });
 
 export const toStamps = (row: FragmentOf<typeof StampFields>): Stamps => {
-  const { audits, running } = readFragment(StampFields, row);
-  return { audits: present(audits), running: present(running) };
+  const { lastAudit, running } = readFragment(StampFields, row);
+  return { lastAudit: lastAudit ?? null, running: present(running) };
 };
 
 /** By the node name of a domain. */

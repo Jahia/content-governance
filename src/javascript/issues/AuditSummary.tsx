@@ -2,7 +2,7 @@ import { Banner, Chip, Typography } from "@jahia/moonstone";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import styles from "./AuditSummary.module.css";
-import { type AuditState, latestStamps } from "./auditState.ts";
+import type { AuditState } from "./auditState.ts";
 import type { Stamps } from "./model.ts";
 
 const STATES = {
@@ -11,13 +11,17 @@ const STATES = {
   NOT_AUDITED: { key: "notAudited", color: "default" },
 } as const;
 
+const known = (state: AuditState | undefined) =>
+  state === undefined ? undefined : (STATES as Partial<typeof STATES>)[state];
+
 export function StateChip({ state }: { state: AuditState | undefined }) {
   const { t } = useTranslation(NAMESPACE);
-  return state ? (
+  const shown = known(state);
+  return shown ? (
     <Chip
-      color={STATES[state].color}
-      label={t(`issues.state.${STATES[state].key}`)}
-      title={state === "RELEVANT" ? undefined : t(`issues.stateHelp.${STATES[state].key}`)}
+      color={shown.color}
+      label={t(`issues.state.${shown.key}`)}
+      title={state === "RELEVANT" ? undefined : t(`issues.stateHelp.${shown.key}`)}
     />
   ) : null;
 }
@@ -27,7 +31,8 @@ export const formatDate = (date: string, interfaceLanguage: string) =>
 
 export function AuditSummary({ state, stamps }: { state: AuditState | undefined; stamps: Stamps }) {
   const { t, i18n } = useTranslation(NAMESPACE);
-  const [latest] = latestStamps(stamps.audits);
+  const latest = stamps.lastAudit;
+  const help = state === "RELEVANT" ? undefined : known(state);
   return (
     <div className={styles.summary}>
       <div className={styles.line}>
@@ -41,9 +46,9 @@ export function AuditSummary({ state, stamps }: { state: AuditState | undefined;
           </Typography>
         )}
       </div>
-      {state && state !== "RELEVANT" && (
+      {help && (
         <Typography variant="caption" className={styles.note}>
-          {t(`issues.stateHelp.${STATES[state].key}`)}
+          {t(`issues.stateHelp.${help.key}`)}
         </Typography>
       )}
     </div>
@@ -52,7 +57,7 @@ export function AuditSummary({ state, stamps }: { state: AuditState | undefined;
 
 export function LastAudit({ stamps }: { stamps: Stamps }) {
   const { t, i18n } = useTranslation(NAMESPACE);
-  const [latest] = latestStamps(stamps.audits);
+  const latest = stamps.lastAudit;
   if (!latest) {
     return null;
   }

@@ -197,6 +197,7 @@ describe("inPageOrder", () => {
     const ordered = inPageOrder(
       groups,
       ["/home/header", "/home/main", "/home/main/teaser", "/home/main/text", "/home/footer"],
+      "page",
       (uuid) => paths.get(uuid),
     );
 
@@ -215,11 +216,17 @@ describe("inPageOrder", () => {
   it("puts the main resource first and keeps the order of the others when the page gives none", () => {
     const groups = groupByContent([], [on("text"), on("text"), on("footer"), on("page")], "page");
 
-    expect(inPageOrder(groups, [], (uuid) => paths.get(uuid)).map((g) => g.nodeUuid)).toEqual([
-      "page",
-      "text",
-      "footer",
-    ]);
+    expect(
+      inPageOrder(groups, [], "page", (uuid) => paths.get(uuid)).map((g) => g.nodeUuid),
+    ).toEqual(["page", "text", "footer"]);
+  });
+
+  it("keeps the main resource first when no node has a label", () => {
+    const groups = groupByContent([], [on("text"), on("text"), on("page", "MINOR")], "page");
+
+    expect(
+      inPageOrder(groups, ["/home/main/text"], "page", () => undefined).map((g) => g.nodeUuid),
+    ).toEqual(["page", "text"]);
   });
 });
 

@@ -12,6 +12,7 @@ import org.jahia.community.contentgovernance.api.RunningAudit;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.StoredAudit;
 import org.jahia.community.contentgovernance.core.MainResourceIssues;
+import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNode.NodeTypesInput;
 import org.jahia.modules.graphql.provider.dxm.node.GqlJcrNodeImpl;
 import org.jahia.modules.graphql.provider.dxm.predicate.MulticriteriaEvaluation;
@@ -51,12 +52,36 @@ public class GqlMainResource {
     }
 
     @GraphQLField
+    @GraphQLName("node")
+    @GraphQLDescription("The node of the main resource, read in the session of the reader; null for the site, or when"
+            + " the node no longer exists or the reader cannot read it")
+    public GqlJcrNode getNode() {
+        return language == null
+                ? null
+                : GqlTarget.gqlNode(row.uuid(), uuid -> Access.session(language).getNodeByIdentifier(uuid));
+    }
+
+    @GraphQLField
     @GraphQLName("audits")
     @GraphQLNonNull
     @GraphQLDescription("The latest audit of each origin, and the older audits that still hold the issues of a group"
             + " that failed since; none when the main resource was never audited")
     public List<GqlAudit> getAudits() {
         return row.stored().audits().stream().map(GqlAudit::new).toList();
+    }
+
+    @GraphQLField
+    @GraphQLName("lastAudit")
+    @GraphQLDescription("The audit that dates the stored issues, the one whose start the state compares: the oldest of"
+            + " the latest audit of each origin; null when the main resource was never audited")
+    public GqlAudit getLastAudit() {
+        Stamp last = GqlState.lastAudit(
+                row.stored().audits().stream().map(StoredAudit::stamp).toList());
+        return row.stored().audits().stream()
+                .filter(audit -> audit.stamp().equals(last))
+                .findFirst()
+                .map(GqlAudit::new)
+                .orElse(null);
     }
 
     @GraphQLField

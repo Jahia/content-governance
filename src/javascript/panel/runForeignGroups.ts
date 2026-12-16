@@ -30,6 +30,7 @@ type AxeWindow = Window & {
 };
 
 const LOAD_TIMEOUT = 60_000;
+const GROUP_TIMEOUT = 60_000;
 // The bound of ForeignRunner on the server.
 const MAX_ISSUES = 1000;
 
@@ -66,6 +67,7 @@ export async function runForeignGroups(
   mainResourceUuid: string,
   language: string,
   nodes?: Nodes,
+  signal: AbortSignal = new AbortController().signal,
 ): Promise<ForeignOutcome> {
   let issues: ForeignIssue[] = [];
   const ranGroupUuids: string[] = [];
@@ -76,7 +78,7 @@ export async function runForeignGroups(
   frame.style.cssText =
     "position:fixed;left:-10000px;top:0;width:1280px;height:900px;border:0;pointer-events:none";
   try {
-    const win = await load(frame, url);
+    const win = await load(frame, url, signal);
     const page: Page = {
       win,
       doc: win.document,
@@ -90,7 +92,8 @@ export async function runForeignGroups(
         if (!run) {
           throw new Error(`No foreign runner for ${group.nodeType}`);
         }
-        issues.push(...(await run(group, page)));
+        const deadline = AbortSignal.any([signal, AbortSignal.timeout(GROUP_TIMEOUT)]);
+        issues.push(...(await Promise.race([aborted(deadline), run(group, page)])));
         ranGroupUuids.push(group.uuid);
       } catch (error) {
         console.warn(`Content governance: foreign group ${group.uuid} could not run`, error);
@@ -99,7 +102,7 @@ export async function runForeignGroups(
     }
     if (nodes) {
       try {
-        issues = await findNodes(issues, nodes.editFrameUrl, nodes.uuids);
+        issues = await findNodes(issues, nodes.editFrameUrl, nodes.uuids, signal);
       } catch (error) {
         console.warn("Content governance: the issues stay on the main resource", error);
       }
@@ -126,29 +129,39 @@ export async function runForeignGroups(
   });
 }
 
-function load(frame: HTMLIFrameElement, url: string): Promise<AxeWindow> {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new Error("The page took too long to load")),
-      LOAD_TIMEOUT,
-    );
+const aborted = (signal: AbortSignal) =>
+  new Promise<never>((_, reject) => {
+    if (signal.aborted) {
+      reject(signal.reason);
+    }
+    signal.addEventListener("abort", () => reject(signal.reason), { once: true });
+  });
+
+function load(frame: HTMLIFrameElement, url: string, signal: AbortSignal): Promise<AxeWindow> {
+  const loaded = new Promise<AxeWindow>((resolve, reject) => {
     frame.addEventListener("load", () => {
-      clearTimeout(timer);
-      const win = frame.contentWindow as AxeWindow | null;
-      const navigation = win?.performance.getEntriesByType("navigation")[0] as
-        | PerformanceNavigationTiming
-        | undefined;
-      if (!win?.document.documentElement || (navigation?.responseStatus ?? 200) >= 400) {
-        reject(
-          new Error(`The page did not render: ${navigation?.responseStatus ?? "no document"}`),
-        );
-      } else {
-        resolve(win);
+      try {
+        // A frame redirected to another origin, such as a login page, throws here.
+        const win = frame.contentWindow as AxeWindow | null;
+        const navigation = win?.performance.getEntriesByType("navigation")[0] as
+          | PerformanceNavigationTiming
+          | undefined;
+        if (!win?.document.documentElement || (navigation?.responseStatus ?? 200) >= 400) {
+          reject(
+            new Error(`The page did not render: ${navigation?.responseStatus ?? "no document"}`),
+          );
+        } else {
+          resolve(win);
+        }
+      } catch (error) {
+        reject(error);
       }
     });
     frame.src = url;
     document.body.append(frame);
   });
+  const limit = AbortSignal.any([signal, AbortSignal.timeout(LOAD_TIMEOUT)]);
+  return Promise.race([aborted(limit), loaded]);
 }
 
 async function runAxe(group: ForeignCheckGroup, page: Page): Promise<ForeignIssue[]> {

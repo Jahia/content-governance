@@ -123,11 +123,12 @@ export async function findNodes(
   issues: readonly ForeignIssue[],
   url: string,
   nodeUuids: NodeUuids,
+  signal?: AbortSignal,
 ): Promise<ForeignIssue[]> {
   if (!issues.some((issue) => issue.element)) {
     return [...issues];
   }
-  const frame = parseEditFrame(await readEditFrame(url));
+  const frame = parseEditFrame(await readEditFrame(url, signal));
   const places = issues.map((issue) => {
     const selector = selectorOf(issue);
     return issue.element && selector ? place(frame, issue.element, selector) : null;
@@ -154,8 +155,14 @@ export async function findNodes(
 export const editFrameUrl = (path: string, language: string) =>
   `${window.contextJsParameters?.contextPath ?? ""}/cms/editframe/default/${language}${path}.html?redirect=false`;
 
-async function readEditFrame(url: string): Promise<string> {
-  const response = await fetch(url, { credentials: "same-origin" });
+const FETCH_TIMEOUT = 60_000;
+
+async function readEditFrame(url: string, signal?: AbortSignal): Promise<string> {
+  const timeout = AbortSignal.timeout(FETCH_TIMEOUT);
+  const response = await fetch(url, {
+    credentials: "same-origin",
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
   if (!response.ok) {
     throw new Error(`The edit frame did not render: ${response.status}`);
   }

@@ -23,11 +23,15 @@ export function useSiteIssues(siteKey: string, language: string, scope: Scope) {
   const stop = useRef<AbortController | null>(null);
 
   useEffect(() => {
-    const done = (outcome: Omit<Result, "request">) => setResult({ request, ...outcome });
+    let live = true;
+    const done = (outcome: Omit<Result, "request">) => live && setResult({ request, ...outcome });
     loadIssues(client, siteKey, scope, language, interfaceLanguage).then(
       (data) => done({ data }),
       (error: Error) => done({ error: error.message }),
     );
+    return () => {
+      live = false;
+    };
   }, [request, client, siteKey, scope, language, interfaceLanguage]);
 
   useEffect(() => () => stop.current?.abort(), []);
