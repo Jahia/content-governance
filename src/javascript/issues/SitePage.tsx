@@ -4,14 +4,14 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { Notice, type NoticeProps } from "./AuditSummary.tsx";
-import { type Client, loadIssues, type SiteIssues } from "./loadIssues.ts";
+import { type Client, loadIssues, type Scope, type SiteIssues } from "./loadIssues.ts";
 import styles from "./SitePage.module.css";
 
 type Result = { request: string; error?: string; data?: SiteIssues };
 
 type Audit = (client: Client, signal: AbortSignal) => Promise<NoticeProps | undefined>;
 
-export function useSiteIssues(siteKey: string, language: string) {
+export function useSiteIssues(siteKey: string, language: string, scope: Scope) {
   const { t, i18n } = useTranslation(NAMESPACE);
   const interfaceLanguage = i18n.language;
   const client = useApolloClient();
@@ -24,11 +24,11 @@ export function useSiteIssues(siteKey: string, language: string) {
 
   useEffect(() => {
     const done = (outcome: Omit<Result, "request">) => setResult({ request, ...outcome });
-    loadIssues(client, siteKey, language, interfaceLanguage).then(
+    loadIssues(client, siteKey, scope, language, interfaceLanguage).then(
       (data) => done({ data }),
       (error: Error) => done({ error: error.message }),
     );
-  }, [request, client, siteKey, language, interfaceLanguage]);
+  }, [request, client, siteKey, scope, language, interfaceLanguage]);
 
   useEffect(() => () => stop.current?.abort(), []);
 

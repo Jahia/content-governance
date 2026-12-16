@@ -43,7 +43,7 @@ export const MAIN_RESOURCE_QUERY = graphql(
       $interfaceLanguage: String
     ) {
       contentGovernance {
-        groups(siteKey: $siteKey) {
+        groups(siteKey: $siteKey, scope: MAIN_RESOURCE) {
           ...CheckGroupFields
         }
         mainResource(path: $path, language: $language) {

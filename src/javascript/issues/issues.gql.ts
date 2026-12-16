@@ -39,7 +39,6 @@ export const CheckGroupFields = graphql(`
   fragment CheckGroupFields on ContentGovernanceCheckGroup {
     uuid
     nodeType
-    scope
     title(interfaceLanguage: $interfaceLanguage)
     checks {
       id
@@ -58,6 +57,7 @@ export const SITE_QUERY = graphql(
     query ContentGovernanceSite(
       $siteKey: String!
       $sitePath: String!
+      $scope: ContentGovernanceScope!
       $language: String!
       $interfaceLanguage: String
     ) {
@@ -69,7 +69,7 @@ export const SITE_QUERY = graphql(
         }
       }
       contentGovernance {
-        groups(siteKey: $siteKey) {
+        groups(siteKey: $siteKey, scope: $scope) {
           ...CheckGroupFields
         }
         site(siteKey: $siteKey, language: $language) {

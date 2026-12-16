@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
 class GroupTypesTest {
 
     private static final Pattern TYPE =
-            Pattern.compile("^\\[(contentgovernance:\\w+)] > contentgovernance:checkGroup$");
+            Pattern.compile("^\\[(contentgovernance:\\w+)] > contentgovernance:(?:page|site)CheckGroup$");
     private static final Pattern CHECK = Pattern.compile(
             "^ - (\\w+) \\(string, choicelist\\[contentGovernanceSeverity]\\) = '(major|minor|disabled)' autocreated$");
     private static final Pattern THRESHOLD =

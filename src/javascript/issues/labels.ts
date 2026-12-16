@@ -51,7 +51,7 @@ export function groupTrail(
   groups: readonly CheckGroup[],
   groupUuid: string,
 ): Trail {
-  const domain = groups.find((group) => group.uuid === groupUuid)?.domain.title;
+  const domain = groups.find((group) => group.uuid === groupUuid)?.domain?.title;
   return { domain, group: groupLabel(labels, groupUuid) };
 }
 

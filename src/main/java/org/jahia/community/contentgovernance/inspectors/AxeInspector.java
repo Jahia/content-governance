@@ -13,7 +13,6 @@ import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
@@ -132,11 +131,6 @@ public class AxeInspector implements ForeignInspector {
     @Override
     public Set<String> groupNodeTypes() {
         return GROUP_NODE_TYPES;
-    }
-
-    @Override
-    public Scope scope() {
-        return Scope.MAIN_RESOURCE;
     }
 
     @Override

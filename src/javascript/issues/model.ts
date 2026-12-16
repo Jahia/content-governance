@@ -32,9 +32,9 @@ export type Check = { id: string; label: string | null };
 export type CheckGroup = {
   uuid: string;
   nodeType: string;
-  scope: string;
   title: string;
-  domain: Domain;
+  /** Null for a site group. */
+  domain: Domain | null;
   checks: Check[];
 };
 

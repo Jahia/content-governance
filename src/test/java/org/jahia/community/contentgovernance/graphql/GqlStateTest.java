@@ -22,16 +22,11 @@ import org.junit.jupiter.api.Test;
 
 class GqlStateTest {
 
-    private static ServerInspector inspector(Scope scope) {
+    private static ServerInspector inspector() {
         return new ServerInspector() {
             @Override
             public Set<String> groupNodeTypes() {
                 return Set.of("test:group");
-            }
-
-            @Override
-            public Scope scope() {
-                return scope;
             }
 
             @Override
@@ -55,10 +50,11 @@ class GqlStateTest {
         return new CheckGroup(
                 "group",
                 "test:group",
-                inspector(scope),
+                inspector(),
+                scope,
                 Map.of("a", new Fixed(Severity.MAJOR)),
                 Map.of(),
-                "domain",
+                scope == Scope.SITE ? null : "domain",
                 lastModified == null ? null : Instant.parse(lastModified));
     }
 

@@ -8,8 +8,6 @@ public sealed interface Inspector permits ServerInspector, ForeignInspector {
     /** Each declares in definitions.cnd its share of {@link #checkIds()}. */
     Set<String> groupNodeTypes();
 
-    Scope scope();
-
     List<String> checkIds();
 
     default Map<String, Direction> numericChecks() {

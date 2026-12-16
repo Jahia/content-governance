@@ -152,11 +152,7 @@ export default function Panel({ client, siteKey, path, language, onClose }: Prop
   );
 
   const groupUuids = useMemo(() => data?.groups.map((checkGroup) => checkGroup.uuid) ?? [], [data]);
-  // The site groups of checks have their own page: on a page, their checks would read as passing.
-  const checkGroups = useMemo(
-    () => data?.groups.filter((checkGroup) => checkGroup.scope === "MAIN_RESOURCE") ?? [],
-    [data],
-  );
+  const checkGroups = useMemo(() => data?.groups ?? [], [data]);
   const tabs = useMemo(
     () => (data ? domainTabs(checkGroups, data.row.issues, data.counts) : []),
     [data, checkGroups],

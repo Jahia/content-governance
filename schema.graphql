@@ -639,8 +639,10 @@ type ContentGovernanceQuery {
     limit: Int
   ): ContentGovernanceMainResources!
 
-  """The groups that apply to a site, with their checks and their domain"""
-  groups(siteKey: String!): [ContentGovernanceCheckGroup]!
+  """
+  The groups of one scope that apply to a site, with their checks, and their domain for a page group; the groups of the system site, then of the site
+  """
+  groups(siteKey: String!, scope: ContentGovernanceScope!): [ContentGovernanceCheckGroup]!
 
   """
   The site itself: its latest site audit and the stored issues of the site groups
@@ -652,8 +654,10 @@ type ContentGovernanceCheckGroup {
   """The enabled checks of the group, ordered by id"""
   checks: [ContentGovernanceCheck]!
 
-  """The domain of the group under contents/content-governance"""
-  domain: ContentGovernanceDomain!
+  """
+  The domain of a page group under contents/content-governance; null for a site group
+  """
+  domain: ContentGovernanceDomain
 
   """
   The jcr:lastModified of the group, which makes a main resource audited before it outdated; null when the group has none
@@ -665,7 +669,7 @@ type ContentGovernanceCheckGroup {
   The settings of the group, each with the default of its group type when the group has no value; the values of a multiple setting are joined with commas
   """
   properties: [ContentGovernanceEntry]!
-  scope: String!
+  scope: ContentGovernanceScope!
 
   """
   The jcr:title of the group in the language of the reader, then in English, then its node name as words
@@ -690,6 +694,19 @@ type ContentGovernanceRunningAudit {
   origin: String!
   startedAt: String!
   user: String!
+}
+
+"""What a group checks, which its type tells"""
+enum ContentGovernanceScope {
+  """
+  A page or another main resource: a contentgovernance:pageCheckGroup, in a domain
+  """
+  MAIN_RESOURCE
+
+  """
+  The site: a contentgovernance:siteCheckGroup, in contents/content-governance-site
+  """
+  SITE
 }
 
 type ContentGovernanceSiteAudit {

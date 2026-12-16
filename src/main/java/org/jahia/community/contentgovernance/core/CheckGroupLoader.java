@@ -17,6 +17,7 @@ import org.jahia.community.contentgovernance.api.Check;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Direction;
 import org.jahia.community.contentgovernance.api.Inspector;
+import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.services.content.JCRNodeIteratorWrapper;
 import org.jahia.services.content.JCRNodeWrapper;
@@ -32,7 +33,10 @@ public class CheckGroupLoader {
 
     public static final String SYSTEM_SITE = "systemsite";
     public static final String GROUP_TYPE = "contentgovernance:checkGroup";
+    static final String PAGE_GROUP_TYPE = "contentgovernance:pageCheckGroup";
+    static final String SITE_GROUP_TYPE = "contentgovernance:siteCheckGroup";
     public static final String DOMAIN_ROOT = "content-governance";
+    public static final String SITE_ROOT = "content-governance-site";
     static final String LAST_MODIFIED = "jcr:lastModified";
     static final String EXCLUDED_SITES = "excludedSites";
     static final String MINOR = "Minor";
@@ -40,7 +44,8 @@ public class CheckGroupLoader {
 
     private static final Logger logger = LoggerFactory.getLogger(CheckGroupLoader.class);
     private static final Set<String> COMMON = Set.of(EXCLUDED_SITES);
-    private static final Pattern IN_ROOT = Pattern.compile("/sites/([^/]+)/contents/" + DOMAIN_ROOT + "/.+");
+    private static final Pattern IN_ROOT =
+            Pattern.compile("/sites/([^/]+)/contents/(?:" + DOMAIN_ROOT + "|" + SITE_ROOT + ")/.+");
 
     @Reference
     private InspectorRegistry inspectors;
@@ -49,11 +54,11 @@ public class CheckGroupLoader {
         return JCRTemplate.getInstance().doExecuteWithSystemSessionAsUser(null, "default", null, session -> {
             List<CheckGroup> groups = new ArrayList<>();
             for (String owner : new LinkedHashSet<>(List.of(SYSTEM_SITE, siteKey))) {
-                for (JCRNodeWrapper node : groupNodes(session, owner)) {
-                    CheckGroup group = toGroup(node, owner, siteKey);
-                    if (group != null) {
-                        groups.add(group);
-                    }
+                for (JCRNodeWrapper node : groupNodes(session, PAGE_GROUP_TYPE, domainRootOf(owner))) {
+                    add(groups, toGroup(node, Scope.MAIN_RESOURCE, owner, siteKey));
+                }
+                for (JCRNodeWrapper node : groupNodes(session, SITE_GROUP_TYPE, siteRootOf(owner))) {
+                    add(groups, toGroup(node, Scope.SITE, owner, siteKey));
                 }
             }
             return groups;
@@ -69,23 +74,33 @@ public class CheckGroupLoader {
         return "/sites/" + siteKey + "/contents/" + DOMAIN_ROOT;
     }
 
-    static String query(String siteKey) {
-        return "SELECT * FROM [" + GROUP_TYPE + "] WHERE ISDESCENDANTNODE('"
-                + domainRootOf(siteKey).replace("'", "''") + "')";
+    public static String siteRootOf(String siteKey) {
+        return "/sites/" + siteKey + "/contents/" + SITE_ROOT;
+    }
+
+    static String query(String type, String root) {
+        return "SELECT * FROM [" + type + "] WHERE ISDESCENDANTNODE('" + root.replace("'", "''") + "')";
+    }
+
+    private static void add(List<CheckGroup> groups, CheckGroup group) {
+        if (group != null) {
+            groups.add(group);
+        }
     }
 
     public static boolean appliesTo(String owner, List<String> excludedSites, String siteKey) {
         return SYSTEM_SITE.equals(owner) ? !excludedSites.contains(siteKey) : owner.equals(siteKey);
     }
 
-    private static List<JCRNodeWrapper> groupNodes(JCRSessionWrapper session, String owner) throws RepositoryException {
+    private static List<JCRNodeWrapper> groupNodes(JCRSessionWrapper session, String type, String root)
+            throws RepositoryException {
         List<JCRNodeWrapper> nodes = new ArrayList<>();
-        if (!session.nodeExists(domainRootOf(owner))) {
+        if (!session.nodeExists(root)) {
             return nodes;
         }
         JCRNodeIteratorWrapper iterator = session.getWorkspace()
                 .getQueryManager()
-                .createQuery(query(owner), Query.JCR_SQL2)
+                .createQuery(query(type, root), Query.JCR_SQL2)
                 .execute()
                 .getNodes();
         while (iterator.hasNext()) {
@@ -94,7 +109,8 @@ public class CheckGroupLoader {
         return nodes;
     }
 
-    private CheckGroup toGroup(JCRNodeWrapper node, String owner, String siteKey) throws RepositoryException {
+    private CheckGroup toGroup(JCRNodeWrapper node, Scope scope, String owner, String siteKey)
+            throws RepositoryException {
         String nodeType = node.getPrimaryNodeTypeName();
         Inspector inspector = inspectors.get(nodeType);
         if (inspector == null) {
@@ -116,13 +132,14 @@ public class CheckGroupLoader {
                 node.getIdentifier(),
                 nodeType,
                 inspector,
+                scope,
                 checks,
                 settings(
                         inspector.checkIds(),
                         inspector.numericChecks().keySet(),
                         JcrUtils.defaults(node.getPrimaryNodeType()),
                         properties),
-                node.getParent().getName(),
+                scope == Scope.SITE ? null : node.getParent().getName(),
                 lastModified);
     }
 

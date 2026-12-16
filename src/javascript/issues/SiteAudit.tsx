@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { NAMESPACE } from "../i18n.ts";
 import { AuditSummary, type NoticeProps } from "./AuditSummary.tsx";
 import { latestStamps } from "./auditState.ts";
-import { domainTabs } from "./domains.ts";
 import { groupByCheckGroup } from "./groupIssues.ts";
 import { CheckGroupSections } from "./IssueList.tsx";
 import { AUDIT_SITE_MUTATION } from "./issues.gql.ts";
@@ -16,18 +15,17 @@ type Props = { siteKey: string; language: string };
 
 export default function SiteAudit({ siteKey, language }: Props) {
   const { t } = useTranslation(NAMESPACE);
-  const issues = useSiteIssues(siteKey, language);
+  const issues = useSiteIssues(siteKey, language, "SITE");
   const { data, auditing, audit } = issues;
-  const checkGroups = useMemo(
-    () => data?.groups.filter((checkGroup) => checkGroup.scope === "SITE") ?? [],
-    [data],
+  const checkGroups = useMemo(() => data?.groups ?? [], [data]);
+  const groups = useMemo(
+    () =>
+      groupByCheckGroup(
+        checkGroups.map((checkGroup) => checkGroup.uuid),
+        data?.site.issues ?? [],
+      ),
+    [checkGroups, data],
   );
-  const groups = useMemo(() => {
-    const order = domainTabs(checkGroups, []).flatMap((tab) =>
-      tab.groups.map((checkGroup) => checkGroup.uuid),
-    );
-    return groupByCheckGroup(order, data?.site.issues ?? []);
-  }, [checkGroups, data]);
 
   const auditSite = () =>
     audit("site", (apollo) =>

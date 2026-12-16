@@ -21,6 +21,9 @@ export function domainTabs(
   const tabs = new Map<string, { rank: number | null; tab: DomainTab }>();
   const tabOfGroup = new Map<string, DomainTab>();
   for (const group of groups) {
+    if (!group.domain) {
+      continue;
+    }
     const { name, title, rank } = group.domain;
     const entry = tabs.get(name) ?? {
       rank,

@@ -53,7 +53,6 @@ describe("groupTrail", () => {
     {
       uuid: "labels",
       nodeType: "contentgovernance:wcagA",
-      scope: "MAIN_RESOURCE",
       title: "Labels of fields",
       domain: { name: "accessibility", rank: 0, title: "Accessibility" },
       checks: [],

@@ -7,11 +7,15 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 
-/** {@code domain} is the node name of the domain of the group; {@code lastModified} is null when unknown. */
+/**
+ * {@code domain} is the node name of the domain of a page group, null for a site group; {@code lastModified} is null
+ * when unknown.
+ */
 public record CheckGroup(
         String uuid,
         String nodeType,
         Inspector inspector,
+        Scope scope,
         Map<String, Check> checks,
         Map<String, List<String>> properties,
         String domain,
@@ -24,9 +28,12 @@ public record CheckGroup(
         Objects.requireNonNull(uuid);
         Objects.requireNonNull(nodeType);
         Objects.requireNonNull(inspector);
+        Objects.requireNonNull(scope);
+        if ((scope == Scope.SITE) != (domain == null)) {
+            throw new IllegalArgumentException("A page group has a domain, a site group has none: " + uuid);
+        }
         checks = Map.copyOf(checks);
         properties = Map.copyOf(properties);
-        Objects.requireNonNull(domain);
     }
 
     /** Null when the issue is hidden or the check is not enabled. */

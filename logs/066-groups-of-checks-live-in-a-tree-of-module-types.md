@@ -1,6 +1,6 @@
 # 066 — Groups of checks live in a tree of module types, and the module seeds the system site once
 
-**Status:** accepted (2026-12-15), not implemented; one question open; revises [004](004-rules-live-in-the-system-site.md),
+**Status:** accepted (2026-12-15), not implemented; revises [004](004-rules-live-in-the-system-site.md),
 [005](005-the-tree-is-the-layout.md), [006](006-upgrades-only-add-rules.md),
 [029](029-rules-live-in-the-content-folders-of-each-site.md) and [043](043-domains-are-tabs-and-sections.md): a
 domain has no sections
@@ -14,27 +14,28 @@ domain has no sections
   offers it. The JCR refuses a group outside a domain, so the module drops its handling of orphan groups.
 - **The cost: no categories.** A category of the type selector must be a droppable mixin, so the list of group
   types in a domain is flat, with its labels, icons and filter.
-- **The root comes with the module.** `src/main/import/repository.xml` holds the root under
+- **The site has a root of its own, with no domains (2026-12-16).** `contents/content-governance-site` is a
+  `contentgovernance:siteRoot`, which holds the groups that run on the site directly. A group type is a page
+  group or a site group by its supertype: a domain accepts only page groups and the site root only site groups,
+  so each creation menu offers the right types, and the scope comes from the type, not from a property. The
+  site audit is one page with a few checks, so it lists its groups without tabs; the site groups of the system
+  site and of the site add up.
+- **The root comes with the module.** `src/main/import/repository.xml` holds both roots under
   `modules/content-governance/contents`. Jahia copies it into a site when the module is enabled on it, when a
   site is created or imported with it, and at each upgrade of the module, and never overwrites a node that
   exists.
 - **A patch seeds the system site once.** `01-default-groups.started.groovy` creates, in the system site, the
-  root when it is absent, the four domains and the 11 groups of [063](063-jahia-ships-one-rule-per-rule-type.md),
+  roots when they are absent, the four domains and the 11 groups of [063](063-jahia-ships-one-rule-per-rule-type.md),
   with English and French titles. Jahia runs it once and records it; it does not run again on an upgrade, a
   restart, a reinstall or after a failure. Contributors own the domains and the groups afterwards: an upgrade
   never brings back one they renamed or deleted. A later release that adds a default group or domain adds a
   patch file. The name has no version prefix, which Jahia would compare to its own version.
-- **A site domain merges by node name.** A site gets an empty root. A domain that a contributor creates in it
+- **A site domain merges by node name.** A site gets both roots, empty. A domain that a contributor creates in it
   merges with the domain of the system site that has the same node name, as before; another name is a tab of
   its own. The documentation says so.
 - **Disabling with purge deletes the tree.** The Module Manager offers to delete the content of the module
-  when it is disabled on a site: that deletes the root and every group in that site, in both workspaces. On
+  when it is disabled on a site: that deletes both roots and every group in that site, in both workspaces. On
   the system site the defaults do not come back. The documentation says so.
-
-Open:
-
-- How the type selector shows whether a group type runs on the page or on the site, now that categories go:
-  a prefix of the label, for example.
 
 ## The original
 

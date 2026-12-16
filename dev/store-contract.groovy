@@ -631,7 +631,7 @@ try {
     } else {
         def groupUuid = jcr { session ->
             def group = session.getNode(groupRoot).addNode("cg2-contract-domain", "contentgovernance:domain")
-                    .addNode("group", "contentgovernance:site")
+                    .addNode("group", "contentgovernance:readability")
             group.setProperty("excludedSites", session.getNode("/sites").getNodes().collect { it.getName() } as String[])
             session.save()
             group.getIdentifier()

@@ -100,12 +100,16 @@ public class GqlQuery {
     @GraphQLField
     @GraphQLName("groups")
     @GraphQLNonNull
-    @GraphQLDescription("The groups that apply to a site, with their checks and their domain")
-    public List<GqlCheckGroup> groups(@GraphQLName("siteKey") @GraphQLNonNull String siteKey) {
+    @GraphQLDescription("The groups of one scope that apply to a site, with their checks, and their domain for a page"
+            + " group; the groups of the system site, then of the site")
+    public List<GqlCheckGroup> groups(
+            @GraphQLName("siteKey") @GraphQLNonNull String siteKey,
+            @GraphQLName("scope") @GraphQLNonNull GqlScope scope) {
         try {
             readSite(siteKey);
             Domains domains = new Domains(siteKey);
             return Access.service(CheckGroupLoader.class).groupsFor(siteKey).stream()
+                    .filter(group -> group.scope() == scope.scope())
                     .map(group -> new GqlCheckGroup(group, domains))
                     .toList();
         } catch (RepositoryException | RuntimeException e) {

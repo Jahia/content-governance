@@ -123,11 +123,11 @@ class CheckGroupLoaderTest {
         assertEquals(
                 "SELECT * FROM [contentgovernance:checkGroup] WHERE"
                         + " ISDESCENDANTNODE('/sites/digitall/contents/content-governance')",
-                CheckGroupLoader.query("digitall"));
+                CheckGroupLoader.query("contentgovernance:checkGroup", CheckGroupLoader.domainRootOf("digitall")));
         assertEquals(
                 "SELECT * FROM [contentgovernance:checkGroup] WHERE"
                         + " ISDESCENDANTNODE('/sites/o''brien/contents/content-governance')",
-                CheckGroupLoader.query("o'brien"));
+                CheckGroupLoader.query("contentgovernance:checkGroup", CheckGroupLoader.domainRootOf("o'brien")));
     }
 
     @Test
@@ -135,7 +135,9 @@ class CheckGroupLoaderTest {
         assertEquals(
                 "systemsite", CheckGroupLoader.ownerOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
         assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/forbidden-terms"));
+        assertEquals("digitall", CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance-site/site"));
         assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance-site"));
         assertNull(CheckGroupLoader.ownerOf("/sites/digitall/home/contents/content-governance/seo/group"));
     }
 }

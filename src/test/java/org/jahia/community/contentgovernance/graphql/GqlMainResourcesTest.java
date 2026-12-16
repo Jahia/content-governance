@@ -30,11 +30,6 @@ class GqlMainResourcesTest {
         }
 
         @Override
-        public Scope scope() {
-            return Scope.MAIN_RESOURCE;
-        }
-
-        @Override
         public List<String> checkIds() {
             return List.of("major", "minor", "off", "weight");
         }
@@ -73,6 +68,7 @@ class GqlMainResourcesTest {
                 uuid,
                 "test:group",
                 INSPECTOR,
+                Scope.MAIN_RESOURCE,
                 Map.of("major", new Fixed(Severity.MAJOR), "minor", new Fixed(Severity.MINOR)),
                 Map.of(),
                 domain,
@@ -143,6 +139,7 @@ class GqlMainResourcesTest {
                 "eco",
                 "test:group",
                 INSPECTOR,
+                Scope.MAIN_RESOURCE,
                 Map.of("weight", new Graded(Direction.MAX, 1500L, 5000L)),
                 Map.of(),
                 "ecodesign",

@@ -42,8 +42,8 @@ public class GqlCheckGroup {
     @GraphQLField
     @GraphQLName("scope")
     @GraphQLNonNull
-    public String getScope() {
-        return group.inspector().scope().name();
+    public GqlScope getScope() {
+        return GqlScope.of(group.scope());
     }
 
     @GraphQLField
@@ -83,10 +83,9 @@ public class GqlCheckGroup {
 
     @GraphQLField
     @GraphQLName("domain")
-    @GraphQLNonNull
-    @GraphQLDescription("The domain of the group under contents/content-governance")
+    @GraphQLDescription("The domain of a page group under contents/content-governance; null for a site group")
     public GqlDomain getDomain() {
-        return new GqlDomain(group.domain(), domains);
+        return group.domain() == null ? null : new GqlDomain(group.domain(), domains);
     }
 
     @GraphQLField

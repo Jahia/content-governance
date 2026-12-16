@@ -16,7 +16,6 @@ import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.ServerInspector;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
@@ -53,11 +52,6 @@ public class TranslationsInspector implements ServerInspector {
     @Override
     public Set<String> groupNodeTypes() {
         return Set.of(GROUP_NODE_TYPE);
-    }
-
-    @Override
-    public Scope scope() {
-        return Scope.MAIN_RESOURCE;
     }
 
     @Override

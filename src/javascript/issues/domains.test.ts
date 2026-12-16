@@ -7,7 +7,6 @@ const domain = (name: string, rank: number | null, title = name): Domain => ({ n
 const group = (uuid: string, of: Domain): CheckGroup => ({
   uuid,
   nodeType: "contentgovernance:readability",
-  scope: "MAIN_RESOURCE",
   title: uuid,
   domain: of,
   checks: [{ id: "longSentences", label: null }],

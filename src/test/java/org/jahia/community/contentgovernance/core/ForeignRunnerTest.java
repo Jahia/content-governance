@@ -15,6 +15,7 @@ import java.util.Set;
 import org.jahia.community.contentgovernance.api.Check.Fixed;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
+import org.jahia.community.contentgovernance.api.Scope;
 import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Target;
 import org.junit.jupiter.api.Test;
@@ -48,6 +49,7 @@ class ForeignRunnerTest {
             "group-1",
             "test:foreignGroup",
             new ShapeInspector(),
+            Scope.MAIN_RESOURCE,
             Map.of(CHECK_ID, new Fixed(Severity.MAJOR)),
             Map.of(),
             "domain",

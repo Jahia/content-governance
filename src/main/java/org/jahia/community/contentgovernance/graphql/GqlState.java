@@ -40,7 +40,7 @@ public enum GqlState {
         return Stream.concat(
                         Stream.of(contentChanged),
                         groups.stream()
-                                .filter(group -> group.inspector().scope() == Scope.MAIN_RESOURCE)
+                                .filter(group -> group.scope() == Scope.MAIN_RESOURCE)
                                 .map(CheckGroup::lastModified))
                 .filter(Objects::nonNull)
                 .max(Instant::compareTo)

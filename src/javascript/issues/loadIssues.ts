@@ -24,15 +24,19 @@ export type SiteIssues = {
   labels: Labels;
 };
 
+export type Scope = "MAIN_RESOURCE" | "SITE";
+
+/** The groups of `scope` only. */
 export async function loadIssues(
   client: Client,
   siteKey: string,
+  scope: Scope,
   language: string,
   interfaceLanguage: string,
 ): Promise<SiteIssues> {
   const { data } = await client.query({
     query: SITE_QUERY,
-    variables: { siteKey, language, interfaceLanguage, sitePath: `/sites/${siteKey}` },
+    variables: { siteKey, scope, language, interfaceLanguage, sitePath: `/sites/${siteKey}` },
     fetchPolicy: "network-only",
   });
   const groups = toGroups(data.contentGovernance.groups);

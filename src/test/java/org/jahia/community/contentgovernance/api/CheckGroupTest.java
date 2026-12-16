@@ -23,11 +23,6 @@ class CheckGroupTest {
         }
 
         @Override
-        public Scope scope() {
-            return Scope.MAIN_RESOURCE;
-        }
-
-        @Override
         public List<String> checkIds() {
             return List.of("severe", "weight", "words");
         }
@@ -60,6 +55,7 @@ class CheckGroupTest {
                 "group",
                 "test:group",
                 INSPECTOR,
+                Scope.MAIN_RESOURCE,
                 Map.of("severe", new Fixed(Severity.MINOR), "weight", max(1500L, 5000L)),
                 Map.of(),
                 "domain",
@@ -159,6 +155,19 @@ class CheckGroupTest {
 
     private static Issue weight(String bytes) {
         return new Issue("group", "weight", Target.node("page"), Map.of(CheckGroup.VALUE, bytes));
+    }
+
+    @Test
+    void aPageGroupHasADomainAndASiteGroupHasNone() {
+        Map<String, Check> checks = Map.of("severe", new Fixed(Severity.MINOR));
+        assertNull(new CheckGroup("group", "test:group", INSPECTOR, Scope.SITE, checks, Map.of(), null, null).domain());
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CheckGroup("group", "test:group", INSPECTOR, Scope.SITE, checks, Map.of(), "domain", null));
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> new CheckGroup(
+                        "group", "test:group", INSPECTOR, Scope.MAIN_RESOURCE, checks, Map.of(), null, null));
     }
 
     @Test

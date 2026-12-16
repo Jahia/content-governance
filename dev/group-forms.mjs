@@ -27,7 +27,9 @@ function groupTypes() {
   const types = [];
   let current = null;
   for (const line of cnd.split("\n")) {
-    const type = line.match(/^\[(contentgovernance:\w+)\]\s*>\s*contentgovernance:checkGroup\b/u);
+    const type = line.match(
+      /^\[(contentgovernance:\w+)\]\s*>\s*contentgovernance:(?:page|site)CheckGroup\b/u,
+    );
     if (type) {
       current = { name: type[1], settings: [], checks: [], graded: [] };
       types.push(current);

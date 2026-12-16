@@ -8,7 +8,10 @@ import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.IssueCount;
 import org.jahia.community.contentgovernance.api.Severity;
 
-/** The issues that {@link RatedIssue} drops count nowhere: of a disabled check, of a group that is gone, or hidden. */
+/**
+ * The issues that {@link RatedIssue} drops count nowhere: of a disabled check, of a group that is gone, or hidden.
+ * The issues of a site group count nowhere either: a site group has no domain.
+ */
 final class DomainCounts {
 
     private final Map<String, CheckGroup> groups;
@@ -37,7 +40,7 @@ final class DomainCounts {
     }
 
     private void add(CheckGroup group, Severity severity, long count) {
-        if (severity != null) {
+        if (severity != null && group.domain() != null) {
             byDomain.computeIfAbsent(group.domain(), domain -> new long[2])[severity == Severity.MAJOR ? 0 : 1] +=
                     count;
         }

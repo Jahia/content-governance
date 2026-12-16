@@ -33,11 +33,6 @@ class ServerRunnerTest {
         }
 
         @Override
-        public Scope scope() {
-            return Scope.MAIN_RESOURCE;
-        }
-
-        @Override
         public List<String> checkIds() {
             return List.of("check");
         }
@@ -62,11 +57,6 @@ class ServerRunnerTest {
         @Override
         public Set<String> groupNodeTypes() {
             return Set.of("test:page");
-        }
-
-        @Override
-        public Scope scope() {
-            return Scope.MAIN_RESOURCE;
         }
 
         @Override
@@ -117,7 +107,14 @@ class ServerRunnerTest {
 
     private static CheckGroup group(String uuid, ServerInspector inspector) {
         return new CheckGroup(
-                uuid, "test:group", inspector, Map.of("check", new Fixed(Severity.MAJOR)), Map.of(), "domain", null);
+                uuid,
+                "test:group",
+                inspector,
+                Scope.MAIN_RESOURCE,
+                Map.of("check", new Fixed(Severity.MAJOR)),
+                Map.of(),
+                "domain",
+                null);
     }
 
     @Test

@@ -301,8 +301,7 @@ public class AuditService {
 
     private static List<CheckGroup> groupsOf(List<CheckGroup> groups, Class<? extends Inspector> kind, Scope scope) {
         return groups.stream()
-                .filter(group ->
-                        kind.isInstance(group.inspector()) && group.inspector().scope() == scope)
+                .filter(group -> kind.isInstance(group.inspector()) && group.scope() == scope)
                 .toList();
     }
 

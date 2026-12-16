@@ -75,6 +75,7 @@ class RemovalListenerTest {
     @Test
     void takesANodeInTheContentFoldersOfASiteForAPossibleGroup() {
         assertTrue(RemovalListener.isGroup("/sites/systemsite/contents/content-governance/seo/meta-description"));
+        assertTrue(RemovalListener.isGroup("/sites/digitall/contents/content-governance-site/sitemap"));
         assertFalse(RemovalListener.isGroup("/sites/digitall/contents/forbidden-terms"));
         assertFalse(RemovalListener.isGroup("/sites/digitall/contents/content-governance"));
         assertFalse(RemovalListener.isGroup("/sites/digitall/home/about"));

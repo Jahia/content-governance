@@ -6,7 +6,6 @@ import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Scope;
 
 final class ShapeInspector implements ForeignInspector {
 
@@ -15,11 +14,6 @@ final class ShapeInspector implements ForeignInspector {
     @Override
     public Set<String> groupNodeTypes() {
         return Set.of("test:foreignGroup");
-    }
-
-    @Override
-    public Scope scope() {
-        return Scope.MAIN_RESOURCE;
     }
 
     @Override

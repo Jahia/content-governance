@@ -20,7 +20,7 @@ type Result = { error?: string; data?: MainResourcePage };
 
 export default function Pages({ siteKey, language }: Props) {
   const { t } = useTranslation(NAMESPACE);
-  const issues = useSiteIssues(siteKey, language);
+  const issues = useSiteIssues(siteKey, language, "MAIN_RESOURCE");
   const { client, reads, data, auditing, audit } = issues;
   const [search, setSearch] = useState("");
   const [pathContains, setPathContains] = useState("");
@@ -49,10 +49,7 @@ export default function Pages({ siteKey, language }: Props) {
   }, [client, siteKey, language, pathContains, page, size, reads]);
 
   const rows = result?.data;
-  const columns = useMemo(
-    () => domainTabs(data?.groups.filter((group) => group.scope === "MAIN_RESOURCE") ?? [], []),
-    [data],
-  );
+  const columns = useMemo(() => domainTabs(data?.groups ?? [], []), [data]);
 
   const auditRow = (row: TableRow) =>
     audit(row.uuid, (apollo, signal) =>

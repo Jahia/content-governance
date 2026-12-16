@@ -7,13 +7,20 @@
 [contentgovernance:root] > jnt:content, mix:title, jmix:list, jmix:droppableContent, jmix:hiddenType, jmix:visibleInContentTree
  + * (contentgovernance:domain)
 
+[contentgovernance:siteRoot] > jnt:content, mix:title, jmix:list, jmix:droppableContent, jmix:hiddenType, jmix:visibleInContentTree
+ + * (contentgovernance:siteCheckGroup)
+
 [contentgovernance:domain] > jnt:content, mix:title, jmix:list, jmix:visibleInContentTree
- + * (contentgovernance:checkGroup)
+ + * (contentgovernance:pageCheckGroup)
 
 [contentgovernance:checkGroup] > jnt:content, mix:title, jmix:editorialContent abstract
  - excludedSites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
 
-[contentgovernance:seo] > contentgovernance:checkGroup
+[contentgovernance:pageCheckGroup] > contentgovernance:checkGroup abstract
+
+[contentgovernance:siteCheckGroup] > contentgovernance:checkGroup abstract
+
+[contentgovernance:seo] > contentgovernance:pageCheckGroup
  - titleTooShortMinor (long) = 30 autocreated < '[0,)'
  - titleTooShortMajor (long) < '[0,)'
  - titleTooLongMinor (long) < '[0,)'
@@ -30,13 +37,13 @@
  - structuredDataValid (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - dateModified (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:site] > contentgovernance:checkGroup
+[contentgovernance:site] > contentgovernance:siteCheckGroup
  - invalidSitemap (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - robotsPresent (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - namedInRobots (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - llmsPresent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:wcagA] > contentgovernance:checkGroup
+[contentgovernance:wcagA] > contentgovernance:pageCheckGroup
  - imageAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - linkName (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - areaAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
@@ -99,7 +106,7 @@
  - svgImgAlt (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - frameFocusableContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:wcagAA] > contentgovernance:checkGroup
+[contentgovernance:wcagAA] > contentgovernance:pageCheckGroup
  - autocompleteValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - validLang (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - metaViewport (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
@@ -107,7 +114,7 @@
  - avoidInlineSpacing (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - cssOrientationLock (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:a11yBestPractices] > contentgovernance:checkGroup
+[contentgovernance:a11yBestPractices] > contentgovernance:pageCheckGroup
  - metaViewportLarge (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - accesskeys (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - ariaAllowedRole (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
@@ -130,19 +137,19 @@
  - frameTested (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
  - hiddenContent (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
 
-[contentgovernance:seoBestPractices] > contentgovernance:checkGroup
+[contentgovernance:seoBestPractices] > contentgovernance:pageCheckGroup
  - emptyHeading (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - headingOrder (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - pageHasHeadingOne (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
 
-[contentgovernance:writingBestPractices] > contentgovernance:checkGroup
+[contentgovernance:writingBestPractices] > contentgovernance:pageCheckGroup
  - imageRedundantAlt (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - emptyTableHeader (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - tableDuplicateName (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - labelTitleOnly (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - scopeAttrValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:readability] > contentgovernance:checkGroup
+[contentgovernance:readability] > contentgovernance:pageCheckGroup
  - fleschMinor (long) < '[0,)'
  - fleschMajor (long) = 50 autocreated < '[0,)'
  - longParagraphsMinor (long) = 80 autocreated < '[0,)'
@@ -154,16 +161,16 @@
  - headingOutlineMinor (long) = 300 autocreated < '[0,)'
  - headingOutlineMajor (long) < '[0,)'
 
-[contentgovernance:links] > contentgovernance:checkGroup
+[contentgovernance:links] > contentgovernance:pageCheckGroup
  - broken (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - hardcodedUrls (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - mixedContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
  - checkExternalLinks (boolean) = true autocreated
 
-[contentgovernance:translations] > contentgovernance:checkGroup
+[contentgovernance:translations] > contentgovernance:pageCheckGroup
  - missingTranslations (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:ecodesign] > contentgovernance:checkGroup
+[contentgovernance:ecodesign] > contentgovernance:pageCheckGroup
  - pageWeightMinor (long) = 1500 autocreated < '[0,)'
  - pageWeightMajor (long) = 5000 autocreated < '[0,)'
  - requestsMinor (long) = 100 autocreated < '[0,)'

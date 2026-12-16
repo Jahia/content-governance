@@ -10,8 +10,7 @@ def domains = [
                 [name: "translations", type: "translations", en: "Translations", fr: "Traductions"]]],
         [name: "seo-geo", en: "SEO & GEO", fr: "SEO et GEO", groups: [
                 [name: "seo", type: "seo", en: "SEO metadata and tags", fr: "Métadonnées et balises SEO"],
-                [name: "seo-best-practices", type: "seoBestPractices", en: "SEO best practices", fr: "Bonnes pratiques SEO"],
-                [name: "site", type: "site", en: "Sitemap and AI search", fr: "Plan du site et recherche IA"]]],
+                [name: "seo-best-practices", type: "seoBestPractices", en: "SEO best practices", fr: "Bonnes pratiques SEO"]]],
         [name: "accessibility", en: "Accessibility", fr: "Accessibilité", groups: [
                 [name: "wcag-a", type: "wcagA", en: "WCAG A", fr: "WCAG A"],
                 [name: "wcag-aa", type: "wcagAA", en: "WCAG AA", fr: "WCAG AA"],
@@ -19,6 +18,9 @@ def domains = [
         [name: "performance", en: "Performance", fr: "Performance", groups: [
                 [name: "links", type: "links", en: "Links", fr: "Liens"],
                 [name: "ecodesign", type: "ecodesign", en: "Ecodesign", fr: "Écoconception"]]]]
+
+def siteGroups = [
+        [name: "site", type: "site", en: "Sitemap and AI search", fr: "Plan du site et recherche IA"]]
 
 def child = { JCRNodeWrapper parent, String name, String type, String en, String fr ->
     if (parent.hasNode(name)) {
@@ -32,13 +34,19 @@ def child = { JCRNodeWrapper parent, String name, String type, String en, String
 }
 
 JCRTemplate.getInstance().doExecuteWithSystemSession({ JCRSessionWrapper session ->
-    JCRNodeWrapper root = child(session.getNode("/sites/systemsite/contents"), "content-governance",
-            "contentgovernance:root", "Content governance", "Gouvernance du contenu")
+    JCRNodeWrapper contents = session.getNode("/sites/systemsite/contents")
+    JCRNodeWrapper root = child(contents, "content-governance", "contentgovernance:root", "Content governance",
+            "Gouvernance du contenu")
     domains.each { domain ->
         JCRNodeWrapper parent = child(root, domain.name, "contentgovernance:domain", domain.en, domain.fr)
         domain.groups.each { group ->
             child(parent, group.name, "contentgovernance:" + group.type, group.en, group.fr)
         }
+    }
+    JCRNodeWrapper siteRoot = child(contents, "content-governance-site", "contentgovernance:siteRoot",
+            "Content governance of the site", "Gouvernance du contenu du site")
+    siteGroups.each { group ->
+        child(siteRoot, group.name, "contentgovernance:" + group.type, group.en, group.fr)
     }
     session.save()
     return null

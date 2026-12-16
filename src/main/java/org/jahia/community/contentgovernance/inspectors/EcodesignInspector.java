@@ -12,7 +12,6 @@ import org.jahia.community.contentgovernance.api.ForeignInspector;
 import org.jahia.community.contentgovernance.api.Inspector;
 import org.jahia.community.contentgovernance.api.Issue;
 import org.jahia.community.contentgovernance.api.IssueMessages;
-import org.jahia.community.contentgovernance.api.Scope;
 import org.osgi.service.component.annotations.Component;
 
 @Component(service = Inspector.class)
@@ -57,11 +56,6 @@ public class EcodesignInspector implements ForeignInspector {
     @Override
     public Set<String> groupNodeTypes() {
         return Set.of(GROUP_NODE_TYPE);
-    }
-
-    @Override
-    public Scope scope() {
-        return Scope.MAIN_RESOURCE;
     }
 
     @Override
