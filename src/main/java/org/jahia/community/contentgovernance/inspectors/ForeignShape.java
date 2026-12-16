@@ -5,26 +5,21 @@ import static org.jahia.community.contentgovernance.inspectors.Shapes.isBlank;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.onlyKeys;
 import static org.jahia.community.contentgovernance.inspectors.Shapes.require;
 
-import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import org.jahia.community.contentgovernance.api.CheckGroup;
 import org.jahia.community.contentgovernance.api.Issue;
 
-record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set<String> problems) {
+record ForeignShape(boolean selector, Set<String> data, Set<String> numbers) {
 
     static final int MAX_LENGTH = 2000;
 
     static ForeignShape page(Set<String> data, Set<String> numbers) {
-        return new ForeignShape(false, data, numbers, Set.of());
+        return new ForeignShape(false, data, numbers);
     }
 
     static ForeignShape element(Set<String> data, Set<String> numbers) {
-        return new ForeignShape(true, data, numbers, Set.of());
-    }
-
-    ForeignShape withProblems(String... problems) {
-        return new ForeignShape(selector, data, numbers, Set.of(problems));
+        return new ForeignShape(true, data, numbers);
     }
 
     static void validate(Map<String, ForeignShape> shapes, Issue issue) {
@@ -37,13 +32,7 @@ record ForeignShape(boolean selector, Set<String> data, Set<String> numbers, Set
         } else {
             require(issue.target().extra().isEmpty(), "an issue of the page has no locator");
         }
-        Set<String> allowed = new HashSet<>(shape.data());
-        if (!shape.problems().isEmpty()) {
-            allowed.add(Common.PROBLEM);
-            String problem = issue.data().get(Common.PROBLEM);
-            require(problem != null && shape.problems().contains(problem), "unknown problem");
-        }
-        onlyKeys(issue.data(), allowed, MAX_LENGTH, "data");
+        onlyKeys(issue.data(), shape.data(), MAX_LENGTH, "data");
         for (String number : shape.numbers()) {
             if (issue.data().containsKey(number)) {
                 number(issue.data().get(number), number);

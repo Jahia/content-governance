@@ -64,25 +64,7 @@ class ForeignInspectorsTest {
                 Map.of("selector", "img", "editFrameSelector", "h".repeat(ForeignShape.MAX_LENGTH + 1)),
                 image);
         rejects(inspector, group, "imageFormats", Map.of("selector", "img", "nodePath", "/sites/a"), image);
-        SeoTagsInspector seoTags = new SeoTagsInspector();
-        rejects(seoTags, all(seoTags, Map.of()), "canonical", Map.of("editFrameSelector", "head"), Map.of());
-    }
-
-    @Test
-    void seoTagIssuesNameTheirProblem() {
-        SeoTagsInspector inspector = new SeoTagsInspector();
-        CheckGroup group = all(inspector, Map.of());
-        accepts(inspector, group, "openGraph", Map.of(), Map.of("problem", "missing", "tag", "og:image"));
-        accepts(inspector, group, "canonical", Map.of(), Map.of());
-        accepts(
-                inspector,
-                group,
-                "structuredDataValid",
-                Map.of("selector", "script:nth-of-type(2)"),
-                Map.of("problem", "missingProperties", "type", "Event", "properties", "startDate"));
-        rejects(inspector, group, "openGraph", Map.of(), Map.of("tag", "og:image"));
-        rejects(inspector, group, "openGraph", Map.of(), Map.of("problem", "tooLong", "tag", "og:image"));
-        rejects(inspector, group, "canonical", Map.of("selector", "head"), Map.of());
+        rejects(inspector, group, "domSize", Map.of("editFrameSelector", "head"), Map.of("value", "1501"));
     }
 
     @Test
@@ -106,15 +88,6 @@ class ForeignInspectorsTest {
         accepts(inspector, group, "heavyAssets", Map.of(), Map.of("url", "/app.js", "value", "400"));
         accepts(inspector, group, "imageFormats", Map.of("selector", "img"), Map.of("url", "/a.jpg", "format", "JPEG"));
         rejects(inspector, group, "imageFormats", Map.of(), Map.of("url", "/a.jpg", "format", "JPEG"));
-    }
-
-    @Test
-    void geoPageIssuesCarryNoData() {
-        GeoPageInspector inspector = new GeoPageInspector();
-        CheckGroup group = all(inspector, Map.of());
-        accepts(inspector, group, "dateModified", Map.of(), Map.of());
-        rejects(inspector, group, "dateModified", Map.of(), Map.of("words", "12"));
-        rejects(inspector, group, "contentInInitialHtml", Map.of(), Map.of());
     }
 
     @Test

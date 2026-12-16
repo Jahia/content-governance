@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { languageOf, toAxeId, toCheckId } from "../runForeignGroups.ts";
 import { threshold } from "./page.ts";
-import { missingProperties } from "./seoTags.ts";
 
 describe("the ids of the axe checks", () => {
   it("turn back into the ids of axe-core", () => {
@@ -23,20 +22,6 @@ describe("languageOf", () => {
   it("reads the content language of a render URL", () => {
     expect(languageOf("/jahia/cms/render/default/fr/sites/digitall/home.html")).toBe("fr");
     expect(languageOf("/somewhere")).toBe("");
-  });
-});
-
-describe("missingProperties", () => {
-  it("lists the required properties that a JSON-LD node lacks", () => {
-    expect(
-      missingProperties({ "@type": "Event", "name": "Launch", "startDate": "2026-12-10" }),
-    ).toEqual([{ type: "Event", properties: "location" }]);
-    expect(
-      missingProperties({ "@graph": [{ "@type": "schema:Product", "name": "A", "offers": {} }] }),
-    ).toEqual([]);
-    expect(missingProperties([{ "@type": ["Article", "Recipe"], "name": "Soup" }])).toEqual([
-      { type: "Recipe", properties: "image" },
-    ]);
   });
 });
 

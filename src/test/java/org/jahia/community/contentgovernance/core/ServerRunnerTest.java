@@ -21,6 +21,7 @@ import org.jahia.community.contentgovernance.api.Severity;
 import org.jahia.community.contentgovernance.api.Stamp;
 import org.jahia.community.contentgovernance.api.Subject;
 import org.jahia.community.contentgovernance.api.Target;
+import org.jahia.community.contentgovernance.inspectors.SeoInspector;
 import org.junit.jupiter.api.Test;
 
 class ServerRunnerTest {
@@ -203,5 +204,18 @@ class ServerRunnerTest {
         assertEquals(RenderedPage.failed(PageRenderer.NO_REQUEST), page);
         assertEquals(Set.of("ok"), run.groupUuids());
         assertEquals(Set.of("page"), run.failedGroupUuids());
+    }
+
+    @Test
+    void aFailedRenderFailsTheSeoGroup() {
+        RenderedPage page = RenderedPage.failed("The page redirects to /login");
+
+        ServerRunner.Run run = ServerRunner.run(
+                List.of(group("seo", new SeoInspector()), group("ok", new TestInspector("test:working", false))),
+                page,
+                List.of(new PageSubject(page)));
+
+        assertEquals(Set.of("ok"), run.groupUuids());
+        assertEquals(Set.of("seo"), run.failedGroupUuids());
     }
 }

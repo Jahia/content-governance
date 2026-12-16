@@ -16,13 +16,11 @@ class MessagesTest {
     static final List<Inspector> INSPECTORS = List.of(
             new SiteInspector(),
             new AxeInspector(),
-            new SeoMetadataInspector(),
-            new SeoTagsInspector(),
+            new SeoInspector(),
             new ReadabilityInspector(),
             new LinksInspector(),
             new TranslationsInspector(),
-            new EcodesignInspector(),
-            new GeoPageInspector());
+            new EcodesignInspector());
 
     private static final Map<String, List<String>> PROBLEMS = Map.of(
             "invalidSitemap", List.of("unreachable", "status", "notSitemap", "noUrl"),

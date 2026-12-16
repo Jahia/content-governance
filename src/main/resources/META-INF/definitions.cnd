@@ -9,7 +9,7 @@
 [contentgovernance:checkGroup] > jnt:content, mix:title, jmix:editorialContent, contentgovernancemix:checkGroups abstract
  - excludedSites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
 
-[contentgovernance:seoMetadata] > contentgovernance:checkGroup
+[contentgovernance:seo] > contentgovernance:checkGroup
  - titleTooShortMinor (long) = 30 autocreated < '[0,)'
  - titleTooShortMajor (long) < '[0,)'
  - titleTooLongMinor (long) < '[0,)'
@@ -18,6 +18,13 @@
  - descriptionTooShortMajor (long) = 50 autocreated < '[0,)'
  - descriptionTooLongMinor (long) = 160 autocreated < '[0,)'
  - descriptionTooLongMajor (long) < '[0,)'
+ - indexable (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - followLinks (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - openGraph (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - canonical (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - structuredData (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - structuredDataValid (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - dateModified (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
 [contentgovernance:site] > contentgovernance:checkGroup
  - invalidSitemap (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
@@ -131,14 +138,6 @@
  - labelTitleOnly (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
  - scopeAttrValid (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
 
-[contentgovernance:seoTags] > contentgovernance:checkGroup
- - indexable (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
- - followLinks (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
- - openGraph (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
- - canonical (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
- - structuredData (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
- - structuredDataValid (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
-
 [contentgovernance:readability] > contentgovernance:checkGroup
  - fleschMinor (long) < '[0,)'
  - fleschMajor (long) = 50 autocreated < '[0,)'
@@ -178,6 +177,3 @@
  - webFontsMinor (long) = 5 autocreated < '[0,)'
  - webFontsMajor (long) = 10 autocreated < '[0,)'
  - imageFormats (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
-
-[contentgovernance:geoPage] > contentgovernance:checkGroup
- - dateModified (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated

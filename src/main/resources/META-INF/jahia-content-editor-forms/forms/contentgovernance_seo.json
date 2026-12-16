@@ -1,13 +1,46 @@
 {
-  "nodeType": "contentgovernance:seoMetadata",
+  "nodeType": "contentgovernance:seo",
   "priority": 2,
   "sections": [
     {
       "name": "contentGovernanceChecks",
       "fieldSets": [
         {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "indexable",
+              "rank": 1
+            },
+            {
+              "name": "followLinks",
+              "rank": 2
+            },
+            {
+              "name": "openGraph",
+              "rank": 3
+            },
+            {
+              "name": "canonical",
+              "rank": 4
+            },
+            {
+              "name": "structuredData",
+              "rank": 5
+            },
+            {
+              "name": "structuredDataValid",
+              "rank": 6
+            },
+            {
+              "name": "dateModified",
+              "rank": 7
+            }
+          ]
+        },
+        {
           "name": "contentGovernanceChecks_titleTooShort",
-          "labelKey": "content-governance:contentgovernance_seoMetadata.titleTooShort",
+          "labelKey": "content-governance:contentgovernance_seo.titleTooShort",
           "fields": [
             {
               "name": "titleTooShortMinor",
@@ -21,7 +54,7 @@
         },
         {
           "name": "contentGovernanceChecks_titleTooLong",
-          "labelKey": "content-governance:contentgovernance_seoMetadata.titleTooLong",
+          "labelKey": "content-governance:contentgovernance_seo.titleTooLong",
           "fields": [
             {
               "name": "titleTooLongMinor",
@@ -35,7 +68,7 @@
         },
         {
           "name": "contentGovernanceChecks_descriptionTooShort",
-          "labelKey": "content-governance:contentgovernance_seoMetadata.descriptionTooShort",
+          "labelKey": "content-governance:contentgovernance_seo.descriptionTooShort",
           "fields": [
             {
               "name": "descriptionTooShortMinor",
@@ -49,7 +82,7 @@
         },
         {
           "name": "contentGovernanceChecks_descriptionTooLong",
-          "labelKey": "content-governance:contentgovernance_seoMetadata.descriptionTooLong",
+          "labelKey": "content-governance:contentgovernance_seo.descriptionTooLong",
           "fields": [
             {
               "name": "descriptionTooLongMinor",

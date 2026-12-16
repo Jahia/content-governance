@@ -11,7 +11,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
@@ -74,7 +73,7 @@ class GroupTypesTest {
                         "longSentences", levels(40L, null),
                         "thinContent", levels(300L, null),
                         "headingOutline", levels(300L, null)),
-                SeoMetadataInspector.GROUP_NODE_TYPE,
+                SeoInspector.GROUP_NODE_TYPE,
                 Map.of(
                         "titleTooShort", levels(30L, null),
                         "titleTooLong", levels(null, 60L),
@@ -239,6 +238,13 @@ class GroupTypesTest {
                                 "minor",
                                 List.of("tableDuplicateName", "scopeAttrValid", "imageRedundantAlt"))),
                 Map.entry(
+                        SeoInspector.GROUP_NODE_TYPE,
+                        Map.of(
+                                "major",
+                                List.of("indexable", "canonical", "structuredDataValid"),
+                                "minor",
+                                List.of("followLinks", "openGraph", "structuredData", "dateModified"))),
+                Map.entry(
                         "contentgovernance:site",
                         Map.of(
                                 "major",
@@ -256,7 +262,6 @@ class GroupTypesTest {
                                 List.of("oversizedImages", "autoplay", "imageDimensions", "lazyLoading"),
                                 "disabled",
                                 List.of("imageFormats"))));
-        Set<String> unchecked = Set.of("contentgovernance:seoTags", "contentgovernance:geoPage");
         Map<String, Map<String, String>> expected = new HashMap<>();
         shipped.forEach((type, severities) -> severities.forEach((severity, ids) -> ids.forEach(
                 id -> expected.computeIfAbsent(type, key -> new HashMap<>()).put(id, severity))));
@@ -267,7 +272,7 @@ class GroupTypesTest {
             Matcher check = CHECK.matcher(line);
             if (start.matches()) {
                 type = start.group(1);
-            } else if (check.matches() && !unchecked.contains(type)) {
+            } else if (check.matches()) {
                 declared.computeIfAbsent(type, key -> new HashMap<>()).put(check.group(1), check.group(2));
             }
         }

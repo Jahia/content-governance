@@ -1,6 +1,5 @@
 import type { AxeResults, NodeResult, RunOptions } from "axe-core";
 import { runEcodesign } from "./checks/ecodesign.ts";
-import { runGeoPage } from "./checks/geoPage.ts";
 import {
   clip,
   enabledChecks,
@@ -9,7 +8,6 @@ import {
   markup,
   type Page,
 } from "./checks/page.ts";
-import { runSeoTags } from "./checks/seoTags.ts";
 import { findNodes, type NodeUuids } from "./editFrame.ts";
 
 export type { ForeignIssue, ForeignCheckGroup } from "./checks/page.ts";
@@ -50,9 +48,7 @@ const RUNNERS: Record<
   "contentgovernance:a11yBestPractices": runAxe,
   "contentgovernance:seoBestPractices": runAxe,
   "contentgovernance:writingBestPractices": runAxe,
-  "contentgovernance:seoTags": runSeoTags,
   "contentgovernance:ecodesign": runEcodesign,
-  "contentgovernance:geoPage": runGeoPage,
 };
 
 export const languageOf = (url: string) => /\/render\/[^/]+\/([^/]+)\//.exec(url)?.[1] ?? "";
