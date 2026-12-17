@@ -19,9 +19,9 @@ names revised by [065](065-a-rule-is-a-group-of-checks.md): no suffix
   axe-core, which no WCAG level requires:
   - Accessibility best practices (21): landmarks, ARIA, keyboard, viewport, and the two checks of what axe
     could not test.
-  - SEO and GEO best practices (3): the headings, `headingOrder`, `pageHasHeadingOne` and `emptyHeading`.
-  - Writing best practices (5): the tables, `emptyTableHeader`, `scopeAttrValid` and `tableDuplicateName`,
-    and `imageRedundantAlt` and `labelTitleOnly`.
+  - SEO and GEO best practices (3): the headings, `heading-order`, `page-has-heading-one` and `empty-heading`.
+  - Writing best practices (5): the tables, `empty-table-header`, `scope-attr-valid` and `table-duplicate-name`,
+    and `image-redundant-alt` and `label-title-only`.
 - **Three merges.**
   - SEO metadata, SEO tags and the check `dateModified` of AI search: page become one rule type, SEO
     metadata and tags. It joins checks of content and checks of the HTML, which is accepted.
@@ -45,10 +45,10 @@ names revised by [065](065-a-rule-is-a-group-of-checks.md): no suffix
   `a11yBestPractices`, `seoBestPractices`, `writingBestPractices`, `seo` (SEO metadata and tags), `site` (Sitemap
   and AI search), `readability`, `links`, `translations` and `ecodesign`. One inspector serves the five axe node
   types.
-- **One autoplay check.** `noAutoplayAudio` of WCAG A and `autoplay` of Ecodesign both report a video or a
-  sound that plays on its own. `noAutoplayAudio` is Disabled, and `autoplay` stays Minor.
+- **One autoplay check.** `no-autoplay-audio` of WCAG A and `autoplay` of Ecodesign both report a video or a
+  sound that plays on its own. `no-autoplay-audio` is Disabled, and `autoplay` stays Minor.
 - **More than one h1 is not an issue.** WCAG and HTML allow several h1, and axe-core has no check for it.
-  `pageHasHeadingOne` still reports a page with none, so Page HTML goes without a gap.
+  `page-has-heading-one` still reports a page with none, so Page HTML goes without a gap.
 - **Missing translation is Minor.** The test site had disabled it, and the type made it Major.
 
 ## The original
@@ -71,30 +71,30 @@ not apply.
 
 ### WCAG A, 61 checks
 
-- **Major:** `ariaInputFieldName`, `ariaTabName`, `ariaToggleFieldName`, `ariaTooltipName`, `ariaProhibitedAttr`, `ariaRequiredAttr`, `linkInTextBlock`, `fieldLabel`, `selectName`, `nestedInteractive`, `htmlHasLang`, `htmlLangValid`, `ariaHiddenFocus`, `buttonName`, `inputButtonName`, `linkName`, `marquee`, `duplicateIdAria`, `pAsHeading`, `definitionList`, `dlitem`, `listitem`, `list`, `tableFakeCaption`, `objectAlt`, `svgImgAlt`, `videoCaption`, `areaAlt`, `documentTitle`, `frameTitleUnique`, `frameTitle`, `inputImageAlt`, `imageAlt`, `roleImgAlt`, `blink`, `metaRefresh`.
-- **Minor:** `ariaConditionalAttr`, `ariaValidAttr`, `ariaValidAttrValue`, `ariaCommandName`, `ariaMeterName`, `ariaProgressbarName`, `ariaRoles`, `ariaRequiredParent`, `ariaRequiredChildren`, `ariaDeprecatedRole`, `ariaAllowedAttr`, `ariaBrailleEquivalent`, `formFieldMultipleLabels`, `frameFocusableContent`, `bypass`, `scrollableRegionFocusable`, `htmlXmlLangMismatch`, `summaryName`, `labelContentNameMismatch`, `tdHasHeader`, `tdHeadersAttr`, `thHasDataCells`, `serverSideImageMap`.
-- **Disabled:** `ariaHiddenBody`, `noAutoplayAudio`.
+- **Major:** `aria-input-field-name`, `aria-tab-name`, `aria-toggle-field-name`, `aria-tooltip-name`, `aria-prohibited-attr`, `aria-required-attr`, `link-in-text-block`, `label`, `select-name`, `nested-interactive`, `html-has-lang`, `html-lang-valid`, `aria-hidden-focus`, `button-name`, `input-button-name`, `link-name`, `marquee`, `duplicate-id-aria`, `p-as-heading`, `definition-list`, `dlitem`, `listitem`, `list`, `table-fake-caption`, `object-alt`, `svg-img-alt`, `video-caption`, `area-alt`, `document-title`, `frame-title-unique`, `frame-title`, `input-image-alt`, `image-alt`, `role-img-alt`, `blink`, `meta-refresh`.
+- **Minor:** `aria-conditional-attr`, `aria-valid-attr`, `aria-valid-attr-value`, `aria-command-name`, `aria-meter-name`, `aria-progressbar-name`, `aria-roles`, `aria-required-parent`, `aria-required-children`, `aria-deprecated-role`, `aria-allowed-attr`, `aria-braille-equivalent`, `form-field-multiple-labels`, `frame-focusable-content`, `bypass`, `scrollable-region-focusable`, `html-xml-lang-mismatch`, `summary-name`, `label-content-name-mismatch`, `td-has-header`, `td-headers-attr`, `th-has-data-cells`, `server-side-image-map`.
+- **Disabled:** `aria-hidden-body`, `no-autoplay-audio`.
 
 ### WCAG AA, 6 checks
 
-- **Major:** `colorContrast`, `validLang`.
-- **Minor:** `autocompleteValid`, `metaViewport`, `cssOrientationLock`, `avoidInlineSpacing`.
+- **Major:** `color-contrast`, `valid-lang`.
+- **Minor:** `autocomplete-valid`, `meta-viewport`, `css-orientation-lock`, `avoid-inline-spacing`.
 
 ### Accessibility best practices, 21 checks
 
-- **Major:** `ariaText`, `accesskeys`, `landmarkNoDuplicateMain`, `landmarkMainIsTopLevel`.
-- **Minor:** `ariaDialogName`, `ariaAllowedRole`, `ariaTreeitemName`, `presentationRoleConflict`, `region`, `focusOrderSemantics`, `tabindex`, `skipLink`, `landmarkBannerIsTopLevel`, `landmarkContentinfoIsTopLevel`, `landmarkOneMain`, `landmarkNoDuplicateBanner`, `landmarkNoDuplicateContentinfo`, `landmarkUnique`, `metaViewportLarge`.
-- **Disabled:** `frameTested`, `hiddenContent`.
+- **Major:** `aria-text`, `accesskeys`, `landmark-no-duplicate-main`, `landmark-main-is-top-level`.
+- **Minor:** `aria-dialog-name`, `aria-allowed-role`, `aria-treeitem-name`, `presentation-role-conflict`, `region`, `focus-order-semantics`, `tabindex`, `skip-link`, `landmark-banner-is-top-level`, `landmark-contentinfo-is-top-level`, `landmark-one-main`, `landmark-no-duplicate-banner`, `landmark-no-duplicate-contentinfo`, `landmark-unique`, `meta-viewport-large`.
+- **Disabled:** `frame-tested`, `hidden-content`.
 
 ### SEO and GEO best practices, 3 checks
 
-- **Major:** `emptyHeading`, `pageHasHeadingOne`.
-- **Minor:** `headingOrder`.
+- **Major:** `empty-heading`, `page-has-heading-one`.
+- **Minor:** `heading-order`.
 
 ### Writing best practices, 5 checks
 
-- **Major:** `labelTitleOnly`, `emptyTableHeader`.
-- **Minor:** `tableDuplicateName`, `scopeAttrValid`, `imageRedundantAlt`.
+- **Major:** `label-title-only`, `empty-table-header`.
+- **Minor:** `table-duplicate-name`, `scope-attr-valid`, `image-redundant-alt`.
 
 ### SEO metadata and tags, 11 checks
 

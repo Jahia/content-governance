@@ -6,8 +6,10 @@ with Digitall and Luxe; merges 004, 005, 006, 029 and the tree of 043 (2026-12-1
 ## Decision
 
 - **A tree of module types.** `contents/content-governance` is a `contentgovernance:root`, which holds only
-  `contentgovernance:domain` nodes, which hold only groups of checks. A group of checks is no longer
-  `jmix:droppableContent`, so Page Builder, the Pages accordion of jContent, paste and drag cannot put one in
+  `contentgovernance:pageRoot` and `contentgovernance:siteRoot` nodes, `page-level` and `site-level` (2026-12-17).
+  The CND quotes the two names, because the lexer reads an unquoted `-` as the start of a property.
+  `page-level` holds only `contentgovernance:domain` nodes, which hold only groups of checks. A group of checks
+  is no longer `jmix:droppableContent`, so Page Builder, the Pages accordion of jContent, paste and drag cannot put one in
   a page. The root is droppable, which a site's `contents` requires, and `jmix:hiddenType`, so no creation menu
   offers it. The JCR refuses a group outside a domain, so the module drops its handling of orphan groups.
 - **The tree is the layout.** The place of a group is the only statement of where it shows: its domain is the
@@ -15,18 +17,18 @@ with Digitall and Luxe; merges 004, 005, 006, 029 and the tree of 043 (2026-12-1
   another domain. The interface reads the tree that contributors edit in jContent, and needs no layout of its own.
 - **The cost: no categories.** A category of the type selector must be a droppable mixin, so the list of group
   types in a domain is flat, with its labels, icons and filter.
-- **The site has a root of its own, with no domains (2026-12-16).** `contents/content-governance-site` is a
-  `contentgovernance:siteRoot`, which holds the groups that run on the site directly. A group type is a page
-  group or a site group by its supertype: a domain accepts only page groups and the site root only site groups,
-  so each creation menu offers the right types, and the scope comes from the type, not from a property. The
+- **The site level has no domains (2026-12-16).** `contents/content-governance/site-level` is a
+  `contentgovernance:siteRoot`, which holds the groups that run on the site directly. Until 2026-12-17 it was a
+  second root, `contents/content-governance-site`. A group type is a page group or a site group by its
+  supertype: a domain accepts only page groups and `site-level` only site groups, so each creation menu offers
+  the right types, and the scope comes from the type, not from a property. The
   site audit is one page with a few checks, so it lists its groups without tabs; the site groups of the system
   site and of the site add up.
-- **The root comes with the module.** `src/main/import/repository.xml` holds both roots under
-  `modules/content-governance/contents`. Jahia copies it into a site when the module is enabled on it, when a
-  site is created or imported with it, and at each upgrade of the module, and never overwrites a node that
-  exists.
+- **A site gets no node (2026-12-17).** `src/main/import/repository.xml` holds no content, so enabling the module
+  on a site creates nothing in it. Until 2026-12-17 it held both roots, which Jahia copied, empty, into each site
+  where the module was enabled.
 - **A patch seeds the system site once.** `01-default-groups.started.groovy` creates, in the system site, the
-  roots when they are absent, the four domains, Writing, SEO & GEO, Accessibility and Performance, and the 11
+  root and its two nodes when they are absent, the four domains, Writing, SEO & GEO, Accessibility and Performance, and the 11
   groups of [063](063-jahia-ships-one-rule-per-rule-type.md), with English and French titles. Jahia runs it once
   and records it; it does not run again on an upgrade, a restart, a reinstall or after a failure. Contributors
   own the domains and the groups afterwards: an upgrade never changes, moves or brings back one they changed,
@@ -42,8 +44,7 @@ with Digitall and Luxe; merges 004, 005, 006, 029 and the tree of 043 (2026-12-1
   overrides of a module, only on a site where the module is on. A site that wants its own groups turns the module
   on. A site where it is off still gets the system groups that apply to it, through the API only
   ([054](054-a-site-where-the-module-is-disabled-shows-none-of-its-entries.md)).
-- **A site domain merges by node name.** A site gets both roots, empty. A domain that a contributor creates in it
-  merges with the domain of the system site that has the same node name; another name is a domain of its own. The
+- **A site domain merges by node name.** A domain under `page-level` of a site merges with the domain of the system site that has the same node name; another name is a domain of its own. The
   documentation says so.
   - The title of a domain is its `jcr:title` in the interface language, of the system site first, then of the
     site, then in English, then its node name
@@ -55,13 +56,16 @@ with Digitall and Luxe; merges 004, 005, 006, 029 and the tree of 043 (2026-12-1
   site is the latest `jcr:lastModified` of the groups that the loader returns for it. A group moved from one site
   to another is a removal from the first and an addition to the second.
 - **Removal.** The removal listener purges the issues of a removed node as a group when its path lies under
-  `contents/content-governance` or `contents/content-governance-site` of a site, and as a main resource otherwise.
+  `contents/content-governance/page-level` or `contents/content-governance/site-level` of a site, and as a main
+  resource otherwise.
 - **Disabling with purge deletes the tree.** The Module Manager offers to delete the content of the module
-  when it is disabled on a site: that deletes both roots and every group in that site, in both workspaces. On
+  when it is disabled on a site: that deletes the root and every group in that site, in both workspaces. On
   the system site the defaults do not come back. The documentation says so.
 
 Open:
 
+- A site that wants its own groups has no way to start its tree since 2026-12-17: nothing creates
+  `contents/content-governance` in a site, and no creation menu offers `contentgovernance:root`, a hidden type.
 - jContent 3.8.2 offers no way to reorder content folders: its tree sorts them by title, its list by column, and
   the Ordering field of Content Editor lists no folder. The order of the domains changes through the API, such as
   the `reorderChildren` mutation of the GraphQL API of Jahia. Not checked again for `contentgovernance:domain`.

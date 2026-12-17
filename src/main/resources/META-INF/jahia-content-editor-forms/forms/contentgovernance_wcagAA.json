@@ -13,7 +13,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.color",
           "fields": [
             {
-              "name": "colorContrast",
+              "name": "color-contrast",
               "rank": 1
             }
           ]
@@ -23,7 +23,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
           "fields": [
             {
-              "name": "autocompleteValid",
+              "name": "autocomplete-valid",
               "rank": 1
             }
           ]
@@ -33,7 +33,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.language",
           "fields": [
             {
-              "name": "validLang",
+              "name": "valid-lang",
               "rank": 1
             }
           ]
@@ -43,7 +43,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.sensory-and-visual-cues",
           "fields": [
             {
-              "name": "metaViewport",
+              "name": "meta-viewport",
               "rank": 1
             }
           ]
@@ -53,11 +53,11 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
           "fields": [
             {
-              "name": "avoidInlineSpacing",
+              "name": "avoid-inline-spacing",
               "rank": 1
             },
             {
-              "name": "cssOrientationLock",
+              "name": "css-orientation-lock",
               "rank": 2
             }
           ]

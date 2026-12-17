@@ -37,14 +37,16 @@ JCRTemplate.getInstance().doExecuteWithSystemSession({ JCRSessionWrapper session
     JCRNodeWrapper contents = session.getNode("/sites/systemsite/contents")
     JCRNodeWrapper root = child(contents, "content-governance", "contentgovernance:root", "Content governance",
             "Gouvernance du contenu")
+    JCRNodeWrapper pageRoot = child(root, "page-level", "contentgovernance:pageRoot", "Page-level checks",
+            "Vérifications des pages")
     domains.each { domain ->
-        JCRNodeWrapper parent = child(root, domain.name, "contentgovernance:domain", domain.en, domain.fr)
+        JCRNodeWrapper parent = child(pageRoot, domain.name, "contentgovernance:domain", domain.en, domain.fr)
         domain.groups.each { group ->
             child(parent, group.name, "contentgovernance:" + group.type, group.en, group.fr)
         }
     }
-    JCRNodeWrapper siteRoot = child(contents, "content-governance-site", "contentgovernance:siteRoot",
-            "Content governance of the site", "Gouvernance du contenu du site")
+    JCRNodeWrapper siteRoot = child(root, "site-level", "contentgovernance:siteRoot", "Site-level checks",
+            "Vérifications du site")
     siteGroups.each { group ->
         child(siteRoot, group.name, "contentgovernance:" + group.type, group.en, group.fr)
     }

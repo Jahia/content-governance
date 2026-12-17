@@ -9,7 +9,7 @@ import org.jahia.community.contentgovernance.api.Scope;
 public enum GqlScope {
     @GraphQLDescription("A page or another main resource: a contentgovernance:pageCheckGroup, in a domain")
     MAIN_RESOURCE(Scope.MAIN_RESOURCE),
-    @GraphQLDescription("The site: a contentgovernance:siteCheckGroup, in contents/content-governance-site")
+    @GraphQLDescription("The site: a contentgovernance:siteCheckGroup, in contents/content-governance/site-level")
     SITE(Scope.SITE);
 
     private final Scope scope;

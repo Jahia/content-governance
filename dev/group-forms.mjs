@@ -36,7 +36,7 @@ function groupTypes() {
     } else if (line.startsWith("[")) {
       current = null;
     } else if (current) {
-      const property = line.match(/^\s*-\s*(\w+)\s*\(([^)]*)\)/u);
+      const property = line.match(/^\s*-\s*'?([\w-]+)'?\s*\(([^)]*)\)/u);
       if (property && RESERVED.has(property[1])) {
         console.warn(
           `${current.name}.${property[1]} takes a name of contentgovernance:checkGroup and is left out`,
@@ -60,17 +60,7 @@ function groupTypes() {
 
 const fields = (names) => names.map((name, index) => ({ name, rank: index + 1 }));
 
-// A property label would clash with the label of the group.
-const RENAMED = { label: "fieldLabel" };
-const axeRulesByCheck = () =>
-  new Map(
-    axe
-      .getRules()
-      .map((rule) => [
-        RENAMED[rule.ruleId] ?? rule.ruleId.replace(/-(\w)/gu, (_, c) => c.toUpperCase()),
-        rule,
-      ]),
-  );
+const axeRulesByCheck = () => new Map(axe.getRules().map((rule) => [rule.ruleId, rule]));
 
 function axeSections(checks) {
   const byCheck = axeRulesByCheck();

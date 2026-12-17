@@ -34,18 +34,7 @@ const RESOURCE_BUFFER = 10_000;
 // Keep in step with ForeignRunner.MAX_PER_CHECK on the server.
 const MAX_PER_CHECK = 100;
 
-// A property label would clash with the label of the group.
-const FIELD_LABEL = "fieldLabel";
-const HEADING_ORDER = "headingOrder";
-
-/** The ids of the rules of axe-core by the ids of their checks, which drop the dashes of a CND name. */
-export const axeIdsByCheckId = (ruleIds: readonly string[]): ReadonlyMap<string, string> =>
-  new Map(
-    ruleIds.map((ruleId) => [
-      ruleId === "label" ? FIELD_LABEL.toLowerCase() : ruleId.replaceAll("-", ""),
-      ruleId,
-    ]),
-  );
+const HEADING_ORDER = "heading-order";
 
 const RUNNERS: Record<
   string,
@@ -189,40 +178,31 @@ async function runAxe(group: ForeignCheckGroup, page: Page): Promise<ForeignIssu
   if (!win.axe) {
     throw new Error("axe-core did not start in the page");
   }
-  const axeIds = axeIdsByCheckId(win.axe.getRules().map(({ ruleId }) => ruleId));
-  const checkIdOf = new Map(
-    checkIds.flatMap((checkId) => {
-      const axeId = axeIds.get(checkId.toLowerCase());
-      return axeId ? [[axeId, checkId] as const] : [];
-    }),
-  );
+  const ruleIds = new Set(win.axe.getRules().map(({ ruleId }) => ruleId));
   const results = await win.axe.run(win.document, {
-    runOnly: { type: "rule", values: [...checkIdOf.keys()] },
+    runOnly: { type: "rule", values: checkIds.filter((checkId) => ruleIds.has(checkId)) },
     resultTypes: ["violations"],
     iframes: false,
   });
-  return results.violations.flatMap((violation) => {
-    const checkId = checkIdOf.get(violation.id);
-    return checkId
-      ? violation.nodes.map((node) => {
-          const element = elementOf(page.doc, node.target[0]);
-          // In a shadow tree, the element is the host: the markup of axe is the one of the element.
-          const html = element && typeof node.target[0] === "string" ? markup(element) : node.html;
-          const previous = checkId === HEADING_ORDER ? previousHeading(page.doc, node) : null;
-          return {
-            groupUuid: group.uuid,
-            checkId,
-            nodeUuid: page.nodeUuid,
-            locator: [{ key: "selector", value: clip(node.target.flat().join(" ")) }],
-            data: [
-              { key: "html", value: clip(html) },
-              ...(previous ? [{ key: "previous", value: clip(markup(previous)) }] : []),
-            ],
-            element: element ?? undefined,
-          };
-        })
-      : [];
-  });
+  return results.violations.flatMap(({ id: checkId, nodes }) =>
+    nodes.map((node) => {
+      const element = elementOf(page.doc, node.target[0]);
+      // In a shadow tree, the element is the host: the markup of axe is the one of the element.
+      const html = element && typeof node.target[0] === "string" ? markup(element) : node.html;
+      const previous = checkId === HEADING_ORDER ? previousHeading(page.doc, node) : null;
+      return {
+        groupUuid: group.uuid,
+        checkId,
+        nodeUuid: page.nodeUuid,
+        locator: [{ key: "selector", value: clip(node.target.flat().join(" ")) }],
+        data: [
+          { key: "html", value: clip(html) },
+          ...(previous ? [{ key: "previous", value: clip(markup(previous)) }] : []),
+        ],
+        element: element ?? undefined,
+      };
+    }),
+  );
 }
 
 // axe relates an issue of heading-order to the heading before it, among the headings that it reads.

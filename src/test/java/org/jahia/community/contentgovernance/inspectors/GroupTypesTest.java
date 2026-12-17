@@ -22,7 +22,8 @@ class GroupTypesTest {
     private static final Pattern TYPE =
             Pattern.compile("^\\[(contentgovernance:\\w+)] > contentgovernance:(?:page|site)CheckGroup$");
     private static final Pattern CHECK = Pattern.compile(
-            "^ - (\\w+) \\(string, choicelist\\[contentGovernanceSeverity]\\) = '(major|minor|disabled)' autocreated$");
+            "^ - '?([\\w-]+)'? \\(string, choicelist\\[contentGovernanceSeverity]\\) = '(major|minor|disabled)'"
+                    + " autocreated$");
     private static final Pattern THRESHOLD =
             Pattern.compile("^ - (\\w+)(Minor|Major) \\(long\\)(?: = (\\d+) autocreated)? < '\\[0,\\)'$");
 
@@ -109,11 +110,27 @@ class GroupTypesTest {
     }
 
     @Test
-    void noCheckTakesTheNameOfAPropertyOfEveryGroup() {
+    void noCheckTakesTheNameOfAPropertyOfEveryGroup() throws IOException {
+        Pattern property = Pattern.compile("^ - '?([\\w-]+)'? \\(.*");
+        List<String> common = new ArrayList<>();
+        boolean inCheckGroup = false;
+        for (String line : Files.readAllLines(Path.of("src/main/resources/META-INF/definitions.cnd"))) {
+            if (line.startsWith("[")) {
+                inCheckGroup = line.startsWith("[contentgovernance:checkGroup]");
+            } else if (inCheckGroup) {
+                Matcher matcher = property.matcher(line);
+                if (matcher.matches()) {
+                    common.add(matcher.group(1));
+                }
+            }
+        }
+        assertTrue(common.contains("excludedSites"), "contentgovernance:checkGroup has no excludedSites");
         for (Inspector inspector : MessagesTest.INSPECTORS) {
-            assertTrue(
-                    !inspector.checkIds().contains("excludedSites"),
-                    inspector.getClass().getSimpleName() + " has a check excludedSites");
+            for (String name : common) {
+                assertTrue(
+                        !inspector.checkIds().contains(name),
+                        inspector.getClass().getSimpleName() + " has a check " + name);
+            }
         }
     }
 
@@ -125,118 +142,122 @@ class GroupTypesTest {
                         Map.of(
                                 "major",
                                 List.of(
-                                        "ariaInputFieldName",
-                                        "ariaTabName",
-                                        "ariaToggleFieldName",
-                                        "ariaTooltipName",
-                                        "ariaProhibitedAttr",
-                                        "ariaRequiredAttr",
-                                        "linkInTextBlock",
-                                        "fieldLabel",
-                                        "selectName",
-                                        "nestedInteractive",
-                                        "htmlHasLang",
-                                        "htmlLangValid",
-                                        "ariaHiddenFocus",
-                                        "buttonName",
-                                        "inputButtonName",
-                                        "linkName",
+                                        "aria-input-field-name",
+                                        "aria-tab-name",
+                                        "aria-toggle-field-name",
+                                        "aria-tooltip-name",
+                                        "aria-prohibited-attr",
+                                        "aria-required-attr",
+                                        "link-in-text-block",
+                                        "label",
+                                        "select-name",
+                                        "nested-interactive",
+                                        "html-has-lang",
+                                        "html-lang-valid",
+                                        "aria-hidden-focus",
+                                        "button-name",
+                                        "input-button-name",
+                                        "link-name",
                                         "marquee",
-                                        "duplicateIdAria",
-                                        "pAsHeading",
-                                        "definitionList",
+                                        "duplicate-id-aria",
+                                        "p-as-heading",
+                                        "definition-list",
                                         "dlitem",
                                         "listitem",
                                         "list",
-                                        "tableFakeCaption",
-                                        "objectAlt",
-                                        "svgImgAlt",
-                                        "videoCaption",
-                                        "areaAlt",
-                                        "documentTitle",
-                                        "frameTitleUnique",
-                                        "frameTitle",
-                                        "inputImageAlt",
-                                        "imageAlt",
-                                        "roleImgAlt",
+                                        "table-fake-caption",
+                                        "object-alt",
+                                        "svg-img-alt",
+                                        "video-caption",
+                                        "area-alt",
+                                        "document-title",
+                                        "frame-title-unique",
+                                        "frame-title",
+                                        "input-image-alt",
+                                        "image-alt",
+                                        "role-img-alt",
                                         "blink",
-                                        "metaRefresh"),
+                                        "meta-refresh"),
                                 "minor",
                                 List.of(
-                                        "ariaConditionalAttr",
-                                        "ariaValidAttr",
-                                        "ariaValidAttrValue",
-                                        "ariaCommandName",
-                                        "ariaMeterName",
-                                        "ariaProgressbarName",
-                                        "ariaRoles",
-                                        "ariaRequiredParent",
-                                        "ariaRequiredChildren",
-                                        "ariaDeprecatedRole",
-                                        "ariaAllowedAttr",
-                                        "ariaBrailleEquivalent",
-                                        "formFieldMultipleLabels",
-                                        "frameFocusableContent",
+                                        "aria-conditional-attr",
+                                        "aria-valid-attr",
+                                        "aria-valid-attr-value",
+                                        "aria-command-name",
+                                        "aria-meter-name",
+                                        "aria-progressbar-name",
+                                        "aria-roles",
+                                        "aria-required-parent",
+                                        "aria-required-children",
+                                        "aria-deprecated-role",
+                                        "aria-allowed-attr",
+                                        "aria-braille-equivalent",
+                                        "form-field-multiple-labels",
+                                        "frame-focusable-content",
                                         "bypass",
-                                        "scrollableRegionFocusable",
-                                        "htmlXmlLangMismatch",
-                                        "summaryName",
-                                        "labelContentNameMismatch",
-                                        "tdHasHeader",
-                                        "tdHeadersAttr",
-                                        "thHasDataCells",
-                                        "serverSideImageMap"),
+                                        "scrollable-region-focusable",
+                                        "html-xml-lang-mismatch",
+                                        "summary-name",
+                                        "label-content-name-mismatch",
+                                        "td-has-header",
+                                        "td-headers-attr",
+                                        "th-has-data-cells",
+                                        "server-side-image-map"),
                                 "disabled",
-                                List.of("ariaHiddenBody", "noAutoplayAudio"))),
+                                List.of("aria-hidden-body", "no-autoplay-audio"))),
                 Map.entry(
                         "contentgovernance:wcagAA",
                         Map.of(
                                 "major",
-                                List.of("colorContrast", "validLang"),
+                                List.of("color-contrast", "valid-lang"),
                                 "minor",
                                 List.of(
-                                        "autocompleteValid",
-                                        "metaViewport",
-                                        "cssOrientationLock",
-                                        "avoidInlineSpacing"))),
+                                        "autocomplete-valid",
+                                        "meta-viewport",
+                                        "css-orientation-lock",
+                                        "avoid-inline-spacing"))),
                 Map.entry(
                         "contentgovernance:a11yBestPractices",
                         Map.of(
                                 "major",
-                                List.of("ariaText", "accesskeys", "landmarkNoDuplicateMain", "landmarkMainIsTopLevel"),
+                                List.of(
+                                        "aria-text",
+                                        "accesskeys",
+                                        "landmark-no-duplicate-main",
+                                        "landmark-main-is-top-level"),
                                 "minor",
                                 List.of(
-                                        "ariaDialogName",
-                                        "ariaAllowedRole",
-                                        "ariaTreeitemName",
-                                        "presentationRoleConflict",
+                                        "aria-dialog-name",
+                                        "aria-allowed-role",
+                                        "aria-treeitem-name",
+                                        "presentation-role-conflict",
                                         "region",
-                                        "focusOrderSemantics",
+                                        "focus-order-semantics",
                                         "tabindex",
-                                        "skipLink",
-                                        "landmarkBannerIsTopLevel",
-                                        "landmarkContentinfoIsTopLevel",
-                                        "landmarkOneMain",
-                                        "landmarkNoDuplicateBanner",
-                                        "landmarkNoDuplicateContentinfo",
-                                        "landmarkUnique",
-                                        "metaViewportLarge"),
+                                        "skip-link",
+                                        "landmark-banner-is-top-level",
+                                        "landmark-contentinfo-is-top-level",
+                                        "landmark-one-main",
+                                        "landmark-no-duplicate-banner",
+                                        "landmark-no-duplicate-contentinfo",
+                                        "landmark-unique",
+                                        "meta-viewport-large"),
                                 "disabled",
-                                List.of("frameTested", "hiddenContent"))),
+                                List.of("frame-tested", "hidden-content"))),
                 Map.entry(
                         "contentgovernance:seoBestPractices",
                         Map.of(
                                 "major",
-                                List.of("emptyHeading", "pageHasHeadingOne"),
+                                List.of("empty-heading", "page-has-heading-one"),
                                 "minor",
-                                List.of("headingOrder"))),
+                                List.of("heading-order"))),
                 Map.entry(
                         "contentgovernance:writingBestPractices",
                         Map.of(
                                 "major",
-                                List.of("labelTitleOnly", "emptyTableHeader"),
+                                List.of("label-title-only", "empty-table-header"),
                                 "minor",
-                                List.of("tableDuplicateName", "scopeAttrValid", "imageRedundantAlt"))),
+                                List.of("table-duplicate-name", "scope-attr-valid", "image-redundant-alt"))),
                 Map.entry(
                         SeoInspector.GROUP_NODE_TYPE,
                         Map.of(

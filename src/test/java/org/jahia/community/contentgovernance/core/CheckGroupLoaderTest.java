@@ -122,22 +122,25 @@ class CheckGroupLoaderTest {
     void readsTheGroupsUnderTheRootOfASite() {
         assertEquals(
                 "SELECT * FROM [contentgovernance:checkGroup] WHERE"
-                        + " ISDESCENDANTNODE('/sites/digitall/contents/content-governance')",
+                        + " ISDESCENDANTNODE('/sites/digitall/contents/content-governance/page-level')",
                 CheckGroupLoader.query("contentgovernance:checkGroup", CheckGroupLoader.domainRootOf("digitall")));
         assertEquals(
                 "SELECT * FROM [contentgovernance:checkGroup] WHERE"
-                        + " ISDESCENDANTNODE('/sites/o''brien/contents/content-governance')",
+                        + " ISDESCENDANTNODE('/sites/o''brien/contents/content-governance/page-level')",
                 CheckGroupLoader.query("contentgovernance:checkGroup", CheckGroupLoader.domainRootOf("o'brien")));
     }
 
     @Test
     void findsTheSiteWhoseRootHoldsAPath() {
         assertEquals(
-                "systemsite", CheckGroupLoader.ownerOf("/sites/systemsite/contents/content-governance/seo/sitemap"));
+                "systemsite",
+                CheckGroupLoader.ownerOf("/sites/systemsite/contents/content-governance/page-level/seo/sitemap"));
         assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/forbidden-terms"));
-        assertEquals("digitall", CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance-site/site"));
+        assertEquals(
+                "digitall", CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance/site-level/site"));
         assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance"));
-        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance-site"));
-        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/home/contents/content-governance/seo/group"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance/site-level"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/contents/content-governance/seo/group"));
+        assertNull(CheckGroupLoader.ownerOf("/sites/digitall/home/contents/content-governance/page-level/seo/group"));
     }
 }

@@ -1,12 +1,7 @@
 import axe from "axe-core";
 import { describe, expect, it } from "vitest";
 import axeInspector from "../../main/java/org/jahia/community/contentgovernance/inspectors/AxeInspector.java?raw";
-import {
-  axeIdsByCheckId,
-  firstIssues,
-  type ForeignCheckGroup,
-  runForeignGroups,
-} from "./runForeignGroups.ts";
+import { firstIssues, type ForeignCheckGroup, runForeignGroups } from "./runForeignGroups.ts";
 
 const group: ForeignCheckGroup = {
   uuid: "eco",
@@ -57,14 +52,14 @@ describe("runForeignGroups", () => {
   });
 });
 
-describe("axeIdsByCheckId", () => {
-  it("maps every axe check of the server to a rule of the bundled axe-core", () => {
+describe("the axe checks", () => {
+  it("are each a rule of the bundled axe-core", () => {
     const list = /CHECKS = List\.of\(([^)]*)\)/.exec(axeInspector)?.[1] ?? "";
-    const checkIds = [...list.matchAll(/"(\w+)"/g)].map(([, id]) => id);
-    const axeIds = axeIdsByCheckId(axe.getRules().map(({ ruleId }) => ruleId));
+    const checkIds = [...list.matchAll(/"([\w-]+)"/g)].map(([, id]) => id);
+    const ruleIds = new Set(axe.getRules().map(({ ruleId }) => ruleId));
 
     expect(checkIds.length).toBeGreaterThan(40);
-    expect(checkIds.filter((checkId) => !axeIds.has(checkId.toLowerCase()))).toEqual([]);
+    expect(checkIds.filter((checkId) => !ruleIds.has(checkId))).toEqual([]);
   });
 });
 

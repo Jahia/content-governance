@@ -7,8 +7,9 @@ import graphql.annotations.annotationTypes.GraphQLNonNull;
 import javax.jcr.RepositoryException;
 
 @GraphQLName("ContentGovernanceDomain")
-@GraphQLDescription("The domain of a group, a contentgovernance:domain under contents/content-governance of its site;"
-        + " a site domain and a system site domain with the same node name are one domain")
+@GraphQLDescription(
+        "The domain of a group, a contentgovernance:domain under contents/content-governance/page-level of its site;"
+                + " a site domain and a system site domain with the same node name are one domain")
 public class GqlDomain {
 
     private final String name;

@@ -32,12 +32,12 @@ when the selector finds no element, and for an element of a shadow tree, whose e
 none after a start tag or before an end tag. An issue stored before reads `<a>Upcoming</a>`, not `<a>`, a
 newline and a long indent, then `Upcoming</a>`.
 
-**heading-order shows the heading before.** For an issue of the axe check `headingOrder`, the data key
+**heading-order shows the heading before.** For an issue of the axe check `heading-order`, the data key
 `previous` holds the markup of the heading before, in the same form, and the panel shows `previous → html`:
 `<h1><span>We are a global network of leading… → <h3><span>Digitall is a global network of…`. The heading
 before is the related node that axe gives the issue: the previous heading in document order among those that
 axe reads, visible to a screen reader, with `role="heading"` included. `AxeInspector` accepts `previous` for
-`headingOrder` only, at most 2,000 characters.
+`heading-order` only, at most 2,000 characters.
 
 **A box marks the element.** Show in the page no longer outlines the element: an ancestor that hides its
 overflow clipped the outline, such as `div.owl-wrapper-outer` around the carousel of the companies of Digitall
@@ -89,9 +89,9 @@ Open:
   `pageHtml` and the autoplay of `ecodesign`. `collapseSpace` of `issues/compactHtml.ts` collapses the
   whitespace for `markup` and for `compactHtml`.
 - **The heading before.** `runAxe` reads the first related node of the checks of `any` of an issue of
-  `headingOrder`. `Issue.previous` comes from the data, through `loadMainResource`, and `IssueItem` shows
+  `heading-order`. `Issue.previous` comes from the data, through `loadMainResource`, and `IssueItem` shows
   `previous → html`.
-- **The server.** `AxeInspector` accepts `html` and `previous` for `headingOrder`, and `html` for the other
+- **The server.** `AxeInspector` accepts `html` and `previous` for `heading-order`, and `html` for the other
   checks. `ForeignShape` does not change: `previous` belongs to axe.
 - **The box.** `highlight` adds `#content-governance-highlight` to the body. `shownBox` cuts the box of the
   element by the box of each ancestor whose `overflow` is not `visible`, up to the body. Since

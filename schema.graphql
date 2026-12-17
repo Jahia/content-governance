@@ -451,7 +451,7 @@ type ContentGovernanceCheckGroup {
   checks: [ContentGovernanceCheck]!
 
   """
-  The domain of a page group under contents/content-governance; null for a site group
+  The domain of a page group under contents/content-governance/page-level; null for a site group
   """
   domain: ContentGovernanceDomain
 
@@ -488,7 +488,7 @@ type ContentGovernanceCounts {
 }
 
 """
-The domain of a group, a contentgovernance:domain under contents/content-governance of its site; a site domain and a system site domain with the same node name are one domain
+The domain of a group, a contentgovernance:domain under contents/content-governance/page-level of its site; a site domain and a system site domain with the same node name are one domain
 """
 type ContentGovernanceDomain {
   """The node name of the domain, such as seo"""
@@ -763,7 +763,7 @@ enum ContentGovernanceScope {
   MAIN_RESOURCE
 
   """
-  The site: a contentgovernance:siteCheckGroup, in contents/content-governance-site
+  The site: a contentgovernance:siteCheckGroup, in contents/content-governance/site-level
   """
   SITE
 }

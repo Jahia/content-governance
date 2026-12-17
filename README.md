@@ -76,29 +76,29 @@ Java with `palantir-java-format`, which `mise install` puts on the `PATH`.
 
 ## Groups of checks
 
-A site has two roots of groups of checks under `contents`:
+The groups of checks live under one root, `contents/content-governance`, which holds two nodes:
 
-- `content-governance` holds the domains, and each domain holds page groups. A page group checks a
-  page or another main resource. The panel and the pages view show its domain as a tab.
-- `content-governance-site` holds the site groups directly, with no domain. A site group checks the
-  site itself, such as its sitemap. The site audit lists them.
+- `page-level` holds the domains, and each domain holds page groups. A page group checks a page or
+  another main resource. The panel and the pages view show its domain as a tab.
+- `site-level` holds the site groups directly, with no domain. A site group checks the site itself,
+  such as its sitemap. The site audit lists them.
 
 The type of a group sets where it goes: the 10 page group types fit in a domain only, and the
-`site` group type fits in `content-governance-site` only. The groups of the system site apply to
-every site but the sites that a group excludes. The groups of another site apply to that site only.
+`site` group type fits in `site-level` only. The groups of the system site apply to every site but
+the sites that a group excludes. The groups of another site apply to that site only.
 
-- **The system site gets the defaults once.** The first start of the module creates the four
-  domains with one group of each of the 10 page group types, and one `site` group under
-  `content-governance-site`, in the system site. It never runs again: an upgrade does not bring back
+- **The system site gets the defaults once.** The first start of the module creates the root, its
+  two nodes, the four domains with one group of each of the 10 page group types, and one `site`
+  group under `site-level`, in the system site. It never runs again: an upgrade does not bring back
   a domain or a group that you renamed or deleted.
-- **A site gets two empty roots.** Jahia copies `contents/content-governance` and
-  `contents/content-governance-site` into a site when the module is enabled on it.
+- **A site gets no node.** Enabling the module on a site creates nothing in it. The module reads a
+  tree of the same shape in a site, but nothing creates one there.
 - **Domains merge by node name.** A domain of a site and a domain of the system site with the same
   node name, such as `seo-geo`, are one tab of the panel and of the pages view. A domain with
   another name is a tab of its own.
 - **Site groups add up.** The site audit runs the site groups of the system site and of the site.
 - **Disabling with purge deletes the trees for good.** When the Module Manager disables the module
-  on a site and deletes its content, it deletes both roots of that site, its domains and its groups,
+  on a site and deletes its content, it deletes the root of that site, its domains and its groups,
   in both workspaces. On the system site, the default groups do not come back.
 
 ## Credits

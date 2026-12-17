@@ -1,21 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { axeIdsByCheckId, languageOf } from "../runForeignGroups.ts";
+import { languageOf } from "../runForeignGroups.ts";
 import { threshold } from "./page.ts";
-
-describe("the ids of the axe checks", () => {
-  it("find the ids of axe-core", () => {
-    const axeIds = axeIdsByCheckId([
-      "image-alt",
-      "html-xml-lang-mismatch",
-      "label",
-      "p-as-heading",
-    ]);
-    expect(axeIds.get("imagealt")).toBe("image-alt");
-    expect(axeIds.get("htmlxmllangmismatch")).toBe("html-xml-lang-mismatch");
-    expect(axeIds.get("fieldlabel")).toBe("label");
-    expect(axeIds.get("label")).toBeUndefined();
-  });
-});
 
 describe("languageOf", () => {
   it("reads the content language of a render URL", () => {

@@ -259,7 +259,7 @@ describe("findNodes", () => {
 
   const issueOf = (element: Element | undefined, selector?: string): ForeignIssue => ({
     groupUuid: "group",
-    checkId: "imageAlt",
+    checkId: "image-alt",
     nodeUuid: "about-uuid",
     ...(selector ? { locator: [{ key: "selector", value: selector }] } : {}),
     data: [],

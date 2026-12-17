@@ -14,14 +14,14 @@ import org.junit.jupiter.api.Test;
 class AxeInspectorTest {
 
     private final AxeInspector inspector = new AxeInspector();
-    private final CheckGroup group = group("axe", new AxeInspector(), Map.of("imageAlt", new Fixed(MAJOR)), Map.of());
+    private final CheckGroup group = group("axe", new AxeInspector(), Map.of("image-alt", new Fixed(MAJOR)), Map.of());
 
     @Test
     void acceptsAnElementWithItsSelector() {
         assertDoesNotThrow(() -> inspector.validate(
                 group,
                 foreignIssue(
-                        "axe", "imageAlt", Map.of("selector", "main > img"), Map.of("html", "<img src=\"a.png\">"))));
+                        "axe", "image-alt", Map.of("selector", "main > img"), Map.of("html", "<img src=\"a.png\">"))));
     }
 
     @Test
@@ -30,7 +30,7 @@ class AxeInspectorTest {
                 group,
                 foreignIssue(
                         "axe",
-                        "imageAlt",
+                        "image-alt",
                         Map.of("selector", "main > img", "editFrameSelector", "body > div > div:nth-of-type(3) > img"),
                         Map.of("html", "<img src=\"a.png\">"))));
     }
@@ -39,11 +39,11 @@ class AxeInspectorTest {
     void rejectsAnIssueWithNoSelector() {
         assertThrows(
                 IllegalArgumentException.class,
-                () -> inspector.validate(group, foreignIssue("axe", "imageAlt", Map.of(), Map.of())));
+                () -> inspector.validate(group, foreignIssue("axe", "image-alt", Map.of(), Map.of())));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        group, foreignIssue("axe", "imageAlt", Map.of("editFrameSelector", "body > img"), Map.of())));
+                        group, foreignIssue("axe", "image-alt", Map.of("editFrameSelector", "body > img"), Map.of())));
     }
 
     @Test
@@ -54,13 +54,14 @@ class AxeInspectorTest {
                         group,
                         foreignIssue(
                                 "axe",
-                                "imageAlt",
+                                "image-alt",
                                 Map.of("selector", "img", "editFrameSelector", "i".repeat(AxeInspector.MAX_LENGTH + 1)),
                                 Map.of())));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        group, foreignIssue("axe", "imageAlt", Map.of("selector", "img", "xpath", "//img"), Map.of())));
+                        group,
+                        foreignIssue("axe", "image-alt", Map.of("selector", "img", "xpath", "//img"), Map.of())));
     }
 
     @Test
@@ -68,14 +69,14 @@ class AxeInspectorTest {
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
-                        group, foreignIssue("axe", "imageAlt", Map.of("selector", "img"), Map.of("script", "x"))));
+                        group, foreignIssue("axe", "image-alt", Map.of("selector", "img"), Map.of("script", "x"))));
         assertThrows(
                 IllegalArgumentException.class,
                 () -> inspector.validate(
                         group,
                         foreignIssue(
                                 "axe",
-                                "imageAlt",
+                                "image-alt",
                                 Map.of("selector", "img"),
                                 Map.of("html", "x".repeat(AxeInspector.MAX_LENGTH + 1)))));
     }
@@ -86,7 +87,7 @@ class AxeInspectorTest {
                 group,
                 foreignIssue(
                         "axe",
-                        "headingOrder",
+                        "heading-order",
                         Map.of("selector", "h3"),
                         Map.of(
                                 "html",
@@ -103,7 +104,7 @@ class AxeInspectorTest {
                         group,
                         foreignIssue(
                                 "axe",
-                                "imageAlt",
+                                "image-alt",
                                 Map.of("selector", "img"),
                                 Map.of("html", "<img>", "previous", "<h1>"))));
         assertThrows(
@@ -112,7 +113,7 @@ class AxeInspectorTest {
                         group,
                         foreignIssue(
                                 "axe",
-                                "headingOrder",
+                                "heading-order",
                                 Map.of("selector", "h3"),
                                 Map.of("html", "<h3>", "previous", "h".repeat(AxeInspector.MAX_LENGTH + 1)))));
     }

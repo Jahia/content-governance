@@ -84,8 +84,9 @@ Declined:
 Open:
 
 - A check cannot take the name of a property of `contentgovernance:rule`: a check `label`, from the axe-core
-  rule `label`, replaced the label of the rule by a choice list of severities, and is now `fieldLabel`.
-  `dev/rule-forms.mjs` leaves such a check out and warns; the CND does not refuse it.
+  rule `label`, replaced the label of the rule by a choice list of severities, and was `fieldLabel` until
+  2026-12-17. Closed: a group takes its name from `jcr:title`, so the check is `label` again, and
+  `GroupTypesTest` refuses a check that takes the name of a property of `contentgovernance:checkGroup`.
 - `nodeTypes` of the regexp rule type could be a choice list of the content types, through the `nodetypes`
   initializer of Jahia, so that a contributor picks a type instead of typing it.
 - Content Editor reads the labels in the language of the interface, and the system site has its own

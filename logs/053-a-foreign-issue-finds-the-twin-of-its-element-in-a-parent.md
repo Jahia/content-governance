@@ -63,7 +63,7 @@ the module seeds, on the 4 pages of 048 and the Luxe home, 119 issues of an elem
 
 - 22 issues moved, each to the node of the marker around its twin. None moved to the node of another
   element.
-  - Digitall home, 19: the 6 logos of the carousel of the companies, the link of axe (`linkName`) and the
+  - Digitall home, 19: the 6 logos of the carousel of the companies, the link of axe (`link-name`) and the
     image of the checks of the module (`imageDimensions`, `lazyLoading`, `oversizedImages`). all-Organic
     Foods keeps its own, and the others go to all-Med, All-Realty, all-sports, all-Movies and all-News: the
     twin has the `href` of the company or the `src` of its logo.

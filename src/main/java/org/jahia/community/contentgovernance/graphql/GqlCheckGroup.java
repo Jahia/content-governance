@@ -83,7 +83,8 @@ public class GqlCheckGroup {
 
     @GraphQLField
     @GraphQLName("domain")
-    @GraphQLDescription("The domain of a page group under contents/content-governance; null for a site group")
+    @GraphQLDescription(
+            "The domain of a page group under contents/content-governance/page-level; null for a site group")
     public GqlDomain getDomain() {
         return group.domain() == null ? null : new GqlDomain(group.domain(), domains);
     }

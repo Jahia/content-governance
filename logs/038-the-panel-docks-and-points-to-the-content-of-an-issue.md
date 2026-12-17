@@ -41,7 +41,7 @@ by [070](070-a-long-list-keeps-its-first-issues.md): a check keeps its first 100
   `<context>/cms/render/default/<language><path>.html`, in an iframe outside the screen, 1280 by 900 pixels
   ([048](048-a-foreign-issue-finds-its-node-in-the-edit-frame.md)):
   - **axe-core**: the browser injects `axe.min.js` into the page and runs the axe rules of the enabled checks of
-    the group (`imageAlt` is `image-alt`).
+    the group, whose ids are the ids of the rules.
   - **Ecodesign** reads the resource timings of the page and its images
     ([032](032-checks-of-the-rendered-page-run-in-the-browser.md)).
   - A group of another type, a group that throws, a page that does not render, with a status of 400 or more, a

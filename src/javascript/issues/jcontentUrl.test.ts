@@ -49,12 +49,16 @@ describe("jcontentUrl", () => {
   });
 
   it("opens a content folder of a site or of the system site in its accordion", () => {
-    expect(jcontentUrl("digitall", "fr", "/sites/digitall/contents/content-governance")).toBe(
-      "/ctx/jahia/jcontent/digitall/fr/content-folders/contents/content-governance",
+    expect(
+      jcontentUrl("digitall", "fr", "/sites/digitall/contents/content-governance/page-level"),
+    ).toBe(
+      "/ctx/jahia/jcontent/digitall/fr/content-folders/contents/content-governance/page-level",
     );
     expect(
-      jcontentUrl("systemsite", "en", "/sites/systemsite/contents/content-governance-site"),
-    ).toBe("/ctx/jahia/jcontent/systemsite/en/content-folders/contents/content-governance-site");
+      jcontentUrl("systemsite", "en", "/sites/systemsite/contents/content-governance/site-level"),
+    ).toBe(
+      "/ctx/jahia/jcontent/systemsite/en/content-folders/contents/content-governance/site-level",
+    );
   });
 
   it("encodes each character of a name but keeps the slashes", () => {

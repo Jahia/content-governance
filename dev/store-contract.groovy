@@ -81,7 +81,7 @@ def id = { int n -> String.format("c9000000-0000-0000-0000-%012d", n) }
 def p1 = id(1), p2 = id(2), p3 = id(3), p4 = id(4), p5 = id(5), p6 = id(6), p7 = id(7)
 def r1 = "cgc-group-1", r2 = "cgc-group-2", r3 = "cgc-group-3", r4 = "cgc-group-4"
 def home = "/sites/digitall/home"
-def groupRoot = "/sites/systemsite/contents/content-governance"
+def groupRoot = "/sites/systemsite/contents/content-governance/page-level"
 def tmpPaths = [home + "/cg2-contract-tmp", home + "/cg2-contract-moved", groupRoot + "/cg2-contract-domain"]
 def mainResourceUuids = [p1, p2, p3, p4, p5, p6, p7]
 

@@ -13,79 +13,79 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.aria",
           "fields": [
             {
-              "name": "ariaAllowedAttr",
+              "name": "aria-allowed-attr",
               "rank": 1
             },
             {
-              "name": "ariaBrailleEquivalent",
+              "name": "aria-braille-equivalent",
               "rank": 2
             },
             {
-              "name": "ariaCommandName",
+              "name": "aria-command-name",
               "rank": 3
             },
             {
-              "name": "ariaConditionalAttr",
+              "name": "aria-conditional-attr",
               "rank": 4
             },
             {
-              "name": "ariaDeprecatedRole",
+              "name": "aria-deprecated-role",
               "rank": 5
             },
             {
-              "name": "ariaHiddenBody",
+              "name": "aria-hidden-body",
               "rank": 6
             },
             {
-              "name": "ariaInputFieldName",
+              "name": "aria-input-field-name",
               "rank": 7
             },
             {
-              "name": "ariaMeterName",
+              "name": "aria-meter-name",
               "rank": 8
             },
             {
-              "name": "ariaProgressbarName",
+              "name": "aria-progressbar-name",
               "rank": 9
             },
             {
-              "name": "ariaProhibitedAttr",
+              "name": "aria-prohibited-attr",
               "rank": 10
             },
             {
-              "name": "ariaRequiredAttr",
+              "name": "aria-required-attr",
               "rank": 11
             },
             {
-              "name": "ariaRequiredChildren",
+              "name": "aria-required-children",
               "rank": 12
             },
             {
-              "name": "ariaRequiredParent",
+              "name": "aria-required-parent",
               "rank": 13
             },
             {
-              "name": "ariaRoles",
+              "name": "aria-roles",
               "rank": 14
             },
             {
-              "name": "ariaTabName",
+              "name": "aria-tab-name",
               "rank": 15
             },
             {
-              "name": "ariaToggleFieldName",
+              "name": "aria-toggle-field-name",
               "rank": 16
             },
             {
-              "name": "ariaTooltipName",
+              "name": "aria-tooltip-name",
               "rank": 17
             },
             {
-              "name": "ariaValidAttr",
+              "name": "aria-valid-attr",
               "rank": 18
             },
             {
-              "name": "ariaValidAttrValue",
+              "name": "aria-valid-attr-value",
               "rank": 19
             }
           ]
@@ -95,7 +95,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.color",
           "fields": [
             {
-              "name": "linkInTextBlock",
+              "name": "link-in-text-block",
               "rank": 1
             }
           ]
@@ -105,15 +105,15 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
           "fields": [
             {
-              "name": "fieldLabel",
+              "name": "form-field-multiple-labels",
               "rank": 1
             },
             {
-              "name": "formFieldMultipleLabels",
+              "name": "label",
               "rank": 2
             },
             {
-              "name": "selectName",
+              "name": "select-name",
               "rank": 3
             }
           ]
@@ -127,15 +127,15 @@
               "rank": 1
             },
             {
-              "name": "frameFocusableContent",
+              "name": "frame-focusable-content",
               "rank": 2
             },
             {
-              "name": "nestedInteractive",
+              "name": "nested-interactive",
               "rank": 3
             },
             {
-              "name": "scrollableRegionFocusable",
+              "name": "scrollable-region-focusable",
               "rank": 4
             }
           ]
@@ -145,15 +145,15 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.language",
           "fields": [
             {
-              "name": "htmlHasLang",
+              "name": "html-has-lang",
               "rank": 1
             },
             {
-              "name": "htmlLangValid",
+              "name": "html-lang-valid",
               "rank": 2
             },
             {
-              "name": "htmlXmlLangMismatch",
+              "name": "html-xml-lang-mismatch",
               "rank": 3
             }
           ]
@@ -163,23 +163,23 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
           "fields": [
             {
-              "name": "ariaHiddenFocus",
+              "name": "aria-hidden-focus",
               "rank": 1
             },
             {
-              "name": "buttonName",
+              "name": "button-name",
               "rank": 2
             },
             {
-              "name": "inputButtonName",
+              "name": "input-button-name",
               "rank": 3
             },
             {
-              "name": "linkName",
+              "name": "link-name",
               "rank": 4
             },
             {
-              "name": "summaryName",
+              "name": "summary-name",
               "rank": 5
             }
           ]
@@ -189,7 +189,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.parsing",
           "fields": [
             {
-              "name": "duplicateIdAria",
+              "name": "duplicate-id-aria",
               "rank": 1
             },
             {
@@ -203,11 +203,11 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
           "fields": [
             {
-              "name": "labelContentNameMismatch",
+              "name": "label-content-name-mismatch",
               "rank": 1
             },
             {
-              "name": "pAsHeading",
+              "name": "p-as-heading",
               "rank": 2
             }
           ]
@@ -217,7 +217,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
           "fields": [
             {
-              "name": "definitionList",
+              "name": "definition-list",
               "rank": 1
             },
             {
@@ -239,19 +239,19 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.tables",
           "fields": [
             {
-              "name": "tableFakeCaption",
+              "name": "table-fake-caption",
               "rank": 1
             },
             {
-              "name": "tdHasHeader",
+              "name": "td-has-header",
               "rank": 2
             },
             {
-              "name": "tdHeadersAttr",
+              "name": "td-headers-attr",
               "rank": 3
             },
             {
-              "name": "thHasDataCells",
+              "name": "th-has-data-cells",
               "rank": 4
             }
           ]
@@ -261,47 +261,47 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.text-alternatives",
           "fields": [
             {
-              "name": "areaAlt",
+              "name": "area-alt",
               "rank": 1
             },
             {
-              "name": "documentTitle",
+              "name": "document-title",
               "rank": 2
             },
             {
-              "name": "frameTitle",
+              "name": "frame-title",
               "rank": 3
             },
             {
-              "name": "frameTitleUnique",
+              "name": "frame-title-unique",
               "rank": 4
             },
             {
-              "name": "imageAlt",
+              "name": "image-alt",
               "rank": 5
             },
             {
-              "name": "inputImageAlt",
+              "name": "input-image-alt",
               "rank": 6
             },
             {
-              "name": "objectAlt",
+              "name": "object-alt",
               "rank": 7
             },
             {
-              "name": "roleImgAlt",
+              "name": "role-img-alt",
               "rank": 8
             },
             {
-              "name": "serverSideImageMap",
+              "name": "server-side-image-map",
               "rank": 9
             },
             {
-              "name": "svgImgAlt",
+              "name": "svg-img-alt",
               "rank": 10
             },
             {
-              "name": "videoCaption",
+              "name": "video-caption",
               "rank": 11
             }
           ]
@@ -315,11 +315,11 @@
               "rank": 1
             },
             {
-              "name": "metaRefresh",
+              "name": "meta-refresh",
               "rank": 2
             },
             {
-              "name": "noAutoplayAudio",
+              "name": "no-autoplay-audio",
               "rank": 3
             }
           ]

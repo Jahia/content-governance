@@ -30,9 +30,9 @@ describe("groupByCheckGroup", () => {
       ["axe", "readability"],
       [
         issue("readability", "longSentences", "/sites/digitall/home"),
-        issue("axe", "linkName", "/sites/digitall/home"),
-        issue("axe", "imageAlt", "/sites/digitall/home/about"),
-        issue("axe", "linkName", "/sites/digitall/home/about"),
+        issue("axe", "link-name", "/sites/digitall/home"),
+        issue("axe", "image-alt", "/sites/digitall/home/about"),
+        issue("axe", "link-name", "/sites/digitall/home/about"),
       ],
     );
 
@@ -43,8 +43,8 @@ describe("groupByCheckGroup", () => {
     expect(
       groups[0].checks.map((check) => [check.checkId, check.issues.map((i) => i.path)]),
     ).toEqual([
-      ["linkName", ["/sites/digitall/home", "/sites/digitall/home/about"]],
-      ["imageAlt", ["/sites/digitall/home/about"]],
+      ["link-name", ["/sites/digitall/home", "/sites/digitall/home/about"]],
+      ["image-alt", ["/sites/digitall/home/about"]],
     ]);
   });
 
@@ -52,20 +52,20 @@ describe("groupByCheckGroup", () => {
     const groups = groupByCheckGroup(
       ["axe", "readability"],
       [
-        issue("axe", "colorContrast", "/a", { severity: "MINOR" }),
-        issue("axe", "colorContrast", "/b", { severity: "MINOR" }),
+        issue("axe", "color-contrast", "/a", { severity: "MINOR" }),
+        issue("axe", "color-contrast", "/b", { severity: "MINOR" }),
         issue("readability", "longSentences", "/a"),
-        issue("axe", "imageAlt", "/a"),
+        issue("axe", "image-alt", "/a"),
       ],
     );
 
     expect(groups.map((checkGroup) => checkGroup.groupUuid)).toEqual(["axe", "readability"]);
-    expect(groups[0].checks.map((check) => check.checkId)).toEqual(["imageAlt", "colorContrast"]);
+    expect(groups[0].checks.map((check) => check.checkId)).toEqual(["image-alt", "color-contrast"]);
 
     const minorOnly = groupByCheckGroup(
       ["axe", "readability"],
       [
-        issue("axe", "colorContrast", "/a", { severity: "MINOR" }),
+        issue("axe", "color-contrast", "/a", { severity: "MINOR" }),
         issue("readability", "longSentences", "/a"),
       ],
     );
@@ -93,7 +93,7 @@ describe("groupByCheckGroup", () => {
   it("puts a group of checks that the list of groups does not name last", () => {
     const groups = groupByCheckGroup(
       ["axe"],
-      [issue("other", "x", "/a"), issue("axe", "imageAlt", "/b")],
+      [issue("other", "x", "/a"), issue("axe", "image-alt", "/b")],
     );
 
     expect(groups.map((checkGroup) => checkGroup.groupUuid)).toEqual(["axe", "other"]);
@@ -116,7 +116,7 @@ describe("groupByContent", () => {
       ["readability", "length", "axe"],
       [
         issue("length", "tooLong", "/home", { target: description, severity: "MINOR" }),
-        issue("axe", "imageAlt", "/home", {
+        issue("axe", "image-alt", "/home", {
           target: { nodeUuid: "teaser", property: null, language: null, selector: "img" },
         }),
         issue("readability", "longSentences", "/home", {
@@ -136,7 +136,7 @@ describe("groupByContent", () => {
     const groups = groupByContent(
       [],
       [
-        issue("axe", "imageAlt", "/home", {
+        issue("axe", "image-alt", "/home", {
           target: { nodeUuid: null, property: null, language: null, selector: "img" },
         }),
         issue("length", "tooShort", "/home", {

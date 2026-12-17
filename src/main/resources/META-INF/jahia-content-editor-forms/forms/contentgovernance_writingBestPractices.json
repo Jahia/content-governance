@@ -13,7 +13,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
           "fields": [
             {
-              "name": "labelTitleOnly",
+              "name": "label-title-only",
               "rank": 1
             }
           ]
@@ -23,7 +23,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
           "fields": [
             {
-              "name": "emptyTableHeader",
+              "name": "empty-table-header",
               "rank": 1
             }
           ]
@@ -33,11 +33,11 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.tables",
           "fields": [
             {
-              "name": "scopeAttrValid",
+              "name": "scope-attr-valid",
               "rank": 1
             },
             {
-              "name": "tableDuplicateName",
+              "name": "table-duplicate-name",
               "rank": 2
             }
           ]
@@ -47,7 +47,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.text-alternatives",
           "fields": [
             {
-              "name": "imageRedundantAlt",
+              "name": "image-redundant-alt",
               "rank": 1
             }
           ]

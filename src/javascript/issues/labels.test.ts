@@ -22,16 +22,16 @@ describe("humanize", () => {
 describe("checkLabel", () => {
   const labels = {
     ...NO_LABELS,
-    groupChecks: new Map([["group/imageAlt", "Images have a text alternative"]]),
+    groupChecks: new Map([["group/image-alt", "Images have a text alternative"]]),
   };
 
   it("takes the label that the API gives the check", () => {
-    expect(checkLabel(labels, "group", "imageAlt")).toBe("Images have a text alternative");
+    expect(checkLabel(labels, "group", "image-alt")).toBe("Images have a text alternative");
   });
 
   it("falls back to the id of a check with no label, or of an unknown group", () => {
-    expect(checkLabel(labels, "group", "linkName")).toBe("Link name");
-    expect(checkLabel(labels, "unknown", "imageAlt")).toBe("Image alt");
+    expect(checkLabel(labels, "group", "link-name")).toBe("Link name");
+    expect(checkLabel(labels, "unknown", "image-alt")).toBe("Image alt");
   });
 });
 

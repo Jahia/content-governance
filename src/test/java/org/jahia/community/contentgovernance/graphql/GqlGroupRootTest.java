@@ -23,12 +23,14 @@ class GqlGroupRootTest {
                 List.of("systemsite", "digitall"),
                 pages.stream().map(GqlGroupRoot::getSiteKey).toList());
         assertEquals(
-                List.of("/sites/systemsite/contents/content-governance", "/sites/digitall/contents/content-governance"),
+                List.of(
+                        "/sites/systemsite/contents/content-governance/page-level",
+                        "/sites/digitall/contents/content-governance/page-level"),
                 pages.stream().map(GqlGroupRoot::getPath).toList());
         assertEquals(
                 List.of(
-                        "/sites/systemsite/contents/content-governance-site",
-                        "/sites/digitall/contents/content-governance-site"),
+                        "/sites/systemsite/contents/content-governance/site-level",
+                        "/sites/digitall/contents/content-governance/site-level"),
                 site.stream().map(GqlGroupRoot::getPath).toList());
     }
 
@@ -37,7 +39,7 @@ class GqlGroupRootTest {
         List<GqlGroupRoot> roots = GqlGroupRoot.of("systemsite", GqlScope.SITE, NONE);
 
         assertEquals(
-                List.of("/sites/systemsite/contents/content-governance-site"),
+                List.of("/sites/systemsite/contents/content-governance/site-level"),
                 roots.stream().map(GqlGroupRoot::getPath).toList());
     }
 

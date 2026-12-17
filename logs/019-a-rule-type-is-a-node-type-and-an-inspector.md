@@ -75,7 +75,7 @@ which asks the inspectors.
 
 **The checks**
 
-[018](018-a-rule-has-checks.md) states what a check is: its id, its camelCase name, its message key, and a check
+[018](018-a-rule-has-checks.md) states what a check is: its id, its name, its message key, and a check
 that a later version adds.
 
 - A check with a severity is declared as `(string, choicelist[contentGovernanceSeverity]) = '<default>'

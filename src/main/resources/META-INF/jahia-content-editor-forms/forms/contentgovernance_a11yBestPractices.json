@@ -13,23 +13,23 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.aria",
           "fields": [
             {
-              "name": "ariaAllowedRole",
+              "name": "aria-allowed-role",
               "rank": 1
             },
             {
-              "name": "ariaDialogName",
+              "name": "aria-dialog-name",
               "rank": 2
             },
             {
-              "name": "ariaText",
+              "name": "aria-text",
               "rank": 3
             },
             {
-              "name": "ariaTreeitemName",
+              "name": "aria-treeitem-name",
               "rank": 4
             },
             {
-              "name": "presentationRoleConflict",
+              "name": "presentation-role-conflict",
               "rank": 5
             }
           ]
@@ -43,7 +43,7 @@
               "rank": 1
             },
             {
-              "name": "focusOrderSemantics",
+              "name": "focus-order-semantics",
               "rank": 2
             },
             {
@@ -51,7 +51,7 @@
               "rank": 3
             },
             {
-              "name": "skipLink",
+              "name": "skip-link",
               "rank": 4
             },
             {
@@ -65,35 +65,35 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
           "fields": [
             {
-              "name": "landmarkBannerIsTopLevel",
+              "name": "landmark-banner-is-top-level",
               "rank": 1
             },
             {
-              "name": "landmarkContentinfoIsTopLevel",
+              "name": "landmark-contentinfo-is-top-level",
               "rank": 2
             },
             {
-              "name": "landmarkMainIsTopLevel",
+              "name": "landmark-main-is-top-level",
               "rank": 3
             },
             {
-              "name": "landmarkNoDuplicateBanner",
+              "name": "landmark-no-duplicate-banner",
               "rank": 4
             },
             {
-              "name": "landmarkNoDuplicateContentinfo",
+              "name": "landmark-no-duplicate-contentinfo",
               "rank": 5
             },
             {
-              "name": "landmarkNoDuplicateMain",
+              "name": "landmark-no-duplicate-main",
               "rank": 6
             },
             {
-              "name": "landmarkOneMain",
+              "name": "landmark-one-main",
               "rank": 7
             },
             {
-              "name": "landmarkUnique",
+              "name": "landmark-unique",
               "rank": 8
             }
           ]
@@ -103,7 +103,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.sensory-and-visual-cues",
           "fields": [
             {
-              "name": "metaViewportLarge",
+              "name": "meta-viewport-large",
               "rank": 1
             }
           ]
@@ -113,11 +113,11 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
           "fields": [
             {
-              "name": "frameTested",
+              "name": "frame-tested",
               "rank": 1
             },
             {
-              "name": "hiddenContent",
+              "name": "hidden-content",
               "rank": 2
             }
           ]

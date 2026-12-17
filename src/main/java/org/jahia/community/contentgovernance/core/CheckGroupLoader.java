@@ -35,8 +35,9 @@ public class CheckGroupLoader {
     public static final String GROUP_TYPE = "contentgovernance:checkGroup";
     static final String PAGE_GROUP_TYPE = "contentgovernance:pageCheckGroup";
     static final String SITE_GROUP_TYPE = "contentgovernance:siteCheckGroup";
-    public static final String DOMAIN_ROOT = "content-governance";
-    public static final String SITE_ROOT = "content-governance-site";
+    public static final String ROOT = "content-governance";
+    public static final String PAGE_ROOT = "page-level";
+    public static final String SITE_ROOT = "site-level";
     static final String LAST_MODIFIED = "jcr:lastModified";
     static final String EXCLUDED_SITES = "excludedSites";
     static final String MINOR = "Minor";
@@ -45,7 +46,7 @@ public class CheckGroupLoader {
     private static final Logger logger = LoggerFactory.getLogger(CheckGroupLoader.class);
     private static final Set<String> COMMON = Set.of(EXCLUDED_SITES);
     private static final Pattern IN_ROOT =
-            Pattern.compile("/sites/([^/]+)/contents/(?:" + DOMAIN_ROOT + "|" + SITE_ROOT + ")/.+");
+            Pattern.compile("/sites/([^/]+)/contents/" + ROOT + "/(?:" + PAGE_ROOT + "|" + SITE_ROOT + ")/.+");
 
     @Reference
     private InspectorRegistry inspectors;
@@ -71,11 +72,11 @@ public class CheckGroupLoader {
     }
 
     public static String domainRootOf(String siteKey) {
-        return "/sites/" + siteKey + "/contents/" + DOMAIN_ROOT;
+        return "/sites/" + siteKey + "/contents/" + ROOT + "/" + PAGE_ROOT;
     }
 
     public static String siteRootOf(String siteKey) {
-        return "/sites/" + siteKey + "/contents/" + SITE_ROOT;
+        return "/sites/" + siteKey + "/contents/" + ROOT + "/" + SITE_ROOT;
     }
 
     static String query(String type, String root) {

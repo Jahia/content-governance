@@ -13,7 +13,7 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
           "fields": [
             {
-              "name": "emptyHeading",
+              "name": "empty-heading",
               "rank": 1
             }
           ]
@@ -23,11 +23,11 @@
           "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
           "fields": [
             {
-              "name": "headingOrder",
+              "name": "heading-order",
               "rank": 1
             },
             {
-              "name": "pageHasHeadingOne",
+              "name": "page-has-heading-one",
               "rank": 2
             }
           ]

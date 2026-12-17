@@ -158,7 +158,7 @@ axe=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.groups[] | select(.n
 weight=$(jq -r '.data.contentGovernance.auditPage.foreignAudit.groups[] | select(.nodeType == "contentgovernance:ecodesign") | .uuid' "$OUT")
 
 issues=$(vars --arg axe "$axe" --arg weight "$weight" --arg page "$page" '[
-    (range(1; 4) as $i | {groupUuid: $axe, checkId: "imageAlt", nodeUuid: $page,
+    (range(1; 4) as $i | {groupUuid: $axe, checkId: "image-alt", nodeUuid: $page,
       locator: [{key: "selector", value: "main > img:nth-of-type(\($i))"}],
       data: [{key: "html", value: "<img src=\"/files/hero.jpg\">"}]}),
     {groupUuid: $weight, checkId: "pageWeight", nodeUuid: $page,

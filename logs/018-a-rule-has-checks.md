@@ -23,9 +23,13 @@ check of one rule.
   inspector does for its problems.
 
 The inspector declares the checks of each rule type with its scope
-([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)). The id of a check is the name of its property, in
-camelCase: the CND lexer of Jahia reads a hyphen as the start of a property definition, so an axe rule id such as
-`image-alt` becomes the check `imageAlt`. A rule with no enabled check does not run.
+([019](019-a-rule-type-is-a-node-type-and-an-inspector.md)). The id of a check is the name of its property. A
+check takes the id of the rule of its source when it has one, such as the axe-core rule `image-alt`, and is in
+camelCase otherwise, such as `followLinks` (2026-12-17). Until 2026-12-17 an axe check was in camelCase too,
+`imageAlt`, because the CND lexer of Jahia reads a hyphen as a token of its own. A quoted name keeps it: the CND
+writes `- 'image-alt' (...)`. A JCR-SQL2 query that names such a property writes it in brackets, `[image-alt]`. A
+check cannot take the name of a property of `contentgovernance:checkGroup`, which `GroupTypesTest` refuses. A
+rule with no enabled check does not run.
 
 An issue carries the uuid of its rule and the id of its check, and no severity. Its severity is read from
 the rule when someone reads the issue:
@@ -54,8 +58,6 @@ both.
 
 Open:
 
-- How the browser gets the axe rule id of a check: it can turn `imageAlt` back into `image-alt`, or the
-  foreign audit can send the ids.
 - The full list of axe checks. The prototype declares five.
 - How the form of 100 checks is split into sections, for example by axe tag (WCAG A, WCAG AA, best practice).
 - What happens to the property of a check that a later version removes, since Jahia warns about a stored

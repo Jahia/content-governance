@@ -4,16 +4,7 @@
         <content-governance j:dependencies="default graphql-dxm-provider app-shell jcontent" j:modulePriority="0" j:moduleType="module" j:title="Content Governance" jcr:primaryType="jnt:module">
             <portlets jcr:primaryType="jnt:portletFolder"/>
             <files jcr:primaryType="jnt:folder"/>
-            <contents jcr:primaryType="jnt:contentFolder">
-                <content-governance jcr:primaryType="contentgovernance:root">
-                    <j:translation_en jcr:language="en" jcr:mixinTypes="mix:title" jcr:primaryType="jnt:translation" jcr:title="Content governance"/>
-                    <j:translation_fr jcr:language="fr" jcr:mixinTypes="mix:title" jcr:primaryType="jnt:translation" jcr:title="Gouvernance du contenu"/>
-                </content-governance>
-                <content-governance-site jcr:primaryType="contentgovernance:siteRoot">
-                    <j:translation_en jcr:language="en" jcr:mixinTypes="mix:title" jcr:primaryType="jnt:translation" jcr:title="Content governance of the site"/>
-                    <j:translation_fr jcr:language="fr" jcr:mixinTypes="mix:title" jcr:primaryType="jnt:translation" jcr:title="Gouvernance du contenu du site"/>
-                </content-governance-site>
-            </contents>
+            <contents jcr:primaryType="jnt:contentFolder"/>
             <templates j:rootTemplatePath="/base" jcr:primaryType="jnt:templatesFolder">
                 <files jcr:primaryType="jnt:folder"/>
                 <contents jcr:primaryType="jnt:contentFolder"/>

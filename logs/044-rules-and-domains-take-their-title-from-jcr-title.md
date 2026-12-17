@@ -32,7 +32,7 @@ merges 036 (2026-12-16)
   `contentgovernance_readability.flesch`. A numeric check holds no property of its own, so the bundle keeps its
   label under its id, with the same key ([064](064-a-numeric-check-holds-a-minor-and-a-major-threshold.md)).
   Jahia returns the name of the property when no bundle labels it, so the UI then shows the id as words:
-  `imageAlt` reads "Image alt".
+  `image-alt` reads "Image alt".
 - The label of a content is its `displayName` in the content language, and the label of a field is the label of
   the property definition, read from the content in the interface language. A property that the content does not
   hold, such as an empty `jcr:description`, shows its name as words.
