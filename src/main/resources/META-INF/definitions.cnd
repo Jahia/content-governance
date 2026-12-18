@@ -1,0 +1,194 @@
+<jnt = 'http://www.jahia.org/jahia/nt/1.0'>
+<jmix = 'http://www.jahia.org/jahia/mix/1.0'>
+<mix = 'http://www.jcp.org/jcr/mix/1.0'>
+<contentgovernance = 'http://www.jahia.org/contentgovernance/nt/2.0'>
+<contentgovernancemix = 'http://www.jahia.org/contentgovernance/mix/2.0'>
+
+[contentgovernance:root] > jnt:content, mix:title, jmix:list, jmix:droppableContent, jmix:hiddenType, jmix:visibleInContentTree
+ + 'page-level' (contentgovernance:pageRoot)
+ + 'site-level' (contentgovernance:siteRoot)
+
+[contentgovernance:pageRoot] > jnt:content, mix:title, jmix:list, jmix:hiddenType, jmix:visibleInContentTree
+ + * (contentgovernance:domain)
+
+[contentgovernance:siteRoot] > jnt:content, mix:title, jmix:list, jmix:hiddenType, jmix:visibleInContentTree
+ + * (contentgovernance:siteCheckGroup)
+
+[contentgovernance:domain] > jnt:content, mix:title, jmix:list, jmix:visibleInContentTree
+ + * (contentgovernance:pageCheckGroup)
+
+[contentgovernance:checkGroup] > jnt:content, mix:title, jmix:editorialContent abstract
+ - excludedSites (string, choicelist[nodes='/sites;jnt:virtualsite;name']) multiple
+
+[contentgovernance:pageCheckGroup] > contentgovernance:checkGroup abstract
+
+[contentgovernance:siteCheckGroup] > contentgovernance:checkGroup abstract
+
+[contentgovernance:seo] > contentgovernance:pageCheckGroup
+ - titleTooShortMinor (long) = 30 autocreated < '[0,)'
+ - titleTooShortMajor (long) < '[0,)'
+ - titleTooLongMinor (long) < '[0,)'
+ - titleTooLongMajor (long) = 60 autocreated < '[0,)'
+ - descriptionTooShortMinor (long) < '[0,)'
+ - descriptionTooShortMajor (long) = 50 autocreated < '[0,)'
+ - descriptionTooLongMinor (long) = 160 autocreated < '[0,)'
+ - descriptionTooLongMajor (long) < '[0,)'
+ - indexable (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - followLinks (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - openGraph (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - canonical (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - structuredData (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - structuredDataValid (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - dateModified (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:site] > contentgovernance:siteCheckGroup
+ - invalidSitemap (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - robotsPresent (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - namedInRobots (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - llmsPresent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:wcagA] > contentgovernance:pageCheckGroup
+ - 'image-alt' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'link-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'area-alt' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'object-alt' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'frame-title' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'video-caption' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'no-autoplay-audio' (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - 'td-has-header' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'p-as-heading' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'frame-title-unique' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'th-has-data-cells' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'table-fake-caption' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - label (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'select-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'button-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'input-button-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'input-image-alt' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'label-content-name-mismatch' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'form-field-multiple-labels' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'summary-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'document-title' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'html-has-lang' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'html-lang-valid' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'html-xml-lang-mismatch' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'meta-refresh' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'link-in-text-block' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - list (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - listitem (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'definition-list' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - dlitem (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'td-headers-attr' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - blink (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - marquee (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'server-side-image-map' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-allowed-attr' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-braille-equivalent' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-command-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-conditional-attr' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-deprecated-role' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-hidden-body' (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - 'aria-hidden-focus' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-input-field-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-meter-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-progressbar-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-prohibited-attr' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-required-attr' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-required-children' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-required-parent' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-roles' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-tab-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-toggle-field-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-tooltip-name' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-valid-attr-value' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-valid-attr' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'duplicate-id-aria' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'nested-interactive' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'scrollable-region-focusable' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - bypass (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'role-img-alt' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'svg-img-alt' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'frame-focusable-content' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:wcagAA] > contentgovernance:pageCheckGroup
+ - 'autocomplete-valid' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'valid-lang' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'meta-viewport' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'color-contrast' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'avoid-inline-spacing' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'css-orientation-lock' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:a11yBestPractices] > contentgovernance:pageCheckGroup
+ - 'meta-viewport-large' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - accesskeys (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-allowed-role' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-dialog-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'aria-text' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'aria-treeitem-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'focus-order-semantics' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'presentation-role-conflict' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - tabindex (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'landmark-banner-is-top-level' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'landmark-contentinfo-is-top-level' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'landmark-main-is-top-level' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'landmark-no-duplicate-banner' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'landmark-no-duplicate-contentinfo' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'landmark-no-duplicate-main' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'landmark-one-main' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'landmark-unique' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - region (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'skip-link' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'frame-tested' (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+ - 'hidden-content' (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated
+
+[contentgovernance:seoBestPractices] > contentgovernance:pageCheckGroup
+ - 'empty-heading' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'heading-order' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'page-has-heading-one' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+
+[contentgovernance:writingBestPractices] > contentgovernance:pageCheckGroup
+ - 'image-redundant-alt' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'empty-table-header' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'table-duplicate-name' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - 'label-title-only' (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - 'scope-attr-valid' (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:readability] > contentgovernance:pageCheckGroup
+ - fleschMinor (long) < '[0,)'
+ - fleschMajor (long) = 50 autocreated < '[0,)'
+ - longParagraphsMinor (long) = 80 autocreated < '[0,)'
+ - longParagraphsMajor (long) < '[0,)'
+ - longSentencesMinor (long) = 40 autocreated < '[0,)'
+ - longSentencesMajor (long) < '[0,)'
+ - thinContentMinor (long) = 300 autocreated < '[0,)'
+ - thinContentMajor (long) < '[0,)'
+ - headingOutlineMinor (long) = 300 autocreated < '[0,)'
+ - headingOutlineMajor (long) < '[0,)'
+
+[contentgovernance:links] > contentgovernance:pageCheckGroup
+ - broken (string, choicelist[contentGovernanceSeverity]) = 'major' autocreated
+ - hardcodedUrls (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - mixedContent (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - checkExternalLinks (boolean) = true autocreated
+
+[contentgovernance:translations] > contentgovernance:pageCheckGroup
+ - missingTranslations (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+
+[contentgovernance:ecodesign] > contentgovernance:pageCheckGroup
+ - pageWeightMinor (long) = 1500 autocreated < '[0,)'
+ - pageWeightMajor (long) = 5000 autocreated < '[0,)'
+ - requestsMinor (long) = 100 autocreated < '[0,)'
+ - requestsMajor (long) = 200 autocreated < '[0,)'
+ - oversizedImages (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - autoplay (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - thirdPartyMinor (long) = 10 autocreated < '[0,)'
+ - thirdPartyMajor (long) = 20 autocreated < '[0,)'
+ - imageDimensions (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - lazyLoading (string, choicelist[contentGovernanceSeverity]) = 'minor' autocreated
+ - domSizeMinor (long) = 1500 autocreated < '[0,)'
+ - domSizeMajor (long) = 2500 autocreated < '[0,)'
+ - heavyAssetsMinor (long) = 300 autocreated < '[0,)'
+ - heavyAssetsMajor (long) = 500 autocreated < '[0,)'
+ - webFontsMinor (long) = 5 autocreated < '[0,)'
+ - webFontsMajor (long) = 10 autocreated < '[0,)'
+ - imageFormats (string, choicelist[contentGovernanceSeverity]) = 'disabled' autocreated

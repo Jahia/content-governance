@@ -1,0 +1,133 @@
+{
+  "issues": {
+    "nav": "Gouvernance du contenu",
+    "pages": "Pages",
+    "siteAudit": "Audit du site",
+    "crashed": "Cette vue de la gouvernance du contenu a échoué : {{error}}",
+    "error": "Les problèmes n’ont pas pu être lus : {{error}}",
+    "unlabelledNode": "Un contenu de la page, dont le nom n’a pas pu être lu",
+    "groupFailed": "Peut-être obsolète : le groupe de vérifications n’a pas pu s’exécuter lors du dernier audit.",
+    "severity": {
+      "MAJOR": "Majeure",
+      "MINOR": "Mineure"
+    },
+    "count": {
+      "major": "{{count}} majeur",
+      "major_plural": "{{count}} majeurs",
+      "minor": "{{count}} mineur",
+      "minor_plural": "{{count}} mineurs"
+    },
+    "spoken": {
+      "major": "{{count}} problème majeur",
+      "major_plural": "{{count}} problèmes majeurs",
+      "minor": "{{count}} problème mineur",
+      "minor_plural": "{{count}} problèmes mineurs"
+    },
+    "severityHelp": {
+      "major": "Majeure : à corriger",
+      "minor": "Mineure : à corriger si possible"
+    },
+    "view": {
+      "label": "Regrouper les problèmes",
+      "content": "Par contenu",
+      "check": "Par vérification"
+    },
+    "state": {
+      "relevant": "Audité",
+      "outdated": "Obsolète",
+      "notAudited": "Non audité"
+    },
+    "stateHelp": {
+      "outdated": "Le contenu ou un groupe de vérifications a changé après le dernier audit : auditez à nouveau pour mettre à jour les problèmes.",
+      "notAudited": "Aucun audit n’est enregistré : lancez-en un pour trouver les problèmes."
+    },
+    "lastAudit": "Dernier audit le {{date}} par {{user}}",
+    "highlight": "Montrer dans la page",
+    "show": "Montrer",
+    "notFound": "Introuvable dans Page Builder : ouvrez cette page dans Page Builder, ou auditez-la à nouveau.",
+    "contained": "Pas directement visible, mais contenu dans l’élément mis en évidence.",
+    "edit": "Modifier",
+    "mainResource": "{{name}} (page affichée)",
+    "noSiteGroups": "Aucun groupe de vérifications du site ne s’applique à ce site.",
+    "siteNotAudited": "Les vérifications du site n’ont pas encore été exécutées.",
+    "siteNone": "Les vérifications du site n’ont rien trouvé à corriger.",
+    "auditSite": "Auditer le site",
+    "audited": "{{audited}} sur {{count}} audité",
+    "audited_plural": "{{audited}} sur {{count}} audités",
+    "auditAll": "Auditer toutes les pages",
+    "reauditAll": "Réauditer toutes les pages",
+    "auditAllListing": "Liste des pages à auditer…",
+    "auditAllProgress": "{{done}} sur {{count}} page auditée",
+    "auditAllProgress_plural": "{{done}} sur {{count}} pages auditées",
+    "auditAllCancel": "Annuler",
+    "auditAllIncomplete": "{{count}} page sur {{total}} n’a pas été auditée entièrement : {{paths}}.",
+    "auditAllIncomplete_plural": "{{count}} pages sur {{total}} n’ont pas été auditées entièrement : {{paths}}.",
+    "more": "{{count}} autre",
+    "more_plural": "{{count}} autres",
+    "search": "Filtrer par chemin",
+    "noMatchTitle": "Aucun résultat",
+    "noMatch": "Aucune page ni ressource principale ne correspond.",
+    "running": "Un audit est en cours",
+    "open": "Ouvrir dans jContent",
+    "expand": "Afficher les problèmes",
+    "collapse": "Masquer les problèmes",
+    "column": {
+      "mainResource": "Page ou ressource principale",
+      "state": "État",
+      "lastAudit": "Dernier audit",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "perPage": "Lignes par page",
+      "of": "sur"
+    },
+    "times": "{{message}} (×{{count}})",
+    "fieldSeparator": " : ",
+    "noIssue": "Aucun problème",
+    "noGroups": "Aucun groupe de vérifications ne s’applique à ce site. Un groupe de vérifications du site système s’applique à tous les sites sauf aux sites qu’il exclut ; un groupe de vérifications dans les dossiers de contenu de ce site ne s’applique qu’à ce site.",
+    "createGroup": "Créer un groupe de vérifications dans les dossiers de contenu",
+    "roots": "Dossiers des vérifications",
+    "rootSite": "Vérifications de {{site}}",
+    "rootShared": "Vérifications de tous les sites",
+    "rootUnavailable": "Ce dossier ne peut pas être ouvert : il n’existe plus, ou vous ne pouvez pas le lire.",
+    "showEmpty": "Afficher les vérifications sans problème",
+    "pageOrder": "Conserver l’ordre de la page",
+    "expandAll": "Tout déplier",
+    "collapseAll": "Tout replier"
+  },
+  "panel": {
+    "action": "Gouvernance du contenu",
+    "title": "Gouvernance du contenu",
+    "close": "Fermer",
+    "resize": "Redimensionner le panneau",
+    "notice": {
+      "warning": "Audit incomplet",
+      "danger": "Échec de l’audit"
+    },
+    "audit": "Auditer",
+    "auditAgain": "Auditer à nouveau",
+    "phase": {
+      "starting": "Lancement de l’audit…",
+      "foreign": "Exécution de {{count}} groupe de vérifications dans le navigateur…",
+      "foreign_plural": "Exécution de {{count}} groupes de vérifications dans le navigateur…",
+      "storing": "Attente des vérifications du serveur…"
+    },
+    "runningElsewhere": "Un audit lancé par {{user}} à {{date}} est en cours. Les problèmes se mettront à jour à sa fin.",
+    "lost": "L’audit s’est terminé sans enregistrer tous ses problèmes : un audit plus récent l’a remplacé, ou il a expiré.",
+    "failedGroups": "Ces groupes de vérifications n’ont pas pu s’exécuter et gardent leurs problèmes précédents : {{groups}}.",
+    "foreignError": "Les problèmes trouvés dans le navigateur ont été refusés : {{error}}",
+    "auditError": "L’audit a échoué : {{error}}",
+    "none": "Le dernier audit n’a rien trouvé à corriger.",
+    "intro": {
+      "title": "Vérifiez cette page avec vos groupes de vérifications",
+      "message": "La gouvernance de contenu vérifie vos contenus avec les groupes de vérifications de votre site, comme l’accessibilité, la rédaction ou la performance. Un audit liste ce qu’il faut corriger, les problèmes majeurs d’abord, et montre où chacun se trouve dans la page. Cliquez sur Auditer pour lancer le premier."
+    }
+  },
+  "domains": {
+    "label": "Domaines",
+    "none": "Le dernier audit n’a rien trouvé à corriger dans ce domaine."
+  },
+  "properties": {
+    "jcr_title": "Titre"
+  }
+}

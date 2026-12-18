@@ -1,0 +1,387 @@
+/* At the right of the toolbar, also when it wraps under the Audit button. */
+.switch {
+  display: flex;
+  flex: none;
+  gap: var(--spacing-nano);
+  margin-left: auto;
+}
+
+.counts {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-nano, 4px);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small, 8px);
+  padding-bottom: var(--spacing-medium, 16px);
+  border-bottom: 1px solid var(--color-gray_light40, #ddd);
+}
+
+.groupHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--spacing-small, 8px);
+}
+
+.ellipsis {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.groupLine {
+  color: var(--color-gray_dark60, #6b6b6b);
+}
+
+.check {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-nano, 4px);
+}
+
+.issues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small, 8px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.issue {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-nano, 4px);
+  padding: var(--spacing-small, 8px);
+  background: var(--color-gray_light20);
+  border-radius: var(--moon-radius, 4px);
+}
+
+/* Site audit has no top line: a border on the left tells the severity. */
+.issue:not(.headed) {
+  border-left: 3px solid var(--color-gray_light40);
+}
+
+.issueMajor:not(.headed) {
+  border-left-color: var(--color-danger);
+}
+
+.issueMinor:not(.headed) {
+  border-left-color: var(--color-warning);
+}
+
+.issueMajor > .issueHead {
+  --head-color: var(--moon-color-danger_plain20);
+}
+
+.issueMinor > .issueHead {
+  --head-color: var(--moon-color-warning_plain20);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--color-gray_dark60, #6b6b6b);
+  overflow-wrap: anywhere;
+}
+
+.warning {
+  color: var(--color-warning_dark, #a15c00);
+}
+
+.info {
+  color: var(--color-accent_dark, #00579e);
+}
+
+.markNote {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-nano);
+  font-weight: 600;
+}
+
+.markNote > * {
+  color: inherit;
+}
+
+.snippet {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-nano, 4px);
+}
+
+.actions:empty {
+  display: none;
+}
+
+/* One line that scrolls; its top padding keeps the focus ring of a tab, 2 pixels out at 2 pixels. */
+.domainBar {
+  --fade: 24px;
+  padding-top: var(--spacing-nano);
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.domainBar::-webkit-scrollbar {
+  display: none;
+}
+
+/* A side that hides tabs fades out: useScrollingBar sets data-hidden, and reveals a tab past the fade. */
+.domainBar[data-hidden="start"] {
+  mask-image: linear-gradient(to right, transparent, #000 var(--fade));
+}
+
+.domainBar[data-hidden="end"] {
+  mask-image: linear-gradient(to left, transparent, #000 var(--fade));
+}
+
+.domainBar[data-hidden="both"] {
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--fade),
+    #000 calc(100% - var(--fade)),
+    transparent
+  );
+}
+
+.domains.domains {
+  justify-content: flex-start;
+  padding: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-medium, 16px);
+  padding: var(--spacing-small, 8px) 0 0 var(--spacing-medium, 16px);
+  border-left: 3px solid var(--color-gray_light40);
+}
+
+.tabCounts.tabCounts {
+  display: inline-flex;
+  order: 1;
+  gap: var(--spacing-nano);
+  margin: 0 0 0 var(--spacing-nano);
+}
+
+/* Rows: Moonstone's Collapsible, without its gap between rows, its sticky header and its deep indent. */
+.row.row + .row {
+  margin-top: 0;
+}
+
+.row {
+  border-bottom: 1px solid var(--color-gray20);
+}
+
+/* The last row of a section leaves its line to the section. */
+.row .row:last-child {
+  border-bottom: none;
+}
+
+.row :global(.moonstone-collapsible_button_sticky) {
+  position: static;
+  box-shadow: none;
+}
+
+.row > div:last-child:not([hidden]) {
+  padding: 0 0 var(--spacing-small) var(--spacing-large);
+}
+
+/* A row of issues has no indent: its text and its cards start at the left edge of its head. */
+.checkRow > div:last-child:not([hidden]),
+.contentRow > div:last-child:not([hidden]) {
+  padding-left: 0;
+}
+
+.row > button > span {
+  flex: 1;
+  min-width: 0;
+}
+
+.rowLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  min-width: 0;
+}
+
+.rowTitle {
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+.countColumns {
+  display: flex;
+  flex: none;
+  gap: var(--spacing-small);
+  letter-spacing: normal;
+}
+
+/* Wide enough for a count of 3 digits. */
+.countColumn {
+  display: flex;
+  flex: none;
+  justify-content: flex-end;
+  width: 40px;
+}
+
+.typeIcon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  vertical-align: top;
+}
+
+.note .typeIcon {
+  margin-right: var(--spacing-nano);
+}
+
+.contentRow.contentRow > button > span,
+.checkRow.checkRow > button > span {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+  text-transform: none;
+}
+
+.contentRow .row {
+  border-bottom: none;
+}
+
+/* The head of an open group, its title then its buttons, sticks to the top of the panel's padding box. */
+.contentRow {
+  --head: 40px;
+}
+
+.contentRow.contentRow > button,
+.groupActions {
+  position: sticky;
+  z-index: 2;
+  background: var(--color-white);
+}
+
+/* The buttons leave with the last issue, before the title: they slide under it. */
+.contentRow.contentRow > button {
+  top: calc(-1 * var(--spacing-medium));
+  z-index: 3;
+  height: var(--head);
+}
+
+.groupActions {
+  top: calc(var(--head) - var(--spacing-medium));
+  justify-content: flex-end;
+}
+
+/* Moonstone marks the button of a Collapsible whose top has scrolled away. */
+.contentRow:has(> :global(.moonstone-collapsible_button_sticky)) .groupActions {
+  box-shadow: 0 4px 4px -4px var(--color-gray60);
+}
+
+/* The head of a check row, in grey. */
+.emptyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--moon-spacing-nano);
+  /* The 40px button of a check row, and its line. */
+  min-height: 41px;
+  padding: var(--spacing-small);
+  border-bottom: 1px solid var(--color-gray20);
+}
+
+.emptyRow > svg {
+  flex-shrink: 0;
+}
+
+.emptyRow > :last-child {
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 19px;
+}
+
+.row .emptyRow:last-child {
+  border-bottom: none;
+}
+
+/* Across the width of the card, over its padding. */
+.issueHead {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-small);
+  min-width: 0;
+  margin: calc(-1 * var(--spacing-small)) calc(-1 * var(--spacing-small)) var(--spacing-nano);
+  padding: var(--spacing-nano) var(--spacing-small);
+  border-radius: var(--moon-radius, 4px) var(--moon-radius, 4px) 0 0;
+  background: var(--head-color);
+}
+
+.issueHead > .actions {
+  margin-left: auto;
+}
+
+/* The buttons show over the end of the head while the card is hovered or holds the focus. */
+@media (hover: hover) {
+  .issueHead > .actions {
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    padding: 0 var(--spacing-small) 0 var(--spacing-large);
+    border-radius: 0 var(--moon-radius, 4px) 0 0;
+    background: linear-gradient(to right, transparent, var(--head-color) var(--spacing-large));
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .issue:hover > .issueHead > .actions,
+  .issue:focus-within > .issueHead > .actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.trail {
+  flex: 1;
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-nano);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Moonstone gives IconTextIcon the whole width. */
+.actions > .noteLine {
+  flex: 1 1 auto;
+  width: auto;
+}

@@ -1,0 +1,330 @@
+{
+  "nodeType": "contentgovernance:wcagA",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks_a",
+      "rank": 1.21,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.a",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_a_aria",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.aria",
+          "fields": [
+            {
+              "name": "aria-allowed-attr",
+              "rank": 1
+            },
+            {
+              "name": "aria-braille-equivalent",
+              "rank": 2
+            },
+            {
+              "name": "aria-command-name",
+              "rank": 3
+            },
+            {
+              "name": "aria-conditional-attr",
+              "rank": 4
+            },
+            {
+              "name": "aria-deprecated-role",
+              "rank": 5
+            },
+            {
+              "name": "aria-hidden-body",
+              "rank": 6
+            },
+            {
+              "name": "aria-input-field-name",
+              "rank": 7
+            },
+            {
+              "name": "aria-meter-name",
+              "rank": 8
+            },
+            {
+              "name": "aria-progressbar-name",
+              "rank": 9
+            },
+            {
+              "name": "aria-prohibited-attr",
+              "rank": 10
+            },
+            {
+              "name": "aria-required-attr",
+              "rank": 11
+            },
+            {
+              "name": "aria-required-children",
+              "rank": 12
+            },
+            {
+              "name": "aria-required-parent",
+              "rank": 13
+            },
+            {
+              "name": "aria-roles",
+              "rank": 14
+            },
+            {
+              "name": "aria-tab-name",
+              "rank": 15
+            },
+            {
+              "name": "aria-toggle-field-name",
+              "rank": 16
+            },
+            {
+              "name": "aria-tooltip-name",
+              "rank": 17
+            },
+            {
+              "name": "aria-valid-attr",
+              "rank": 18
+            },
+            {
+              "name": "aria-valid-attr-value",
+              "rank": 19
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_color",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.color",
+          "fields": [
+            {
+              "name": "link-in-text-block",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_forms",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
+          "fields": [
+            {
+              "name": "form-field-multiple-labels",
+              "rank": 1
+            },
+            {
+              "name": "label",
+              "rank": 2
+            },
+            {
+              "name": "select-name",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_keyboard",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.keyboard",
+          "fields": [
+            {
+              "name": "bypass",
+              "rank": 1
+            },
+            {
+              "name": "frame-focusable-content",
+              "rank": 2
+            },
+            {
+              "name": "nested-interactive",
+              "rank": 3
+            },
+            {
+              "name": "scrollable-region-focusable",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_language",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.language",
+          "fields": [
+            {
+              "name": "html-has-lang",
+              "rank": 1
+            },
+            {
+              "name": "html-lang-valid",
+              "rank": 2
+            },
+            {
+              "name": "html-xml-lang-mismatch",
+              "rank": 3
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_name-role-value",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
+          "fields": [
+            {
+              "name": "aria-hidden-focus",
+              "rank": 1
+            },
+            {
+              "name": "button-name",
+              "rank": 2
+            },
+            {
+              "name": "input-button-name",
+              "rank": 3
+            },
+            {
+              "name": "link-name",
+              "rank": 4
+            },
+            {
+              "name": "summary-name",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_parsing",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.parsing",
+          "fields": [
+            {
+              "name": "duplicate-id-aria",
+              "rank": 1
+            },
+            {
+              "name": "marquee",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_semantics",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
+          "fields": [
+            {
+              "name": "label-content-name-mismatch",
+              "rank": 1
+            },
+            {
+              "name": "p-as-heading",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_structure",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
+          "fields": [
+            {
+              "name": "definition-list",
+              "rank": 1
+            },
+            {
+              "name": "dlitem",
+              "rank": 2
+            },
+            {
+              "name": "list",
+              "rank": 3
+            },
+            {
+              "name": "listitem",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_tables",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.tables",
+          "fields": [
+            {
+              "name": "table-fake-caption",
+              "rank": 1
+            },
+            {
+              "name": "td-has-header",
+              "rank": 2
+            },
+            {
+              "name": "td-headers-attr",
+              "rank": 3
+            },
+            {
+              "name": "th-has-data-cells",
+              "rank": 4
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_text-alternatives",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.text-alternatives",
+          "fields": [
+            {
+              "name": "area-alt",
+              "rank": 1
+            },
+            {
+              "name": "document-title",
+              "rank": 2
+            },
+            {
+              "name": "frame-title",
+              "rank": 3
+            },
+            {
+              "name": "frame-title-unique",
+              "rank": 4
+            },
+            {
+              "name": "image-alt",
+              "rank": 5
+            },
+            {
+              "name": "input-image-alt",
+              "rank": 6
+            },
+            {
+              "name": "object-alt",
+              "rank": 7
+            },
+            {
+              "name": "role-img-alt",
+              "rank": 8
+            },
+            {
+              "name": "server-side-image-map",
+              "rank": 9
+            },
+            {
+              "name": "svg-img-alt",
+              "rank": 10
+            },
+            {
+              "name": "video-caption",
+              "rank": 11
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_a_time-and-media",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.time-and-media",
+          "fields": [
+            {
+              "name": "blink",
+              "rank": 1
+            },
+            {
+              "name": "meta-refresh",
+              "rank": 2
+            },
+            {
+              "name": "no-autoplay-audio",
+              "rank": 3
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

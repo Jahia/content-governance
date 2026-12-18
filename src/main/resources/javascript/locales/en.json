@@ -1,0 +1,133 @@
+{
+  "issues": {
+    "nav": "Content governance",
+    "pages": "Pages",
+    "siteAudit": "Site audit",
+    "crashed": "This view of content governance failed: {{error}}",
+    "error": "The issues could not be read: {{error}}",
+    "unlabelledNode": "A content of the page, whose name could not be read",
+    "groupFailed": "Possibly outdated: the group of checks could not run in the latest audit.",
+    "severity": {
+      "MAJOR": "Major",
+      "MINOR": "Minor"
+    },
+    "count": {
+      "major": "{{count}} major",
+      "major_plural": "{{count}} major",
+      "minor": "{{count}} minor",
+      "minor_plural": "{{count}} minor"
+    },
+    "spoken": {
+      "major": "{{count}} major issue",
+      "major_plural": "{{count}} major issues",
+      "minor": "{{count}} minor issue",
+      "minor_plural": "{{count}} minor issues"
+    },
+    "severityHelp": {
+      "major": "Major: must be fixed",
+      "minor": "Minor: nice to fix"
+    },
+    "view": {
+      "label": "Group the issues",
+      "content": "By content",
+      "check": "By check"
+    },
+    "state": {
+      "relevant": "Audited",
+      "outdated": "Outdated",
+      "notAudited": "Not audited"
+    },
+    "stateHelp": {
+      "outdated": "The content or a group of checks changed after the last audit: audit again to update the issues.",
+      "notAudited": "No audit is stored: start one to find the issues."
+    },
+    "lastAudit": "Last audit {{date}} by {{user}}",
+    "highlight": "Show in the page",
+    "show": "Show",
+    "notFound": "Not found in Page Builder: open this page in Page Builder, or audit it again.",
+    "contained": "Not directly visible, but contained within the highlighted element.",
+    "edit": "Edit",
+    "mainResource": "{{name}} (rendered page)",
+    "noSiteGroups": "No group of site checks applies to this site.",
+    "siteNotAudited": "The site checks have not run yet.",
+    "siteNone": "The site checks found nothing to fix.",
+    "auditSite": "Audit the site",
+    "audited": "{{audited}} of {{count}} audited",
+    "audited_plural": "{{audited}} of {{count}} audited",
+    "auditAll": "Audit all pages",
+    "reauditAll": "Re-audit all pages",
+    "auditAllListing": "Listing the pages to audit…",
+    "auditAllProgress": "{{done}} of {{count}} page audited",
+    "auditAllProgress_plural": "{{done}} of {{count}} pages audited",
+    "auditAllCancel": "Cancel",
+    "auditAllIncomplete": "{{count}} of {{total}} pages was not audited completely: {{paths}}.",
+    "auditAllIncomplete_plural": "{{count}} of {{total}} pages were not audited completely: {{paths}}.",
+    "more": "{{count}} more",
+    "more_plural": "{{count}} more",
+    "search": "Filter by path",
+    "noMatchTitle": "No results",
+    "noMatch": "No page or main resource matches.",
+    "running": "An audit is running",
+    "open": "Open in jContent",
+    "expand": "Show the issues",
+    "collapse": "Hide the issues",
+    "column": {
+      "mainResource": "Page or main resource",
+      "state": "State",
+      "lastAudit": "Last audit",
+      "actions": "Actions"
+    },
+    "pagination": {
+      "perPage": "Rows per page",
+      "of": "of"
+    },
+    "times": "{{message}} (×{{count}})",
+    "fieldSeparator": ": ",
+    "noIssue": "No issue",
+    "noGroups": "No group of checks applies to this site. A group of checks of the system site applies to every site except the sites it excludes; a group of checks in the content folders of this site applies to this site only.",
+    "createGroup": "Create a group of checks in the content folders",
+    "roots": "Folders of the checks",
+    "rootSite": "Checks of {{site}}",
+    "rootShared": "Checks of all sites",
+    "rootUnavailable": "This folder cannot be opened: it no longer exists, or you cannot read it.",
+    "showEmpty": "Show checks with no issue",
+    "pageOrder": "Preserve page order",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all"
+  },
+  "panel": {
+    "action": "Content governance",
+    "title": "Content governance",
+    "close": "Close",
+    "resize": "Resize the panel",
+    "notice": {
+      "warning": "Audit incomplete",
+      "danger": "Audit failed"
+    },
+    "audit": "Audit",
+    "auditAgain": "Audit again",
+    "phase": {
+      "starting": "Starting the audit…",
+      "foreign": "Running {{count}} group of checks in the browser…",
+      "foreign_plural": "Running {{count}} groups of checks in the browser…",
+      "storing": "Waiting for the checks on the server…"
+    },
+    "runningElsewhere": "An audit started by {{user}} at {{date}} is running. The issues will refresh when it ends.",
+    "lost": "The audit ended without storing all its issues: a newer audit replaced it, or it expired.",
+    "failedGroups": "These groups of checks could not run and keep their previous issues: {{groups}}.",
+    "foreignError": "The issues found in the browser were refused: {{error}}",
+    "auditError": "The audit failed: {{error}}",
+    "none": "The last audit found nothing to fix.",
+    "intro": {
+      "title": "Check this page against your groups of checks",
+      "message": "Content governance checks your content against the groups of checks of your site, such as accessibility, writing or performance. An audit lists what to fix, major issues first, and shows where each one is in the page. Click Audit to run the first one."
+    }
+  },
+  "domains": {
+    "label": "Domains",
+    "none": "The last audit found nothing to fix in this domain."
+  },
+  "properties": {
+    "jcr_title": "Title"
+  }
+}

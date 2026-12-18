@@ -1,0 +1,120 @@
+{
+  "nodeType": "contentgovernance:ecodesign",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "oversizedImages",
+              "rank": 1
+            },
+            {
+              "name": "autoplay",
+              "rank": 2
+            },
+            {
+              "name": "imageDimensions",
+              "rank": 3
+            },
+            {
+              "name": "lazyLoading",
+              "rank": 4
+            },
+            {
+              "name": "imageFormats",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_pageWeight",
+          "labelKey": "content-governance:contentgovernance_ecodesign.pageWeight",
+          "fields": [
+            {
+              "name": "pageWeightMinor",
+              "rank": 1
+            },
+            {
+              "name": "pageWeightMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_requests",
+          "labelKey": "content-governance:contentgovernance_ecodesign.requests",
+          "fields": [
+            {
+              "name": "requestsMinor",
+              "rank": 1
+            },
+            {
+              "name": "requestsMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_thirdParty",
+          "labelKey": "content-governance:contentgovernance_ecodesign.thirdParty",
+          "fields": [
+            {
+              "name": "thirdPartyMinor",
+              "rank": 1
+            },
+            {
+              "name": "thirdPartyMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_domSize",
+          "labelKey": "content-governance:contentgovernance_ecodesign.domSize",
+          "fields": [
+            {
+              "name": "domSizeMinor",
+              "rank": 1
+            },
+            {
+              "name": "domSizeMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_heavyAssets",
+          "labelKey": "content-governance:contentgovernance_ecodesign.heavyAssets",
+          "fields": [
+            {
+              "name": "heavyAssetsMinor",
+              "rank": 1
+            },
+            {
+              "name": "heavyAssetsMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_webFonts",
+          "labelKey": "content-governance:contentgovernance_ecodesign.webFonts",
+          "fields": [
+            {
+              "name": "webFontsMinor",
+              "rank": 1
+            },
+            {
+              "name": "webFontsMajor",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+# The development Jahia of content-governance 2: Jahia 8.2.2.9, the lowest version it supports, on MariaDB.
+# dev/jahia.sh drives it.
+name: content-governance2
+
+services:
+  jahia:
+    image: jahia/jahia-ee:8.2.2.9@sha256:aefda7c84dac19dfa26bbeeede5cfa6a05a201ac638ad20b7ac73af7a66d816d
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+      - "8000:8000"
+    environment:
+      SUPER_USER_PASSWORD: ${SUPER_USER_PASSWORD:?run dev/jahia.sh init first}
+      # The license file, base64-encoded: the image decodes it on its first start.
+      JAHIA_LICENSE: ${JAHIA_LICENSE:?run dev/jahia.sh init first}
+      PROCESSING_SERVER: "true"
+      DB_VENDOR: mariadb
+      DB_HOST: db
+      DB_NAME: jahia
+      DB_USER: jahia
+      DB_PASS: jahia
+      MAX_RAM_PERCENTAGE: "60"
+      CATALINA_OPTS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:8000"
+    volumes:
+      - jahia-data:/var/jahia
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:8080/cms/login >/dev/null || exit 1"]
+      interval: 10s
+      timeout: 5s
+      start_period: 120s
+      retries: 60
+
+  db:
+    image: mariadb:10.11
+    environment:
+      MARIADB_DATABASE: jahia
+      MARIADB_USER: jahia
+      MARIADB_PASSWORD: jahia
+      MARIADB_ROOT_PASSWORD: root
+    command:
+      [
+        "--max_allowed_packet=134217728",
+        "--transaction-isolation=READ-UNCOMMITTED",
+        "--innodb-lock-wait-timeout=20",
+      ]
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  jahia-data:
+  db-data:

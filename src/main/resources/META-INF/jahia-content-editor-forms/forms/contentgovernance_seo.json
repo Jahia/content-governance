@@ -1,0 +1,100 @@
+{
+  "nodeType": "contentgovernance:seo",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "indexable",
+              "rank": 1
+            },
+            {
+              "name": "followLinks",
+              "rank": 2
+            },
+            {
+              "name": "openGraph",
+              "rank": 3
+            },
+            {
+              "name": "canonical",
+              "rank": 4
+            },
+            {
+              "name": "structuredData",
+              "rank": 5
+            },
+            {
+              "name": "structuredDataValid",
+              "rank": 6
+            },
+            {
+              "name": "dateModified",
+              "rank": 7
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_titleTooShort",
+          "labelKey": "content-governance:contentgovernance_seo.titleTooShort",
+          "fields": [
+            {
+              "name": "titleTooShortMinor",
+              "rank": 1
+            },
+            {
+              "name": "titleTooShortMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_titleTooLong",
+          "labelKey": "content-governance:contentgovernance_seo.titleTooLong",
+          "fields": [
+            {
+              "name": "titleTooLongMinor",
+              "rank": 1
+            },
+            {
+              "name": "titleTooLongMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_descriptionTooShort",
+          "labelKey": "content-governance:contentgovernance_seo.descriptionTooShort",
+          "fields": [
+            {
+              "name": "descriptionTooShortMinor",
+              "rank": 1
+            },
+            {
+              "name": "descriptionTooShortMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_descriptionTooLong",
+          "labelKey": "content-governance:contentgovernance_seo.descriptionTooLong",
+          "fields": [
+            {
+              "name": "descriptionTooLongMinor",
+              "rank": 1
+            },
+            {
+              "name": "descriptionTooLongMajor",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "nodeType": "contentgovernance:checkGroup",
+  "priority": 2.0,
+  "sections": [
+    {
+      "name": "content",
+      "labelKey": "content-governance:contentgovernance.form.section.group",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceCheckGroup",
+          "rank": 1.0,
+          "labelKey": "content-governance:contentgovernance.form.fieldset.group",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.group.description",
+          "fields": [
+            {
+              "name": "jcr:title",
+              "rank": 1.0,
+              "labelKey": "content-governance:contentgovernance.form.field.title",
+              "descriptionKey": "content-governance:contentgovernance.form.field.title.description"
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceSites",
+          "rank": 2.0,
+          "labelKey": "content-governance:contentgovernance.form.fieldset.sites",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.sites.description",
+          "fields": [{ "name": "excludedSites", "rank": 1.0 }]
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceSettings",
+      "rank": 1.1,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.settings",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceSettings",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.settings"
+        }
+      ]
+    },
+    {
+      "name": "contentGovernanceChecks",
+      "rank": 1.2,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.checks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.checks",
+          "descriptionKey": "content-governance:contentgovernance.form.fieldset.checks.description"
+        }
+      ]
+    }
+  ]
+}
