@@ -1,0 +1,128 @@
+{
+  "nodeType": "contentgovernance:a11yBestPractices",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks_bestPractice",
+      "rank": 1.21,
+      "expanded": false,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.bestPractice",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_bestPractice_aria",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.aria",
+          "fields": [
+            {
+              "name": "aria-allowed-role",
+              "rank": 1
+            },
+            {
+              "name": "aria-dialog-name",
+              "rank": 2
+            },
+            {
+              "name": "aria-text",
+              "rank": 3
+            },
+            {
+              "name": "aria-treeitem-name",
+              "rank": 4
+            },
+            {
+              "name": "presentation-role-conflict",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_keyboard",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.keyboard",
+          "fields": [
+            {
+              "name": "accesskeys",
+              "rank": 1
+            },
+            {
+              "name": "focus-order-semantics",
+              "rank": 2
+            },
+            {
+              "name": "region",
+              "rank": 3
+            },
+            {
+              "name": "skip-link",
+              "rank": 4
+            },
+            {
+              "name": "tabindex",
+              "rank": 5
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_semantics",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
+          "fields": [
+            {
+              "name": "landmark-banner-is-top-level",
+              "rank": 1
+            },
+            {
+              "name": "landmark-contentinfo-is-top-level",
+              "rank": 2
+            },
+            {
+              "name": "landmark-main-is-top-level",
+              "rank": 3
+            },
+            {
+              "name": "landmark-no-duplicate-banner",
+              "rank": 4
+            },
+            {
+              "name": "landmark-no-duplicate-contentinfo",
+              "rank": 5
+            },
+            {
+              "name": "landmark-no-duplicate-main",
+              "rank": 6
+            },
+            {
+              "name": "landmark-one-main",
+              "rank": 7
+            },
+            {
+              "name": "landmark-unique",
+              "rank": 8
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_sensory-and-visual-cues",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.sensory-and-visual-cues",
+          "fields": [
+            {
+              "name": "meta-viewport-large",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_structure",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
+          "fields": [
+            {
+              "name": "frame-tested",
+              "rank": 1
+            },
+            {
+              "name": "hidden-content",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

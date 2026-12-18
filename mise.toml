@@ -1,11 +1,12 @@
-# Toolchain of this module, the same locally and in CI (jdx/mise-action).
-# Maven 3.8: under 3.9 the jahia-maven-plugin dependency scan writes a wrong Import-Package while the
-# build still ends BUILD SUCCESS. Node and Yarn for the module's own front-end are installed by
-# frontend-maven-plugin (pom.xml); the ones here run the Cypress suite (tests/), locally and in the
-# nightly CI, whose shared workflow installs only what this file lists when it exists. Yarn 1: the
-# shared static analysis installs tests/ with Yarn 1.22.
+# dprint and oxlint come from package.json.
 [tools]
-java = "temurin-17"
-maven = "3.8.8"
-node = "22"
-yarn = "1.22.22"
+node = "26"
+
+[tools."http:palantir-java-format"]
+version = "2.103.0"
+bin = "palantir-java-format"
+
+[tools."http:palantir-java-format".platforms]
+linux-arm64 = { url = "https://repo1.maven.org/maven2/com/palantir/javaformat/palantir-java-format-native/{{version}}/palantir-java-format-native-{{version}}-nativeImage-linux-glibc_aarch64.bin" }
+linux-x64 = { url = "https://repo1.maven.org/maven2/com/palantir/javaformat/palantir-java-format-native/{{version}}/palantir-java-format-native-{{version}}-nativeImage-linux-glibc_x86-64.bin" }
+macos-arm64 = { url = "https://repo1.maven.org/maven2/com/palantir/javaformat/palantir-java-format-native/{{version}}/palantir-java-format-native-{{version}}-nativeImage-macos_aarch64.bin" }

@@ -1,0 +1,68 @@
+{
+  "nodeType": "contentgovernance:wcagAA",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks_aa",
+      "rank": 1.21,
+      "expanded": true,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.aa",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_aa_color",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.color",
+          "fields": [
+            {
+              "name": "color-contrast",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_forms",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
+          "fields": [
+            {
+              "name": "autocomplete-valid",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_language",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.language",
+          "fields": [
+            {
+              "name": "valid-lang",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_sensory-and-visual-cues",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.sensory-and-visual-cues",
+          "fields": [
+            {
+              "name": "meta-viewport",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_aa_structure",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.structure",
+          "fields": [
+            {
+              "name": "avoid-inline-spacing",
+              "rank": 1
+            },
+            {
+              "name": "css-orientation-lock",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

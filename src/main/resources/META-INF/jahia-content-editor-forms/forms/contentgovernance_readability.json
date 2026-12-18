@@ -1,0 +1,81 @@
+{
+  "nodeType": "contentgovernance:readability",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_flesch",
+          "labelKey": "content-governance:contentgovernance_readability.flesch",
+          "fields": [
+            {
+              "name": "fleschMinor",
+              "rank": 1
+            },
+            {
+              "name": "fleschMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_longParagraphs",
+          "labelKey": "content-governance:contentgovernance_readability.longParagraphs",
+          "fields": [
+            {
+              "name": "longParagraphsMinor",
+              "rank": 1
+            },
+            {
+              "name": "longParagraphsMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_longSentences",
+          "labelKey": "content-governance:contentgovernance_readability.longSentences",
+          "fields": [
+            {
+              "name": "longSentencesMinor",
+              "rank": 1
+            },
+            {
+              "name": "longSentencesMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_thinContent",
+          "labelKey": "content-governance:contentgovernance_readability.thinContent",
+          "fields": [
+            {
+              "name": "thinContentMinor",
+              "rank": 1
+            },
+            {
+              "name": "thinContentMajor",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_headingOutline",
+          "labelKey": "content-governance:contentgovernance_readability.headingOutline",
+          "fields": [
+            {
+              "name": "headingOutlineMinor",
+              "rank": 1
+            },
+            {
+              "name": "headingOutlineMajor",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

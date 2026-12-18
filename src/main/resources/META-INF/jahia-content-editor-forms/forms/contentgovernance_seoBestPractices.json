@@ -1,0 +1,38 @@
+{
+  "nodeType": "contentgovernance:seoBestPractices",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks_bestPractice",
+      "rank": 1.21,
+      "expanded": false,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.bestPractice",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_bestPractice_name-role-value",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
+          "fields": [
+            {
+              "name": "empty-heading",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_semantics",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.semantics",
+          "fields": [
+            {
+              "name": "heading-order",
+              "rank": 1
+            },
+            {
+              "name": "page-has-heading-one",
+              "rank": 2
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

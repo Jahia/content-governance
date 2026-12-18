@@ -1,0 +1,32 @@
+{
+  "nodeType": "contentgovernance:site",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks",
+          "fields": [
+            {
+              "name": "invalidSitemap",
+              "rank": 1
+            },
+            {
+              "name": "robotsPresent",
+              "rank": 2
+            },
+            {
+              "name": "namedInRobots",
+              "rank": 3
+            },
+            {
+              "name": "llmsPresent",
+              "rank": 4
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

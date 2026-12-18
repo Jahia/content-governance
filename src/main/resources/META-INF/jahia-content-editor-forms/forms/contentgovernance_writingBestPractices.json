@@ -1,0 +1,58 @@
+{
+  "nodeType": "contentgovernance:writingBestPractices",
+  "priority": 2,
+  "sections": [
+    {
+      "name": "contentGovernanceChecks_bestPractice",
+      "rank": 1.21,
+      "expanded": false,
+      "labelKey": "content-governance:contentgovernance.form.section.axe.bestPractice",
+      "fieldSets": [
+        {
+          "name": "contentGovernanceChecks_bestPractice_forms",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.forms",
+          "fields": [
+            {
+              "name": "label-title-only",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_name-role-value",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.name-role-value",
+          "fields": [
+            {
+              "name": "empty-table-header",
+              "rank": 1
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_tables",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.tables",
+          "fields": [
+            {
+              "name": "scope-attr-valid",
+              "rank": 1
+            },
+            {
+              "name": "table-duplicate-name",
+              "rank": 2
+            }
+          ]
+        },
+        {
+          "name": "contentGovernanceChecks_bestPractice_text-alternatives",
+          "labelKey": "content-governance:contentgovernance.form.fieldset.axe.text-alternatives",
+          "fields": [
+            {
+              "name": "image-redundant-alt",
+              "rank": 1
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

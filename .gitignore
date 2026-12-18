@@ -1,9 +1,7 @@
-node_modules/
+.env
+.cache/
 target/
-# The build of the front-end of the core. tests/jahia-module keeps its JavaScript sources in the same folder.
-content-governance/src/main/resources/javascript/apps/
-.DS_Store
-*.iml
-.idea/
-node/
-.vscode/
+node_modules/
+.yarn/
+.__*
+/src/main/resources/javascript/apps/

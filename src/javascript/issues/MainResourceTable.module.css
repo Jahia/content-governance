@@ -1,0 +1,72 @@
+.table {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-small, 8px);
+}
+
+/* A row of the DataTable wraps its cells, and a wrapped cell lands on the first ones: keep them on
+   one line, the fixed ones at their width, with less padding so that the counts fit. */
+.grid tr {
+  flex-wrap: nowrap;
+}
+
+.grid th,
+.grid td {
+  flex-shrink: 0;
+  padding-inline: var(--moon-spacing-small, 8px);
+}
+
+/* The long path of a row must not widen the table: the column takes the room that the others leave. */
+.grid th:first-child,
+.grid td:first-child {
+  flex-shrink: 1;
+  min-width: 160px;
+  contain: inline-size;
+  padding-left: var(--moon-spacing-medium, 16px);
+}
+
+.search {
+  max-width: 360px;
+}
+
+.name {
+  width: 100%;
+  min-width: 0;
+}
+
+.name a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.name a:hover {
+  text-decoration: underline;
+}
+
+.ellipsis,
+.note {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note {
+  color: var(--color-gray_dark60, #6b6b6b);
+}
+
+.date {
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--moon-spacing-small, 8px);
+}
+
+.icon {
+  display: inline-flex;
+  vertical-align: middle;
+  color: var(--color-gray_dark60, #6b6b6b);
+}
