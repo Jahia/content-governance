@@ -134,7 +134,7 @@ example_brandVocabulary.terms=Forbidden terms
 example_brandVocabulary.forbiddenTerm=Forbidden term
 ```
 
-For French, add the same two files with the suffix `_fr`.
+For French, add the same two files with the suffix `_fr`. In the file of the labels, replace each accent with its Unicode code, such as `\u00e9` for é.
 
 ## Try the check
 
