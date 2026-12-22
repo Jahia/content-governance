@@ -1,13 +1,4 @@
----
-language: fr
-page:
-  $path: /sites/academy/home/documentation/jahia/8_2/end-user/optional-features/configuring-content-governance
-  "jcr:title": Configurer la gouvernance du contenu
-  "j:templateName": documentation
-  "j:workInProgressStatus": ALL_CONTENT
-content:
-  $subpath: document-area/content
----
+# Configurer la gouvernance du contenu
 
 La gouvernance du contenu comprend 131 vérifications qui fonctionnent sans aucune configuration. Cette page montre comment les changer, par exemple pour accepter des titres plus longs.
 
@@ -35,7 +26,7 @@ Une vérification chiffrée a un seuil mineur et un seuil majeur, et un champ vi
 
 Les nouvelles valeurs s'appliquent tout de suite aux problèmes déjà enregistrés. Par exemple, si vous désactivez une vérification, ses problèmes disparaissent du panneau.
 
-Les audits des sites qui utilisent le groupe passent à l'état **Obsolète**. Un seuil plus strict, ou une vérification que vous activez, ne trouve de nouveaux problèmes que dans un nouvel audit. Pour mettre à jour tout un site, utilisez [**Auditer toutes les pages**](/cms/{mode}/{lang}/sites/academy/home/documentation/jahia/8_2/end-user/optional-features/using-content-governance.html).
+Les audits des sites qui utilisent le groupe passent à l'état **Obsolète**. Un seuil plus strict, ou une vérification que vous activez, ne trouve de nouveaux problèmes que dans un nouvel audit. Pour mettre à jour tout un site, utilisez [**Auditer toutes les pages**](using-content-governance.fr.md).
 
 ## Choisir les sites
 
@@ -57,11 +48,10 @@ Quand vous créez un nouveau site, excluez-le aussi de la copie. Si deux groupes
 - **Déplacer** : coupez le groupe et collez-le dans un autre domaine. Ses problèmes changent d'onglet.
 - **Supprimer** : ses vérifications s'arrêtent sur tous les sites. Pour une seule, désactivez-la plutôt.
 
-Une mise à jour du module garde vos groupes. Pour une nouvelle vérification, voir [Créer des vérifications](/cms/{mode}/{lang}/sites/academy/home/documentation/jahia/8_2/developer/optional-features/creating-content-governance-checks.html).
+Une mise à jour du module garde vos groupes. Pour une nouvelle vérification, voir [Créer des vérifications](../developer/creating-content-governance-checks.fr.md).
 
-:::warning
-Quand vous désactivez le module sur un site, Jahia peut aussi supprimer le contenu du module. Sur le site système, cela supprime tous les groupes, sans retour des groupes par défaut.
-:::
+> [!WARNING]
+> Quand vous désactivez le module sur un site, Jahia peut aussi supprimer le contenu du module. Sur le site système, cela supprime tous les groupes, sans retour des groupes par défaut.
 
 ## Vérifications par défaut
 

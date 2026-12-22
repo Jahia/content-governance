@@ -1,15 +1,6 @@
----
-language: fr
-page:
-  $path: /sites/academy/home/documentation/jahia/8_2/developer/optional-features/creating-content-governance-checks
-  "jcr:title": Créer des vérifications de gouvernance du contenu
-  "j:templateName": documentation
-  "j:workInProgressStatus": ALL_CONTENT
-content:
-  $subpath: document-area/content
----
+# Créer des vérifications de gouvernance du contenu
 
-Vous pouvez ajouter vos propres vérifications à la gouvernance du contenu avec un module Java. Pour changer les vérifications existantes, voir [Configurer la gouvernance du contenu](/cms/{mode}/{lang}/sites/academy/home/documentation/jahia/8_2/end-user/optional-features/configuring-content-governance.html).
+Vous pouvez ajouter vos propres vérifications à la gouvernance du contenu avec un module Java. Pour changer les vérifications existantes, voir [Configurer la gouvernance du contenu](../end-user/configuring-content-governance.fr.md).
 
 L'exemple de cette page signale les mots que votre charte éditoriale interdit. L'administrateur saisit la liste de ces mots dans jContent.
 

@@ -1,13 +1,4 @@
----
-language: fr
-page:
-  $path: /sites/academy/home/documentation/jahia/8_2/end-user/optional-features/using-content-governance
-  "jcr:title": Utiliser la gouvernance du contenu
-  "j:templateName": documentation
-  "j:workInProgressStatus": ALL_CONTENT
-content:
-  $subpath: document-area/content
----
+# Utiliser la gouvernance du contenu
 
 La gouvernance du contenu vérifie vos pages et liste ce qu'il faut améliorer : la rédaction, le SEO, l'accessibilité et la performance. Par exemple, elle signale un titre trop long pour les moteurs de recherche, et vous le corrigez depuis le même panneau.
 
@@ -46,7 +37,7 @@ Deux boutons changent le regroupement des problèmes :
 | Accessibilité | Les critères WCAG A et AA, et les bonnes pratiques | Une image n'a pas d'alternative textuelle. |
 | Performance | Les liens, le poids de la page et les images | Un lien est cassé. |
 
-Votre administrateur peut [changer les vérifications et leurs seuils](/cms/{mode}/{lang}/sites/academy/home/documentation/jahia/8_2/end-user/optional-features/configuring-content-governance.html). Votre site peut donc afficher d'autres domaines ou d'autres valeurs.
+Votre administrateur peut [changer les vérifications et leurs seuils](configuring-content-governance.fr.md). Votre site peut donc afficher d'autres domaines ou d'autres valeurs.
 
 ## Trouver un problème dans la page
 
